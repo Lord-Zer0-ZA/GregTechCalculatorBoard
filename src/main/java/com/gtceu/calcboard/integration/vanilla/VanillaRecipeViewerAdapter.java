@@ -52,9 +52,10 @@ public class VanillaRecipeViewerAdapter implements IRecipeViewerAdapter {
     @Override
     public RecipeFingerprint computeFingerprint() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.level == null) return RecipeFingerprint.EMPTY;
+        var level = mc == null ? null : mc.level;
+        if (level == null) return RecipeFingerprint.EMPTY;
         try {
-            var recipes = mc.level.getRecipeManager().getRecipes();
+            var recipes = level.getRecipeManager().getRecipes();
             int size = recipes.size();
             long hash = 1125899906842597L;
             for (var r : recipes) {

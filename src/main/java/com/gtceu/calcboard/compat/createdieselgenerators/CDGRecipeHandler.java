@@ -95,7 +95,7 @@ public class CDGRecipeHandler {
             spdM = propCls.getMethod("speed");
             strM = propCls.getMethod("strength");
             brnM = propCls.getMethod("burn");
-            fuelKey = ResourceKey.createRegistryKey(ResourceLocation.tryParse("createdieselgenerators:fuel_type"));
+            fuelKey = ResourceKey.createRegistryKey(ResourceLocation.parse("createdieselgenerators:fuel_type"));
         } catch (Throwable ignored) {}
         FUEL_NORMAL_METHOD = normM;
         FUEL_MODULAR_METHOD = modM;

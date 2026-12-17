@@ -81,7 +81,7 @@ public class MultiblockDetector {
             }
         }
         if (recipeCategoryId != null) {
-            if (ResourceLocation.tryParse("gtceu:combustion_generator").equals(recipeCategoryId)) {
+            if (ResourceLocation.parse("gtceu:combustion_generator").equals(recipeCategoryId)) {
                 return;
             }
             TURBINE_RECIPE_CATEGORIES.add(recipeCategoryId);
@@ -673,7 +673,7 @@ public class MultiblockDetector {
 
     public static boolean isTurbineRecipeCategory(ResourceLocation categoryId) {
         if (categoryId == null) return false;
-        if (ResourceLocation.tryParse("gtceu:combustion_generator").equals(categoryId)) {
+        if (ResourceLocation.parse("gtceu:combustion_generator").equals(categoryId)) {
             return false;
         }
         if (!initialized && !initializing) {

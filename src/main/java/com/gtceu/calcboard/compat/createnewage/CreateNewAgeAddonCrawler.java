@@ -24,7 +24,7 @@ public class CreateNewAgeAddonCrawler {
 
     public static TagKey<Item> getMagnetItemTag() {
         try {
-            return TagKey.create(Registries.ITEM, ResourceLocation.tryParse("create_new_age:magnet"));
+            return TagKey.create(Registries.ITEM, ResourceLocation.parse("create_new_age:magnet"));
         } catch (Throwable t) {
             return null;
         }
@@ -32,7 +32,7 @@ public class CreateNewAgeAddonCrawler {
 
     public static TagKey<Block> getCustomMagnetBlockTag() {
         try {
-            return TagKey.create(Registries.BLOCK, ResourceLocation.tryParse("create_new_age:custom_magnet"));
+            return TagKey.create(Registries.BLOCK, ResourceLocation.parse("create_new_age:custom_magnet"));
         } catch (Throwable t) {
             return null;
         }

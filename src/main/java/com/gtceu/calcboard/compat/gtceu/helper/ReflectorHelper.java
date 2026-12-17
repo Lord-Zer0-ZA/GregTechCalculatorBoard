@@ -24,9 +24,9 @@ public class ReflectorHelper {
         public static final ReflectorStats DEFAULT = new ReflectorStats(1);
     }
 
-    public static final TagKey<Item> TAG_GT_REFLECTORS = TagKey.create(Registries.ITEM, ResourceLocation.tryParse("gtceu:fusion_reflectors"));
-    public static final TagKey<Item> TAG_FORGE_REFLECTORS = TagKey.create(Registries.ITEM, ResourceLocation.tryParse("forge:fusion_reflectors"));
-    public static final TagKey<Item> TAG_START_REFLECTORS = TagKey.create(Registries.ITEM, ResourceLocation.tryParse("start_core:fusion_reflectors"));
+    public static final TagKey<Item> TAG_GT_REFLECTORS = TagKey.create(Registries.ITEM, ResourceLocation.parse("gtceu:fusion_reflectors"));
+    public static final TagKey<Item> TAG_FORGE_REFLECTORS = TagKey.create(Registries.ITEM, ResourceLocation.parse("forge:fusion_reflectors"));
+    public static final TagKey<Item> TAG_START_REFLECTORS = TagKey.create(Registries.ITEM, ResourceLocation.parse("start_core:fusion_reflectors"));
 
     public static ReflectorStats getReflectorStats(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;

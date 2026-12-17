@@ -276,7 +276,7 @@ public final class GTCEuMachineLifecycleHandler {
         if (catId == null) return false;
         return MultiblockDetector.isTurbineRecipeCategory(catId)
                 || GTCombustionHelper.COMBUSTION_GENERATOR.equals(catId)
-                || ResourceLocation.tryParse("gtceu:combustion_generator_fuels").equals(catId);
+                || ResourceLocation.parse("gtceu:combustion_generator_fuels").equals(catId);
     }
 
     public static void onSteamModeChanged(RecipeNode node, SteamMode oldMode, SteamMode newMode) {

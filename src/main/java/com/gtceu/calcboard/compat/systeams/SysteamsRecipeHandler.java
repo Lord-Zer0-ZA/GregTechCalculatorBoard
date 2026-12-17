@@ -270,7 +270,7 @@ public class SysteamsRecipeHandler {
 
     public static BoiledFluidResult getBoiledResult(ResourceLocation inputFluidId, ResourceLocation boilerCatId) {
         if (inputFluidId == null) {
-            inputFluidId = ResourceLocation.tryParse("minecraft:water");
+            inputFluidId = ResourceLocation.parse("minecraft:water");
         }
 
         BoiledFluidResult modResult = extractBoiledResultFromMod(inputFluidId);

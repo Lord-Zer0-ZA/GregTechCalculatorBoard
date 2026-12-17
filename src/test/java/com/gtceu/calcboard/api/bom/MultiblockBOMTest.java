@@ -1389,7 +1389,7 @@ public class MultiblockBOMTest {
         com.gtceu.calcboard.api.model.FlowGraph teamGraph = teamState.getTeamGraph(teamPageId);
         Assertions.assertNotNull(teamGraph);
 
-        ResourceLocation controllerId = ResourceLocation.tryParse("gtceu:electric_blast_furnace");
+        ResourceLocation controllerId = ResourceLocation.parse("gtceu:electric_blast_furnace");
         RecipeNode ebfNode = new RecipeNode("team_ebf_node", "Electric Blast Furnace", 100, 100, GTVoltageTier.EV);
         ebfNode.setMachineIcon(controllerId);
         ebfNode.setMultiblock(true);

@@ -476,7 +476,7 @@ public class MCFComplexIntegrationTest {
     @DisplayName("REQ-MCF-15: MCF fuel inputs dynamically synchronize with docked module configurations and purge stale recipe fuels")
     void testMCFFuelInputsExact() {
         RecipeNode mcf = createMCFNode();
-        ResourceLocation rocketFuelId = ResourceLocation.tryParse("gtceu:rocket_fuel");
+        ResourceLocation rocketFuelId = ResourceLocation.parse("gtceu:rocket_fuel");
         mcf.addInput(IngredientStack.fluid(rocketFuelId, "Rocket Fuel", 1000.0));
         assertEquals(1, mcf.getInputs().size());
         assertEquals(rocketFuelId, mcf.getInputs().get(0).getId());

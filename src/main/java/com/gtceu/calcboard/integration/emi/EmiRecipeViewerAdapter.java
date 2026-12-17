@@ -335,7 +335,8 @@ public class EmiRecipeViewerAdapter implements IRecipeViewerAdapter {
         if (!isAvailable() || summary == null) return;
         try {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null) return;
+            var player = mc.player;
+            if (player == null) return;
 
             MultiblockBOMEmiRecipe projectRoot = MultiblockBOMEmiRecipe.createProjectRootRecipe(summary);
             dev.emi.emi.bom.BoM.setGoal(projectRoot);
@@ -348,7 +349,7 @@ public class EmiRecipeViewerAdapter implements IRecipeViewerAdapter {
                 }
 
                 dev.emi.emi.bom.BoM.tree.recalculate();
-                EmiPlayerInventory inv = new EmiPlayerInventory(mc.player);
+                EmiPlayerInventory inv = new EmiPlayerInventory(player);
                 dev.emi.emi.bom.BoM.tree.calculateProgress(inv);
                 EmiFavorites.updateSynthetic(inv);
             }
@@ -357,13 +358,14 @@ public class EmiRecipeViewerAdapter implements IRecipeViewerAdapter {
             EmiScreenManager.repopulatePanels(SidebarType.FAVORITES);
 
             int addedCount = summary.totalUniqueItemTypes();
-            mc.player.displayClientMessage(
+            player.displayClientMessage(
                 Component.translatable("message.gtcalcboard.bom_registered_emi", addedCount),
                 true
             );
         } catch (Throwable t) {
-            if (Minecraft.getInstance().player != null) {
-                Minecraft.getInstance().player.displayClientMessage(
+            var player = Minecraft.getInstance().player;
+            if (player != null) {
+                player.displayClientMessage(
                     Component.literal("§c[GTCalcBoard] Failed to register EMI BoM: " + t.getMessage()),
                     false
                 );

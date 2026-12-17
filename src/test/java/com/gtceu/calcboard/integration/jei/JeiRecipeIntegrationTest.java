@@ -92,7 +92,7 @@ public class JeiRecipeIntegrationTest {
                 for (ItemStack in : sr.getIngredients().get(0).getItems()) {
                     builder.addSlot(RecipeIngredientRole.INPUT, 0, 0).addItemStack(in);
                 }
-                builder.addSlot(RecipeIngredientRole.OUTPUT, 0, 0).addItemStack(sr.getResultItem(null));
+                builder.addSlot(RecipeIngredientRole.OUTPUT, 0, 0).addItemStack(sr.getResultItem(net.minecraft.core.RegistryAccess.EMPTY));
             } else if (recipe instanceof GTRecipeExtractionTest.GTRecipeWrapperFixture) {
                 builder.addSlot(RecipeIngredientRole.INPUT, 0, 0).addItemStack(new ItemStack(Items.IRON_INGOT, 1));
                 builder.addSlot(RecipeIngredientRole.OUTPUT, 0, 0).addItemStack(new ItemStack(Items.IRON_NUGGET, 1));
@@ -315,7 +315,7 @@ public class JeiRecipeIntegrationTest {
     @Test
     public void testVanillaSmeltingRecipeExtraction() {
         net.minecraft.world.item.crafting.SmeltingRecipe smeltingRecipe = new net.minecraft.world.item.crafting.SmeltingRecipe(
-                ResourceLocation.tryParse("minecraft:iron_ingot_from_smelting_raw_iron"),
+                ResourceLocation.parse("minecraft:iron_ingot_from_smelting_raw_iron"),
                 "",
                 net.minecraft.world.item.crafting.CookingBookCategory.MISC,
                 net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.RAW_IRON),

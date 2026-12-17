@@ -407,7 +407,7 @@ public class EnergyHatchHelper {
 
         for (GTVoltageTier tier : tiers) {
             String tierLower = tier.name().toLowerCase(Locale.ROOT);
-            ResourceLocation id = ResourceLocation.tryParse("gtceu:" + tierLower + "_energy_" + dirToken + "_hatch");
+            ResourceLocation id = ResourceLocation.parse("gtceu:" + tierLower + "_energy_" + dirToken + "_hatch");
             String name = tier.getName() + " " + labelBase + " (2A)";
             String desc = formatHatchDescription(new EnergyHatchStats(tier, 2, false, false, isDynamo));
             addDefaultHatchIfAbsent(collector, new GTEnergyHatchAddon(id.toString(), name, desc, id, tier, 2, false, false, false, isDynamo));
@@ -418,7 +418,7 @@ public class EnergyHatchHelper {
             for (GTVoltageTier tier : tiers) {
                 if (tier.ordinal() < GTVoltageTier.EV.ordinal()) continue;
                 String tierLower = tier.name().toLowerCase(Locale.ROOT);
-                ResourceLocation id = ResourceLocation.tryParse("gtceu:" + tierLower + "_energy_" + dirToken + "_hatch_" + amp + "a");
+                ResourceLocation id = ResourceLocation.parse("gtceu:" + tierLower + "_energy_" + dirToken + "_hatch_" + amp + "a");
                 String name = tier.getName() + " " + amp + "A " + labelBase;
                 String desc = formatHatchDescription(new EnergyHatchStats(tier, amp, false, false, isDynamo));
                 addDefaultHatchIfAbsent(collector, new GTEnergyHatchAddon(id.toString(), name, desc, id, tier, amp, false, false, false, isDynamo));
@@ -429,7 +429,7 @@ public class EnergyHatchHelper {
         for (GTVoltageTier tier : tiers) {
             if (tier.ordinal() < GTVoltageTier.IV.ordinal()) continue;
             String tierLower = tier.name().toLowerCase(Locale.ROOT);
-            ResourceLocation id = ResourceLocation.tryParse("gtceu:" + tierLower + "_substation_" + dirToken + "_hatch_64a");
+            ResourceLocation id = ResourceLocation.parse("gtceu:" + tierLower + "_substation_" + dirToken + "_hatch_64a");
             String name = tier.getName() + " " + subLabel;
             String desc = formatHatchDescription(new EnergyHatchStats(tier, 64, false, true, isDynamo));
             addDefaultHatchIfAbsent(collector, new GTEnergyHatchAddon(id.toString(), name, desc, id, tier, 64, false, true, false, isDynamo));
@@ -446,12 +446,12 @@ public class EnergyHatchHelper {
             if (tier.ordinal() < GTVoltageTier.IV.ordinal()) continue;
             String tierLower = tier.name().toLowerCase(Locale.ROOT);
             for (int amp : laserAmps) {
-                ResourceLocation id = ResourceLocation.tryParse("gtceu:" + tierLower + "_laser_" + kind + "_hatch_" + amp + "a");
+                ResourceLocation id = ResourceLocation.parse("gtceu:" + tierLower + "_laser_" + kind + "_hatch_" + amp + "a");
                 String name = String.format(Locale.ROOT, "%s %,dA %s", tier.getName(), amp, label);
                 String desc = formatHatchDescription(new EnergyHatchStats(tier, amp, true, false, isDynamo));
                 addDefaultHatchIfAbsent(collector, new GTEnergyHatchAddon(id.toString(), name, desc, id, tier, amp, true, false, false, isDynamo));
 
-                ResourceLocation altId = ResourceLocation.tryParse("gtceu:" + tierLower + "_" + amp + "a_laser_" + kind + "_hatch");
+                ResourceLocation altId = ResourceLocation.parse("gtceu:" + tierLower + "_" + amp + "a_laser_" + kind + "_hatch");
                 addDefaultHatchIfAbsent(collector, new GTEnergyHatchAddon(altId.toString(), name, desc, altId, tier, amp, true, false, false, isDynamo));
             }
         }

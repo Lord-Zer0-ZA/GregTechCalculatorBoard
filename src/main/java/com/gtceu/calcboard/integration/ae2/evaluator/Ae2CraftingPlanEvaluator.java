@@ -235,7 +235,7 @@ public final class Ae2CraftingPlanEvaluator {
         double maxPredFinish = 0.0;
         boolean hasPreds = preds != null && !preds.isEmpty();
 
-        if (hasPreds) {
+        if (preds != null) {
             for (int p : preds) {
                 computeStepTiming(p, steps, predecessors, tStart, tFinish, memoized, inStack);
                 Ae2PlanStep pStep = steps.get(p);

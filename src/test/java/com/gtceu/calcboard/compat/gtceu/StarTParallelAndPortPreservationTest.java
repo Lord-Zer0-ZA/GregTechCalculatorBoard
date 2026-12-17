@@ -46,7 +46,7 @@ public class StarTParallelAndPortPreservationTest {
         node.setMultiblock(true);
         node.setTargetTier(GTVoltageTier.LV);
 
-        ResourceLocation ivParHatchId = ResourceLocation.tryParse("gtceu:iv_parallel_hatch");
+        ResourceLocation ivParHatchId = ResourceLocation.parse("gtceu:iv_parallel_hatch");
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 ivParHatchId.toString(), "Elite Parallel Control Hatch", "8x Parallel", ivParHatchId, 8, false
         );
@@ -56,7 +56,7 @@ public class StarTParallelAndPortPreservationTest {
         int effectivePar = GTPowerCalculator.computeEffectiveParallel(node);
         Assertions.assertEquals(8, effectivePar);
 
-        ResourceLocation mvHatchId = ResourceLocation.tryParse("gtceu:mv_energy_input_hatch_1a");
+        ResourceLocation mvHatchId = ResourceLocation.parse("gtceu:mv_energy_input_hatch_1a");
         GTEnergyHatchAddon mvHatch = new GTEnergyHatchAddon(
                 mvHatchId.toString(), "1A MV Energy Hatch", "Energy Hatch", mvHatchId,
                 GTVoltageTier.MV, 1, false, false, false

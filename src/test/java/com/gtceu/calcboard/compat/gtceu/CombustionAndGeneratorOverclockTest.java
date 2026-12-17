@@ -668,7 +668,7 @@ public class CombustionAndGeneratorOverclockTest {
         mixer.addInput(liquidNitrogen);
 
         Assertions.assertEquals(2, mixer.getInputs().size());
-        Assertions.assertTrue(mixer.getInputs().stream().anyMatch(in -> ResourceLocation.tryParse("gtceu:liquid_oxygen").equals(in.getId())));
+        Assertions.assertTrue(mixer.getInputs().stream().anyMatch(in -> ResourceLocation.parse("gtceu:liquid_oxygen").equals(in.getId())));
 
         // Switch from Singleblock EV Mixer to Multiblock Large Mixing Vessel
         ResourceLocation oldIcon = ResourceLocation.tryParse("gtceu:ev_mixer");
@@ -677,8 +677,8 @@ public class CombustionAndGeneratorOverclockTest {
         adapter.onMachineIconChanged(mixer, oldIcon, newIcon);
 
         Assertions.assertEquals(2, mixer.getInputs().size());
-        Assertions.assertTrue(mixer.getInputs().stream().anyMatch(in -> ResourceLocation.tryParse("gtceu:liquid_oxygen").equals(in.getId())));
-        Assertions.assertTrue(mixer.getInputs().stream().anyMatch(in -> ResourceLocation.tryParse("gtceu:liquid_nitrogen").equals(in.getId())));
+        Assertions.assertTrue(mixer.getInputs().stream().anyMatch(in -> ResourceLocation.parse("gtceu:liquid_oxygen").equals(in.getId())));
+        Assertions.assertTrue(mixer.getInputs().stream().anyMatch(in -> ResourceLocation.parse("gtceu:liquid_nitrogen").equals(in.getId())));
     }
 
     @Test

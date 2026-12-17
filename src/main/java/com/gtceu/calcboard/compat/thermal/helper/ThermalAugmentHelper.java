@@ -404,7 +404,9 @@ public class ThermalAugmentHelper {
             var holder = holderOpt.get();
             var itemReg = Registries.ITEM;
             for (String t : tagIds) {
-                TagKey<Item> tagKey = TagKey.create(itemReg, ResourceLocation.tryParse(t));
+                ResourceLocation tagId = ResourceLocation.tryParse(t);
+                if (tagId == null) continue;
+                TagKey<Item> tagKey = TagKey.create(itemReg, tagId);
                 if (holder.containsTag(tagKey)) {
                     return true;
                 }

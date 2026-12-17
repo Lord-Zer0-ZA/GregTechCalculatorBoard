@@ -160,8 +160,9 @@ public final class EmiRecipeDetailsExtractor {
 
         try {
             Minecraft mc = Minecraft.getInstance();
-            if (mc == null || mc.level == null) return null;
-            RecipeManager rm = mc.level.getRecipeManager();
+            var level = mc == null ? null : mc.level;
+            if (level == null) return null;
+            RecipeManager rm = level.getRecipeManager();
             if (rm == null) return null;
 
             var direct = rm.byKey(id);

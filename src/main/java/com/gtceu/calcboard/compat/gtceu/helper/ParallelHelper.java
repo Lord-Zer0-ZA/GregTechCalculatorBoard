@@ -440,7 +440,7 @@ public class ParallelHelper {
             String tierName = (String) t[1];
             int par = (int) t[2];
 
-            ResourceLocation id = ResourceLocation.tryParse("gtceu:" + code + "_parallel_hatch");
+            ResourceLocation id = ResourceLocation.parse("gtceu:" + code + "_parallel_hatch");
             String name = tierName + " Parallel Control Hatch";
             String desc = Component.translatable("gui.gtcalcboard.addon.parallel_hatch_desc", String.valueOf(par)).getString();
 

@@ -406,7 +406,7 @@ public class GTCEuThreadingTest {
         };
 
         for (String idStr : starTMultis) {
-            ResourceLocation id = ResourceLocation.tryParse(idStr);
+            ResourceLocation id = ResourceLocation.parse(idStr);
             Assertions.assertTrue(com.gtceu.calcboard.api.catalog.MultiblockDetector.isMultiblock(id), idStr + " should be registered as multiblock");
             Assertions.assertTrue(com.gtceu.calcboard.api.catalog.MultiblockDetector.isThreadingMultiblock(id), idStr + " should be recognized as threading multiblock");
             Assertions.assertTrue(com.gtceu.calcboard.api.catalog.MultiblockDetector.getMaxHelixCount(id) > 0, idStr + " should have max helix capacity > 0");
