@@ -14,6 +14,9 @@ import com.gtceu.calcboard.compat.gtceu.physics.GTFusionHelper;
 import com.gtceu.calcboard.compat.gtceu.physics.GTPowerCalculator;
 import net.minecraft.resources.ResourceLocation;
 
+import com.gtceu.calcboard.api.catalog.TurbineCatalog;
+import com.gtceu.calcboard.compat.gtceu.GTTurbineHelper;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +29,7 @@ public final class GTEnergyHatchCalculator {
 
     public static int getMaxAllowedEnergyHatches(RecipeNode node) {
         if (node == null || !node.isMultiblock()) return 1;
+        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return GTTurbineHelper.MAX_COMPOUND_GENERATOR_SLICES;
         if (node.isGenerator() && (node.isTurbine() || GTCombustionHelper.isCombustionFamily(node))) {
             return 1;
         }
@@ -78,7 +82,8 @@ public final class GTEnergyHatchCalculator {
         if (node == null || !node.isMultiblock() || node.isModule()) {
             return false;
         }
-        if (node.isTurbine() || com.gtceu.calcboard.compat.gtceu.GTTurbineHelper.isTurbine(node)) {
+        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return false;
+        if (node.isTurbine() || GTTurbineHelper.isTurbine(node)) {
             return false;
         }
         if (node.isFusion() || GTFusionHelper.isFusion(node)) {

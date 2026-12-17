@@ -202,8 +202,18 @@ public final class GTTurbineHelper {
         node.markOverclockDirty();
     }
 
+    public static final int MAX_COMPOUND_GENERATOR_SLICES = 8;
+
     public static int getDynamoAmperage(RecipeNode node) {
         if (node == null) return 16;
+        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        if (controllerTier != null) {
+            long slices = node.getAddons().stream()
+                    .filter(addon -> addon instanceof GTEnergyHatchAddon hatch
+                            && hatch.isDynamo() && hatch.getTier() == controllerTier && hatch.getAmperage() == 2)
+                    .count();
+            return 2 * (int) Math.max(1, Math.min(slices, MAX_COMPOUND_GENERATOR_SLICES));
+        }
         if (node.getProperties().has(GTCEuProperties.DYNAMO_AMPERAGE)) {
             return clampDynamoAmperage(node, node.getProperties().get(GTCEuProperties.DYNAMO_AMPERAGE));
         }
@@ -452,6 +462,7 @@ public final class GTTurbineHelper {
      */
     public static double getGeneratorMaxEUt(RecipeNode node) {
         if (node == null || !node.isGenerator()) return Double.MAX_VALUE;
+        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return getDynamoMaxCapacity(node);
         if (!isLargeTurbine(node)) return Double.MAX_VALUE;
 
         String rName = node.getRotorName();
@@ -478,6 +489,7 @@ public final class GTTurbineHelper {
      */
     public static double getRotorHolderCapacity(RecipeNode node) {
         if (node == null || !isLargeTurbine(node)) return Double.MAX_VALUE;
+        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return getGeneratorMaxEUt(node);
         String rName = node.getRotorName();
         int rPower = node.getRotorPower();
         int activePower = rPower > 0 ? rPower : (rName != null && !rName.isEmpty() && !rName.startsWith("Standard") ? TurbineRotorHelper.getRotorStats(rName).power() : 100);

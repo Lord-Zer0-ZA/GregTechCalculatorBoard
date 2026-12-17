@@ -2,6 +2,7 @@ package com.gtceu.calcboard.compat.gtceu.physics;
 
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
+import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.NodeAddonHelper;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -70,6 +71,9 @@ public final class GTPowerCalculator {
             return node.getBaseEUt();
         }
         if (node.isGenerator()) {
+            if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+                return node.getBaseEUt() * computeCompoundGeneratorParallel(node);
+            }
             if (GTTurbineHelper.isLargeTurbine(node)) {
                 double turbineBoost = GTTurbineHelper.getTurbineBoostMultiplier(node);
                 double genericAddonMult = node.getAddons().stream()
@@ -142,6 +146,8 @@ public final class GTPowerCalculator {
         OverclockMode.OverclockResult baseRes = isGenerator
                 ? new OverclockMode.OverclockResult(node.getBaseDurationTicks(), node.getBaseEUt(), 1.0, 0)
                 : calculateElectricOverclock(node);
+
+        if (isGenerator && TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return baseRes;
 
         double finalDuration = calculateFinalDuration(node, baseRes, isGenerator);
         double finalEut = calculateFinalEut(node, baseRes, isGenerator);
@@ -404,7 +410,15 @@ public final class GTPowerCalculator {
         return Math.max(1.0, baseRes.durationTicks() * rotorEffMult * otherMult);
     }
 
+    private static int computeCompoundGeneratorParallel(RecipeNode node) {
+        double recipeEUt = Math.abs(node.getBaseEUt());
+        return recipeEUt > 0 ? (int) (GTTurbineHelper.getGeneratorMaxEUt(node) / recipeEUt) : 0;
+    }
+
     public static int computeEffectiveParallel(RecipeNode node) {
+        if (node.isGenerator() && TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+            return computeCompoundGeneratorParallel(node);
+        }
         int par;
         if (node.isGenerator()) {
             if (GTTurbineHelper.isLargeTurbine(node)) {
@@ -607,6 +621,9 @@ public final class GTPowerCalculator {
 
     public static int getMaxParallelCapacity(RecipeNode node) {
         if (node == null) return 1;
+        if (node.isGenerator() && TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+            return computeCompoundGeneratorParallel(node);
+        }
         if (GTCombustionHelper.isCombustionEngine(node)) {
             return 1;
         }

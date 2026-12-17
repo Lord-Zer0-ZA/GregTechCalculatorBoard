@@ -449,6 +449,9 @@ public class MachineNodeRole implements INodeRole {
     }
 
     public int getTotalParallel() {
+        if (owner != null && isGenerator && TurbineCatalog.getCompoundGeneratorTier(machineIcon) != null) {
+            return NodePerformanceHelper.computeTotalParallel(owner);
+        }
         if (owner != null && owner.isMultiblock() && (customParallel <= 1 || NodeAddonHelper.getCombinedParallelMultiplier(owner.getAddons()) > 1)) {
             customParallel = 0;
         }

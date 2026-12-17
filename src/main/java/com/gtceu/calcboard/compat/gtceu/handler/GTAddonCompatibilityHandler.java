@@ -6,6 +6,7 @@ import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.CategoryCapability;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
+import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -305,6 +306,11 @@ public final class GTAddonCompatibilityHandler {
 
     private static boolean isEnergyHatchCompatible(RecipeNode node, MachineAddon addon, boolean isGen, boolean isFusion) {
         if (!node.isMultiblock() && !isFusion) return false;
+        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        if (controllerTier != null) {
+            return addon instanceof GTEnergyHatchAddon hatch && hatch.isDynamo()
+                    && hatch.getTier() == controllerTier && hatch.getAmperage() == 2;
+        }
         if (isGen && (node.isTurbine() || GTCombustionHelper.isCombustionFamily(node))) return false;
         if (addon instanceof GTEnergyHatchAddon eh && eh.isDynamo() != isGen) {
             return false;

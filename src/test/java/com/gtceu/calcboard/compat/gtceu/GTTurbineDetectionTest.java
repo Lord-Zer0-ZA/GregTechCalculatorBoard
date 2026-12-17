@@ -6,6 +6,9 @@ import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
+import com.gtceu.calcboard.compat.gtceu.addon.GTEnergyHatchAddon;
+import com.gtceu.calcboard.compat.gtceu.handler.GTEnergyHatchCalculator;
+import com.gtceu.calcboard.compat.gtceu.handler.GTAddonLifecycleHandler;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -46,6 +49,28 @@ public class GTTurbineDetectionTest {
             assertEquals(tier, GTTurbineHelper.getRotorHolderTier(node));
             assertEquals(tier, GTTurbineHelper.getDynamoTier(node));
             assertEquals(tier.getVoltage() * 2.0, GTTurbineHelper.getTurbineBaseProduction(node));
+        }
+    }
+
+    @Test
+    void compoundGeneratorOutputScalesWithMatchingDynamoHatches() {
+        var steam = ResourceLocation.parse("gtceu:steam_turbine");
+        var node = RecipeNode.create(steam, "Steam", 20, 32, GTVoltageTier.LV);
+        node.setRecipeCategoryId(steam);
+        node.setGenerator(true);
+        node.setMachineIcon(ResourceLocation.parse("gtceu:lv_compound_generator"));
+        assertEquals(8, GTEnergyHatchCalculator.getMaxAllowedEnergyHatches(node));
+        assertEquals(64.0, node.getGeneratorMaxEUt());
+        assertEquals(64.0, node.asMachine().getSingleMachinePower());
+
+        var hatchId = ResourceLocation.parse("gtceu:lv_dynamo_hatch");
+        for (int i = 1; i <= 9; i++) {
+            GTAddonLifecycleHandler.onAddonInstalled(node, new GTEnergyHatchAddon(hatchId.toString(), "LV Dynamo Hatch", "", hatchId,
+                    GTVoltageTier.LV, 2, false, false, false, true));
+            int slices = Math.min(i, 8);
+            assertEquals(slices * 64.0, node.getGeneratorMaxEUt());
+            assertEquals(slices * 64.0, node.asMachine().getSingleMachinePower());
+            assertEquals(slices * 2, node.getTotalParallel());
         }
     }
 
