@@ -49,6 +49,7 @@ public class ThermalAddonCrawler {
             if (ForgeRegistries.ITEMS != null) {
                 for (Item item : ForgeRegistries.ITEMS) {
                     try {
+                        if (item == null) continue;
                         ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
                         if (id == null) continue;
 
@@ -75,7 +76,8 @@ public class ThermalAddonCrawler {
                             continue;
                         }
 
-                        ItemStack s = nbtItemSamples.getOrDefault(item, new ItemStack(item));
+                        ItemStack s = nbtItemSamples.get(item);
+                        if (s == null) s = new ItemStack(item);
                         MachineAddon aug = ThermalAugmentHelper.parseThermalAugment(s, id);
                         if (aug != null && seenIds.add(aug.getId())) {
                             collector.add(aug);

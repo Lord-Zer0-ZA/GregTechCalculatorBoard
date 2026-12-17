@@ -1,20 +1,17 @@
 package com.gtceu.calcboard.client.gui.dialog.settings;
 
-import com.gtceu.calcboard.client.util.ClientSafetyHelper;
+import com.gtceu.calcboard.client.gui.util.ConfirmLinkHelper;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.BoardSettingsDialog;
 import com.gtceu.calcboard.client.storage.ClientPreferenceManager;
 import com.gtceu.calcboard.client.update.ClientUpdateNotifier;
 import com.gtceu.calcboard.config.CalcBoardClientConfig;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.ForgeConfigSpec;
 
-import java.net.URI;
 
 import javax.annotation.Nonnull;
 
@@ -194,14 +191,7 @@ public class UpdatesSettingsTab extends AbstractSettingsTab {
     }
 
     private void openDownloadUrl(String url) {
-        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
-        if (mc == null) return;
         playClickSound();
-        mc.setScreen(new ConfirmLinkScreen(confirmed -> {
-            if (confirmed) {
-                Util.getPlatform().openUri(URI.create(url));
-            }
-            mc.setScreen(parent);
-        }, url, true));
+        ConfirmLinkHelper.openExternalLink(parent, url);
     }
 }

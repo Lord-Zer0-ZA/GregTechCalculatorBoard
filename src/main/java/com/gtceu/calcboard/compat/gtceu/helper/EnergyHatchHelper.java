@@ -291,6 +291,7 @@ public class EnergyHatchHelper {
             if (id == null) continue;
 
             Item item = entry.getValue();
+            if (item == null) continue;
             EnergyHatchStats stats = resolveStatsForItem(item, id);
             if (stats == null) continue;
 

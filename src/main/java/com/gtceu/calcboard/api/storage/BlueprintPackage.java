@@ -4,6 +4,8 @@ import com.gtceu.calcboard.api.model.FlowGraph;
 
 import net.minecraft.nbt.CompoundTag;
 
+import javax.annotation.Nonnull;
+
 /**
  * Encapsulates a complete blueprint package containing metadata, graph topology, and viewport settings.
  */
@@ -65,7 +67,7 @@ public class BlueprintPackage {
         this.zoom = zoom;
     }
 
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         CompoundTag root = new CompoundTag();
         root.putInt("version", CURRENT_VERSION);
         root.put("meta", metadata.serializeNBT());

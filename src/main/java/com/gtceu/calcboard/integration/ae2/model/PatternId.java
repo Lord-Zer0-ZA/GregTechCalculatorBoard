@@ -166,7 +166,7 @@ public final class PatternId {
         return displayName;
     }
 
-    public ItemStack getOutputIcon() {
+    public @Nonnull ItemStack getOutputIcon() {
         return outputIcon.copy();
     }
 

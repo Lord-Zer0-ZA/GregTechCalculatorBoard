@@ -23,14 +23,23 @@ public final class ConfirmLinkHelper {
      */
     public static void openExternalLink(Screen parent, String url) {
         Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
-        if (mc == null) return;
+        if (mc == null || url == null || url.isBlank()) return;
+        URI target;
+        try {
+            target = URI.create(url);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
 
         Screen returnScreen = parent != null ? parent : mc.screen;
         mc.setScreen(new ConfirmLinkScreen(confirmed -> {
-            if (confirmed) {
-                Util.getPlatform().openUri(URI.create(url));
+            try {
+                if (confirmed) {
+                    Util.getPlatform().openUri(target);
+                }
+            } finally {
+                mc.setScreen(returnScreen);
             }
-            mc.setScreen(returnScreen);
         }, url, true));
     }
 }

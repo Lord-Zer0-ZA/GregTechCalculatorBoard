@@ -203,6 +203,7 @@ public class ReflectorHelper {
     }
 
     private static void tryRegisterDiscoveredReflector(Item item, List<MachineAddon> collector, Set<Integer> discoveredTiers) {
+        if (item == null) return;
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
         if (id == null) return;
 

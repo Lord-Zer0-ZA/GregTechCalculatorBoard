@@ -10,6 +10,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+
 /**
  * Singleton manager for category-level default machine configuration presets.
  * Handles storage, retrieval, NBT serialization, and automatic application to new RecipeNodes.
@@ -67,7 +69,7 @@ public class CategoryMachinePresetManager {
         return false;
     }
 
-    public synchronized CompoundTag serializeNBT() {
+    public synchronized @Nonnull CompoundTag serializeNBT() {
         CompoundTag root = new CompoundTag();
         ListTag list = new ListTag();
         for (CategoryMachinePreset preset : presets.values()) {

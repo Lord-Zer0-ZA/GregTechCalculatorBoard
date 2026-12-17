@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 /**
  * Operational role representing a flow distribution, buffering, or void junction node.
  * <p>
@@ -36,8 +38,8 @@ public class JunctionNodeRole implements INodeRole {
     private IngredientStack boundIngredient = null;
 
     private final List<CrossPageExportTarget> exportTargets = new ArrayList<>();
-    private String linkedSourcePageId = "";
-    private String linkedSourceNodeId = "";
+    private @Nonnull String linkedSourcePageId = "";
+    private @Nonnull String linkedSourceNodeId = "";
     private double allocatedInputRate = 0.0;
     private double allocatedExportRate = 0.0;
 
@@ -185,7 +187,7 @@ public class JunctionNodeRole implements INodeRole {
     }
 
     public String getLinkedSourcePageId() {
-        return linkedSourcePageId != null ? linkedSourcePageId : "";
+        return linkedSourcePageId;
     }
 
     public void setLinkedSourcePageId(String pageId) {
@@ -193,7 +195,7 @@ public class JunctionNodeRole implements INodeRole {
     }
 
     public String getLinkedSourceNodeId() {
-        return linkedSourceNodeId != null ? linkedSourceNodeId : "";
+        return linkedSourceNodeId;
     }
 
     public void setLinkedSourceNodeId(String nodeId) {
@@ -330,10 +332,10 @@ public class JunctionNodeRole implements INodeRole {
         if (boundIngredient != null) {
             tag.put("boundIngredient", boundIngredient.serializeNBT());
         }
-        if (linkedSourcePageId != null && !linkedSourcePageId.isBlank()) {
+        if (!linkedSourcePageId.isBlank()) {
             tag.putString("linkedSourcePage", linkedSourcePageId);
         }
-        if (linkedSourceNodeId != null && !linkedSourceNodeId.isBlank()) {
+        if (!linkedSourceNodeId.isBlank()) {
             tag.putString("linkedSourceNode", linkedSourceNodeId);
         }
         if (!exportTargets.isEmpty()) {

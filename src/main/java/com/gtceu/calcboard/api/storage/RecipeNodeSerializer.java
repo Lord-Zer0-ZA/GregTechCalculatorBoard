@@ -40,8 +40,9 @@ public final class RecipeNodeSerializer {
 
         CompoundTag tag = new CompoundTag();
         tag.putString("id", node.getId());
-        if (node.getName() != null && !node.getName().isEmpty()) {
-            tag.putString("name", node.getName());
+        String name = node.getName();
+        if (name != null && !name.isEmpty()) {
+            tag.putString("name", name);
         }
         if (node.hasCustomName()) {
             tag.putBoolean("hasCustomName", true);

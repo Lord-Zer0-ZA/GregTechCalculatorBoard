@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import javax.annotation.Nonnull;
+
 /**
  * Lightweight embedded HTTP server daemon running on local loopback (127.0.0.1)
  * providing read-only REST and SSE APIs for the board web dashboard.
@@ -125,7 +127,7 @@ public final class LocalWebServerDaemon {
         return boundPort;
     }
 
-    public String getUrl() {
+    public @Nonnull String getUrl() {
         return "http://127.0.0.1:" + boundPort + "/";
     }
 

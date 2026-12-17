@@ -8,6 +8,8 @@ import net.minecraft.nbt.Tag;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Manages N:N port mapping origins for nested sub-page modules.
  */
@@ -67,7 +69,7 @@ public class NodePortOriginManager {
         }
     }
 
-    private ListTag serializeOriginList(List<List<PortOrigin>> list) {
+    private @Nonnull ListTag serializeOriginList(List<List<PortOrigin>> list) {
         ListTag rootList = new ListTag();
         for (List<PortOrigin> group : list) {
             ListTag groupList = new ListTag();

@@ -179,6 +179,7 @@ public class TurbineRotorHelper {
     }
 
     private static RotorStats queryFromItemBehaviour(Item rotorItem, String matName) {
+        if (rotorItem == null) return null;
         if (GET_BEHAVIOUR_METHOD == null || GET_EFFICIENCY_METHOD == null || GET_POWER_METHOD == null || GET_DURABILITY_METHOD == null) {
             return null;
         }

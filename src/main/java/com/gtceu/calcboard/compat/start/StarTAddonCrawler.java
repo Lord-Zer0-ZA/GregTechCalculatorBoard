@@ -41,6 +41,7 @@ public class StarTAddonCrawler {
         try {
             if (ForgeRegistries.ITEMS != null) {
                 for (Item item : ForgeRegistries.ITEMS) {
+                    if (item == null) continue;
                     ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
                     if (id == null) continue;
                     String ns = id.getNamespace();

@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 /**
  * Operational role representing a compound composite module encapsulating a dedicated subpage.
  * <p>
@@ -25,7 +27,7 @@ import java.util.Set;
 public class SubPageModuleNodeRole implements INodeRole {
 
     private RecipeNode owner;
-    private String subPageId = "";
+    private @Nonnull String subPageId = "";
     private FlowGraph subGraph = null;
     private final List<String> inputPinNodeIds = new ArrayList<>();
     private final List<String> outputPinNodeIds = new ArrayList<>();
@@ -109,7 +111,7 @@ public class SubPageModuleNodeRole implements INodeRole {
     }
 
     public String getSubPageId() {
-        return subPageId != null ? subPageId : "";
+        return subPageId;
     }
 
     public void setSubPageId(String subPageId) {
@@ -203,7 +205,7 @@ public class SubPageModuleNodeRole implements INodeRole {
     @Override
     public void serializeRoleNBT(CompoundTag tag, Set<FlowGraph> visitedGraphs, int depth) {
         tag.putBoolean("isModule", true);
-        if (subPageId != null && !subPageId.isEmpty()) {
+        if (!subPageId.isEmpty()) {
             tag.putString("subPageId", subPageId);
         }
         if (containedMachineCount > 0) {

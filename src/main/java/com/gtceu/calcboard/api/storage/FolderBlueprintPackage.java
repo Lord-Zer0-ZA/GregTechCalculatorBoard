@@ -87,7 +87,7 @@ public class FolderBlueprintPackage {
         }
     }
 
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putString("format", FORMAT);
         tag.putInt("version", CURRENT_VERSION);

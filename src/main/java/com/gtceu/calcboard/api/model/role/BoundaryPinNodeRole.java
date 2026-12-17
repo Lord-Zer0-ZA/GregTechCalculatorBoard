@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 /**
  * Operational role representing a boundary input or output pin inside a subpage module.
  * <p>
@@ -21,7 +23,7 @@ public class BoundaryPinNodeRole implements INodeRole {
 
     private RecipeNode owner;
     private BoundaryPinNode.PinDirection direction = BoundaryPinNode.PinDirection.INPUT;
-    private String pinLabel = "";
+    private @Nonnull String pinLabel = "";
     private int targetPortIndex = 0;
     private IngredientStack boundIngredient = null;
 
@@ -140,7 +142,7 @@ public class BoundaryPinNodeRole implements INodeRole {
         if (direction != null) {
             tag.putString("pinType", direction.name());
         }
-        if (pinLabel != null && !pinLabel.isEmpty()) {
+        if (!pinLabel.isEmpty()) {
             tag.putString("pinLabel", pinLabel);
         }
         if (targetPortIndex > 0) {

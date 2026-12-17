@@ -17,12 +17,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+import javax.annotation.Nonnull;
+
 /**
  * Pure domain model encapsulating a machine's hardware specifications and addon configurations.
  * Allows cloning hardware setups across different recipes without manual reconfiguration.
  */
 public class MachineHardwareTemplate {
-    private final String templateId;
+    private final @Nonnull String templateId;
     private String displayName;
     private ResourceLocation machineId;
     private GTVoltageTier voltageTier;
@@ -90,7 +92,7 @@ public class MachineHardwareTemplate {
         return node;
     }
 
-    public String getTemplateId() {
+    public @Nonnull String getTemplateId() {
         return templateId;
     }
 
@@ -191,7 +193,8 @@ public class MachineHardwareTemplate {
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putString("templateId", templateId);
-        tag.putString("displayName", displayName);
+        String name = displayName;
+        tag.putString("displayName", name != null ? name : "Template");
         if (machineId != null) {
             tag.putString("machineId", machineId.toString());
         }

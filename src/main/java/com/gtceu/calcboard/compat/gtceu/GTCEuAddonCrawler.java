@@ -86,6 +86,7 @@ public class GTCEuAddonCrawler {
             collectRecipeOutputSamples(recipeOutputStacks, activeRecipeItems, nbtItemSamples);
 
             for (Item item : ForgeRegistries.ITEMS) {
+                if (item == null) continue;
                 ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
                 if (id == null) continue;
                 String ns = id.getNamespace();
@@ -102,7 +103,8 @@ public class GTCEuAddonCrawler {
                     continue;
                 }
 
-                ItemStack stack = nbtItemSamples.getOrDefault(item, new ItemStack(item));
+                ItemStack stack = nbtItemSamples.get(item);
+                if (stack == null) stack = new ItemStack(item);
 
                 MachineAddon coil = CoilHelper.parseCoilBlock(stack, id);
                 if (coil != null && seenIds.add(coil.getId())) {

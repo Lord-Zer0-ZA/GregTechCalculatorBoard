@@ -44,8 +44,9 @@ public record RecipeSpec(
 
     public @Nonnull CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
-        if (recipeId != null && !recipeId.isEmpty()) {
-            tag.putString("recipeId", recipeId);
+        String id = recipeId;
+        if (id != null && !id.isEmpty()) {
+            tag.putString("recipeId", id);
         }
         if (categoryId != null) {
             tag.putString("categoryId", categoryId.toString());

@@ -19,6 +19,8 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import javax.annotation.Nonnull;
+
 public final class ClientUpdateNotifier {
 
     private static final ClientUpdateNotifier INSTANCE = new ClientUpdateNotifier();
@@ -252,8 +254,9 @@ public final class ClientUpdateNotifier {
         return latestVersion;
     }
 
-    public String getUpdateUrl() {
-        return updateUrl;
+    public @Nonnull String getUpdateUrl() {
+        String url = updateUrl;
+        return url != null ? url : DEFAULT_UPDATE_URL;
     }
 
     public String getChangelog() {

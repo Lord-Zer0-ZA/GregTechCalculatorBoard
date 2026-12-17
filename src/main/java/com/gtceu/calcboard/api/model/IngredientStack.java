@@ -245,8 +245,9 @@ public class IngredientStack {
         if (id != null) {
             tag.putString("id", id.toString());
         }
-        if (displayName != null && !displayName.isEmpty()) {
-            tag.putString("name", displayName);
+        String name = displayName;
+        if (name != null && !name.isEmpty()) {
+            tag.putString("name", name);
         }
         tag.putDouble("amount", amount);
         if (Math.abs(chance - 1.0) > 0.0001) {

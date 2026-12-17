@@ -19,6 +19,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
+import javax.annotation.Nonnull;
+
 /**
  * Hardware addon, trait, upgrade kit, hatch, or custom multiplier entity attached to a RecipeNode.
  * Common mod-agnostic base class encapsulating polymorphic hardware components across mods.
@@ -88,8 +90,9 @@ public class MachineAddon {
         return id;
     }
 
-    public String getModId() {
-        return modId != null && !modId.isEmpty() ? modId : (id.contains(":") ? id.substring(0, id.indexOf(":")) : "");
+    public @Nonnull String getModId() {
+        String module = modId;
+        return module != null && !module.isEmpty() ? module : (id.contains(":") ? id.substring(0, id.indexOf(":")) : "");
     }
 
     public void setModId(String modId) {
@@ -536,17 +539,20 @@ public class MachineAddon {
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", id);
-        if (name != null && !name.isEmpty()) {
-            tag.putString("name", name);
+        String savedName = name;
+        if (savedName != null && !savedName.isEmpty()) {
+            tag.putString("name", savedName);
         }
-        if (!getModId().isEmpty()) {
-            tag.putString("modId", getModId());
+        String module = getModId();
+        if (!module.isEmpty()) {
+            tag.putString("modId", module);
         }
         if (category != null && category != AddonCategory.CUSTOM) {
             tag.putString("category", category.getId());
         }
-        if (description != null && !description.isEmpty()) {
-            tag.putString("description", description);
+        String savedDescription = description;
+        if (savedDescription != null && !savedDescription.isEmpty()) {
+            tag.putString("description", savedDescription);
         }
         if (itemIcon != null) {
             tag.putString("icon", itemIcon.toString());
@@ -599,8 +605,9 @@ public class MachineAddon {
         if (reflectorTier != 0) {
             tag.putInt("reflectorTier", reflectorTier);
         }
-        if (discoverySource != null && !discoverySource.isEmpty()) {
-            tag.putString("discoverySource", discoverySource);
+        String savedDiscoverySource = discoverySource;
+        if (savedDiscoverySource != null && !savedDiscoverySource.isEmpty()) {
+            tag.putString("discoverySource", savedDiscoverySource);
         }
         if (itemStackSample != null && !itemStackSample.isEmpty()) {
             tag.put("itemStackSample", itemStackSample.serializeNBT());

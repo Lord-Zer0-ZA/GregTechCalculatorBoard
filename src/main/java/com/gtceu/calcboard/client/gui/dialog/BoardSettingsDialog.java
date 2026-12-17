@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.modal.IBoardModal;
 import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
@@ -297,7 +298,7 @@ public class BoardSettingsDialog implements IBoardModal {
     }
 
     public void playClickSound() {
-        Minecraft.getInstance().getSoundManager().play(
+        ClientSafetyHelper.playSoundSafely(
                 SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
         );
     }
