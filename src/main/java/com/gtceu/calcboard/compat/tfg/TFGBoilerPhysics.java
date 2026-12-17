@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.compat.tfg;
 
+import javax.annotation.Nonnull;
+
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
@@ -32,7 +34,7 @@ public final class TFGBoilerPhysics {
     public record BoosterFluid(
             int index,
             ResourceLocation fluidId,
-            String translationKey,
+            @Nonnull String translationKey,
             double consumptionMbPerSec,
             int pressureBonus,
             int minBoilerPressure,

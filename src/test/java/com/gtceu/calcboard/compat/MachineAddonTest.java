@@ -347,6 +347,7 @@ public class MachineAddonTest {
             public int getCoilTemperature() { return 2700; }
             @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getTier() { return 1; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getLevel() { return 1; }
         };
 
@@ -794,6 +795,7 @@ public class MachineAddonTest {
         Assertions.assertTrue(stats.isAbsolute());
 
         Object mockNormalMachine = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public String getMachineName() { return "Basic Macerator"; }
         };
         Assertions.assertNull(ParallelHelper.extractStatsFromMachineInstance(mockNormalMachine));

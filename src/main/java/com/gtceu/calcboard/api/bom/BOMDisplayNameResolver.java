@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.bom;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +37,7 @@ public final class BOMDisplayNameResolver {
         return ItemStack.EMPTY;
     }
 
-    public static String resolve(ResourceLocation itemId, String fallbackName) {
+    public static @Nonnull String resolve(ResourceLocation itemId, String fallbackName) {
         ItemStack is = resolveItemStack(itemId);
         if (!is.isEmpty()) {
             try {
@@ -64,7 +66,7 @@ public final class BOMDisplayNameResolver {
             } catch (Throwable ignored) {}
         }
 
-        if (isValidDisplayName(fallbackName)) {
+        if (fallbackName != null && isValidDisplayName(fallbackName)) {
             return fallbackName;
         }
 

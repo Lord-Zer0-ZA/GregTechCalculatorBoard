@@ -357,7 +357,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private String getRateUnitLabel() {
+    private @Nonnull String getRateUnitLabel() {
         IngredientStack stack = (targetNode != null) ? targetNode.getRerouteIngredient() : null;
         if (stack != null && stack.isStressUnit()) {
             return "SU";
@@ -420,7 +420,11 @@ public class JunctionSupplyDialog implements IBoardModal {
         graphics.drawString(font, nodeLabel, x + 14, row2Y + 3, 0xFF94A3B8, false);
 
         renderNavArrow(graphics, font, pBtnLeftX, row2Y, "◀", mouseX, mouseY);
-        String jName = curJunction != null ? (curJunction.getName() != null && !curJunction.getName().isEmpty() ? curJunction.getName() : curJunction.getId()) : "None";
+        String jName = "None";
+        if (curJunction != null) {
+            String name = curJunction.getRawName();
+            jName = name.isEmpty() ? curJunction.getId() : name;
+        }
         renderSelectorBox(graphics, font, pBtnLeftX + 16, row2Y, pBoxW, jName);
         renderNavArrow(graphics, font, pBtnRightX, row2Y, "▶", mouseX, mouseY);
 

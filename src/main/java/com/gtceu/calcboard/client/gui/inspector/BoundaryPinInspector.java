@@ -87,7 +87,7 @@ public class BoundaryPinInspector implements INodeSubInspector {
             IngredientRenderer.render(graphics, bound, px + 4, py + 3);
             titleX = px + 24;
         }
-        String title = pin.asBoundaryPin().getPinLabel().isEmpty() ? pin.getName() : pin.asBoundaryPin().getPinLabel();
+        String title = pin.asBoundaryPin().getPinLabel().isEmpty() ? pin.getRawName() : pin.asBoundaryPin().getPinLabel();
         graphics.drawString(font, font.plainSubstrByWidth(title, NodeInspectorPanel.PANEL_WIDTH - 44), titleX, py + 7, 0xFFE2E8F0, false);
 
         int closeX = px + NodeInspectorPanel.PANEL_WIDTH - 16;

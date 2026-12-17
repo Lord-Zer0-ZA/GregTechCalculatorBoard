@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.storage;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.type.BoardGuiScale;
 import com.gtceu.calcboard.api.type.FluidUnitMode;
@@ -32,7 +34,7 @@ public class BoardManager {
     private final BoardSettings settings = new BoardSettings();
     private final BoardPageManager pageManager = new BoardPageManager();
 
-    private final Map<String, IBoardStorageExtension> storageExtensions = new ConcurrentHashMap<>();
+    private final Map<@NotNull String, IBoardStorageExtension> storageExtensions = new ConcurrentHashMap<>();
     private final Map<String, CompoundTag> pendingExtensionTags = new ConcurrentHashMap<>();
     private static volatile Function<File, File> customSaveDirectoryProvider = null;
 
@@ -326,7 +328,7 @@ public class BoardManager {
             pageManager.serializeNBT(rootTag);
 
             rootTag.put("categoryPresets", com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().serializeNBT());
-            for (Map.Entry<String, IBoardStorageExtension> entry : this.storageExtensions.entrySet()) {
+            for (Map.Entry<@NotNull String, IBoardStorageExtension> entry : this.storageExtensions.entrySet()) {
                 CompoundTag extTag = entry.getValue().serialize();
                 if (extTag != null) {
                     rootTag.put(entry.getKey(), extTag);
@@ -359,7 +361,7 @@ public class BoardManager {
                     com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().clearAll();
                 }
 
-                for (Map.Entry<String, IBoardStorageExtension> entry : this.storageExtensions.entrySet()) {
+                for (Map.Entry<@NotNull String, IBoardStorageExtension> entry : this.storageExtensions.entrySet()) {
                     if (rootTag.contains(entry.getKey(), Tag.TAG_COMPOUND)) {
                         entry.getValue().deserialize(rootTag.getCompound(entry.getKey()));
                     } else {

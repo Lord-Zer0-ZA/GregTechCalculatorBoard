@@ -75,7 +75,7 @@ public final class RecipeSearchDialogRenderer {
         graphics.drawString(font, "✕", closeX, closeY, closeHover ? 0xFFFF5555 : 0xFFAAAAAA, false);
     }
 
-    private static String resolveHeaderTitle(RecipeSearchDialog dialog) {
+    private static @Nonnull String resolveHeaderTitle(RecipeSearchDialog dialog) {
         if (dialog.getSwitchTargetNode() != null) {
             return "§e⟲ " + Component.translatable("gui.gtcalcboard.switch_recipe.title", dialog.getSwitchTargetNode().getName()).getString();
         }

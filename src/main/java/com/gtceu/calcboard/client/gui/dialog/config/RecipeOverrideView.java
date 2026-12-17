@@ -669,7 +669,7 @@ public class RecipeOverrideView {
         final int genW = 44;
         final int pwrBtnStartX;
 
-        HeaderLayout(Font font, int startX, int width, String durLabel, String secStr, String pwrLabel) {
+        HeaderLayout(Font font, int startX, int width, @Nonnull String durLabel, @Nonnull String secStr, @Nonnull String pwrLabel) {
             this.durLabel = durLabel;
             this.secStr = secStr;
             this.pwrLabel = pwrLabel;
@@ -697,7 +697,7 @@ public class RecipeOverrideView {
         final int resetX;
         final int resetW = 104;
 
-        BottomBarLayout(Font font, int startX, int width, String prefix) {
+        BottomBarLayout(Font font, int startX, int width, @Nonnull String prefix) {
             this.prefix = prefix;
             int prefixW = font.width(prefix);
             this.amtBoxX = startX + 24 + prefixW + 6;

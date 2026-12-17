@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 /**
  * Represents the Steam Processing Mode for GregTech CEu steam-era machines.
  */
@@ -8,12 +10,12 @@ public enum SteamMode {
     LOW_PRESSURE("LP Steam", "§6", 2.0, 0xFFD28C38),
     HIGH_PRESSURE("HP Steam", "§7", 1.0, 0xFFAAAAAA);
 
-    private final String displayName;
+    private final @Nonnull String displayName;
     private final String formatCode;
     private final double durationMultiplier;
     private final int color;
 
-    SteamMode(String displayName, String formatCode, double durationMultiplier, int color) {
+    SteamMode(@Nonnull String displayName, String formatCode, double durationMultiplier, int color) {
         this.displayName = displayName;
         this.formatCode = formatCode;
         this.durationMultiplier = durationMultiplier;
@@ -24,7 +26,7 @@ public enum SteamMode {
         return this != NONE;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return displayName;
     }
 

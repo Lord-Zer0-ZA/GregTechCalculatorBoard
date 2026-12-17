@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.compat.gtceu.model.mcf;
 
+import javax.annotation.Nonnull;
+
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.compat.gtceu.helper.GTCombustionHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -19,7 +21,7 @@ public enum MCFModuleType {
     NRM("NRM (UEV)", GTCombustionHelper.START_T4_ROCKET, GTVoltageTier.UEV, 2, 12,
             GTCombustionHelper.TUNGSTEN_DISULFIDE, 400.0, GTCombustionHelper.FERROCENIUM_SUPEROXIDE, 864.0);
 
-    private final String displayName;
+    private final @Nonnull String displayName;
     private final ResourceLocation machineId;
     private final GTVoltageTier tier;
     private final int baseAmps;
@@ -29,7 +31,7 @@ public enum MCFModuleType {
     private final ResourceLocation oxidizerFluid;
     private final double oxidizerMbPerPeriod;
 
-    MCFModuleType(String displayName, ResourceLocation machineId, GTVoltageTier tier, int baseAmps, int boostAmps,
+    MCFModuleType(@Nonnull String displayName, ResourceLocation machineId, GTVoltageTier tier, int baseAmps, int boostAmps,
                   ResourceLocation lubricantFluid, double lubricantMbPerPeriod,
                   ResourceLocation oxidizerFluid, double oxidizerMbPerPeriod) {
         this.displayName = displayName;
@@ -43,7 +45,7 @@ public enum MCFModuleType {
         this.oxidizerMbPerPeriod = oxidizerMbPerPeriod;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return displayName;
     }
 

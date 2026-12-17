@@ -7,7 +7,7 @@ import javax.annotation.Nonnull;
  * Defines target page identifier, allocation priority, and optional flow cap.
  */
 public record CrossPageExportTarget(
-    String targetPageId,
+    @Nonnull String targetPageId,
     int priority,
     double fixedLimit
 ) {
@@ -19,17 +19,12 @@ public record CrossPageExportTarget(
         fixedLimit = Double.isFinite(fixedLimit) ? Math.max(0.0, fixedLimit) : 0.0;
     }
 
-    public CrossPageExportTarget(String targetPageId) {
+    public CrossPageExportTarget(@Nonnull String targetPageId) {
         this(targetPageId, 0, 0.0);
     }
 
-    public CrossPageExportTarget(String targetPageId, int priority) {
+    public CrossPageExportTarget(@Nonnull String targetPageId, int priority) {
         this(targetPageId, priority, 0.0);
-    }
-
-    @Override
-    public @Nonnull String targetPageId() {
-        return targetPageId;
     }
 
     public boolean hasFixedLimit() {

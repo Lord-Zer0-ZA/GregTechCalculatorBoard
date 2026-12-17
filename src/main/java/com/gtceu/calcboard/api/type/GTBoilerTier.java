@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 import com.gtceu.calcboard.api.model.RecipeNode;
 
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +17,7 @@ public enum GTBoilerTier {
     LARGE_TITANIUM("L-Titanium", "§b", 3200.0 / 6.0, 3200.0 / 15.0, 64000.0, 64000.0, 0xFF55FFFF, ResourceLocation.tryParse("gtceu:titanium_large_boiler"), ResourceLocation.tryParse("gtceu:titanium_large_boiler"), true),
     LARGE_TUNGSTENSTEEL("L-Tungsten", "§1", 6400.0 / 6.0, 6400.0 / 15.0, 128000.0, 128000.0, 0xFF5555FF, ResourceLocation.tryParse("gtceu:tungstensteel_large_boiler"), ResourceLocation.tryParse("gtceu:tungstensteel_large_boiler"), true);
 
-    private final String displayName;
+    private final @Nonnull String displayName;
     private final String formatCode;
     private final double speedMultiplierSolid;
     private final double speedMultiplierLiquid;
@@ -26,7 +28,7 @@ public enum GTBoilerTier {
     private final ResourceLocation defaultLiquidIcon;
     private final boolean isMultiblock;
 
-    GTBoilerTier(String displayName, String formatCode,
+    GTBoilerTier(@Nonnull String displayName, String formatCode,
                  double speedMultiplierSolid, double speedMultiplierLiquid,
                  double steamRatePerSecSolid, double steamRatePerSecLiquid,
                  int color, ResourceLocation defaultSolidIcon, ResourceLocation defaultLiquidIcon, boolean isMultiblock) {
@@ -42,7 +44,7 @@ public enum GTBoilerTier {
         this.isMultiblock = isMultiblock;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return displayName;
     }
 

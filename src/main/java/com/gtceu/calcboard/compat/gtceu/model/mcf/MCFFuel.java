@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.compat.gtceu.model.mcf;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -16,17 +18,17 @@ public enum MCFFuel {
     MONOMETHYLHYDRAZINE("Monomethylhydrazine", ResourceLocation.tryParse("gtceu:monomethylhydrazine"), 12800.0),
     SORBITOL_HYPERGOLIC_FUEL("Sorbitol Hypergolic Fuel", ResourceLocation.tryParse("gtceu:sorbitol_hypergolic_fuel"), 20480.0);
 
-    private final String displayName;
+    private final @Nonnull String displayName;
     private final ResourceLocation fluidId;
     private final double energyPerMb;
 
-    MCFFuel(String displayName, ResourceLocation fluidId, double energyPerMb) {
+    MCFFuel(@Nonnull String displayName, ResourceLocation fluidId, double energyPerMb) {
         this.displayName = displayName;
         this.fluidId = fluidId;
         this.energyPerMb = energyPerMb;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return displayName;
     }
 

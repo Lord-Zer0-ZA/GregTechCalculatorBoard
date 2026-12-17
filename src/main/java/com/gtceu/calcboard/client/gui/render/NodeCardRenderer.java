@@ -46,7 +46,7 @@ import javax.annotation.Nonnull;
  * Dedicated visual renderer for Recipe Node cards in the Calculator Board.
  */
 public class NodeCardRenderer {
-    private static final Component COUNT_LABEL = Component.translatable("gui.gtcalcboard.count");
+    private static final @Nonnull Component COUNT_LABEL = Component.translatable("gui.gtcalcboard.count");
     private static final Map<ResourceLocation, ItemStack> MACHINE_ICON_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static ItemStack getOrCreateMachineIcon(ResourceLocation iconId) {

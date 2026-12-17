@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 /**
  * Overclock calculation modes defining energy and processing speed multipliers per voltage tier step.
  */
@@ -8,17 +10,17 @@ public enum OverclockMode {
     PERFECT("Perfect (4x EU / 4x Speed)", 4.0, 4.0),
     LOSSLESS("Lossless (2x EU / 2x Speed)", 2.0, 2.0);
 
-    private final String displayName;
+    private final @Nonnull String displayName;
     private final double energyFactor;
     private final double speedFactor;
 
-    OverclockMode(String displayName, double energyFactor, double speedFactor) {
+    OverclockMode(@Nonnull String displayName, double energyFactor, double speedFactor) {
         this.displayName = displayName;
         this.energyFactor = energyFactor;
         this.speedFactor = speedFactor;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return displayName;
     }
 

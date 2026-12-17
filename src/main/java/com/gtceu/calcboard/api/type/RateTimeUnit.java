@@ -14,17 +14,17 @@ public enum RateTimeUnit {
     PER_DAY("/d", 86400.0, "gui.gtcalcboard.unit.per_day"),
     PER_RECIPE("1x", 1.0, "gui.gtcalcboard.unit.per_recipe");
 
-    private final String suffix;
+    private final @Nonnull String suffix;
     private final double factor;
     private final @Nonnull String translationKey;
 
-    RateTimeUnit(String suffix, double factor, @Nonnull String translationKey) {
+    RateTimeUnit(@Nonnull String suffix, double factor, @Nonnull String translationKey) {
         this.suffix = suffix;
         this.factor = factor;
         this.translationKey = translationKey;
     }
 
-    public String getSuffix() {
+    public @Nonnull String getSuffix() {
         return suffix;
     }
 

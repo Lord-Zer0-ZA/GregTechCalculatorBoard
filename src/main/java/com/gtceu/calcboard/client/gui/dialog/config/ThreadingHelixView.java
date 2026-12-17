@@ -22,13 +22,13 @@ public class ThreadingHelixView {
     private static final int PANEL_GAP = 6;
     private static final int ROW_HEIGHT = 28;
 
-    private static final String[] TAB_LABEL_KEYS = {
+    private static final @Nonnull String[] TAB_LABEL_KEYS = {
             "gui.gtcalcboard.threading.tab.supreme",
             "gui.gtcalcboard.threading.tab.overdrive",
             "gui.gtcalcboard.threading.tab.coprocessor",
             "gui.gtcalcboard.threading.tab.weaving"
     };
-    private static final String[] TAB_TOOLTIP_KEYS = {
+    private static final @Nonnull String[] TAB_TOOLTIP_KEYS = {
             "gui.gtcalcboard.threading.cat.supreme",
             "gui.gtcalcboard.threading.cat.overdrive",
             "gui.gtcalcboard.threading.cat.coprocessor",

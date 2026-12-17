@@ -146,6 +146,7 @@ public class NodePropertyStoreTest {
         CompoundTag ebfTag = new CompoundTag();
         ebfTag.putInt("ebf_temp", 2500);
         RecipePropertyExtractorPipeline.extractAll(new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public String getClass_Name() { return "GTRecipe"; }
         }, ebfTag, ResourceLocation.tryParse("gtceu:electric_blast_furnace"), store);
 

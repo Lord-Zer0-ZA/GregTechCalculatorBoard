@@ -76,7 +76,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         this.rateEditBox = null;
     }
 
-    private String formatInitialRate(double currentRate, IngredientStack stack) {
+    private @Nonnull String formatInitialRate(double currentRate, IngredientStack stack) {
         if (currentRate <= 0.0001) return "1.0/s";
         return FormatUtil.formatRate(currentRate, stack).replace("§r", "").trim();
     }

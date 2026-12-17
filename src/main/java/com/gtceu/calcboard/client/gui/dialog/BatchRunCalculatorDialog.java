@@ -362,7 +362,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         String durStr = formatDurationDisplay(currentResult);
         graphics.drawString(font, durStr, barX + 8, barY + 7, 0xFFFFFFFF, false);
 
-        String energyRight = formatEnergyDisplay(currentResult, font);
+        String energyRight = formatEnergyDisplay(currentResult);
         int rightW = font.width(energyRight);
         graphics.drawString(font, energyRight, barX + barW - rightW - 8, barY + 7, 0xFFFFFFFF, false);
     }
@@ -380,7 +380,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         return "⏱ " + durLabel + ": §e" + etaStr + " §7(" + details + ")";
     }
 
-    private String formatEnergyDisplay(BatchRunResult result, Font font) {
+    private @Nonnull String formatEnergyDisplay(BatchRunResult result) {
         if (result == null) {
             return "";
         }

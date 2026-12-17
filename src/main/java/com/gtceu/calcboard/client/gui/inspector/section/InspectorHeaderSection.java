@@ -71,7 +71,7 @@ public class InspectorHeaderSection implements IInspectorSection {
     }
 
     private void renderTitleAndClose(GuiGraphics graphics, Font font, int x, int y, int w, int titleX, int mouseX, int mouseY) {
-        String nodeName = font.plainSubstrByWidth(node.getName(), w - 44);
+        String nodeName = font.plainSubstrByWidth(node.getRawName(), w - 44);
         graphics.drawString(font, nodeName, titleX, y + 7, 0xFFE2E8F0, false);
 
         int closeX = x + w - 16;

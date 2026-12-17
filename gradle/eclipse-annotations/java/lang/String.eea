@@ -53,3 +53,6 @@ split
 split
  (Ljava/lang/String;I)[Ljava/lang/String;
  (Ljava/lang/String;I)[1L1java/lang/String;
+join
+ (Ljava/lang/CharSequence;Ljava/lang/Iterable<+Ljava/lang/CharSequence;>;)Ljava/lang/String;
+ (Ljava/lang/CharSequence;Ljava/lang/Iterable<+Ljava/lang/CharSequence;>;)L1java/lang/String;

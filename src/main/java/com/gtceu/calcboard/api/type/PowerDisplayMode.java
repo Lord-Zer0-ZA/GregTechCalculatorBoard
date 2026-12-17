@@ -50,7 +50,7 @@ public enum PowerDisplayMode {
     /**
      * Formats power for a single node card.
      */
-    public String formatNodePower(RecipeNode node) {
+    public @Nonnull String formatNodePower(RecipeNode node) {
         if (node == null) return "0 EU/t";
         if (node.getEnergyType() == EnergyType.NONE) {
             return Component.translatable("gui.gtcalcboard.energy_passive_stat").getString();
@@ -109,7 +109,7 @@ public enum PowerDisplayMode {
     /**
      * Formats power for the SummaryOverlay.
      */
-    public String formatSummaryPower(double totalEUt, GTVoltageTier tier) {
+    public @Nonnull String formatSummaryPower(double totalEUt, GTVoltageTier tier) {
         if (tier == null) tier = GTVoltageTier.LV;
         long voltage = tier.getVoltage();
         String genTag = Component.translatable("gui.gtcalcboard.gen_tag").getString();

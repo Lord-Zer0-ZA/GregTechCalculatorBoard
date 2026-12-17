@@ -30,7 +30,7 @@ import javax.annotation.Nonnull;
 
 public class RecipeNode {
 
-    private String id;
+    private @Nonnull String id;
     private String name;
     private boolean hasCustomName = false;
     private double posX;
@@ -249,8 +249,8 @@ public class RecipeNode {
     public void setFlipped(boolean flipped) { this.isFlipped = flipped; }
     public void toggleFlipped() { this.isFlipped = !this.isFlipped; }
 
-    public String getId() { return id; }
-    public void setId(String id) {
+    public @Nonnull String getId() { return id; }
+    public void setId(@Nonnull String id) {
         this.id = id;
     }
     public String getName() { return name; }

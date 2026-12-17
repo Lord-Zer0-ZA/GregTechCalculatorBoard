@@ -41,7 +41,7 @@ public class SelectionFloatingToolbarWidget {
     private int badgeWidth = 0;
     private boolean visible = false;
 
-    public record ToolbarAction(String icon, Component label, Component tooltip, Runnable action, boolean isDanger, BooleanSupplier available) {
+    public record ToolbarAction(@Nonnull String icon, Component label, Component tooltip, Runnable action, boolean isDanger, BooleanSupplier available) {
         public ToolbarAction(String icon, Component label, Component tooltip, Runnable action, boolean isDanger) {
             this(icon, label, tooltip, action, isDanger, () -> true);
         }
@@ -265,7 +265,7 @@ public class SelectionFloatingToolbarWidget {
         graphics.fill(dividerX, barY + 4, dividerX + 1, barY + BAR_HEIGHT - 4, 0xFF334155);
     }
 
-    private String getBadgeText() {
+    private @Nonnull String getBadgeText() {
         int count = getSelectedEntityTotal();
         return Component.translatable("gui.gtcalcboard.floating_bar.count", count).getString();
     }

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -60,7 +62,7 @@ public enum GTThreadingHelix {
     private final int parallels;
     private final int threading;
 
-    GTThreadingHelix(String id, String englishName, GTVoltageTier tier, Category category,
+    GTThreadingHelix(@Nonnull String id, String englishName, GTVoltageTier tier, Category category,
                      int general, int speed, int efficiency, int parallels, int threading) {
         this.id = ResourceLocation.tryParse(id);
         this.englishName = englishName;
@@ -81,7 +83,7 @@ public enum GTThreadingHelix {
         return englishName;
     }
 
-    public Component getDisplayName() {
+    public @Nonnull Component getDisplayName() {
         try {
             if (id != null && net.minecraftforge.registries.ForgeRegistries.ITEMS != null) {
                 net.minecraft.world.item.Item item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(id);

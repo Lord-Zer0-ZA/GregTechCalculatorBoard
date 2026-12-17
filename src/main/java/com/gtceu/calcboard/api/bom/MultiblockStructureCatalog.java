@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.bom;
 
+import javax.annotation.Nonnull;
+
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.api.spi.viewer.RecipeViewerBridgeRegistry;
@@ -266,7 +268,7 @@ public class MultiblockStructureCatalog {
         return ModAdapterRegistry.classifyBOMPart(itemId);
     }
 
-    public static String formatMachineName(String raw) {
+    public static @Nonnull String formatMachineName(String raw) {
         if (raw == null || raw.isEmpty()) return "";
         String[] parts = raw.split("_");
         StringBuilder sb = new StringBuilder();

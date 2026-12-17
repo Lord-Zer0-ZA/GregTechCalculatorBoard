@@ -188,7 +188,7 @@ public class CreateBoilerConfigView {
         renderButton(graphics, font, "Clr", bx, y + 5, 26, 16, mx, my, false, totalBurners > 0);
     }
 
-    private void renderButton(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, boolean active) {
+    private void renderButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int mx, int my, boolean active) {
         renderButton(graphics, font, text, bx, by, bw, bh, mx, my, active, true);
     }
 

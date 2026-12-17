@@ -12,7 +12,7 @@ import javax.annotation.Nonnull;
 public class S2CWorkspaceErrorPacket {
 
     private final int errorCode;
-    private final String messageKey;
+    private final @Nonnull String messageKey;
 
     public S2CWorkspaceErrorPacket(int errorCode, String messageKey) {
         this.errorCode = errorCode;
@@ -26,7 +26,7 @@ public class S2CWorkspaceErrorPacket {
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeVarInt(errorCode);
-        buf.writeUtf(messageKey != null ? messageKey : "gui.gtcalcboard.error.generic");
+        buf.writeUtf(messageKey);
     }
 
     public int getErrorCode() {

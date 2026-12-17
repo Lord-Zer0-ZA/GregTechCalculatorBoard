@@ -69,7 +69,7 @@ public class StatsSummarySection implements IInspectorSection {
         graphics.drawString(font, durStr, x + w - font.width(durStr) - 6, y + 34, 0xFFCBD5E1, false);
     }
 
-    private String formatPowerValue(RecipeNode node, double power) {
+    private @Nonnull String formatPowerValue(RecipeNode node, double power) {
         EnergyType type = node.getEnergyType();
         if (type == EnergyType.NONE) {
             return Component.translatable("gui.gtcalcboard.energy_passive_stat").getString();

@@ -203,7 +203,7 @@ public final class FlowPngExporter {
     private static void toast(@Nonnull String key, Object... args) {
         BoardToast.show(Component.translatable(key, args));
     }
-    private static void notifyResult(String key, Object... args) {
+    private static void notifyResult(@Nonnull String key, Object... args) {
         Minecraft.getInstance().execute(() -> toast(key, args));
     }
 }

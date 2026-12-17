@@ -110,7 +110,7 @@ public class BoundaryPinNodeRole implements INodeRole {
         this.direction = direction != null ? direction : BoundaryPinNode.PinDirection.INPUT;
     }
 
-    public String getPinLabel() {
+    public @Nonnull String getPinLabel() {
         return pinLabel;
     }
 

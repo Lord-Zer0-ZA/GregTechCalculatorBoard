@@ -40,7 +40,7 @@ public abstract class AbstractSettingsTab implements ISettingsTab {
         graphics.drawString(font, label, boxX + boxSize + 8, y + (h - 8) / 2, hover ? 0xFFFFFFFF : 0xFFDDDDDD, false);
     }
 
-    protected void drawButton(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int border) {
+    protected void drawButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int border) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int actualBg = hover ? (bg + 0x00151515) : bg;
         int actualBorder = hover ? 0xFF657595 : border;

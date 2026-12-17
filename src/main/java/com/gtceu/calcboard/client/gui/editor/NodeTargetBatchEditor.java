@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.editor;
 
+import javax.annotation.Nonnull;
+
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.util.FormatUtil;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
@@ -65,7 +67,7 @@ public class NodeTargetBatchEditor {
         return !node.getInputs().isEmpty() && node.getInputs().get(0).isFluid();
     }
 
-    public String getDisplayText() {
+    public @Nonnull String getDisplayText() {
         if (editor.isEditing()) {
             String txt = editor.getText();
             int cursor = editor.getCursorPos();

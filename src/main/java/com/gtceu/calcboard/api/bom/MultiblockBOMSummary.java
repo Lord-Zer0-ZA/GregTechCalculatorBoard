@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.bom;
 
+import javax.annotation.Nonnull;
+
 import com.gtceu.calcboard.api.model.RecipeNode;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -139,7 +141,7 @@ public record MultiblockBOMSummary(
         List<String> usedByMachines
     ) {
         @Override
-        public String displayName() {
+        public @Nonnull String displayName() {
             return BOMDisplayNameResolver.resolve(itemId, this.displayName);
         }
 
@@ -147,7 +149,7 @@ public record MultiblockBOMSummary(
             return BOMDisplayNameResolver.isValidDisplayName(name);
         }
 
-        public String formatStackCount() {
+        public @Nonnull String formatStackCount() {
             if (totalAmount <= 0) return "0";
             if (stackCount > 0 && remainder > 0) {
                 return String.format(Locale.ROOT, "%d stacks + %d (%d)", stackCount, remainder, totalAmount);
