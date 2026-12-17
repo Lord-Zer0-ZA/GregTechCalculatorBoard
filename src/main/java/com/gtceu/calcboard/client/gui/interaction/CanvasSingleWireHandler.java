@@ -230,7 +230,7 @@ public final class CanvasSingleWireHandler {
     private static double[] getWireStartPortCoordinates(NodeWidget wireStartNode, int wireStartPortIdx, boolean wireStartIsInput) {
         RecipeNode srcNode = wireStartNode.getNode();
         FlowGraph graph = srcNode != null ? srcNode.getParentGraph() : null;
-        if (graph != null && graph.isNodeInEmbeddedPanel(srcNode.getId())) {
+        if (srcNode != null && graph != null && graph.isNodeInEmbeddedPanel(srcNode.getId())) {
             CanvasGroupFrame frame = graph.getEmbeddedFrameForNode(srcNode.getId());
             return EmbeddedPanelRenderer.getEmbeddedPortAnchor(frame, srcNode, wireStartPortIdx, wireStartIsInput);
         }

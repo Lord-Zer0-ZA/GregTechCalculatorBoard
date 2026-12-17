@@ -115,7 +115,17 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     public BoardScreen(Screen previousScreen) {
-        this(new BoardMenu(0, Minecraft.getInstance() != null && Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getInventory() : null), previousScreen);
+        this(new BoardMenu(), previousScreen);
+    }
+
+    private static Inventory screenInventory() {
+        Minecraft mc = Minecraft.getInstance();
+        var player = mc == null ? null : mc.player;
+        if (player != null) return player.getInventory();
+        // Headless screens only need the inventory title in AbstractContainerScreen.
+        @SuppressWarnings("null")
+        Inventory headless = new Inventory(null);
+        return headless;
     }
 
     public BoardScreen(BoardMenu menu) {
@@ -123,7 +133,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     public BoardScreen(BoardMenu menu, Screen previousScreen) {
-        super(menu, Minecraft.getInstance() != null && Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getInventory() : new Inventory(null), Component.translatable("gui.gtcalcboard.title"));
+        super(menu, screenInventory(), Component.translatable("gui.gtcalcboard.title"));
         this.previousScreen = previousScreen;
         this.imageWidth = 0;
         this.imageHeight = 0;
@@ -300,11 +310,14 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
 
     @Override
     public void containerTick() {
-        if (this.minecraft == null || this.minecraft.player == null) {
-            if (this.minecraft != null) this.minecraft.setScreen(null);
+        Minecraft mc = this.minecraft;
+        if (mc == null) return;
+        var player = mc.player;
+        if (player == null) {
+            mc.setScreen(null);
             return;
         }
-        if (!this.minecraft.player.isAlive() || this.minecraft.player.isRemoved()) {
+        if (!player.isAlive() || player.isRemoved()) {
             this.onClose();
             return;
         }
@@ -431,10 +444,11 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     public void onGuiScaleChanged() {
-        if (this.minecraft != null) {
-            viewportTransform.update(this.minecraft);
-            this.width = viewportTransform.isScaled() ? viewportTransform.getVirtualWidth() : this.minecraft.getWindow().getGuiScaledWidth();
-            this.height = viewportTransform.isScaled() ? viewportTransform.getVirtualHeight() : this.minecraft.getWindow().getGuiScaledHeight();
+        Minecraft mc = this.minecraft;
+        if (mc != null) {
+            viewportTransform.update(mc);
+            this.width = viewportTransform.isScaled() ? viewportTransform.getVirtualWidth() : mc.getWindow().getGuiScaledWidth();
+            this.height = viewportTransform.isScaled() ? viewportTransform.getVirtualHeight() : mc.getWindow().getGuiScaledHeight();
             rebuildWidgets();
             markSummaryDirty();
         }
@@ -1028,15 +1042,15 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
         lastBoardScreenActiveTime = 0;
         GregTechCalcBoard.LOGGER.info("[GTCalcBoard] [UI] BoardScreen closed. State saved.");
         com.gtceu.calcboard.client.web.WebSyncEventBus.publishCurrentBoard();
-        if (this.previousScreen != null && this.minecraft != null && this.minecraft.player != null && this.minecraft.player.isAlive()) {
+        Minecraft mc = this.minecraft;
+        var player = mc == null ? null : mc.player;
+        if (this.previousScreen != null && mc != null && player != null && player.isAlive()) {
             Screen prev = this.previousScreen;
             this.returningToPreviousScreen = true;
             this.previousScreen = null;
-            this.minecraft.setScreen(prev);
-        } else {
-            if (this.minecraft != null) {
-                super.onClose();
-            }
+            mc.setScreen(prev);
+        } else if (mc != null) {
+            super.onClose();
         }
     }
 

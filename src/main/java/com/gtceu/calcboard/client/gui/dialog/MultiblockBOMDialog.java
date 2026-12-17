@@ -945,8 +945,9 @@ public class MultiblockBOMDialog implements IBoardModal {
         if (cachedSummary == null) return;
         String markdown = formatClipboardMarkdown(cachedSummary, preparedItemIds);
         Minecraft.getInstance().keyboardHandler.setClipboard(markdown);
-        if (Minecraft.getInstance().player != null) {
-            Minecraft.getInstance().player.displayClientMessage(
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.displayClientMessage(
                 Component.translatable("message.gtcalcboard.bom_copied"),
                 true
             );
@@ -1010,8 +1011,9 @@ public class MultiblockBOMDialog implements IBoardModal {
         if (cachedSummary == null) return;
         MultiblockBOMSummary targetSummary = cachedSummary.filterPrepared(preparedItemIds);
         if (targetSummary.totalUniqueItemTypes() == 0) {
-            if (Minecraft.getInstance().player != null) {
-                Minecraft.getInstance().player.displayClientMessage(
+            var player = Minecraft.getInstance().player;
+            if (player != null) {
+                player.displayClientMessage(
                     Component.translatable("message.gtcalcboard.bom_all_prepared"),
                     true
                 );
@@ -1038,8 +1040,9 @@ public class MultiblockBOMDialog implements IBoardModal {
 
         Minecraft mc = Minecraft.getInstance();
         if (success) {
-            if (mc.player != null) {
-                mc.player.displayClientMessage(
+            var player = mc.player;
+            if (player != null) {
+                player.displayClientMessage(
                     Component.translatable("gui.gtcalcboard.bom.export_ae2_success"),
                     true
                 );
@@ -1047,8 +1050,9 @@ public class MultiblockBOMDialog implements IBoardModal {
             close();
             parent.onClose();
         } else {
-            if (mc.player != null) {
-                mc.player.displayClientMessage(
+            var player = mc.player;
+            if (player != null) {
+                player.displayClientMessage(
                     Component.translatable("gui.gtcalcboard.bom.export_ae2_empty"),
                     true
                 );

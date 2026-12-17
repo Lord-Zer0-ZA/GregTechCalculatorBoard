@@ -83,7 +83,7 @@ public final class NodeControlsTooltipRenderer {
             int badgeW = font.width(badge.text()) + 8;
             if (nextCtrlX + badgeW > x + cardW - 46) break;
             if (canvasMouseX >= nextCtrlX && canvasMouseX <= nextCtrlX + badgeW) {
-                if (badge.tooltipLines() != null && !badge.tooltipLines().isEmpty()) {
+                if (screen != null && badge.tooltipLines() != null && !badge.tooltipLines().isEmpty()) {
                     BoardTooltipRenderer.renderComponentTooltip(graphics, font, badge.tooltipLines(), mouseX, mouseY, screen.width, screen.height);
                     return true;
                 }

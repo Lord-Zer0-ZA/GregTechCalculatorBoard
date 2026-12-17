@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -96,21 +97,21 @@ public class JunctionSupplyDialog implements IBoardModal {
         int x = (screenWidth - DIALOG_WIDTH) / 2;
         int y = (screenHeight - DIALOG_HEIGHT) / 2;
 
-        this.nameEditBox = new EditBox(font, x + 32, y + 24, DIALOG_WIDTH - 42, 16, Component.translatable("gui.gtcalcboard.junction.name_hint"));
+        this.nameEditBox = ClientSafetyHelper.createEditBox(x + 32, y + 24, DIALOG_WIDTH - 42, 16, Component.translatable("gui.gtcalcboard.junction.name_hint"));
         this.nameEditBox.setMaxLength(48);
         this.nameEditBox.setValue(node.hasCustomName() ? node.getName() : "");
         updateNameHintFromBound();
 
         int editBoxX = x + DIALOG_WIDTH - 85;
         int editBoxY = y + 74 + SupplyMode.FIXED_RATE.ordinal() * 18;
-        this.rateEditBox = new EditBox(font, editBoxX, editBoxY, 75, 14, Component.translatable("gui.gtcalcboard.junction.supply_rate"));
+        this.rateEditBox = ClientSafetyHelper.createEditBox(editBoxX, editBoxY, 75, 14, Component.translatable("gui.gtcalcboard.junction.supply_rate"));
         this.rateEditBox.setMaxLength(16);
         double curRate = (selectedMode == SupplyMode.FIXED_DRAIN) ? node.getExternalDrainRate() : node.getExternalSupplyRate();
         RateTimeUnit timeUnit = FormatUtil.getActiveTimeUnit();
         double factor = (timeUnit != null && !timeUnit.isRecipeBatchMode()) ? timeUnit.getFactor() : 1.0;
         this.rateEditBox.setValue(curRate > 0 ? formatRateForEditBox(curRate * factor) : "100.0");
 
-        this.bufferSizeEditBox = new EditBox(font, x + DIALOG_WIDTH - 90, y + 84, 75, 14, Component.translatable("gui.gtcalcboard.junction.buffer_size"));
+        this.bufferSizeEditBox = ClientSafetyHelper.createEditBox(x + DIALOG_WIDTH - 90, y + 84, 75, 14, Component.translatable("gui.gtcalcboard.junction.buffer_size"));
         this.bufferSizeEditBox.setMaxLength(16);
         double curBufSize = node.getJunctionBufferSize();
         this.bufferSizeEditBox.setValue(curBufSize > 0.0 ? String.format("%.2f", curBufSize) : "500.0");

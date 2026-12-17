@@ -366,13 +366,14 @@ public class ClientAe2CraftConfirmHook {
     private static void openBottleneckPage(String pageId) {
         if (pageId == null || pageId.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        var player = mc.player;
+        if (player == null) return;
 
         Optional<BoardPage> pageOpt = BoardManager.getInstance().getPage(pageId);
         if (pageOpt.isEmpty()) return;
 
         if (BoardManager.getInstance().openPage(pageId)) {
-            mc.player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.6f, 1.0f);
+            player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.6f, 1.0f);
             BoardScreen.openScreen(mc.screen);
         }
     }

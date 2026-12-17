@@ -146,8 +146,9 @@ public class GenericModGuiHandler implements IModGuiHandler {
     }
 
     private static int computePostBadgeStartX(RecipeNode node, FlowGraph graph, int x) {
+        if (node == null) return x;
         int nextCtrlX = computePostTierStartX(node, x);
-        FlowGraph effectiveGraph = graph != null ? graph : (node != null ? node.getParentGraph() : null);
+        FlowGraph effectiveGraph = graph != null ? graph : node.getParentGraph();
         List<com.gtceu.calcboard.api.property.NodeBadge> badges = com.gtceu.calcboard.api.property.NodeBadgeRegistry.getBadgesForNode(node, effectiveGraph);
         for (com.gtceu.calcboard.api.property.NodeBadge badge : badges) {
             int badgeW = safeFontWidth(badge.text(), 30) + 8;

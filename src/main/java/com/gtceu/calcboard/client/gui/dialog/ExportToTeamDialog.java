@@ -159,7 +159,7 @@ public class ExportToTeamDialog implements IBoardModal {
 
     private void exportToTeam(boolean asNewPage) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
-        UUID teamId = state.getCurrentTeamId() != null ? state.getCurrentTeamId() : (Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getUUID() : UUID.randomUUID());
+        UUID teamId = state.resolvePacketTeamId();
         BoardPage activePersonalPage = BoardManager.getInstance().getActivePage();
         String pageTitle = activePersonalPage != null ? activePersonalPage.getName() : "Exported Factory";
         String pageId = asNewPage ? ("page_" + System.currentTimeMillis()) : "page_main";

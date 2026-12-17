@@ -180,7 +180,7 @@ public class SaveToTeamDialog implements IBoardModal {
 
     private void performSave() {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
-        UUID teamId = state.getCurrentTeamId() != null ? state.getCurrentTeamId() : (Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getUUID() : UUID.randomUUID());
+        UUID teamId = state.resolvePacketTeamId();
         String pageId = "page_main";
         String pageTitle = "Main Workspace";
         var remotePage = state.getRemotePage(pageId);

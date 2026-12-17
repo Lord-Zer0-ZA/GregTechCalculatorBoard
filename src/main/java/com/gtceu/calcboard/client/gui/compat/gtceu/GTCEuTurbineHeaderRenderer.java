@@ -123,7 +123,7 @@ public final class GTCEuTurbineHeaderRenderer {
         IModAdapter adapter = ModAdapterRegistry.getAdapterForNode(node);
         boolean supportsBoost = adapter != null && adapter.supportsBoosterControl(node);
         boolean boostHover = false;
-        if (supportsBoost) {
+        if (adapter != null && supportsBoost) {
             Component boostComp = adapter.getBoosterDisplayComponent(node);
             String boostText = boostComp != null ? boostComp.getString() : "";
 

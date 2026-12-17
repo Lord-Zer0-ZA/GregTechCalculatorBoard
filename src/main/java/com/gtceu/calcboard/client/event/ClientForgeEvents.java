@@ -55,9 +55,10 @@ public class ClientForgeEvents {
         if (mc.gui == null || mc.gui.getChat() == null) return;
 
         net.minecraft.network.chat.Style style = mc.gui.getChat().getClickedComponentStyleAt(event.getMouseX(), event.getMouseY());
-        if (style == null || style.getClickEvent() == null) return;
+        var clickEvent = style == null ? null : style.getClickEvent();
+        if (clickEvent == null) return;
 
-        String val = style.getClickEvent().getValue();
+        String val = clickEvent.getValue();
         if (isCalcBoardOpenCommand(val)) {
             event.setCanceled(true);
             mc.tell(() -> {
@@ -347,7 +348,8 @@ public class ClientForgeEvents {
     }
 
     private static void sendWelcomeChatMessage(Minecraft mc) {
-        if (mc.player == null) return;
+        var player = mc.player;
+        if (player == null) return;
         if (!CalcBoardClientConfig.SHOW_WELCOME_CHAT_MESSAGE.get()) return;
         if (ClientPreferenceManager.getInstance().isWelcomeMessageSeen()) return;
 
@@ -383,11 +385,12 @@ public class ClientForgeEvents {
                 .append(net.minecraft.network.chat.Component.literal(" "))
                 .append(openBtn);
 
-        mc.player.sendSystemMessage(fullMessage);
+        player.sendSystemMessage(fullMessage);
     }
 
     private static void sendUpdateChatMessage(Minecraft mc) {
-        if (mc.player == null) return;
+        var player = mc.player;
+        if (player == null) return;
         ClientUpdateNotifier notifier = ClientUpdateNotifier.getInstance();
         if (!notifier.shouldShowChatNotification()) return;
 
@@ -420,7 +423,7 @@ public class ClientForgeEvents {
                 .append(net.minecraft.network.chat.Component.literal(" "))
                 .append(linkBtn);
 
-        mc.player.sendSystemMessage(fullMessage);
+        player.sendSystemMessage(fullMessage);
     }
 }
 

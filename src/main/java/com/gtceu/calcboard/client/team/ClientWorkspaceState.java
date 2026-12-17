@@ -96,7 +96,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
     }
 
-    private UUID resolvePacketTeamId() {
+    public UUID resolvePacketTeamId() {
         UUID teamId = getCurrentTeamId();
         if (teamId != null) return teamId;
         var mc = net.minecraft.client.Minecraft.getInstance();

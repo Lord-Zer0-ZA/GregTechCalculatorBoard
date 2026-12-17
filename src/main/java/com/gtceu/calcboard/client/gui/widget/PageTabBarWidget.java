@@ -648,8 +648,7 @@ public class PageTabBarWidget {
             screen.getPageBrowserDrawer().clearSearchFocus();
         }
         this.editingPageIndex = index;
-        Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
-        this.renameBox = new EditBox(font, x, y, Math.max(width, 70), 16, Component.literal(""));
+        this.renameBox = ClientSafetyHelper.createEditBox(x, y, Math.max(width, 70), 16, Component.literal(""));
         this.renameBox.setValue(currentName);
         this.renameBox.setFocused(true);
     }

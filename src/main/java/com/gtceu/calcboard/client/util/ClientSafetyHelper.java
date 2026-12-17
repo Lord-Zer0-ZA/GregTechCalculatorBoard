@@ -2,6 +2,8 @@ package com.gtceu.calcboard.client.util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SoundInstance;
 
@@ -47,6 +49,16 @@ public final class ClientSafetyHelper {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.getSoundManager() == null || sound == null) return;
         mc.getSoundManager().play(sound);
+    }
+
+    public static EditBox createEditBox(int x, int y, int width, int height, Component label) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null) return new EditBox(mc.font, x, y, width, height, label);
+
+        // Headless tests exercise text and focus without rendering or a font engine.
+        @SuppressWarnings("null")
+        EditBox headless = new EditBox(null, x, y, width, height, label);
+        return headless;
     }
 
     public static int getStringWidth(Font font, String text) {

@@ -165,8 +165,9 @@ public class PatternBindingDialog implements IBoardModal {
     }
 
     private void playClickSound() {
-        if (Minecraft.getInstance().player != null) {
-            Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.6f, 1.0f);
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.6f, 1.0f);
         }
     }
 }

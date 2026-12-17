@@ -108,9 +108,10 @@ public class ClientAe2PatternTermHook {
         if (page == null) return false;
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            mc.player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.6f, 1.0f);
-            mc.player.sendSystemMessage(Component.translatable("gui.gtcalcboard.ae2.pattern_page_created", page.getName()));
+        var player = mc.player;
+        if (player != null) {
+            player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.6f, 1.0f);
+            player.sendSystemMessage(Component.translatable("gui.gtcalcboard.ae2.pattern_page_created", page.getName()));
         }
 
         BoardScreen.openScreen(screen);
@@ -122,9 +123,10 @@ public class ClientAe2PatternTermHook {
         BoardManager.getInstance().openPage(page.getId());
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            mc.player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.6f, 1.0f);
-            mc.player.sendSystemMessage(Component.translatable("gui.gtcalcboard.toast.switched_to_page", page.getName()));
+        var player = mc.player;
+        if (player != null) {
+            player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.6f, 1.0f);
+            player.sendSystemMessage(Component.translatable("gui.gtcalcboard.toast.switched_to_page", page.getName()));
         }
 
         BoardScreen.openScreen(screen);

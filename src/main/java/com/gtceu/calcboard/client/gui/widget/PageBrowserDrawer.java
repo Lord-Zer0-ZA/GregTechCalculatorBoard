@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.widget;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
@@ -108,9 +109,8 @@ public class PageBrowserDrawer {
     }
 
     private void initSearchBox() {
-        Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
         int topY = screen.getHeaderBottomY() + 2;
-        this.searchBox = new EditBox(font, DRAWER_X + 8, topY + 24, DRAWER_WIDTH - 16, 16, Component.translatable("gui.gtcalcboard.browser.search_hint"));
+        this.searchBox = ClientSafetyHelper.createEditBox(DRAWER_X + 8, topY + 24, DRAWER_WIDTH - 16, 16, Component.translatable("gui.gtcalcboard.browser.search_hint"));
         this.searchBox.setHint(Component.translatable("gui.gtcalcboard.browser.search_hint"));
         this.searchBox.setMaxLength(64);
         this.searchBox.setValue("");
@@ -241,8 +241,7 @@ public class PageBrowserDrawer {
             items.add(new ContextMenuItem("§f✎ " + Component.translatable("gui.gtcalcboard.browser.rename_page").getString(), () -> {
                 promptMode = PromptMode.RENAME_PAGE;
                 promptTargetPage = contextPage;
-                Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
-                promptBox = new EditBox(font, 0, 0, 160, 16, Component.literal(""));
+                promptBox = ClientSafetyHelper.createEditBox(0, 0, 160, 16, Component.literal(""));
                 promptBox.setValue(contextPage.getName());
                 promptBox.setFocused(true);
                 contextMenuOpen = false;
@@ -270,8 +269,7 @@ public class PageBrowserDrawer {
             items.add(new ContextMenuItem("§e≡ " + Component.translatable("gui.gtcalcboard.browser.new_subfolder").getString(), () -> {
                 promptMode = PromptMode.NEW_SUBFOLDER;
                 promptTargetFolder = contextFolder;
-                Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
-                promptBox = new EditBox(font, 0, 0, 160, 16, Component.literal(""));
+                promptBox = ClientSafetyHelper.createEditBox(0, 0, 160, 16, Component.literal(""));
                 promptBox.setValue("New Subfolder");
                 promptBox.setFocused(true);
                 contextMenuOpen = false;
@@ -286,8 +284,7 @@ public class PageBrowserDrawer {
             items.add(new ContextMenuItem("§f✎ " + Component.translatable("gui.gtcalcboard.browser.rename_folder").getString(), () -> {
                 promptMode = PromptMode.RENAME_FOLDER;
                 promptTargetFolder = contextFolder;
-                Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
-                promptBox = new EditBox(font, 0, 0, 160, 16, Component.literal(""));
+                promptBox = ClientSafetyHelper.createEditBox(0, 0, 160, 16, Component.literal(""));
                 promptBox.setValue(contextFolder);
                 promptBox.setFocused(true);
                 contextMenuOpen = false;
@@ -515,8 +512,7 @@ public class PageBrowserDrawer {
         }
         if (mouseX >= addFolderX && mouseX <= addFolderX + 20 && mouseY >= btnY && mouseY <= btnY + 14) {
             promptMode = PromptMode.NEW_FOLDER;
-            Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
-            promptBox = new EditBox(font, 0, 0, 160, 16, Component.literal(""));
+            promptBox = ClientSafetyHelper.createEditBox(0, 0, 160, 16, Component.literal(""));
             promptBox.setValue("New Folder");
             promptBox.setFocused(true);
             return true;
