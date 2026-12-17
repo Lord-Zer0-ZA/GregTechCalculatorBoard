@@ -1,0 +1,2 @@
+# Minecraft uses these JSR-305 defaults for method returns and fields.
+org.eclipse.jdt.core.compiler.annotation.nonnullbydefault.secondary=net.minecraft.MethodsReturnNonnullByDefault,net.minecraft.FieldsAreNonnullByDefault
