@@ -88,6 +88,9 @@ public final class GTAddonCompatibilityHandler {
 
     public static List<AddonCategory> getApplicableAddonCategories(RecipeNode node) {
         if (node == null) return List.of();
+        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+            return List.of(AddonCategory.ENERGY_HATCH, AddonCategory.HATCH_BUS, AddonCategory.MAINTENANCE, AddonCategory.CUSTOM);
+        }
 
         if (GTCombustionHelper.isCombustionFamily(node)) {
             if (node.isMultiblock()) {
@@ -206,6 +209,10 @@ public final class GTAddonCompatibilityHandler {
     public static boolean isAddonCompatible(RecipeNode node, MachineAddon addon) {
         if (node == null || addon == null) return false;
         if (addon.getCategory().equals(AddonCategory.CUSTOM)) return true;
+        if (addon.getCategory() == AddonCategory.ENERGY_HATCH
+                && TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+            return isEnergyHatchCompatible(node, addon, true, false);
+        }
         if (isSteamMultiblock(node)) {
             if (addon.getCategory() == AddonCategory.HATCH_BUS) {
                 return isHatchBusCompatible(node, addon);

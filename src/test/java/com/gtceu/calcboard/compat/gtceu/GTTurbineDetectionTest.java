@@ -9,6 +9,7 @@ import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.compat.gtceu.addon.GTEnergyHatchAddon;
 import com.gtceu.calcboard.compat.gtceu.handler.GTEnergyHatchCalculator;
 import com.gtceu.calcboard.compat.gtceu.handler.GTAddonLifecycleHandler;
+import com.gtceu.calcboard.compat.gtceu.handler.GTAddonCompatibilityHandler;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -64,9 +65,13 @@ public class GTTurbineDetectionTest {
         assertEquals(64.0, node.asMachine().getSingleMachinePower());
 
         var hatchId = ResourceLocation.parse("gtceu:lv_dynamo_hatch");
+        var hatch = new GTEnergyHatchAddon(hatchId.toString(), "LV Dynamo Hatch", "", hatchId,
+                GTVoltageTier.LV, 2, false, false, false, true);
+        assertTrue(GTAddonCompatibilityHandler.getApplicableAddonCategories(node).contains(AddonCategory.ENERGY_HATCH));
+        assertTrue(GTAddonCompatibilityHandler.isAddonCompatible(node, hatch));
+        assertTrue(GTAddonCompatibilityHandler.canInstallAddon(node, hatch));
         for (int i = 1; i <= 9; i++) {
-            GTAddonLifecycleHandler.onAddonInstalled(node, new GTEnergyHatchAddon(hatchId.toString(), "LV Dynamo Hatch", "", hatchId,
-                    GTVoltageTier.LV, 2, false, false, false, true));
+            GTAddonLifecycleHandler.onAddonInstalled(node, hatch.copy());
             int slices = Math.min(i, 8);
             assertEquals(slices * 64.0, node.getGeneratorMaxEUt());
             assertEquals(slices * 64.0, node.asMachine().getSingleMachinePower());
