@@ -116,12 +116,13 @@ public final class RecipeSearchQueryEngine {
 
         record ScoredRecipe(SearchableRecipe recipe, int score, int contextualScore, boolean isDefault, boolean isFavorite) {}
 
-        boolean hasContext = (contextualWireTarget != null && contextualWireTarget.sourceStack != null);
-        boolean targetIsFluid = hasContext && contextualWireTarget.sourceStack.isFluid();
-        String targetIdPath = (hasContext && contextualWireTarget.sourceStack.getId() != null)
-                ? contextualWireTarget.sourceStack.getId().getPath().toLowerCase(Locale.ROOT) : null;
-        String targetName = (hasContext && contextualWireTarget.sourceStack.getDisplayName() != null)
-                ? contextualWireTarget.sourceStack.getDisplayName().toLowerCase(Locale.ROOT) : null;
+        var sourceStack = contextualWireTarget == null ? null : contextualWireTarget.sourceStack;
+        boolean hasContext = sourceStack != null;
+        boolean sourceIsInput = contextualWireTarget != null && contextualWireTarget.sourceIsInput;
+        ResourceLocation targetId = sourceStack == null ? null : sourceStack.getId();
+        String targetIdPath = targetId == null ? null : targetId.getPath().toLowerCase(Locale.ROOT);
+        String displayName = sourceStack == null ? null : sourceStack.getDisplayName();
+        String targetName = displayName == null ? null : displayName.toLowerCase(Locale.ROOT);
 
         RecipeFilterConfig filterConfig = RecipeFilterConfig.getInstance();
         Set<ResourceLocation> allFavoriteIds = RecipeSearchCacheManager.getFavoriteRecipeIds();
@@ -137,8 +138,8 @@ public final class RecipeSearchQueryEngine {
         RecipeSpecification searchSpecification = RecipeQuerySpecificationBuilder.buildDefault(parsedQuery, searchContext);
 
         ResourceLocation contextualDefaultRecipeId = null;
-        if (hasContext && contextualWireTarget.sourceStack != null && ModCompatHelper.isEmiLoaded()) {
-            contextualDefaultRecipeId = com.gtceu.calcboard.integration.emi.EmiSearchHelper.resolveContextualDefaultRecipeId(contextualWireTarget.sourceStack, targetIsFluid);
+        if (sourceStack != null && ModCompatHelper.isEmiLoaded()) {
+            contextualDefaultRecipeId = com.gtceu.calcboard.integration.emi.EmiSearchHelper.resolveContextualDefaultRecipeId(sourceStack, sourceStack.isFluid());
         }
         this.currentContextualDefaultRecipeId = contextualDefaultRecipeId;
         final ResourceLocation finalContextualDefaultId = contextualDefaultRecipeId;
@@ -147,10 +148,9 @@ public final class RecipeSearchQueryEngine {
                 .filter(sr -> searchSpecification.isSatisfiedBy(sr, searchContext))
                 .map(sr -> {
                     int contextualScore = 0;
-                    if (hasContext) {
-                        ResourceLocation targetId = contextualWireTarget.sourceStack.getId();
-                        boolean isStress = contextualWireTarget.sourceStack.isStressUnit();
-                        if (!contextualWireTarget.sourceIsInput) {
+                    if (sourceStack != null) {
+                        boolean isStress = sourceStack.isStressUnit();
+                        if (!sourceIsInput) {
                             // Looking for CONSUMERS (recipes with matching input)
                             if (targetId != null && sr.hasExactInput(targetId)) {
                                 contextualScore = 100000;

@@ -405,8 +405,9 @@ public class EmiRecipeConverter {
             return nbt.getInt("Configuration");
         }
         ItemStack is = stack.getItemStack();
-        if (is != null && is.hasTag() && is.getTag().contains("Configuration")) {
-            return is.getTag().getInt("Configuration");
+        var itemTag = is == null ? null : is.getTag();
+        if (itemTag != null && itemTag.contains("Configuration")) {
+            return itemTag.getInt("Configuration");
         }
         return -1;
     }

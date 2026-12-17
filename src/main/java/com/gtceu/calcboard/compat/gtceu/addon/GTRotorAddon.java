@@ -76,7 +76,8 @@ public class GTRotorAddon extends MachineAddon {
     @Override
     public net.minecraft.world.item.ItemStack getItemStackSample() {
         net.minecraft.world.item.ItemStack sample = super.getItemStackSample();
-        if (sample != null && !sample.isEmpty() && sample.hasTag() && sample.getTag().contains("GT.PartStats")) {
+        var sampleTag = sample == null || sample.isEmpty() ? null : sample.getTag();
+        if (sampleTag != null && sampleTag.contains("GT.PartStats")) {
             return sample;
         }
 

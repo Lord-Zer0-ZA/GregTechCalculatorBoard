@@ -287,8 +287,9 @@ public class TurbineRotorHelper {
         }
 
         String matId = null;
-        if (stack.hasTag() && stack.getTag().contains("GT.PartStats")) {
-            matId = stack.getTag().getCompound("GT.PartStats").getString("Material");
+        var rotorTag = stack.getTag();
+        if (rotorTag != null && rotorTag.contains("GT.PartStats")) {
+            matId = rotorTag.getCompound("GT.PartStats").getString("Material");
         }
         String cleanMatName = matId;
         if (cleanMatName != null && cleanMatName.contains(":")) {
@@ -393,7 +394,8 @@ public class TurbineRotorHelper {
                 }
             } catch (ReflectiveOperationException ignored) {}
         }
-        if (!stack.hasTag() || !stack.getTag().contains("GT.PartStats")) {
+        var existingTag = stack.getTag();
+        if (existingTag == null || !existingTag.contains("GT.PartStats")) {
             CompoundTag tag = stack.getOrCreateTag();
             CompoundTag partStats = new CompoundTag();
             partStats.putString("Material", matName.contains(":") ? matName : "gtceu:" + matName);

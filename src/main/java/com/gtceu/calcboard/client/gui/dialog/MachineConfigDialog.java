@@ -669,8 +669,9 @@ public class MachineConfigDialog implements IBoardModal {
                 tooltip.add(Component.literal(" §b↳ " + addon.getDiscoverySource()));
             }
             ItemStack sample = addon.getRenderItemStack();
-            if (sample != null && !sample.isEmpty() && sample.hasTag()) {
-                tooltip.add(Component.literal("§7[Debug] §8NBT: §d" + sample.getTag().toString()));
+            var sampleTag = sample == null || sample.isEmpty() ? null : sample.getTag();
+            if (sampleTag != null && !sampleTag.isEmpty()) {
+                tooltip.add(Component.literal("§7[Debug] §8NBT: §d" + sampleTag));
             }
         }
     }

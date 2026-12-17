@@ -16,9 +16,10 @@ public final class ClientSaveHelper {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null) {
             // Case 1: Singleplayer world
-            if (mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null) {
+            var singleplayer = mc.getSingleplayerServer();
+            if (singleplayer != null) {
                 try {
-                    File worldRoot = mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toFile();
+                    File worldRoot = singleplayer.getWorldPath(LevelResource.ROOT).toFile();
                     File dir = new File(worldRoot, "gtcalcboard");
                     if (!dir.exists()) dir.mkdirs();
                     return new File(dir, "personal_board.nbt");
@@ -26,8 +27,10 @@ public final class ClientSaveHelper {
             }
 
             // Case 2: Dedicated multiplayer server connection
-            if (mc.getCurrentServer() != null && mc.getCurrentServer().ip != null && !mc.getCurrentServer().ip.isEmpty()) {
-                String safeIp = mc.getCurrentServer().ip.replaceAll("[^a-zA-Z0-9.-]", "_");
+            var server = mc.getCurrentServer();
+            String ip = server == null ? null : server.ip;
+            if (ip != null && !ip.isEmpty()) {
+                String safeIp = ip.replaceAll("[^a-zA-Z0-9.-]", "_");
                 File dir = new File(defaultSaveDir, "servers/" + safeIp);
                 if (!dir.exists()) dir.mkdirs();
                 return new File(dir, "personal_board.nbt");

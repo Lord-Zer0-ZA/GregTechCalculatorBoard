@@ -119,7 +119,8 @@ public class DynamicAddonCrawler {
             return;
         }
 
-        String itemKey = key.toString() + (is.hasTag() ? "@" + is.getTag().toString() : "");
+        var itemTag = is.getTag();
+        String itemKey = key.toString() + (itemTag != null && !itemTag.isEmpty() ? "@" + itemTag : "");
         if (seenItemKeys.add(itemKey)) {
             stacks.add(is);
         }
@@ -278,24 +279,29 @@ public class DynamicAddonCrawler {
 
     private static volatile TagKey<Item>[] HIDDEN_TAGS = null;
 
+    private static TagKey<Item> hiddenTag(String name) {
+        ResourceLocation id = ResourceLocation.tryParse(name);
+        if (id == null) throw new IllegalArgumentException("Invalid hidden item tag " + name);
+        return TagKey.create(Registries.ITEM, id);
+    }
+
     @SuppressWarnings("unchecked")
     private static TagKey<Item>[] getHiddenTags() {
         if (HIDDEN_TAGS == null) {
             synchronized (DynamicAddonCrawler.class) {
                 if (HIDDEN_TAGS == null) {
-                    var reg = Registries.ITEM;
                     HIDDEN_TAGS = new TagKey[]{
-                            TagKey.create(reg, ResourceLocation.tryParse("c:hidden_from_recipe_viewers")),
-                            TagKey.create(reg, ResourceLocation.tryParse("forge:hidden_from_recipe_viewers")),
-                            TagKey.create(reg, ResourceLocation.tryParse("c:hidden_from_recipe_viewer")),
-                            TagKey.create(reg, ResourceLocation.tryParse("forge:hidden_from_recipe_viewer")),
-                            TagKey.create(reg, ResourceLocation.tryParse("emi:hidden_from_recipe_viewers")),
-                            TagKey.create(reg, ResourceLocation.tryParse("emi:hidden_from_recipe_viewer")),
-                            TagKey.create(reg, ResourceLocation.tryParse("jei:hidden_from_recipe_viewers")),
-                            TagKey.create(reg, ResourceLocation.tryParse("c:disabled")),
-                            TagKey.create(reg, ResourceLocation.tryParse("forge:disabled")),
-                            TagKey.create(reg, ResourceLocation.tryParse("c:disabled_items")),
-                            TagKey.create(reg, ResourceLocation.tryParse("forge:disabled_items"))
+                            hiddenTag("c:hidden_from_recipe_viewers"),
+                            hiddenTag("forge:hidden_from_recipe_viewers"),
+                            hiddenTag("c:hidden_from_recipe_viewer"),
+                            hiddenTag("forge:hidden_from_recipe_viewer"),
+                            hiddenTag("emi:hidden_from_recipe_viewers"),
+                            hiddenTag("emi:hidden_from_recipe_viewer"),
+                            hiddenTag("jei:hidden_from_recipe_viewers"),
+                            hiddenTag("c:disabled"),
+                            hiddenTag("forge:disabled"),
+                            hiddenTag("c:disabled_items"),
+                            hiddenTag("forge:disabled_items")
                     };
                 }
             }

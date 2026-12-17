@@ -30,11 +30,12 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
     @Override
     public void collectClientRecipes(Consumer<ItemStack> collector) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.level == null) return;
-        RecipeManager recipeManager = mc.level.getRecipeManager();
+        var level = mc == null ? null : mc.level;
+        if (level == null) return;
+        RecipeManager recipeManager = level.getRecipeManager();
         if (recipeManager == null) return;
 
-        RegistryAccess access = mc.level.registryAccess();
+        RegistryAccess access = level.registryAccess();
         for (Recipe<?> r : recipeManager.getRecipes()) {
             collectRecipeOutputs(r, access, collector);
         }
