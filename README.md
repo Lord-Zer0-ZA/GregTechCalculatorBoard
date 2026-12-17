@@ -200,7 +200,7 @@ thermal_foundation-1.20.1-11.0.6.70.jar
 
 Run `./gradlew build` to test and package the mod. Use `./gradlew runClient` for the Forge development client with a subset of the pack. To check against official GTCEu, use `./gradlew build -Pgtceu_variant=official`.
 
-For VS Code's Java extension, add these entries to your workspace settings so its null analysis can read Minecraft's return and field defaults.
+For VS Code's Java extension, add these entries to your workspace settings so its null analysis can read Minecraft's return and field defaults and the Java API contracts in `gradle/eclipse-annotations`.
 
 ```json
 "java.compile.nullAnalysis.mode": "automatic",

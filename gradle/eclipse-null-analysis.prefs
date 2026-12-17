@@ -4,3 +4,5 @@ org.eclipse.jdt.core.compiler.annotation.nonnullbydefault.secondary=net.minecraf
 org.eclipse.jdt.core.compiler.annotation.nullable.secondary=org.jetbrains.annotations.Nullable
 org.eclipse.jdt.core.compiler.annotation.nonnull.secondary=org.jetbrains.annotations.NotNull
 org.eclipse.jdt.core.compiler.annotation.inheritNullAnnotations=enabled
+# Discover external nullability metadata on the Java project classpath.
+org.eclipse.jdt.core.builder.annotationPath.allLocations=enabled

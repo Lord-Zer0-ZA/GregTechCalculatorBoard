@@ -228,6 +228,9 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
 
+    // Eclipse reads the .eea metadata from the classpath. This directory has no runtime classes.
+    compileOnly files('gradle/eclipse-annotations')
+
     // ArchUnit (Architectural Rule Verification)
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.3.0'
 }
