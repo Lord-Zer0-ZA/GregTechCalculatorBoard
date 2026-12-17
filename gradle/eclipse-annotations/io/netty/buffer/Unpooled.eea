@@ -1,0 +1,10 @@
+class io/netty/buffer/Unpooled
+buffer
+ ()Lio/netty/buffer/ByteBuf;
+ ()L1io/netty/buffer/ByteBuf;
+buffer
+ (I)Lio/netty/buffer/ByteBuf;
+ (I)L1io/netty/buffer/ByteBuf;
+buffer
+ (II)Lio/netty/buffer/ByteBuf;
+ (II)L1io/netty/buffer/ByteBuf;

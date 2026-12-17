@@ -1,0 +1,4 @@
+class java/util/Map
+merge
+ (TK;TV;Ljava/util/function/BiFunction<-TV;-TV;+TV;>;)TV;
+ (TK;T1V;Ljava/util/function/BiFunction<-T1V;-T1V;+TV;>;)TV;
