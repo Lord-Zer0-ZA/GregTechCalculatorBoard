@@ -5,6 +5,8 @@ import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.UUID;
 
+import javax.annotation.Nonnull;
+
 /**
  * Represents a single commit entry in the workspace revision history.
  */
@@ -52,7 +54,7 @@ public class CommitLogEntry {
         return authorUUID;
     }
 
-    public String getAuthorName() {
+    public @Nonnull String getAuthorName() {
         return authorName;
     }
 
@@ -60,11 +62,11 @@ public class CommitLogEntry {
         return timestamp;
     }
 
-    public String getPageId() {
+    public @Nonnull String getPageId() {
         return pageId;
     }
 
-    public String getMessage() {
+    public @Nonnull String getMessage() {
         return message;
     }
 

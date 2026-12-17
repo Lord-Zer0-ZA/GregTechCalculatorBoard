@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 public class S2CBroadcastPresencePacket {
 
     public static class MemberPresence {
@@ -29,11 +31,11 @@ public class S2CBroadcastPresencePacket {
             return playerUUID;
         }
 
-        public String getPlayerName() {
+        public @Nonnull String getPlayerName() {
             return playerName;
         }
 
-        public String getActivePageId() {
+        public @Nonnull String getActivePageId() {
             return activePageId;
         }
 

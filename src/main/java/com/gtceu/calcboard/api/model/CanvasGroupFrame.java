@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Visual canvas group frame that encloses multiple machine/reroute nodes.
  * Supports theme colors, title headers, sticky notes, group movement, and module roundtrip conversion.
@@ -40,17 +42,17 @@ public class CanvasGroupFrame {
     public static final double MIN_HEIGHT = 80.0;
     public static final double DEFAULT_PADDING = 24.0;
 
-    private String id;
-    private String title;
+    private @Nonnull String id;
+    private @Nonnull String title;
     private int color;
     private double posX;
     private double posY;
     private double width;
     private double height;
-    private String note;
+    private @Nonnull String note;
     private final Set<String> containedNodeIds = new LinkedHashSet<>();
     private boolean isCompoundFrame = false;
-    private String compoundGroupId = "";
+    private @Nonnull String compoundGroupId = "";
     private boolean isSharedMachineFrame = false;
     private double targetPoolCapacity = 1.0;
     private boolean isFolded = false;
@@ -425,11 +427,11 @@ public class CanvasGroupFrame {
     // Getters and Setters
     // =========================================================================
 
-    public String getId() {
+    public @Nonnull String getId() {
         return id;
     }
 
-    public String getTitle() {
+    public @Nonnull String getTitle() {
         return title;
     }
 
@@ -483,7 +485,7 @@ public class CanvasGroupFrame {
         this.height = Math.max(MIN_HEIGHT, height);
     }
 
-    public String getNote() {
+    public @Nonnull String getNote() {
         return note;
     }
 
@@ -503,7 +505,7 @@ public class CanvasGroupFrame {
         isCompoundFrame = compoundFrame;
     }
 
-    public String getCompoundGroupId() {
+    public @Nonnull String getCompoundGroupId() {
         return compoundGroupId;
     }
 

@@ -8,17 +8,19 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 /**
  * S2C chunked packet for streaming large payloads (> 512 KB) safely across the Netty pipeline.
  */
 public class S2CChunkedDataPacket {
 
-    private final UUID transferId;
-    private final String pageId;
+    private final @Nonnull UUID transferId;
+    private final @Nonnull String pageId;
     private final int revision;
     private final int chunkIndex;
     private final int totalChunks;
-    private final byte[] chunkBytes;
+    private final @Nonnull byte[] chunkBytes;
 
     public S2CChunkedDataPacket(UUID transferId, String pageId, int revision, int chunkIndex, int totalChunks, byte[] chunkBytes) {
         this.transferId = transferId != null ? transferId : UUID.randomUUID();

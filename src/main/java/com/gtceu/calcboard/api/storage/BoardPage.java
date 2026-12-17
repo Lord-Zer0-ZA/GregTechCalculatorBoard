@@ -12,14 +12,16 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
+import javax.annotation.Nonnull;
+
 /**
  * Represents a single page / preset tab on the Calculator Board.
  * Each page holds its own FlowGraph, unique name, folder path, representative icon,
  * pinned state, and independent canvas viewport coordinates.
  */
 public class BoardPage {
-    private final String id;
-    private String name;
+    private final @Nonnull String id;
+    private @Nonnull String name;
     private String folderPath = "";
     private ItemStack representativeIcon = ItemStack.EMPTY;
     private boolean isPinned = true;
@@ -54,11 +56,11 @@ public class BoardPage {
         return new BoardPage(UUID.randomUUID().toString(), name, new FlowGraph());
     }
 
-    public String getId() {
+    public @Nonnull String getId() {
         return id;
     }
 
-    public String getName() {
+    public @Nonnull String getName() {
         return name;
     }
 
@@ -66,7 +68,7 @@ public class BoardPage {
         this.name = name != null && !name.isEmpty() ? name : "Page";
     }
 
-    public String getFolderPath() {
+    public @Nonnull String getFolderPath() {
         return folderPath != null ? folderPath : "";
     }
 
@@ -110,7 +112,7 @@ public class BoardPage {
         return pageType == PageType.MODULE;
     }
 
-    public String getParentPageId() {
+    public @Nonnull String getParentPageId() {
         return parentPageId != null ? parentPageId : "";
     }
 
@@ -118,7 +120,7 @@ public class BoardPage {
         this.parentPageId = parentPageId != null ? parentPageId : "";
     }
 
-    public String getParentModuleNodeId() {
+    public @Nonnull String getParentModuleNodeId() {
         return parentModuleNodeId != null ? parentModuleNodeId : "";
     }
 

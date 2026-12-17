@@ -14,12 +14,14 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 /**
  * C2S request packet to stream specific page data on-demand.
  */
 public class C2SRequestPageDataPacket {
 
-    private final String pageId;
+    private final @Nonnull String pageId;
     private final int currentCachedRevision;
 
     public C2SRequestPageDataPacket(String pageId, int currentCachedRevision) {

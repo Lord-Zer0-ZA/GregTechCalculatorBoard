@@ -17,13 +17,15 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 /**
  * Bidirectional packet synchronizing page settings with sender authorization, lock validation, and targeted broadcast.
  */
 public class UpdatePageSettingsPacket {
 
     private final UUID teamId;
-    private final String pageId;
+    private final @Nonnull String pageId;
     private final int expectedRevision;
     private final int defaultVoltageTierOrdinal;
     private final boolean autoEquipEnergyHatches;

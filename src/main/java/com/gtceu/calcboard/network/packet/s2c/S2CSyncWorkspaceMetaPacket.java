@@ -10,14 +10,16 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 /**
  * Lightweight S2C metadata packet containing workspace summary and page tab headers (< 5 KB).
  */
 public class S2CSyncWorkspaceMetaPacket {
 
     public static class PageMeta {
-        private final String pageId;
-        private final String title;
+        private final @Nonnull String pageId;
+        private final @Nonnull String title;
         private final int revision;
         private final UUID lockHolderUUID;
         private final String lockHolderName;
@@ -77,7 +79,7 @@ public class S2CSyncWorkspaceMetaPacket {
             this.folderPath = folderPath != null ? folderPath : "";
         }
 
-        public String getFolderPath() {
+        public @Nonnull String getFolderPath() {
             return folderPath != null ? folderPath : "";
         }
 
@@ -85,7 +87,7 @@ public class S2CSyncWorkspaceMetaPacket {
             this.pageType = pageType != null ? pageType : "STANDARD";
         }
 
-        public String getPageType() {
+        public @Nonnull String getPageType() {
             return pageType != null ? pageType : "STANDARD";
         }
 
@@ -93,7 +95,7 @@ public class S2CSyncWorkspaceMetaPacket {
             this.parentPageId = parentPageId != null ? parentPageId : "";
         }
 
-        public String getParentPageId() {
+        public @Nonnull String getParentPageId() {
             return parentPageId != null ? parentPageId : "";
         }
 
@@ -101,7 +103,7 @@ public class S2CSyncWorkspaceMetaPacket {
             this.parentModuleNodeId = parentModuleNodeId != null ? parentModuleNodeId : "";
         }
 
-        public String getParentModuleNodeId() {
+        public @Nonnull String getParentModuleNodeId() {
             return parentModuleNodeId != null ? parentModuleNodeId : "";
         }
 
@@ -135,7 +137,7 @@ public class S2CSyncWorkspaceMetaPacket {
     }
 
     private final UUID teamId;
-    private final String teamName;
+    private final @Nonnull String teamName;
     private final int globalRevision;
     private final List<PageMeta> pages;
 

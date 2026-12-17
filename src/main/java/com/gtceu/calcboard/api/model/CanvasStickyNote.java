@@ -4,6 +4,8 @@ import net.minecraft.nbt.CompoundTag;
 
 import java.util.UUID;
 
+import javax.annotation.Nonnull;
+
 /**
  * Represents an independent, standalone Sticky Note / Comment card on the canvas.
  */
@@ -24,9 +26,9 @@ public class CanvasStickyNote {
     public static final double MIN_HEIGHT = 60.0;
     public static final double HEADER_HEIGHT = 18.0;
 
-    private String id;
-    private String title;
-    private String content;
+    private @Nonnull String id;
+    private @Nonnull String title;
+    private @Nonnull String content;
     private int color;
     private double posX;
     private double posY;
@@ -116,10 +118,10 @@ public class CanvasStickyNote {
     // Getters and Setters
     // =========================================================================
 
-    public String getId() { return id; }
-    public String getTitle() { return title; }
+    public @Nonnull String getId() { return id; }
+    public @Nonnull String getTitle() { return title; }
     public void setTitle(String title) { this.title = title != null ? title : "Note"; }
-    public String getContent() { return content; }
+    public @Nonnull String getContent() { return content; }
     public void setContent(String content) { this.content = content != null ? content : ""; }
     public int getColor() { return color; }
     public void setColor(int color) { this.color = color; }

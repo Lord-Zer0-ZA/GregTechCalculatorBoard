@@ -36,9 +36,8 @@ public class S2CLockResultPacket {
     public void encode(FriendlyByteBuf buf) {
         buf.writeUtf(pageId != null ? pageId : "default");
         buf.writeBoolean(success);
-        boolean hasHolder = lockHolderUUID != null;
-        buf.writeBoolean(hasHolder);
-        if (hasHolder) {
+        buf.writeBoolean(lockHolderUUID != null);
+        if (lockHolderUUID != null) {
             buf.writeUUID(lockHolderUUID);
         }
         buf.writeUtf(lockHolderName != null ? lockHolderName : "");

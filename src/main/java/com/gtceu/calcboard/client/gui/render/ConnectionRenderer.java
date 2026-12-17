@@ -65,7 +65,9 @@ public class ConnectionRenderer {
     }
 
     public static void addBezierToBatch(float x1, float y1, float x2, float y2, float dir1X, float dir2X, int color, float thickness) {
-        if (ACTIVE_BATCH_BUFFER == null || ACTIVE_BATCH_POSE == null) return;
+        BufferBuilder buffer = ACTIVE_BATCH_BUFFER;
+        Matrix4f pose = ACTIVE_BATCH_POSE;
+        if (buffer == null || pose == null) return;
 
         computeControlPoints(x1, y1, x2, y2, dir1X, dir2X, SCRATCH_CP);
         float cx1 = SCRATCH_CP[0], cy1 = SCRATCH_CP[1], cx2 = SCRATCH_CP[2], cy2 = SCRATCH_CP[3];
@@ -97,10 +99,10 @@ public class ConnectionRenderer {
             float nx = -segDy / len * halfThick;
             float ny = segDx / len * halfThick;
 
-            ACTIVE_BATCH_BUFFER.vertex(ACTIVE_BATCH_POSE, prevX + nx, prevY + ny, 0.0f).color(r, g, b, a).endVertex();
-            ACTIVE_BATCH_BUFFER.vertex(ACTIVE_BATCH_POSE, currX + nx, currY + ny, 0.0f).color(r, g, b, a).endVertex();
-            ACTIVE_BATCH_BUFFER.vertex(ACTIVE_BATCH_POSE, currX - nx, currY - ny, 0.0f).color(r, g, b, a).endVertex();
-            ACTIVE_BATCH_BUFFER.vertex(ACTIVE_BATCH_POSE, prevX - nx, prevY - ny, 0.0f).color(r, g, b, a).endVertex();
+            buffer.vertex(pose, prevX + nx, prevY + ny, 0.0f).color(r, g, b, a).endVertex();
+            buffer.vertex(pose, currX + nx, currY + ny, 0.0f).color(r, g, b, a).endVertex();
+            buffer.vertex(pose, currX - nx, currY - ny, 0.0f).color(r, g, b, a).endVertex();
+            buffer.vertex(pose, prevX - nx, prevY - ny, 0.0f).color(r, g, b, a).endVertex();
 
             prevX = currX;
             prevY = currY;

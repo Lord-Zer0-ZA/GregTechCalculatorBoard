@@ -7,14 +7,16 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 /**
  * S2C packet carrying a single page's compressed NBT payload (<= 512 KB).
  */
 public class S2CSyncPageDataPacket {
 
-    private final String pageId;
+    private final @Nonnull String pageId;
     private final int revision;
-    private final byte[] compressedNBT;
+    private final @Nonnull byte[] compressedNBT;
 
     public S2CSyncPageDataPacket(String pageId, int revision, byte[] compressedNBT) {
         this.pageId = pageId != null ? pageId : "default";

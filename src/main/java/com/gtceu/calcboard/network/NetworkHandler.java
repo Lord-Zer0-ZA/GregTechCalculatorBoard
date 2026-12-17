@@ -11,6 +11,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 import java.util.Set;
@@ -66,9 +67,9 @@ public class NetworkHandler {
     }
 
     private static <MSG> void registerMessage(Class<MSG> msgClass,
-                                              java.util.function.BiConsumer<MSG, net.minecraft.network.FriendlyByteBuf> encoder,
+                                              java.util.function.BiConsumer<@NotNull MSG, net.minecraft.network.FriendlyByteBuf> encoder,
                                               java.util.function.Function<net.minecraft.network.FriendlyByteBuf, MSG> decoder,
-                                              java.util.function.BiConsumer<MSG, java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context>> handler,
+                                              java.util.function.BiConsumer<@NotNull MSG, java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context>> handler,
                                               Optional<NetworkDirection> direction) {
         if (CHANNEL != null) {
             CHANNEL.registerMessage(packetId++, msgClass, encoder, decoder, handler, direction);

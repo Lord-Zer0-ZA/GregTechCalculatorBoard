@@ -100,13 +100,15 @@ public class S2CSyncWorkspacePacket {
         buf.writeVarInt(pages.size());
         for (TeamWorkspacePage p : pages) {
             buf.writeUtf(p.getPageId());
-            buf.writeUtf(p.getTitle() != null ? p.getTitle() : "Page");
+            String title = p.getTitle();
+            buf.writeUtf(title != null ? title : "Page");
             buf.writeVarInt(p.getPageRevision());
-            boolean isLocked = p.getLockHolderUUID() != null;
-            buf.writeBoolean(isLocked);
-            if (isLocked) {
-                buf.writeUUID(p.getLockHolderUUID());
-                buf.writeUtf(p.getLockHolderName() != null ? p.getLockHolderName() : "");
+            UUID lockHolder = p.getLockHolderUUID();
+            buf.writeBoolean(lockHolder != null);
+            if (lockHolder != null) {
+                buf.writeUUID(lockHolder);
+                String lockHolderName = p.getLockHolderName();
+                buf.writeUtf(lockHolderName != null ? lockHolderName : "");
                 buf.writeLong(p.getLockExpiresTimestamp());
             }
             byte[] data = p.getCompressedGraphData();
@@ -116,22 +118,22 @@ public class S2CSyncWorkspacePacket {
         buf.writeVarInt(commits.size());
         for (CommitLogEntry c : commits) {
             buf.writeVarInt(c.getRevision());
-            boolean hasAuthor = c.getAuthorUUID() != null;
-            buf.writeBoolean(hasAuthor);
-            if (hasAuthor) {
-                buf.writeUUID(c.getAuthorUUID());
+            UUID author = c.getAuthorUUID();
+            buf.writeBoolean(author != null);
+            if (author != null) {
+                buf.writeUUID(author);
             }
-            buf.writeUtf(c.getAuthorName() != null ? c.getAuthorName() : "Unknown");
+            buf.writeUtf(c.getAuthorName());
             buf.writeLong(c.getTimestamp());
-            buf.writeUtf(c.getPageId() != null ? c.getPageId() : "default");
-            buf.writeUtf(c.getMessage() != null ? c.getMessage() : "");
+            buf.writeUtf(c.getPageId());
+            buf.writeUtf(c.getMessage());
             buf.writeVarInt(c.getAddedNodes());
             buf.writeVarInt(c.getModifiedNodes());
             buf.writeVarInt(c.getDeletedNodes());
         }
 
         for (TeamWorkspacePage p : pages) {
-            buf.writeUtf(p.getFolderPath() != null ? p.getFolderPath() : "");
+            buf.writeUtf(p.getFolderPath());
         }
         for (TeamWorkspacePage p : pages) {
             buf.writeUtf(p.getPageType().name());

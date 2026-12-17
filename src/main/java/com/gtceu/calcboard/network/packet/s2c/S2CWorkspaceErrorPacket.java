@@ -7,6 +7,8 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 public class S2CWorkspaceErrorPacket {
 
     private final int errorCode;
@@ -31,7 +33,7 @@ public class S2CWorkspaceErrorPacket {
         return errorCode;
     }
 
-    public String getMessageKey() {
+    public @Nonnull String getMessageKey() {
         return messageKey;
     }
 

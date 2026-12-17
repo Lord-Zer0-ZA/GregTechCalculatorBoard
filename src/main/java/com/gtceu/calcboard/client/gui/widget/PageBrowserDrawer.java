@@ -879,7 +879,6 @@ public class PageBrowserDrawer {
     private void renameTeamFolder(ClientWorkspaceState teamState, String oldFolder, String newFolder) {
         for (TeamWorkspacePage tp : teamState.getRemotePages()) {
             String path = tp.getFolderPath();
-            if (path == null) continue;
             String updated = null;
             if (path.equals(oldFolder)) {
                 updated = newFolder;

@@ -3,6 +3,8 @@ package com.gtceu.calcboard.api.team;
 import net.minecraft.nbt.CompoundTag;
 import java.util.UUID;
 
+import javax.annotation.Nonnull;
+
 /**
  * Represents a single calculation board page within a team's shared workspace.
  */
@@ -111,7 +113,7 @@ public class TeamWorkspacePage {
         this.compressedGraphData = compressedGraphData != null ? compressedGraphData : new byte[0];
     }
 
-    public String getFolderPath() {
+    public @Nonnull String getFolderPath() {
         return folderPath != null ? folderPath : "";
     }
 
@@ -151,7 +153,7 @@ public class TeamWorkspacePage {
      *
      * @return the parent page id, or empty string if root page
      */
-    public String getParentPageId() {
+    public @Nonnull String getParentPageId() {
         return parentPageId != null ? parentPageId : "";
     }
 
@@ -169,7 +171,7 @@ public class TeamWorkspacePage {
      *
      * @return the parent module node id, or empty string
      */
-    public String getParentModuleNodeId() {
+    public @Nonnull String getParentModuleNodeId() {
         return parentModuleNodeId != null ? parentModuleNodeId : "";
     }
 
