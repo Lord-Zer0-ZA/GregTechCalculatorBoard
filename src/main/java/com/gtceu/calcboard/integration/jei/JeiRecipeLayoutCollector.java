@@ -154,7 +154,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public <I> IRecipeSlotBuilder addIngredients(@Nonnull IIngredientType<I> ingredientType, @Nonnull List<@Nullable I> ingredients) {
+        public <I> IRecipeSlotBuilder addIngredients(@Nonnull IIngredientType<I> ingredientType, @javax.annotation.Nullable List<@Nullable I> ingredients) {
             if (ingredients == null) return this;
             if (ingredientType == VanillaTypes.ITEM_STACK) {
                 for (Object ing : ingredients) {
@@ -179,7 +179,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public <I> IRecipeSlotBuilder addIngredient(@Nonnull IIngredientType<I> ingredientType, @Nonnull I ingredient) {
+        public <I> IRecipeSlotBuilder addIngredient(@Nonnull IIngredientType<I> ingredientType, @javax.annotation.Nullable I ingredient) {
             if (ingredient == null) return this;
             if (ingredient instanceof ItemStack is && !is.isEmpty()) {
                 this.itemStacks.add(is);
@@ -197,7 +197,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public IRecipeSlotBuilder addIngredientsUnsafe(@Nonnull List<?> ingredients) {
+        public IRecipeSlotBuilder addIngredientsUnsafe(@javax.annotation.Nullable List<?> ingredients) {
             if (ingredients == null) return this;
             for (Object ing : ingredients) {
                 addSingleIngredientUnsafe(ing);
