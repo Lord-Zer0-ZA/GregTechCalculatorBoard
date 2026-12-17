@@ -56,7 +56,7 @@ public class GTCEuMachineDialogHeaderRenderer {
         }
     }
 
-    public static String getMultiblockShortLabel(ResourceLocation id) {
+    public static @Nonnull String getMultiblockShortLabel(ResourceLocation id) {
         return GTCEuHardwareStatusRenderer.getMultiblockShortLabel(id);
     }
 }

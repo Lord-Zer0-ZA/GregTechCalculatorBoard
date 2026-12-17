@@ -367,7 +367,7 @@ public final class GTCEuHardwareStatusRenderer {
         }
     }
 
-    public static String getMultiblockShortLabel(ResourceLocation id) {
+    public static @Nonnull String getMultiblockShortLabel(ResourceLocation id) {
         if (id == null) return "▦ Multi";
         String path = id.getPath().toLowerCase(Locale.ROOT);
         if (path.contains("auxiliary_booster_fusion") || path.contains("auxiliary_fusion") || path.contains("aux_booster")) {

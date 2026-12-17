@@ -6,14 +6,16 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Manages port visibility (hidden ports) and voided output states for a RecipeNode.
  */
 public class NodePortVisibility {
 
-    private final Set<Integer> hiddenInputIndices = new LinkedHashSet<>();
-    private final Set<Integer> hiddenOutputIndices = new LinkedHashSet<>();
-    private final Set<Integer> voidedOutputIndices = new LinkedHashSet<>();
+    private final Set<@NotNull Integer> hiddenInputIndices = new LinkedHashSet<>();
+    private final Set<@NotNull Integer> hiddenOutputIndices = new LinkedHashSet<>();
+    private final Set<@NotNull Integer> voidedOutputIndices = new LinkedHashSet<>();
 
     public boolean isInputPortHidden(int index) {
         return hiddenInputIndices.contains(index);
@@ -77,7 +79,7 @@ public class NodePortVisibility {
         voidedOutputIndices.clear();
     }
 
-    public Set<Integer> getVoidedOutputIndices() {
+    public Set<@NotNull Integer> getVoidedOutputIndices() {
         return Collections.unmodifiableSet(voidedOutputIndices);
     }
 
@@ -85,11 +87,11 @@ public class NodePortVisibility {
         return voidedOutputIndices.size();
     }
 
-    public Set<Integer> getHiddenInputIndices() {
+    public Set<@NotNull Integer> getHiddenInputIndices() {
         return Collections.unmodifiableSet(hiddenInputIndices);
     }
 
-    public Set<Integer> getHiddenOutputIndices() {
+    public Set<@NotNull Integer> getHiddenOutputIndices() {
         return Collections.unmodifiableSet(hiddenOutputIndices);
     }
 

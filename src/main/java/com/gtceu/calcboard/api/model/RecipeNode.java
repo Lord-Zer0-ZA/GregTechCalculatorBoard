@@ -24,6 +24,10 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.*;
 
+import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.Nonnull;
+
 public class RecipeNode {
 
     private String id;
@@ -251,7 +255,7 @@ public class RecipeNode {
     }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
-    public String getRawName() { return name != null ? name : ""; }
+    public @Nonnull String getRawName() { return name != null ? name : ""; }
     public boolean hasCustomName() { return hasCustomName; }
     public void setHasCustomName(boolean hasCustomName) { this.hasCustomName = hasCustomName; }
 
@@ -1284,10 +1288,10 @@ public class RecipeNode {
     public boolean isOutputPortVoided(int index) { return portVisibility.isOutputPortVoided(index); }
     public void setOutputPortVoided(int index, boolean voided) { portVisibility.setOutputPortVoided(index, voided, outputs.size()); }
     public void clearVoidedOutputPorts() { portVisibility.clearVoidedOutputPorts(); }
-    public Set<Integer> getVoidedOutputIndices() { return portVisibility.getVoidedOutputIndices(); }
+    public Set<@NotNull Integer> getVoidedOutputIndices() { return portVisibility.getVoidedOutputIndices(); }
     public int getVoidedOutputCount() { return portVisibility.getVoidedOutputCount(); }
-    public Set<Integer> getHiddenInputIndices() { return portVisibility.getHiddenInputIndices(); }
-    public Set<Integer> getHiddenOutputIndices() { return portVisibility.getHiddenOutputIndices(); }
+    public Set<@NotNull Integer> getHiddenInputIndices() { return portVisibility.getHiddenInputIndices(); }
+    public Set<@NotNull Integer> getHiddenOutputIndices() { return portVisibility.getHiddenOutputIndices(); }
     public int getHiddenInputCount() { return portVisibility.getHiddenInputCount(); }
     public int getHiddenOutputCount() { return portVisibility.getHiddenOutputCount(); }
     public int getTotalHiddenCount() { return portVisibility.getTotalHiddenCount(); }

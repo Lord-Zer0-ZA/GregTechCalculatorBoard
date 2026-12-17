@@ -40,7 +40,7 @@ public class ToolbarWidget {
         NONE, OPTIMIZE, VIEW, IO, HELP
     }
 
-    public record DropdownItem(String label, String shortcut, Runnable action, boolean keepOpen) {
+    public record DropdownItem(@Nonnull String label, String shortcut, Runnable action, boolean keepOpen) {
         public DropdownItem(String label, String shortcut, Runnable action) {
             this(label, shortcut, action, false);
         }
@@ -271,9 +271,10 @@ public class ToolbarWidget {
             }
             graphics.drawString(font, it.label(), px + 6, rowY + 5, hovered ? 0xFFFFFFFF : 0xFFCBD5E1, false);
 
-            if (it.shortcut() != null) {
-                int scW = font.width(it.shortcut());
-                graphics.drawString(font, it.shortcut(), px + dropdownW - scW - 6, rowY + 5, 0xFF64748B, false);
+            String shortcut = it.shortcut();
+            if (shortcut != null) {
+                int scW = font.width(shortcut);
+                graphics.drawString(font, shortcut, px + dropdownW - scW - 6, rowY + 5, 0xFF64748B, false);
             }
         }
 
@@ -299,7 +300,8 @@ public class ToolbarWidget {
         int maxW = 160;
         for (DropdownItem it : currentDropdownItems) {
             int labelW = font.width(it.label());
-            int scW = (it.shortcut() != null) ? font.width(it.shortcut()) + 16 : 0;
+            String shortcut = it.shortcut();
+            int scW = shortcut != null ? font.width(shortcut) + 16 : 0;
             maxW = Math.max(maxW, labelW + scW + 20);
         }
         this.dropdownW = maxW;

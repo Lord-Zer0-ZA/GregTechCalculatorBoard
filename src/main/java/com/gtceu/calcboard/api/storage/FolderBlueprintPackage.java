@@ -39,7 +39,7 @@ public class FolderBlueprintPackage {
         this.createdAt = createdAt > 0 ? createdAt : System.currentTimeMillis();
     }
 
-    public String getRootFolderName() {
+    public @Nonnull String getRootFolderName() {
         return rootFolderName;
     }
 

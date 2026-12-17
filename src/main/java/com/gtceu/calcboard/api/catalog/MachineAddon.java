@@ -135,16 +135,17 @@ public class MachineAddon {
     }
 
     private String resolveTranslatableName() {
-        if (name == null || name.isEmpty() || name.contains("%s")) {
+        String explicitName = name;
+        if (explicitName == null || explicitName.isEmpty() || explicitName.contains("%s")) {
             return null;
         }
-        if (name.startsWith("gui.gtcalcboard.") || name.contains(".")) {
+        if (explicitName.startsWith("gui.gtcalcboard.") || explicitName.contains(".")) {
             try {
-                String trans = Component.translatable(name).getString();
+                String trans = Component.translatable(explicitName).getString();
                 if (!trans.contains("%s")) return trans;
             } catch (Throwable ignored) {}
         }
-        return name;
+        return explicitName;
     }
 
     private String resolveNameFromItemStack() {
@@ -205,8 +206,9 @@ public class MachineAddon {
     }
 
     private String resolveDescription() {
-        if (description != null && !description.trim().isEmpty()) {
-            return resolveExplicitDescription();
+        String explicitDescription = description;
+        if (explicitDescription != null && !explicitDescription.trim().isEmpty()) {
+            return resolveExplicitDescription(explicitDescription);
         }
         String fromStack = extractTooltipDescription(itemStackSample);
         if (fromStack != null) return fromStack;
@@ -217,7 +219,7 @@ public class MachineAddon {
         return "";
     }
 
-    private String resolveExplicitDescription() {
+    private @Nonnull String resolveExplicitDescription(@Nonnull String description) {
         if (description.startsWith("gui.gtcalcboard.") || description.startsWith("item.") || description.startsWith("block.")) {
             try {
                 return Component.translatable(description).getString();

@@ -5,6 +5,8 @@ import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import org.lwjgl.glfw.GLFW;
 
+import javax.annotation.Nonnull;
+
 /**
  * Handles rich inline text editing for node, group, and module names using InlineTextEditor.
  */
@@ -56,7 +58,7 @@ public class NodeNameEditor {
         editor.stopEditing();
     }
 
-    public String getDisplayText() {
+    public @Nonnull String getDisplayText() {
         if (editor.isEditing()) {
             String txt = editor.getText();
             int cursor = editor.getCursorPos();
@@ -69,7 +71,7 @@ public class NodeNameEditor {
             }
             return txt;
         }
-        return node.getName();
+        return node.getRawName();
     }
 
     public boolean charTyped(char codePoint, int modifiers) {

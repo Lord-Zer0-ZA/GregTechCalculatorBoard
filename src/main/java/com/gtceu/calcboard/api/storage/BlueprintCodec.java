@@ -10,10 +10,12 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
+import javax.annotation.Nonnull;
+
 public class BlueprintCodec {
     private static final String PREFIX = "GTBOARD:";
 
-    public static String exportToString(FlowGraph graph, String title, String description, String author, double panX, double panY, double zoom) {
+    public static @Nonnull String exportToString(FlowGraph graph, String title, String description, String author, double panX, double panY, double zoom) {
         if (graph == null) return "";
         try {
             String cleanTitle = title != null ? title.replace("\r", "").replace("\n", " ").trim() : "";
@@ -34,7 +36,7 @@ public class BlueprintCodec {
         }
     }
 
-    public static String exportToString(FlowGraph graph, double panX, double panY, double zoom) {
+    public static @Nonnull String exportToString(FlowGraph graph, double panX, double panY, double zoom) {
         return exportToString(graph, "Factory Blueprint", "", "", panX, panY, zoom);
     }
 

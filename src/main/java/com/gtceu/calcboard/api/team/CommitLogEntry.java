@@ -14,10 +14,10 @@ public class CommitLogEntry {
 
     private int revision;
     private UUID authorUUID;
-    private String authorName;
+    private @Nonnull String authorName;
     private long timestamp;
-    private String pageId;
-    private String message;
+    private @Nonnull String pageId;
+    private @Nonnull String message;
     private int addedNodes;
     private int modifiedNodes;
     private int deletedNodes;

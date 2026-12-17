@@ -47,3 +47,9 @@ toLowerCase
 toUpperCase
  (Ljava/util/Locale;)Ljava/lang/String;
  (Ljava/util/Locale;)L1java/lang/String;
+split
+ (Ljava/lang/String;)[Ljava/lang/String;
+ (Ljava/lang/String;)[1L1java/lang/String;
+split
+ (Ljava/lang/String;I)[Ljava/lang/String;
+ (Ljava/lang/String;I)[1L1java/lang/String;

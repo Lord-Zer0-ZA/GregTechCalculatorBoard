@@ -9,6 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import javax.annotation.Nonnull;
+
 /**
  * Client-side visual renderer for IngredientStack components.
  * Isolates Minecraft GuiGraphics and EMI rendering from domain models.
@@ -16,7 +18,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class IngredientRenderer {
 
     public record CachedFluid(net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, float r, float g, float b, float a) {}
-    public record CachedItem(ItemStack itemStack, net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, float r, float g, float b, float a, boolean isFastSprite) {}
+    public record CachedItem(@Nonnull ItemStack itemStack, net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, float r, float g, float b, float a, boolean isFastSprite) {}
 
     private static final java.util.Map<net.minecraft.world.item.Item, ItemStack> ITEM_STACK_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<net.minecraft.world.level.material.Fluid, net.minecraftforge.fluids.FluidStack> FLUID_STACK_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
@@ -98,8 +100,9 @@ public final class IngredientRenderer {
         if (id == null) return false;
         CachedItem cached = ITEM_RENDER_CACHE.computeIfAbsent(id, IngredientRenderer::computeItem);
         if (cached == null) return false;
-        if (cached.isFastSprite() && cached.sprite() != null) {
-            graphics.blit(x, y, 0, 16, 16, cached.sprite(), cached.r(), cached.g(), cached.b(), cached.a());
+        var sprite = cached.sprite();
+        if (cached.isFastSprite() && sprite != null) {
+            graphics.blit(x, y, 0, 16, 16, sprite, cached.r(), cached.g(), cached.b(), cached.a());
             return true;
         }
         graphics.renderItem(cached.itemStack(), x, y);

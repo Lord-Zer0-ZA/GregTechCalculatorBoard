@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 /**
  * Helper for Star Technology Hellforge and Fornax's Infernal Rotary Engine crucible heat and infernal parallel mechanics.
  */
@@ -147,7 +149,7 @@ public final class StarTHellForgeHelper {
             return englishName;
         }
 
-        public String getShortChipLabel() {
+        public @Nonnull String getShortChipLabel() {
             return String.format(Locale.ROOT, "%s %,dMK", formulaSymbol, maxTempMK);
         }
     }

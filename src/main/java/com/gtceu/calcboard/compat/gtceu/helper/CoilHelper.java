@@ -22,6 +22,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nonnull;
+
 public class CoilHelper {
 
     private static final Map<String, CoilStats> STATS_CACHE = new ConcurrentHashMap<>();
@@ -402,7 +404,7 @@ public class CoilHelper {
         return list;
     }
 
-    public static String getCoilShortLabel(MachineAddon coil) {
+    public static @Nonnull String getCoilShortLabel(MachineAddon coil) {
         if (coil == null) return "Coil";
         int temp = (coil instanceof GTCoilAddon ca) ? ca.getCoilTemperature() : getCoilStats(coil.getId()).temperature();
         if (temp <= 0) temp = 1800;

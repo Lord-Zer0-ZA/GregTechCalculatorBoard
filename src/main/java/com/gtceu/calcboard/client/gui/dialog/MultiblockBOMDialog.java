@@ -954,7 +954,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         }
     }
 
-    public static String formatClipboardMarkdown(MultiblockBOMSummary summary, Set<ResourceLocation> preparedIds) {
+    public static @Nonnull String formatClipboardMarkdown(MultiblockBOMSummary summary, Set<ResourceLocation> preparedIds) {
         if (summary == null) return "";
         MultiblockBOMSummary remaining = summary.filterPrepared(preparedIds);
         List<MultiblockBOMSummary.BOMItemEntry> preparedList = summary.getPreparedItems(preparedIds);
@@ -1144,7 +1144,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         return name.contains(searchQuery) || id.contains(searchQuery);
     }
 
-    private String getHatchTierModeDisplayName(BOMHatchTierMode mode) {
+    private @Nonnull String getHatchTierModeDisplayName(BOMHatchTierMode mode) {
         if (mode == null) mode = BOMHatchTierMode.MATCH_MACHINE;
         return switch (mode) {
             case MATCH_MACHINE -> Component.translatable("gui.gtcalcboard.bom.hatch_tier.match_machine").getString();

@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class FolderBlueprintCodec {
     public static final String PREFIX = "GTFOLDER:";
 
@@ -60,7 +62,7 @@ public class FolderBlueprintCodec {
         return pkg;
     }
 
-    public static String exportToString(FolderBlueprintPackage pkg) {
+    public static @Nonnull String exportToString(FolderBlueprintPackage pkg) {
         if (pkg == null) return "";
         try {
             CompoundTag tag = pkg.serializeNBT();

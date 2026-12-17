@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.model;
 
+import javax.annotation.Nonnull;
+
 /**
  * Immutable record specifying a cross-page flow export target for a junction node.
  * Defines target page identifier, allocation priority, and optional flow cap.
@@ -23,6 +25,11 @@ public record CrossPageExportTarget(
 
     public CrossPageExportTarget(String targetPageId, int priority) {
         this(targetPageId, priority, 0.0);
+    }
+
+    @Override
+    public @Nonnull String targetPageId() {
+        return targetPageId;
     }
 
     public boolean hasFixedLimit() {

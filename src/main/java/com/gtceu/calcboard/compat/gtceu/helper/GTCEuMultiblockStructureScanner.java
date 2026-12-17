@@ -17,6 +17,8 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.jetbrains.annotations.NotNull;
+
 public class GTCEuMultiblockStructureScanner {
 
     private static final Map<Item, String> ITEM_NAME_CACHE = new ConcurrentHashMap<>();
@@ -51,7 +53,7 @@ public class GTCEuMultiblockStructureScanner {
             List<?> shapes = (List<?>) mGetMatchingShapes.invoke(def);
             if (shapes == null || shapes.isEmpty()) return null;
 
-            List<MultiblockStructureDef> variants = new ArrayList<>();
+            List<@NotNull MultiblockStructureDef> variants = new ArrayList<>();
             Method mGetBlocks = null;
             for (Object shape : shapes) {
                 if (shape == null) continue;
@@ -102,7 +104,7 @@ public class GTCEuMultiblockStructureScanner {
                     List<?> shapes = (List<?>) mGetMatchingShapes.invoke(def);
                     if (shapes == null || shapes.isEmpty()) continue;
 
-                    List<MultiblockStructureDef> variants = new ArrayList<>();
+                    List<@NotNull MultiblockStructureDef> variants = new ArrayList<>();
                     for (Object shape : shapes) {
                         if (shape == null) continue;
                         if (mGetBlocks == null) mGetBlocks = shape.getClass().getMethod("getBlocks");
@@ -313,7 +315,7 @@ public class GTCEuMultiblockStructureScanner {
     private static MultiblockStructureDef finalizeAndRegisterStructure(
             ResourceLocation controllerId,
             Object def,
-            List<MultiblockStructureDef> rawVariants
+            List<@NotNull MultiblockStructureDef> rawVariants
     ) {
         if (rawVariants == null || rawVariants.isEmpty()) return null;
 

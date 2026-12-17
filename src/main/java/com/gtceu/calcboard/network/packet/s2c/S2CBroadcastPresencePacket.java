@@ -16,8 +16,8 @@ public class S2CBroadcastPresencePacket {
 
     public static class MemberPresence {
         private final UUID playerUUID;
-        private final String playerName;
-        private final String activePageId;
+        private final @Nonnull String playerName;
+        private final @Nonnull String activePageId;
         private final boolean isEditing;
 
         public MemberPresence(UUID playerUUID, String playerName, String activePageId, boolean isEditing) {

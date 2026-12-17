@@ -431,8 +431,9 @@ public class MachineSelectorDialog implements IBoardModal {
             }
 
             // Render Item Icon
-            if (!entry.itemStack().isEmpty()) {
-                graphics.renderItem(entry.itemStack(), listX + 6, rowY + 3);
+            ItemStack icon = entry.itemStack();
+            if (icon != null && !icon.isEmpty()) {
+                graphics.renderItem(icon, listX + 6, rowY + 3);
             }
 
             // Prepare Badges

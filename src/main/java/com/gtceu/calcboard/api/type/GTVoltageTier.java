@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 /**
  * GregTech voltage tiers (ULV to MAX) with exact EU/t voltage ratings, badge colors, and text formatting codes.
  */
@@ -20,19 +22,19 @@ public enum GTVoltageTier {
     OpV("OpV", 536870912L, 0xFF40E0D0, "§3"),
     MAX("MAX", 2147483647L, 0xFFFF0055, "§c");
 
-    private final String name;
+    private final @Nonnull String name;
     private final long voltage;
     private final int color;
     private final String formatCode;
 
-    GTVoltageTier(String name, long voltage, int color, String formatCode) {
+    GTVoltageTier(@Nonnull String name, long voltage, int color, String formatCode) {
         this.name = name;
         this.voltage = voltage;
         this.color = color;
         this.formatCode = formatCode;
     }
 
-    public String getName() {
+    public @Nonnull String getName() {
         return name;
     }
 

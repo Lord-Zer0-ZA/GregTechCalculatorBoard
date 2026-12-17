@@ -49,14 +49,13 @@ public final class BoardTooltipRenderer {
 
     private BoardTooltipRenderer() {}
 
-    public static ClientTooltipPositioner createPositioner(int screenWidth, int screenHeight) {
+    public static @Nonnull ClientTooltipPositioner createPositioner(int screenWidth, int screenHeight) {
         return new VirtualTooltipPositioner(screenWidth, screenHeight);
     }
 
     public static void renderComponentTooltip(GuiGraphics graphics, Font font, List<Component> lines, int mouseX, int mouseY, int screenWidth, int screenHeight) {
         if (lines == null || lines.isEmpty() || font == null || graphics == null) return;
-        List<Component> normalizedLines = normalizeTooltipLines(lines);
-        List<FormattedCharSequence> formatted = normalizedLines.stream().map(Component::getVisualOrderText).toList();
+        List<FormattedCharSequence> formatted = formatTooltipLines(lines);
 
         graphics.flush();
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
@@ -95,19 +94,18 @@ public final class BoardTooltipRenderer {
         renderComponentTooltip(graphics, font, List.of(component), mouseX, mouseY);
     }
 
-    private static List<Component> normalizeTooltipLines(List<Component> lines) {
-        if (lines == null || lines.isEmpty()) return List.of();
-        List<Component> result = new ArrayList<>(lines.size());
+    private static @Nonnull List<FormattedCharSequence> formatTooltipLines(List<Component> lines) {
+        List<FormattedCharSequence> result = new ArrayList<>(lines.size());
         for (Component comp : lines) {
             if (comp == null) continue;
             String text = comp.getString();
             if (text.contains("\n") || text.contains("\r")) {
                 String sanitized = text.replace("\r\n", "\n").replace('\r', '\n');
                 for (String part : sanitized.split("\n")) {
-                    result.add(Component.literal(part));
+                    result.add(Component.literal(part).getVisualOrderText());
                 }
             } else {
-                result.add(comp);
+                result.add(comp.getVisualOrderText());
             }
         }
         return result;
