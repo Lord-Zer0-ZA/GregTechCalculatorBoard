@@ -654,7 +654,7 @@ public final class FlowGraphModuleHandler {
             moduleNode.getOutputPinNodeIds().add(pin.getId());
         }
 
-        moduleNode.getInputs().clear();
+        moduleNode.clearInputs();
         moduleNode.getModuleInputOrigins().clear();
         for (RecipeNode pin : inputPins) {
             IngredientStack bound = pin.asBoundaryPin().getBoundIngredient();
@@ -667,7 +667,7 @@ public final class FlowGraphModuleHandler {
             moduleNode.getModuleInputOrigins().add(new ArrayList<>(List.of(new RecipeNode.PortOrigin(pin.getId(), 0))));
         }
 
-        moduleNode.getOutputs().clear();
+        moduleNode.clearOutputs();
         moduleNode.getModuleOutputOrigins().clear();
         for (RecipeNode pin : outputPins) {
             IngredientStack bound = pin.asBoundaryPin().getBoundIngredient();

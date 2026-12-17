@@ -5,6 +5,9 @@ import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +22,76 @@ public class DedicatedSubPageModuleTest {
     public void setup() {
         BoardManager.getInstance().getPageManager().resetToDefault();
         BoardManager.getInstance().getPageManager().getPages().get(0).setName("Main Factory");
+    }
+
+    @Test
+    public void testRepeatedSubPageSyncReplacesPortsInSavedRecipe() {
+        FlowGraph graph = BoardManager.getInstance().getPageManager().getActivePage().getGraph();
+        RecipeNode machine = RecipeNode.create("Macerator", 200, 15, GTVoltageTier.LV);
+        machine.addInput(IngredientStack.item(ResourceLocation.tryParse("minecraft:coal"), "Coal", 1));
+        machine.addOutput(IngredientStack.item(ResourceLocation.tryParse("minecraft:diamond"), "Diamond", 1));
+        graph.addNode(machine);
+        RecipeNode module = graph.groupIntoModule(Set.of(machine.getId()), "Compound Process Module");
+        BoardPage subPage = BoardManager.getInstance().getPageManager().getPage(module.getSubPageId()).orElseThrow();
+
+        FlowGraphModuleHandler.syncModulePortsFromSubPage(module, subPage);
+        FlowGraphModuleHandler.syncModulePortsFromSubPage(module, subPage);
+
+        Assertions.assertEquals(1, module.getBaseSpec().baseInputs().size());
+        Assertions.assertEquals(1, module.getBaseSpec().baseOutputs().size());
+        RecipeNode reloaded = RecipeNode.deserializeNBT(module.serializeNBT());
+        Assertions.assertEquals(1, reloaded.getInputs().size());
+        Assertions.assertEquals(1, reloaded.getOutputs().size());
+    }
+
+    @Test
+    public void testReloadIgnoresDuplicatePortsInCachedRecipe() {
+        assertReloadRepairsDuplicateModulePorts(false);
+    }
+
+    @Test
+    public void testReloadRepairsDuplicatePortsInSavedPortLists() {
+        assertReloadRepairsDuplicateModulePorts(true);
+    }
+
+    private void assertReloadRepairsDuplicateModulePorts(boolean duplicatesInPortLists) {
+        FlowGraph graph = BoardManager.getInstance().getPageManager().getActivePage().getGraph();
+        IngredientStack input = IngredientStack.item(ResourceLocation.tryParse("minecraft:coal"), "Coal", 1);
+        IngredientStack output = IngredientStack.item(ResourceLocation.tryParse("minecraft:diamond"), "Diamond", 1);
+        RecipeNode supplier = RecipeNode.create("Supplier", 200, 15, GTVoltageTier.LV);
+        supplier.addOutput(input);
+        graph.addNode(supplier);
+        RecipeNode machine = RecipeNode.create("Macerator", 200, 15, GTVoltageTier.LV);
+        machine.addInput(input);
+        machine.addOutput(output);
+        graph.addNode(machine);
+        graph.addConnection(supplier.getId(), 0, machine.getId(), 0);
+        RecipeNode module = graph.groupIntoModule(Set.of(machine.getId()), "Compound Process Module");
+        List<FlowGraph.ConnectionEdge> originalConnections = List.copyOf(graph.getConnections());
+        double expectedInput = module.getInputs().get(0).getAmount();
+        double expectedOutput = module.getOutputs().get(0).getAmount();
+        CompoundTag savedGraph = graph.serializeNBT(0, 0, 1);
+        ListTag nodes = savedGraph.getList("nodes", Tag.TAG_COMPOUND);
+        CompoundTag savedModule = nodes.getCompound(1);
+        Assertions.assertEquals(module.getId(), savedModule.getString("id"));
+        ListTag duplicateInputs = savedModule.getList("inputs", Tag.TAG_COMPOUND).copy();
+        duplicateInputs.add(0, input.withAmount(99).serializeNBT());
+        ListTag duplicateOutputs = savedModule.getList("outputs", Tag.TAG_COMPOUND).copy();
+        duplicateOutputs.add(0, output.withAmount(99).serializeNBT());
+        savedModule.getCompound("baseSpec").put("baseInputs", duplicateInputs);
+        savedModule.getCompound("baseSpec").put("baseOutputs", duplicateOutputs);
+        if (duplicatesInPortLists) {
+            savedModule.put("inputs", duplicateInputs.copy());
+            savedModule.put("outputs", duplicateOutputs.copy());
+        }
+
+        FlowGraph reloaded = FlowGraph.deserializeNBT(savedGraph);
+        RecipeNode restoredModule = reloaded.findNodeById(module.getId());
+        Assertions.assertEquals(1, restoredModule.getInputs().size());
+        Assertions.assertEquals(1, restoredModule.getOutputs().size());
+        Assertions.assertEquals(expectedInput, restoredModule.getInputs().get(0).getAmount());
+        Assertions.assertEquals(expectedOutput, restoredModule.getOutputs().get(0).getAmount());
+        Assertions.assertEquals(originalConnections, reloaded.getConnections());
     }
 
     @Test

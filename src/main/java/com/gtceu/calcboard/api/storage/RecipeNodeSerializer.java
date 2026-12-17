@@ -170,17 +170,28 @@ public final class RecipeNodeSerializer {
         if (node.isReroute()) {
             restoreJunctionPorts(node);
         } else {
-            if (tag.contains("baseSpec", Tag.TAG_COMPOUND)) {
+            if (node.isModule()) {
+                // Older module syncs appended each new set of boundary ports to the cached recipe.
+                keepLatestModulePorts(node.getInputs(), node.getInputPinNodeIds().size());
+                keepLatestModulePorts(node.getOutputs(), node.getOutputPinNodeIds().size());
+                reconstructLegacyBaseSpec(node);
+            } else if (tag.contains("baseSpec", Tag.TAG_COMPOUND)) {
                 RecipeSpec spec = RecipeSpec.deserializeNBT(tag.getCompound("baseSpec"));
                 node.setBaseSpecOnly(spec);
             } else {
-                reconstructLegacyBaseSpec(node, tag);
+                reconstructLegacyBaseSpec(node);
             }
             node.syncProjectedPorts();
         }
         restorePortVisibility(node, tag);
 
         return node;
+    }
+
+    private static void keepLatestModulePorts(List<IngredientStack> ports, int pinCount) {
+        if (pinCount > 0 && ports.size() > pinCount) {
+            ports.subList(0, ports.size() - pinCount).clear();
+        }
     }
 
     private static GTVoltageTier resolveRecipeTier(CompoundTag tag, double baseEUt) {
@@ -360,7 +371,7 @@ public final class RecipeNodeSerializer {
         }
     }
 
-    private static void reconstructLegacyBaseSpec(RecipeNode node, CompoundTag tag) {
+    private static void reconstructLegacyBaseSpec(RecipeNode node) {
         IPortProjectionProvider provider = ModAdapterRegistry.findExtension(node, IPortProjectionProvider.class).orElse(null);
         if (provider == null) {
             provider = ModAdapterRegistry.getAdapterForNode(node);
