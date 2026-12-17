@@ -15,6 +15,7 @@ public class ParallelHatchBugTriageTest {
     @Test
     public void testParallelHatchWithIV16AEnergyHatch() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         MultiblockDetector.registerMultiblock(machineId);
         MultiblockDetector.registerParallelHatchController(machineId);
 
@@ -23,12 +24,14 @@ public class ParallelHatchBugTriageTest {
         node.setTargetTier(GTVoltageTier.IV);
 
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:ultimate_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "Ultimate Parallel Control Hatch", "64x Parallel", parHatchId, 64, false
         );
         node.getAddons().add(parHatch);
 
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:iv_energy_input_hatch_16a");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "16A IV Energy Hatch", "Energy Hatch", energyHatchId,
                 GTVoltageTier.IV, 16, false, false, false
@@ -48,6 +51,7 @@ public class ParallelHatchBugTriageTest {
     @Test
     public void testParallelHatchSelfHealingFromCustomParallelOne() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         MultiblockDetector.registerMultiblock(machineId);
         MultiblockDetector.registerParallelHatchController(machineId);
 
@@ -56,12 +60,14 @@ public class ParallelHatchBugTriageTest {
         node.setTargetTier(GTVoltageTier.IV);
 
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:ultimate_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "Ultimate Parallel Control Hatch", "64x Parallel", parHatchId, 64, false
         );
         node.getAddons().add(parHatch);
 
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:iv_energy_input_hatch_16a");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "16A IV Energy Hatch", "Energy Hatch", energyHatchId,
                 GTVoltageTier.IV, 16, false, false, false
@@ -79,11 +85,13 @@ public class ParallelHatchBugTriageTest {
     @Test
     public void testAddonLifecycleHandlerResetsCustomParallel() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         RecipeNode node = RecipeNode.create(machineId, "Test Recipe", 100.0, 30.0, GTVoltageTier.LV);
         node.setMultiblock(true);
         node.setCustomParallel(1);
 
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:advanced_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "Advanced Parallel Hatch", "16x Parallel", parHatchId, 16, false
         );
@@ -96,6 +104,7 @@ public class ParallelHatchBugTriageTest {
     @Test
     public void testNodeMultiblockHelperResetsCustomParallel() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:chemical_reactor");
+        Assertions.assertNotNull(machineId);
         RecipeNode node = RecipeNode.create(machineId, "Test Recipe", 100.0, 30.0, GTVoltageTier.LV);
         node.setCustomParallel(1);
 
@@ -110,10 +119,12 @@ public class ParallelHatchBugTriageTest {
     @Test
     public void testNodeHardwareReconcilerClampParallelSelfHealing() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         RecipeNode node = RecipeNode.create(machineId, "Test Recipe", 100.0, 30.0, GTVoltageTier.LV);
         node.setMultiblock(true);
 
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:ultimate_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "Ultimate Parallel Control Hatch", "64x Parallel", parHatchId, 64, false
         );

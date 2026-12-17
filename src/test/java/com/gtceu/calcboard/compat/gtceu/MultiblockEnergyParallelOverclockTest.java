@@ -18,7 +18,9 @@ public class MultiblockEnergyParallelOverclockTest {
     @BeforeAll
     public static void setUp() {
         ResourceLocation destabilizer = ResourceLocation.tryParse("gtceu:molten_destabilizer");
+        Assertions.assertNotNull(destabilizer);
         ResourceLocation lcr = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(lcr);
         MultiblockDetector.registerMultiblock(destabilizer);
         MultiblockDetector.registerParallelHatchController(destabilizer);
         MultiblockDetector.registerMultiblock(lcr);
@@ -28,6 +30,7 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testUV4AEnergyHatchLimits64xParallelTo8x() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:molten_destabilizer");
+        Assertions.assertNotNull(machineId);
         // Recipe consuming 245,760 EU/t (0.47 A UV), 42.0s duration
         RecipeNode node = RecipeNode.create(machineId, "Molten Destabilizing", 840.0, 245760.0, GTVoltageTier.UV);
         node.setMultiblock(true);
@@ -35,6 +38,7 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // Install 64x parallel hatch
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:luv_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "LuV Parallel Hatch", "64x Parallel", parHatchId, 64, false
         );
@@ -42,6 +46,7 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // Install 4A UV Energy Hatch (4 * 524,288 = 2,097,152 EU/t)
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:uv_energy_input_hatch_4a");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "4A UV Energy Hatch", "Energy Hatch", energyHatchId,
                 GTVoltageTier.UV, 4, false, false, false
@@ -64,6 +69,7 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testLVRecipeWith64xParallelInEVMultiblockRunsAtLVSpeed() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         // Recipe consuming 30 EU/t (LV), 5.0s duration (100 ticks)
         RecipeNode node = RecipeNode.create(machineId, "LV Recipe in EV Multiblock", 100.0, 30.0, GTVoltageTier.LV);
         node.setMultiblock(true);
@@ -71,12 +77,14 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // Install 64x parallel hatch
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:luv_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "LuV Parallel Hatch", "64x Parallel", parHatchId, 64, false
         );
         node.getAddons().add(parHatch);
 
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:ev_energy_input_hatch_2a");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "2A EV Energy Hatch", "Energy Hatch", energyHatchId,
                 GTVoltageTier.EV, 2, false, false, false
@@ -99,6 +107,7 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testLVRecipeWith4xParallelInEVMultiblockOverclocksTwice() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         // Recipe consuming 30 EU/t (LV), 5.0s duration (100 ticks)
         RecipeNode node = RecipeNode.create(machineId, "LV Recipe with 4x Parallel", 100.0, 30.0, GTVoltageTier.LV);
         node.setMultiblock(true);
@@ -106,12 +115,14 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // Install 4x parallel hatch
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:ev_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "EV Parallel Hatch", "4x Parallel", parHatchId, 4, false
         );
         node.getAddons().add(parHatch);
 
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:ev_energy_input_hatch_2a");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "2A EV Energy Hatch", "Energy Hatch", energyHatchId,
                 GTVoltageTier.EV, 2, false, false, false
@@ -132,12 +143,14 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testLVRecipeInLVMultiblockWith2AEnergyHatchDoesNotParallel() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         RecipeNode node = RecipeNode.create(machineId, "Ammonia Borane Dust", 80.0, 30.0, GTVoltageTier.LV);
         node.setMultiblock(true);
         node.setTargetTier(GTVoltageTier.LV);
 
         // Install 4x parallel hatch
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:ev_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "EV Parallel Hatch", "4x Parallel", parHatchId, 4, false
         );
@@ -145,6 +158,7 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // Install standard 2A LV Energy Hatch (2A * 32V = 64 EU/t buffer, but 1A overclock voltage = 32V)
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:lv_energy_input_hatch");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "LV Energy Hatch", "2A LV", energyHatchId,
                 GTVoltageTier.LV, 2, false, false, false
@@ -162,12 +176,14 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testLVRecipeInLVMultiblockWith4AEnergyHatchAllows4xParallel() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         RecipeNode node = RecipeNode.create(machineId, "Ammonia Borane Dust", 80.0, 30.0, GTVoltageTier.LV);
         node.setMultiblock(true);
         node.setTargetTier(GTVoltageTier.LV);
 
         // Install 4x parallel hatch
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:ev_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "EV Parallel Hatch", "4x Parallel", parHatchId, 4, false
         );
@@ -175,6 +191,7 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // Install 4A LV Energy Hatch (4A power-of-4 elevates overclock voltage to 1A MV = 128V)
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:lv_energy_input_hatch_4a");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "4A LV Energy Hatch", "4A LV", energyHatchId,
                 GTVoltageTier.LV, 4, false, false, false
@@ -191,6 +208,7 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testEnergyDiscountDoesNotIncreaseParallelAmount() {
         ResourceLocation machineId = ResourceLocation.tryParse("gtceu:large_chemical_reactor");
+        Assertions.assertNotNull(machineId);
         // Recipe consuming 500 EU/t (HV tier, 512V)
         RecipeNode node = RecipeNode.create(machineId, "HV Recipe with Coil Discount", 100.0, 500.0, GTVoltageTier.HV);
         node.setMultiblock(true);
@@ -198,6 +216,7 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // Install 4x parallel hatch
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:ev_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "EV Parallel Hatch", "4x Parallel", parHatchId, 4, false
         );
@@ -205,6 +224,7 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // Install standard 2A HV Energy Hatch (2A * 512V buffer, but 1A overclock voltage = 512V)
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:hv_energy_input_hatch");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "HV Energy Hatch", "2A HV", energyHatchId,
                 GTVoltageTier.HV, 2, false, false, false
@@ -231,6 +251,7 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testUltraBarrelDurationAndBatching() {
         ResourceLocation ultraBarrelId = ResourceLocation.tryParse("gtceu:ultra_barrel");
+        Assertions.assertNotNull(ultraBarrelId);
         MultiblockDetector.registerMultiblock(ultraBarrelId);
         MultiblockDetector.registerParallelHatchController(ultraBarrelId);
         MultiblockDetector.registerThroughputBoostingMultiblock(ultraBarrelId);
@@ -243,6 +264,7 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // 1024x UEV parallel hatch
         ResourceLocation phId = ResourceLocation.tryParse("gtceu:uev_parallel_hatch");
+        Assertions.assertNotNull(phId);
         GTParallelHatchAddon ph = new GTParallelHatchAddon(phId.toString(), "UEV Parallel Hatch", "1024x", phId, 1024, false);
         node.getAddons().add(ph);
 
@@ -264,6 +286,7 @@ public class MultiblockEnergyParallelOverclockTest {
 
         // UEV 16A Energy Hatch (134,217,728 EU/t capacity to power 1024 parallels at 119,537,664 EU/t)
         ResourceLocation ehId = ResourceLocation.tryParse("gtceu:uev_energy_input_hatch_16a");
+        Assertions.assertNotNull(ehId);
         GTEnergyHatchAddon eh = new GTEnergyHatchAddon(ehId.toString(), "UEV 16A Energy Hatch", "16A", ehId, GTVoltageTier.UEV, 16);
         node.getAddons().add(eh);
 
@@ -295,6 +318,7 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testLargeCentrifuge16xParallelWith2AHVEnergyHatchDoesNotOverclockIntoSecondAmp() {
         ResourceLocation centrifugeId = ResourceLocation.tryParse("gtceu:large_centrifuge");
+        Assertions.assertNotNull(centrifugeId);
         MultiblockDetector.registerMultiblock(centrifugeId);
         MultiblockDetector.registerParallelHatchController(centrifugeId);
 
@@ -303,12 +327,14 @@ public class MultiblockEnergyParallelOverclockTest {
         node.setTargetTier(GTVoltageTier.HV);
 
         ResourceLocation parHatchId = ResourceLocation.tryParse("gtceu:advanced_parallel_hatch");
+        Assertions.assertNotNull(parHatchId);
         GTParallelHatchAddon parHatch = new GTParallelHatchAddon(
                 parHatchId.toString(), "Advanced Parallel Hatch", "16x Parallel", parHatchId, 16, false
         );
         node.getAddons().add(parHatch);
 
         ResourceLocation energyHatchId = ResourceLocation.tryParse("gtceu:hv_energy_input_hatch_2a");
+        Assertions.assertNotNull(energyHatchId);
         GTEnergyHatchAddon energyHatch = new GTEnergyHatchAddon(
                 energyHatchId.toString(), "2A HV Energy Hatch", "2A HV", energyHatchId,
                 GTVoltageTier.HV, 2, false, false, false
@@ -332,6 +358,7 @@ public class MultiblockEnergyParallelOverclockTest {
     @Test
     public void testConfigHatchPreOverclockDurationOnNonSubtickKubesAndIndustrialBarrel() {
         ResourceLocation kubeCentrifugeId = ResourceLocation.tryParse("gtceu:t_large_centrifuge");
+        Assertions.assertNotNull(kubeCentrifugeId);
         RecipeNode kubeNode = RecipeNode.create(kubeCentrifugeId, "Debrominated Brine Decomposition", 60.0, 30.0, GTVoltageTier.LV);
         kubeNode.setMultiblock(false);
         kubeNode.setOverclockMode(com.gtceu.calcboard.api.type.OverclockMode.PERFECT);
@@ -361,6 +388,7 @@ public class MultiblockEnergyParallelOverclockTest {
         Assertions.assertEquals(99.0, kubeNode.getOverclockResult().durationTicks(), 1e-6);
 
         ResourceLocation barrelId = ResourceLocation.tryParse("gtceu:industrial_barrel");
+        Assertions.assertNotNull(barrelId);
         RecipeNode clayBarrel = RecipeNode.create(barrelId, "Clay From Dust", 5.0, 7.0, GTVoltageTier.LV);
         clayBarrel.setMultiblock(false);
         clayBarrel.setTargetTier(GTVoltageTier.LV);
