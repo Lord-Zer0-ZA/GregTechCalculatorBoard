@@ -188,15 +188,16 @@ public final class EmiRecipeViewerBridge implements IRecipeViewerBridge {
         ResourceLocation controllerId = extractControllerFromOutput(recipe, aliasIds);
         String controllerName = extractControllerNameFromOutput(recipe);
 
-        if (recipe.getId() == null) {
+        var recipeId = recipe.getId();
+        if (recipeId == null) {
             return controllerId != null ? new ControllerInfo(controllerId, controllerName) : null;
         }
 
-        aliasIds.add(recipe.getId());
-        String rPath = recipe.getId().getPath();
+        aliasIds.add(recipeId);
+        String rPath = recipeId.getPath();
         if (rPath.contains("/")) {
             String machineName = rPath.substring(rPath.lastIndexOf('/') + 1);
-            ResourceLocation strippedId = ResourceLocation.tryParse(recipe.getId().getNamespace() + ":" + machineName);
+            ResourceLocation strippedId = ResourceLocation.tryParse(recipeId.getNamespace() + ":" + machineName);
             if (strippedId != null) {
                 aliasIds.add(strippedId);
             }
@@ -415,13 +416,14 @@ public final class EmiRecipeViewerBridge implements IRecipeViewerBridge {
     private ResourceLocation extractControllerId(EmiRecipe recipe) {
         if (recipe == null) return null;
         ResourceLocation controllerId = null;
-        if (recipe.getId() != null) {
-            String rPath = recipe.getId().getPath();
+        var recipeId = recipe.getId();
+        if (recipeId != null) {
+            String rPath = recipeId.getPath();
             if (rPath.contains("/")) {
                 String machineName = rPath.substring(rPath.lastIndexOf('/') + 1);
-                controllerId = ResourceLocation.tryParse(recipe.getId().getNamespace() + ":" + machineName);
+                controllerId = ResourceLocation.tryParse(recipeId.getNamespace() + ":" + machineName);
             } else {
-                controllerId = recipe.getId();
+                controllerId = recipeId;
             }
         }
         if (controllerId == null && recipe.getOutputs() != null) {

@@ -109,8 +109,9 @@ public class EmiRecipeViewerAdapter implements IRecipeViewerAdapter {
             long hash = 1125899906842597L;
             for (int i = 0; i < size; i++) {
                 EmiRecipe r = recipes.get(i);
-                if (r != null && r.getId() != null) {
-                    hash = hash * 31L + r.getId().hashCode();
+                var recipeId = r == null ? null : r.getId();
+                if (recipeId != null) {
+                    hash = hash * 31L + recipeId.hashCode();
                 }
             }
             return new RecipeFingerprint(getViewerId(), size, hash);
@@ -224,8 +225,10 @@ public class EmiRecipeViewerAdapter implements IRecipeViewerAdapter {
 
             if (EmiFavorites.favorites != null) {
                 EmiFavorite existing = null;
+                var recipeId = recipe.getId();
                 for (var fav : EmiFavorites.favorites) {
-                    if (fav.getRecipe() != null && recipe.getId() != null && recipe.getId().equals(fav.getRecipe().getId())) {
+                    var favoriteRecipe = fav.getRecipe();
+                    if (favoriteRecipe != null && recipeId != null && recipeId.equals(favoriteRecipe.getId())) {
                         existing = fav;
                         break;
                     }

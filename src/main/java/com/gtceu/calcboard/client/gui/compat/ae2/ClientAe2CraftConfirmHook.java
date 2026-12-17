@@ -230,11 +230,13 @@ public class ClientAe2CraftConfirmHook {
             Object aeKey = whatMethod.invoke(entry);
             if (aeKey instanceof AEItemKey ak) {
                 ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(ak.getItem());
+                if (itemId == null) return;
                 ItemStack icon = ak.toStack(1);
                 String name = icon.getHoverName().getString();
                 map.put(new PatternId(itemId.toString(), name, icon, itemId), craftAmount);
             } else if (aeKey instanceof AEFluidKey fk) {
                 ResourceLocation fluidId = ForgeRegistries.FLUIDS.getKey(fk.getFluid());
+                if (fluidId == null) return;
                 String name = fk.getDisplayName().getString();
                 map.put(new PatternId(fluidId.toString(), name, ItemStack.EMPTY, fluidId), craftAmount);
             } else if (aeKey != null) {

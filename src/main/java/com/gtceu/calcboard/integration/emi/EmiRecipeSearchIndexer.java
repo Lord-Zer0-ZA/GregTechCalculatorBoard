@@ -265,8 +265,9 @@ public final class EmiRecipeSearchIndexer {
                 }
             }
         } catch (Throwable ignored) {}
-        if (recipe.getId() != null) {
-            String path = recipe.getId().getPath();
+        var recipeId = recipe.getId();
+        if (recipeId != null) {
+            String path = recipeId.getPath();
             if (path.contains("/")) {
                 path = path.substring(path.lastIndexOf('/') + 1);
             }

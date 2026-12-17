@@ -66,7 +66,8 @@ public class CalcBoardEmiPlugin implements EmiPlugin {
             BoardManager.getInstance().getActiveGraph().addNode(node);
         }
 
-        String name = recipe.getId() != null ? recipe.getId().getPath() : "Recipe";
+        var recipeId = recipe.getId();
+        String name = recipeId != null ? recipeId.getPath() : "Recipe";
         if (name.contains("/")) name = name.substring(name.lastIndexOf('/') + 1);
         BoardToast.show(Component.literal("§a✔ ").append(Component.translatable("message.gtcalcboard.recipe_added", name)));
 

@@ -630,8 +630,9 @@ public class RecipeHoverPreviewRenderer {
                 var stacks = recipe.getOutputs().get(0).getEmiStacks();
                 if (!stacks.isEmpty()) return stacks.get(0).getName().getString();
             }
-            if (recipe.getId() != null) {
-                String path = recipe.getId().getPath();
+            var recipeId = recipe.getId();
+            if (recipeId != null) {
+                String path = recipeId.getPath();
                 if (path.contains("/")) path = path.substring(path.lastIndexOf('/') + 1);
                 return path;
             }

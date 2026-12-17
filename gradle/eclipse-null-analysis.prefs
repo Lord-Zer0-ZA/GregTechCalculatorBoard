@@ -1,2 +1,6 @@
 # Minecraft uses these JSR-305 defaults for method returns and fields.
 org.eclipse.jdt.core.compiler.annotation.nonnullbydefault.secondary=net.minecraft.MethodsReturnNonnullByDefault,net.minecraft.FieldsAreNonnullByDefault
+# Read nullability from JEI, EMI and Forge alongside the JSR-305 annotations.
+org.eclipse.jdt.core.compiler.annotation.nullable.secondary=org.jetbrains.annotations.Nullable
+org.eclipse.jdt.core.compiler.annotation.nonnull.secondary=org.jetbrains.annotations.NotNull
+org.eclipse.jdt.core.compiler.annotation.inheritNullAnnotations=enabled

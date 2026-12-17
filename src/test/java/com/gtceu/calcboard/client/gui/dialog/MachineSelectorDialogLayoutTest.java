@@ -52,6 +52,8 @@ public class MachineSelectorDialogLayoutTest {
     private static class TestableEditBox extends EditBox {
         private boolean focusedState = false;
 
+        // The test exercises focus and layout without rendering text.
+        @SuppressWarnings("null")
         TestableEditBox(int x, int y, int width, int height) {
             super(null, x, y, width, height, Component.empty());
         }

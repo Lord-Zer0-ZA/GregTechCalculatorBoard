@@ -54,7 +54,7 @@ public final class EmiSearchHelper {
     public static boolean isDefaultRecipe(Object recipeObj, boolean hasContext, ResourceLocation finalContextualDefaultId, boolean hasQuery, ParsedQuery parsedQuery) {
         if (!(recipeObj instanceof EmiRecipe er)) return false;
         if (hasContext && finalContextualDefaultId != null) {
-            return er.getId() != null && er.getId().equals(finalContextualDefaultId);
+            return finalContextualDefaultId.equals(er.getId());
         }
         try {
             for (var out : er.getOutputs()) {
@@ -69,7 +69,7 @@ public final class EmiSearchHelper {
     public static boolean isDefaultRecipe(Object recipeObj, boolean hasContext, ResourceLocation finalContextualDefaultId, boolean hasQuery, String searchBoxValue) {
         if (!(recipeObj instanceof EmiRecipe er)) return false;
         if (hasContext && finalContextualDefaultId != null) {
-            return er.getId() != null && er.getId().equals(finalContextualDefaultId);
+            return finalContextualDefaultId.equals(er.getId());
         }
         try {
             for (var out : er.getOutputs()) {
@@ -96,7 +96,8 @@ public final class EmiSearchHelper {
 
     private static boolean matchesDefault(EmiStack out, EmiRecipe er) {
         EmiRecipe def = BoM.getRecipe(out);
-        return (def != null && (def.equals(er) || (def.getId() != null && def.getId().equals(er.getId()))))
+        var defaultId = def == null ? null : def.getId();
+        return (def != null && (def.equals(er) || (defaultId != null && defaultId.equals(er.getId()))))
                 || BoM.isDefaultRecipe(out, er);
     }
 

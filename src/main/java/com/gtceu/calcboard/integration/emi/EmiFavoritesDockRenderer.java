@@ -409,8 +409,9 @@ public final class EmiFavoritesDockRenderer {
             String name = cat.getName().getString();
             if (!name.isEmpty()) return name;
         }
-        if (recipe.getId() != null) {
-            String path = recipe.getId().getPath();
+        var recipeId = recipe.getId();
+        if (recipeId != null) {
+            String path = recipeId.getPath();
             if (path.contains("/")) path = path.substring(0, path.indexOf('/'));
             return path;
         }
@@ -431,7 +432,8 @@ public final class EmiFavoritesDockRenderer {
         if (fav != null && !fav.getEmiStacks().isEmpty()) {
             try {
                 EmiRecipe def = BoM.getRecipe(fav.getEmiStacks().get(0));
-                if (def != null && def.getId() != null && recipe.getId() != null && def.getId().equals(recipe.getId())) {
+                var recipeId = recipe.getId();
+                if (def != null && recipeId != null && recipeId.equals(def.getId())) {
                     return true;
                 }
             } catch (Throwable ignored) {}

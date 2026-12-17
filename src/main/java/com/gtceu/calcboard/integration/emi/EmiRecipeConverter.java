@@ -53,7 +53,8 @@ public class EmiRecipeConverter {
             inputItemName = recipe.getInputs().get(0).getEmiStacks().get(0).getName().getString();
         }
 
-        String rawIdPath = recipe.getId() != null ? recipe.getId().getPath() : "";
+        var recipeId = recipe.getId();
+        String rawIdPath = recipeId != null ? recipeId.getPath() : "";
         if (rawIdPath.contains("/")) {
             rawIdPath = rawIdPath.substring(rawIdPath.lastIndexOf('/') + 1);
         }
@@ -134,7 +135,7 @@ public class EmiRecipeConverter {
         com.gtceu.calcboard.api.property.RecipePropertyExtractorPipeline.extractAll(backing, recipeDataTag, catId, node.getProperties());
 
         boolean isSupported = ModAdapterRegistry.isCategorySupported(catId);
-        String rModId = (recipe.getId() != null) ? recipe.getId().getNamespace() : null;
+        String rModId = recipeId != null ? recipeId.getNamespace() : null;
         if (!isSupported && rModId != null) {
             isSupported = ModAdapterRegistry.isRecipeSupported(rModId, catId);
         }
@@ -156,7 +157,7 @@ public class EmiRecipeConverter {
         }
 
         boolean isGreate = (catId != null && catId.getNamespace().equals("greate"))
-                || (recipe.getId() != null && recipe.getId().getNamespace().equals("greate"))
+                || "greate".equals(rModId)
                 || !"NONE".equalsIgnoreCase(details.heatCondition);
 
         if (isGreate) {
@@ -516,8 +517,9 @@ public class EmiRecipeConverter {
     private static ResourceLocation findFirstFluidInTag(ResourceLocation tagId) {
         try {
             var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID, tagId);
-            if (!ForgeRegistries.FLUIDS.tags().isKnownTagName(tagKey)) return null;
-            var it = ForgeRegistries.FLUIDS.tags().getTag(tagKey).iterator();
+            var tags = ForgeRegistries.FLUIDS.tags();
+            if (tags == null || !tags.isKnownTagName(tagKey)) return null;
+            var it = tags.getTag(tagKey).iterator();
             if (!it.hasNext()) return null;
             Fluid firstFluid = it.next();
             if (firstFluid != null && firstFluid != Fluids.EMPTY) {
@@ -585,8 +587,9 @@ public class EmiRecipeConverter {
         if (!primaryStack.isFluid() || primaryStack.getId() == null) return;
         try {
             var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID, primaryStack.getId());
-            if (!ForgeRegistries.FLUIDS.tags().isKnownTagName(tagKey)) return;
-            for (Fluid fluid : ForgeRegistries.FLUIDS.tags().getTag(tagKey)) {
+            var tags = ForgeRegistries.FLUIDS.tags();
+            if (tags == null || !tags.isKnownTagName(tagKey)) return;
+            for (Fluid fluid : tags.getTag(tagKey)) {
                 addFluidAlternative(altIds, fluid);
             }
         } catch (Throwable ignored) {}

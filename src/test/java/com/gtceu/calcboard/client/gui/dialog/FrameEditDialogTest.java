@@ -14,6 +14,8 @@ public class FrameEditDialogTest {
     static class TestEditBox extends EditBox {
         private boolean focused;
 
+        // The test exercises focus and layout without rendering text.
+        @SuppressWarnings("null")
         public TestEditBox(int x, int y, int width, int height) {
             super(null, x, y, width, height, Component.empty());
         }

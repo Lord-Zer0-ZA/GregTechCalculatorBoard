@@ -43,6 +43,21 @@ import javax.annotation.Nonnull;
 public class JeiRecipeIntegrationTest {
 
     private static class MockRecipeCategory<T> implements IRecipeCategory<T> {
+        private static final IDrawable EMPTY_DRAWABLE = new IDrawable() {
+            @Override
+            public int getWidth() {
+                return 0;
+            }
+
+            @Override
+            public int getHeight() {
+                return 0;
+            }
+
+            @Override
+            public void draw(net.minecraft.client.gui.GuiGraphics graphics, int x, int y) {}
+        };
+
         private final RecipeType<T> recipeType;
         private final String title;
 
@@ -73,12 +88,12 @@ public class JeiRecipeIntegrationTest {
 
         @Override
         public IDrawable getBackground() {
-            return null;
+            return EMPTY_DRAWABLE;
         }
 
         @Override
         public IDrawable getIcon() {
-            return null;
+            return EMPTY_DRAWABLE;
         }
 
         @Override
