@@ -222,6 +222,15 @@ public class IngredientStack {
         return amount * getEffectiveChance(tierDelta);
     }
 
+    /** Counts ingredients of the given type, skipping absent ports. */
+    public static int countOfType(Iterable<IngredientStack> stacks, Type type) {
+        int count = 0;
+        for (IngredientStack stack : stacks) {
+            if (stack != null && stack.type == type) count++;
+        }
+        return count;
+    }
+
     public boolean isFluid() {
         return type == Type.FLUID;
     }

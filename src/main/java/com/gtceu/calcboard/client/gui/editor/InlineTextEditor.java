@@ -5,6 +5,8 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Predicate;
 
+import javax.annotation.Nonnull;
+
 /**
  * Reusable inline text editing engine supporting cursor positioning, selection range,
  * Home/End navigation, Shift-selection, Delete/Backspace, and Ctrl+A/C/V/X clipboard operations.
@@ -58,7 +60,7 @@ public class InlineTextEditor {
         this.isEditing = false;
     }
 
-    public String getText() {
+    public @Nonnull String getText() {
         return text.toString();
     }
 

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.tutorial;
 
+import javax.annotation.Nonnull;
+
 public enum TutorialStep {
     STEP_1_ADD_RECIPE(1, "gui.gtcalcboard.tutorial.step1_title", "gui.gtcalcboard.tutorial.step1_desc", "gui.gtcalcboard.tutorial.step1_result"),
     STEP_2_DRAG_TO_SEARCH(2, "gui.gtcalcboard.tutorial.step2_title", "gui.gtcalcboard.tutorial.step2_desc", "gui.gtcalcboard.tutorial.step2_result"),
@@ -17,11 +19,11 @@ public enum TutorialStep {
     COMPLETED(14, "gui.gtcalcboard.tutorial.completed_title", "gui.gtcalcboard.tutorial.completed_desc", "gui.gtcalcboard.tutorial.completed_desc");
 
     private final int stepNumber;
-    private final String titleKey;
-    private final String descKey;
-    private final String resultKey;
+    private final @Nonnull String titleKey;
+    private final @Nonnull String descKey;
+    private final @Nonnull String resultKey;
 
-    TutorialStep(int stepNumber, String titleKey, String descKey, String resultKey) {
+    TutorialStep(int stepNumber, @Nonnull String titleKey, @Nonnull String descKey, @Nonnull String resultKey) {
         this.stepNumber = stepNumber;
         this.titleKey = titleKey;
         this.descKey = descKey;
@@ -32,15 +34,15 @@ public enum TutorialStep {
         return stepNumber;
     }
 
-    public String getTitleKey() {
+    public @Nonnull String getTitleKey() {
         return titleKey;
     }
 
-    public String getDescKey() {
+    public @Nonnull String getDescKey() {
         return descKey;
     }
 
-    public String getResultKey() {
+    public @Nonnull String getResultKey() {
         return resultKey;
     }
 }

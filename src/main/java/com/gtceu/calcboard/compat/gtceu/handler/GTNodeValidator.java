@@ -140,7 +140,7 @@ public final class GTNodeValidator {
             valid = false;
         }
 
-        int reqItemIn = (int) node.getInputs().stream().filter(IngredientStack::isItem).count();
+        int reqItemIn = IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.ITEM);
         if (hasCustomItemIn && reqItemIn > totalEquippedItemInSlots) {
             if (warnings != null) {
                 warnings.add(Component.translatable("gui.gtcalcboard.node_warning.item_input_slot_deficit", reqItemIn, totalEquippedItemInSlots));
@@ -162,7 +162,7 @@ public final class GTNodeValidator {
             valid = false;
         }
 
-        int reqFluidIn = (int) node.getInputs().stream().filter(IngredientStack::isFluid).count();
+        int reqFluidIn = IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.FLUID);
         if (hasCustomFluidIn && reqFluidIn > totalEquippedFluidInSlots) {
             if (warnings != null) {
                 warnings.add(Component.translatable("gui.gtcalcboard.node_warning.fluid_input_slot_deficit", reqFluidIn, totalEquippedFluidInSlots));
@@ -221,7 +221,7 @@ public final class GTNodeValidator {
     private static boolean validateDistillationTower(RecipeNode node, List<Component> warnings) {
         if (!GTAddonCompatibilityHandler.isDistillationTower(node)) return true;
         boolean valid = true;
-        int reqFluidOutDT = (int) node.getOutputs().stream().filter(IngredientStack::isFluid).count();
+        int reqFluidOutDT = IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.FLUID);
         int installedFluidOutHatches = 0;
 
         for (MachineAddon addon : node.getAddons()) {

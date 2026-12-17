@@ -202,7 +202,7 @@ public class GTCEuRecipeHandler {
             } catch (ReflectiveOperationException ignored) {}
         }
         List<IngredientStack> inputs = extractGTRecipeContents(backing, "inputs");
-        return inputs.stream().anyMatch(IngredientStack::isFluid);
+        return inputs.stream().anyMatch(stack -> stack != null && stack.isFluid());
     }
 
     private static boolean hasFluidCapabilityKey(Map<?, ?> map) {

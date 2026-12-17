@@ -132,14 +132,15 @@ public class TutorialOverlay {
                 ? String.format("§a%s [Step %d/%d] ", completedTag, step.getStepNumber(), totalSteps)
                 : String.format("§a▶ [Step %d/%d] ", step.getStepNumber(), totalSteps);
         String title = stepTag + Component.translatable(step.getTitleKey()).getString();
-        String defaultResult = step.getResultKey() != null ? Component.translatable(step.getResultKey()).getString() : Component.translatable(step.getDescKey()).getString();
+        String defaultResult = Component.translatable(step.getResultKey()).getString();
         String descStr = actionDone ? resolveResultDesc(mgr, defaultResult) : Component.translatable(step.getDescKey()).getString();
         return buildLayout(font, mgr, step, screenW, screenH, title, descStr);
     }
 
     private static String resolveResultDesc(TutorialManager mgr, String fallback) {
-        if (mgr.getStepResultDescKey() != null) {
-            return Component.translatable(mgr.getStepResultDescKey()).getString();
+        String resultKey = mgr.getStepResultDescKey();
+        if (resultKey != null) {
+            return Component.translatable(resultKey).getString();
         }
         return fallback;
     }

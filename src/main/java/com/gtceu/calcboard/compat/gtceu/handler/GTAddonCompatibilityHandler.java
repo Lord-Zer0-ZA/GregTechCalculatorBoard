@@ -471,7 +471,7 @@ public final class GTAddonCompatibilityHandler {
             boolean isFluidOut = h.getHatchType() == GTHatchAddon.HatchType.FLUID_OUTPUT || h.getHatchType() == GTHatchAddon.HatchType.DUAL_OUTPUT;
             if (!isFluidOut) return true;
             if (h.getSlotCapacity() > 1) return false;
-            int reqFluidOut = (int) node.getOutputs().stream().filter(IngredientStack::isFluid).count();
+            int reqFluidOut = IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.FLUID);
             long currentInstalled = node.getAddons().stream()
                     .filter(a -> a instanceof GTHatchAddon gh && (gh.getHatchType() == GTHatchAddon.HatchType.FLUID_OUTPUT || gh.getHatchType() == GTHatchAddon.HatchType.DUAL_OUTPUT))
                     .count();

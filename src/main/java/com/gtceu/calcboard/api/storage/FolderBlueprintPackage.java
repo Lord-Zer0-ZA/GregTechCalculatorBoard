@@ -9,13 +9,15 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class FolderBlueprintPackage {
     public static final String FORMAT = "gtcalcboard_folder_blueprint";
     public static final int CURRENT_VERSION = 1;
 
-    private String rootFolderName;
-    private String description;
-    private String author;
+    private @Nonnull String rootFolderName;
+    private @Nonnull String description;
+    private @Nonnull String author;
     private final long createdAt;
     private final List<FolderPageEntry> pages = new ArrayList<>();
     private final List<String> subFolders = new ArrayList<>();
@@ -98,7 +100,8 @@ public class FolderBlueprintPackage {
         for (FolderPageEntry page : pages) {
             CompoundTag pTag = new CompoundTag();
             pTag.putString("name", page.name());
-            pTag.putString("relPath", page.relativeFolderPath() != null ? page.relativeFolderPath() : "");
+            String relativePath = page.relativeFolderPath();
+            pTag.putString("relPath", relativePath != null ? relativePath : "");
             if (page.icon() != null && !page.icon().isEmpty()) {
                 pTag.put("icon", page.icon().save(new CompoundTag()));
             }

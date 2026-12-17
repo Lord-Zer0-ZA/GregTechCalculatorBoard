@@ -127,7 +127,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         this.amountEditBox.setFocused(true);
     }
 
-    private String getDefaultAmountString(IngredientStack stack) {
+    private @Nonnull String getDefaultAmountString(IngredientStack stack) {
         if (stack == null) {
             return "100";
         }

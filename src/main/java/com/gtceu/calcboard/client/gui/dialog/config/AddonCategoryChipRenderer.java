@@ -25,7 +25,7 @@ public final class AddonCategoryChipRenderer {
 
     private AddonCategoryChipRenderer() {}
 
-    public static String getCategoryLabel(AddonCategory cat) {
+    public static @Nonnull String getCategoryLabel(AddonCategory cat) {
         if (cat == null) return Component.translatable("gui.gtcalcboard.addon_cat.all").getString();
         return Component.translatable(cat.getTranslatableKey()).getString();
     }

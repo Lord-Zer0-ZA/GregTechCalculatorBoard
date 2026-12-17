@@ -4,6 +4,8 @@ import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import org.lwjgl.glfw.GLFW;
 
+import javax.annotation.Nonnull;
+
 /**
  * Handles inline text editing for machine count inside a NodeWidget using InlineTextEditor.
  */
@@ -71,7 +73,7 @@ public class NodeCountEditor {
         widget.invalidateCache();
     }
 
-    public String getDisplayText() {
+    public @Nonnull String getDisplayText() {
         if (editor.isEditing()) {
             String txt = editor.getText();
             int cursor = editor.getCursorPos();
@@ -114,7 +116,7 @@ public class NodeCountEditor {
         editor.onDrag(font, mouseX - textStartX);
     }
 
-    public static String formatCount(double count) {
+    public static @Nonnull String formatCount(double count) {
         return String.format("%.2f", count).replaceAll("\\.?0+$", "");
     }
 }

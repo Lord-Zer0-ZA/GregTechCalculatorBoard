@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 public class NodeCardTextCache {
 
     public record PortText(String text, int width, int textColor, int portColor) {}
@@ -53,7 +55,7 @@ public class NodeCardTextCache {
     private String title = "";
     private int titleColor = 0xFFFFFFFF;
 
-    private String rightInfoStr = "";
+    private @Nonnull String rightInfoStr = "";
     private int rightInfoW = 0;
     private String fittedPowerStr = "";
 
@@ -240,7 +242,7 @@ public class NodeCardTextCache {
         this.badges = NodeBadgeRegistry.getBadgesForNode(node, graph);
     }
 
-    private record RawPortData(String rateStr, int textColor, int portColor) {}
+    private record RawPortData(@Nonnull String rateStr, int textColor, int portColor) {}
 
     private void updatePorts(NodeWidget widget, Font font, FlowGraph graph, RecipeNode node, int cardW, boolean isOperational) {
         leftPortTexts.clear();

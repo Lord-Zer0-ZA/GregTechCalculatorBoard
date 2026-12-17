@@ -21,17 +21,17 @@ public final class AddonHatchSlotHelper {
         GTHatchAddon.HatchType type = getHatchType(addon);
 
         int reqCount = switch (type) {
-            case FLUID_OUTPUT -> (int) node.getOutputs().stream().filter(IngredientStack::isFluid).count();
-            case FLUID_INPUT -> (int) node.getInputs().stream().filter(IngredientStack::isFluid).count();
-            case ITEM_OUTPUT -> (int) node.getOutputs().stream().filter(IngredientStack::isItem).count();
-            case ITEM_INPUT -> (int) node.getInputs().stream().filter(IngredientStack::isItem).count();
+            case FLUID_OUTPUT -> IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.FLUID);
+            case FLUID_INPUT -> IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.FLUID);
+            case ITEM_OUTPUT -> IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.ITEM);
+            case ITEM_INPUT -> IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.ITEM);
             case DUAL_INPUT -> Math.max(
-                    (int) node.getInputs().stream().filter(IngredientStack::isFluid).count(),
-                    (int) node.getInputs().stream().filter(IngredientStack::isItem).count()
+                    IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.FLUID),
+                    IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.ITEM)
             );
             case DUAL_OUTPUT -> Math.max(
-                    (int) node.getOutputs().stream().filter(IngredientStack::isFluid).count(),
-                    (int) node.getOutputs().stream().filter(IngredientStack::isItem).count()
+                    IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.FLUID),
+                    IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.ITEM)
             );
             default -> 1;
         };
@@ -42,10 +42,10 @@ public final class AddonHatchSlotHelper {
         }
 
         if (mbId != null) {
-            int rFluidOut = (int) node.getOutputs().stream().filter(IngredientStack::isFluid).count();
-            int rItemOut = (int) node.getOutputs().stream().filter(IngredientStack::isItem).count();
-            int rFluidIn = (int) node.getInputs().stream().filter(IngredientStack::isFluid).count();
-            int rItemIn = (int) node.getInputs().stream().filter(IngredientStack::isItem).count();
+            int rFluidOut = IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.FLUID);
+            int rItemOut = IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.ITEM);
+            int rFluidIn = IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.FLUID);
+            int rItemIn = IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.ITEM);
             var def = com.gtceu.calcboard.api.bom.MultiblockStructureCatalog.getMatchingStructure(mbId, rFluidOut, rItemOut, rFluidIn, rItemIn);
             if (def == null) {
                 def = com.gtceu.calcboard.api.bom.MultiblockStructureCatalog.getStructure(mbId);

@@ -75,7 +75,7 @@ public class CreateModGuiHandler implements IModGuiHandler {
         NodeCardRenderer.drawBtn(graphics, font, cfgText, cfgX, row2Y, cfgW, 14, mouseX, mouseY, hasAddons ? 0xFF55FFFF : 0xFF58D3FF);
     }
 
-    private static String getBoilerLevelText(RecipeNode node) {
+    private static @Nonnull String getBoilerLevelText(RecipeNode node) {
         int level = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.BOILER_LEVEL);
         int size = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.BOILER_SIZE_BLOCKS);
         int heat = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.BOILER_HEAT_LEVEL);

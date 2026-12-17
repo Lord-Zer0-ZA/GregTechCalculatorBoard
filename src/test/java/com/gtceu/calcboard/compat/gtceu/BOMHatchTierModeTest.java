@@ -10,6 +10,8 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.client.gui.dialog.config.AddonHatchSlotHelper;
+import com.gtceu.calcboard.compat.gtceu.addon.GTHatchAddon;
 import com.gtceu.calcboard.testutil.SimulatedGTEnvironment;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
@@ -38,6 +40,19 @@ public class BOMHatchTierModeTest {
     private static final ResourceLocation HV_INPUT_HATCH = ResourceLocation.tryParse("gtceu:hv_input_hatch");
 
     private static final ResourceLocation HV_ENERGY_HATCH = ResourceLocation.tryParse("gtceu:hv_energy_input_hatch");
+
+    @Test
+    void hatchSlotCountIgnoresAbsentPorts() {
+        RecipeNode node = RecipeNode.create("Test hatch slots", 20, 16, GTVoltageTier.LV);
+        node.getInputs().add(IngredientStack.fluid(ResourceLocation.parse("minecraft:water"), "Water", 1000));
+        node.getInputs().add(null);
+        node.getInputs().add(IngredientStack.fluid(ResourceLocation.parse("minecraft:lava"), "Lava", 1000));
+        node.getInputs().add(IngredientStack.item(ResourceLocation.parse("minecraft:iron_ingot"), "Iron", 1));
+        var hatch = new GTHatchAddon("gtceu:lv_input_hatch", "Input Hatch", "", LV_INPUT_HATCH,
+                GTHatchAddon.HatchType.FLUID_INPUT, GTVoltageTier.LV, 1, 16000, false);
+
+        Assertions.assertEquals(2, AddonHatchSlotHelper.getMaxHatchSlotsAllowed(node, hatch));
+    }
 
     @BeforeEach
     void setUp() {

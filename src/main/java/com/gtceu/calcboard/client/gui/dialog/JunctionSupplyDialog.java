@@ -101,7 +101,8 @@ public class JunctionSupplyDialog implements IBoardModal {
 
         this.nameEditBox = ClientSafetyHelper.createEditBox(x + 32, y + 24, DIALOG_WIDTH - 42, 16, Component.translatable("gui.gtcalcboard.junction.name_hint"));
         this.nameEditBox.setMaxLength(48);
-        this.nameEditBox.setValue(node.hasCustomName() ? node.getName() : "");
+        String customName = node.hasCustomName() ? node.getName() : null;
+        this.nameEditBox.setValue(customName != null ? customName : "");
         updateNameHintFromBound();
 
         int editBoxX = x + DIALOG_WIDTH - 85;
@@ -1452,7 +1453,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private static String formatWeightForEditBox(double weight) {
+    private static @Nonnull String formatWeightForEditBox(double weight) {
         if (!Double.isFinite(weight) || weight < 0.0) return "1";
         if (weight == Math.floor(weight)) {
             return String.valueOf((long) weight);
@@ -1460,7 +1461,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         return String.format(java.util.Locale.ROOT, "%.2f", weight).replaceAll("\\.?0+$", "");
     }
 
-    private static String formatRateForEditBox(double rate) {
+    private static @Nonnull String formatRateForEditBox(double rate) {
         if (rate <= 0.0) return "0.0";
         if (rate >= 100.0) {
             return String.format(java.util.Locale.ROOT, "%.2f", rate).replaceAll("\\.?0+$", "");

@@ -132,10 +132,10 @@ public final class GTCEuBOMHelper {
         }
         if (machineId == null) return List.of();
 
-        int reqFluidIn = (int) node.getInputs().stream().filter(IngredientStack::isFluid).count();
-        int reqItemIn = (int) node.getInputs().stream().filter(IngredientStack::isItem).count();
-        int reqFluidOut = (int) node.getOutputs().stream().filter(IngredientStack::isFluid).count();
-        int reqItemOut = (int) node.getOutputs().stream().filter(IngredientStack::isItem).count();
+        int reqFluidIn = IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.FLUID);
+        int reqItemIn = IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.ITEM);
+        int reqFluidOut = IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.FLUID);
+        int reqItemOut = IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.ITEM);
 
         boolean isDT = com.gtceu.calcboard.compat.gtceu.handler.GTAddonCompatibilityHandler.DISTILLATION_TOWER_ID.equals(machineId);
         int[] adjustedReqs = computeAdjustedHatchRequirements(node, isDT, reqFluidOut, reqItemOut, reqFluidIn, reqItemIn);
@@ -238,10 +238,10 @@ public final class GTCEuBOMHelper {
         GTVoltageTier tier = node.getTargetTier() != null ? node.getTargetTier() : GTVoltageTier.LV;
         boolean isSteam = isSteamMachine(node, def);
 
-        int fluidInCount = (int) node.getInputs().stream().filter(IngredientStack::isFluid).count();
-        int fluidOutCount = (int) node.getOutputs().stream().filter(IngredientStack::isFluid).count();
-        int itemInCount = (int) node.getInputs().stream().filter(IngredientStack::isItem).count();
-        int itemOutCount = (int) node.getOutputs().stream().filter(IngredientStack::isItem).count();
+        int fluidInCount = IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.FLUID);
+        int fluidOutCount = IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.FLUID);
+        int itemInCount = IngredientStack.countOfType(node.getInputs(), IngredientStack.Type.ITEM);
+        int itemOutCount = IngredientStack.countOfType(node.getOutputs(), IngredientStack.Type.ITEM);
 
         if (def == null) {
             ResourceLocation machineId = node.getMachineIcon();

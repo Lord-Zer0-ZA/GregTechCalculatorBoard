@@ -297,7 +297,7 @@ public class ThermalAugmentHelper {
     public static double extractTagRawNumber(CompoundTag tag, String... keys) {
         if (tag == null) return 0.0;
         for (String k : keys) {
-            if (tag.contains(k) && tag.get(k) instanceof NumericTag num) {
+            if (k != null && tag.get(k) instanceof NumericTag num) {
                 return num.getAsDouble();
             }
         }
@@ -307,7 +307,7 @@ public class ThermalAugmentHelper {
     public static double extractTagNumber(CompoundTag tag, String... keys) {
         if (tag == null) return 1.0;
         for (String k : keys) {
-            if (tag.contains(k) && tag.get(k) instanceof NumericTag num) {
+            if (k != null && tag.get(k) instanceof NumericTag num) {
                 return num.getAsDouble();
             }
         }
@@ -317,7 +317,7 @@ public class ThermalAugmentHelper {
     public static int extractTagInt(CompoundTag tag, int def, String... keys) {
         if (tag == null) return def;
         for (String k : keys) {
-            if (tag.contains(k) && tag.get(k) instanceof NumericTag num) {
+            if (k != null && tag.get(k) instanceof NumericTag num) {
                 int val = (int) Math.round(num.getAsDouble());
                 if (val > 0) return val;
             }
