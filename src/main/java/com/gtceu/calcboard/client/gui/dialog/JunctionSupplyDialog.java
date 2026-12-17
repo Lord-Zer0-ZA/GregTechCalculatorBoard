@@ -314,7 +314,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderRateEditBoxWithMatchButton(GuiGraphics graphics, @Nonnull Font font, int x, int optY, SupplyMode mode, int mouseX, int mouseY) {
+    private void renderRateEditBoxWithMatchButton(@Nonnull GuiGraphics graphics, @Nonnull Font font, int x, int optY, SupplyMode mode, int mouseX, int mouseY) {
         int btnW = 16;
         int matchX = x + DIALOG_WIDTH - 24;
         int matchY = optY;

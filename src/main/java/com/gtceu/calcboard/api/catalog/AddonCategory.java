@@ -3,6 +3,8 @@ package com.gtceu.calcboard.api.catalog;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dynamic, extensible category registry for machine addons, traits, augments, and hardware components.
  * Allows mod adapters to register custom addon categories at runtime without modifying core enums.
@@ -28,9 +30,9 @@ public final class AddonCategory {
     public static final AddonCategory MANUAL_OVERRIDE = register("manual_override", "Recipe Override", "gui.gtcalcboard.addon_cat.manual_override", 5);
     public static final AddonCategory CUSTOM = register("custom", "Custom Modifiers", "gui.gtcalcboard.addon_cat.custom", 0);
 
-    private final String id;
+    private final @Nonnull String id;
     private final String englishName;
-    private final String translatableKey;
+    private final @Nonnull String translatableKey;
     private final int priority;
 
     public AddonCategory(String id, String englishName, String translatableKey, int priority) {
@@ -59,7 +61,7 @@ public final class AddonCategory {
         return Collections.unmodifiableList(list);
     }
 
-    public String getId() {
+    public @Nonnull String getId() {
         return id;
     }
 
@@ -71,7 +73,7 @@ public final class AddonCategory {
         return englishName;
     }
 
-    public String getTranslatableKey() {
+    public @Nonnull String getTranslatableKey() {
         return translatableKey;
     }
 

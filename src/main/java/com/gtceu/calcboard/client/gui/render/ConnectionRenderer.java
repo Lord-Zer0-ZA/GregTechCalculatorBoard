@@ -15,6 +15,8 @@ import org.joml.Matrix4f;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class ConnectionRenderer {
 
     private static BufferBuilder ACTIVE_BATCH_BUFFER = null;
@@ -332,7 +334,7 @@ public class ConnectionRenderer {
         outRgb[2] = 0.27f + t * (0.04f - 0.27f);
     }
 
-    private static void renderPulseQuad(BufferBuilder buffer, Matrix4f pose, float cx, float cy, float radius, float r, float g, float b, float a) {
+    private static void renderPulseQuad(BufferBuilder buffer, @Nonnull Matrix4f pose, float cx, float cy, float radius, float r, float g, float b, float a) {
         buffer.vertex(pose, cx - radius, cy - radius, 0.0f).color(r, g, b, a).endVertex();
         buffer.vertex(pose, cx + radius, cy - radius, 0.0f).color(r, g, b, a).endVertex();
         buffer.vertex(pose, cx + radius, cy + radius, 0.0f).color(r, g, b, a).endVertex();

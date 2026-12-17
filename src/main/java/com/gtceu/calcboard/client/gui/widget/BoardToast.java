@@ -42,7 +42,8 @@ public final class BoardToast {
      * Renders the active toast at the top-center of the screen.
      */
     public static void render(GuiGraphics graphics, Font font, int screenWidth, int screenHeight) {
-        if (currentMessage == null) return;
+        Component message = currentMessage;
+        if (message == null) return;
 
         long elapsed = System.currentTimeMillis() - showTimestamp;
         if (elapsed >= DURATION_MS) {
@@ -60,7 +61,7 @@ public final class BoardToast {
         int alphaInt = (int) (alpha * 255);
         if (alphaInt <= 4) return;
 
-        int msgW = font.width(currentMessage);
+        int msgW = font.width(message);
         int padX = 14;
         int boxW = msgW + padX * 2;
         int boxH = 22;
@@ -81,7 +82,7 @@ public final class BoardToast {
 
         // 2. High-contrast text
         int textColor = (alphaInt << 24) | 0xFFFFFF;
-        graphics.drawCenteredString(font, currentMessage, boxX + boxW / 2, boxY + (boxH - 8) / 2, textColor);
+        graphics.drawCenteredString(font, message, boxX + boxW / 2, boxY + (boxH - 8) / 2, textColor);
 
         graphics.pose().popPose();
     }

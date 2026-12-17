@@ -13,12 +13,14 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.List;
 import java.util.Objects;
 
+import javax.annotation.Nonnull;
+
 /**
  * Deterministic immutable identifier and representation for AE2 crafting and processing patterns.
  */
 public final class PatternId {
-    private final String key;
-    private final String displayName;
+    private final @Nonnull String key;
+    private final @Nonnull String displayName;
     private final ItemStack outputIcon;
     private final ResourceLocation primaryOutputId;
 
@@ -156,11 +158,11 @@ public final class PatternId {
         return null;
     }
 
-    public String getKey() {
+    public @Nonnull String getKey() {
         return key;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return displayName;
     }
 
@@ -182,7 +184,7 @@ public final class PatternId {
         return Objects.equals(this.key, of(otherStack).getKey());
     }
 
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putString("key", key);
         tag.putString("displayName", displayName);

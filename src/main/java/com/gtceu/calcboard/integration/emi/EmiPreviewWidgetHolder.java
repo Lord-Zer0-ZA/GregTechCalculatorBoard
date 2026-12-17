@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Lightweight in-memory WidgetHolder implementation for rendering floating EMI recipe previews.
  * Supports rendering interactive tooltips on hover and ingredient querying.
@@ -91,7 +93,7 @@ public class EmiPreviewWidgetHolder implements WidgetHolder {
         graphics.pose().popPose();
     }
 
-    private void renderWidget(GuiGraphics graphics, Widget widget, int localMouseX, int localMouseY, float partialTick) {
+    private void renderWidget(@Nonnull GuiGraphics graphics, Widget widget, int localMouseX, int localMouseY, float partialTick) {
         try {
             widget.render(graphics, localMouseX, localMouseY, partialTick);
             Bounds bounds = widget.getBounds();

@@ -15,14 +15,16 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 /**
  * C2S chunked commit packet allowing clients to stream large page NBT payloads in 512KB chunks.
  * Prevents Netty frame overflow (2MB limit) on large factory flow graphs.
  */
 public class C2SChunkedCommitPacket {
 
-    private final UUID transferId;
-    private final UUID teamId;
+    private final @Nonnull UUID transferId;
+    private final @Nonnull UUID teamId;
     private final String pageId;
     private final String pageTitle;
     private final int revision;

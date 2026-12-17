@@ -11,9 +11,11 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 public class C2SAcquireLockPacket {
 
-    private final UUID teamId;
+    private final @Nonnull UUID teamId;
     private final String pageId;
 
     public C2SAcquireLockPacket(UUID teamId, String pageId) {

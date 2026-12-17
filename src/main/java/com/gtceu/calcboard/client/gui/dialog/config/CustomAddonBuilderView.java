@@ -35,7 +35,7 @@ public class CustomAddonBuilderView {
         this.customParallelMult = 1;
     }
 
-    public void render(GuiGraphics graphics, @Nonnull Font font, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void render(@Nonnull GuiGraphics graphics, @Nonnull Font font, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         if (customNameBox != null) {
             customNameBox.setX(startX + 4);
             customNameBox.setY(startY + 4);

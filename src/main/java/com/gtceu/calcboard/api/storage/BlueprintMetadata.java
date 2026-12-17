@@ -14,6 +14,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+
 /**
  * Metadata container for blueprint packages and shareable codes.
  */
@@ -170,7 +172,7 @@ public class BlueprintMetadata {
         return Collections.unmodifiableList(primaryOutputs);
     }
 
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putString("title", title != null ? title : "");
         tag.putString("description", description != null ? description : "");

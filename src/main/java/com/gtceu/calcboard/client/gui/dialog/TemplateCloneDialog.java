@@ -156,7 +156,7 @@ public class TemplateCloneDialog implements IBoardModal {
         graphics.drawString(font, "§b⚙ " + hwName + " §7(" + hwSummary + ")", x + 20, y + 31, 0xFFE0E0E0, false);
     }
 
-    private void renderSearchInputs(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, int x, int y) {
+    private void renderSearchInputs(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTick, int x, int y) {
         if (recipeSearchBox == null) return;
         recipeSearchBox.setX(x + 16);
         recipeSearchBox.setY(y + 54);

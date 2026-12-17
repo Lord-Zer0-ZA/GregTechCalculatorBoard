@@ -89,7 +89,7 @@ public final class RecipeSearchDialogRenderer {
         return "§6➕ " + Component.translatable("gui.gtcalcboard.add_recipe").getString();
     }
 
-    private static void renderTopControls(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int x, int y, int dialogW, int mouseX, int mouseY, int screenWidth, int screenHeight) {
+    private static void renderTopControls(RecipeSearchDialog dialog, @Nonnull GuiGraphics graphics, @Nonnull Font font, int x, int y, int dialogW, int mouseX, int mouseY, int screenWidth, int screenHeight) {
         int topBtnW = 20;
         int topBtnH = 16;
         int filterBtnX = x + dialogW - 12 - topBtnW;

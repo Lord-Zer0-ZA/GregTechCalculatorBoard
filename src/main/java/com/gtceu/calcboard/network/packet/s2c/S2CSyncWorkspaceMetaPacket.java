@@ -136,7 +136,7 @@ public class S2CSyncWorkspaceMetaPacket {
         }
     }
 
-    private final UUID teamId;
+    private final @Nonnull UUID teamId;
     private final @Nonnull String teamName;
     private final int globalRevision;
     private final List<PageMeta> pages;

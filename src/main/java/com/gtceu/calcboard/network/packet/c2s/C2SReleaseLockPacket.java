@@ -10,9 +10,11 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 public class C2SReleaseLockPacket {
 
-    private final UUID teamId;
+    private final @Nonnull UUID teamId;
     private final String pageId;
 
     public C2SReleaseLockPacket(UUID teamId, String pageId) {

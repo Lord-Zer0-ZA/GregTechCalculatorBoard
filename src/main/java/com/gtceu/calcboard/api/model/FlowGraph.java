@@ -16,6 +16,8 @@ import com.gtceu.calcboard.api.model.role.FlowGraphSnapshot;
 import com.gtceu.calcboard.api.model.role.NodeCalculationSnapshot;
 import java.util.concurrent.atomic.AtomicReference;
 
+import javax.annotation.Nonnull;
+
 /**
  * Pure graph topology data container for the Calculator Board.
  * Holds nodes, connection edges, and NBT serialization/deserialization.
@@ -141,7 +143,7 @@ public class FlowGraph {
             return new ConnectionEdge(fromNodeId, outputIndex, toNodeId, inputIndex, fixedFlowLimit, priority, sanitizeWeight(w));
         }
 
-        public CompoundTag serializeNBT() {
+        public @Nonnull CompoundTag serializeNBT() {
             CompoundTag tag = new CompoundTag();
             tag.putString("fromNode", fromNodeId);
             tag.putInt("outIdx", outputIndex);
@@ -824,15 +826,15 @@ public class FlowGraph {
     // NBT Serialization / Deserialization
     // =========================================================================
 
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         return serializeNBT(0, 0, 1.0);
     }
 
-    public CompoundTag serializeNBT(double panX, double panY, double zoom) {
+    public @Nonnull CompoundTag serializeNBT(double panX, double panY, double zoom) {
         return serializeNBT(panX, panY, zoom, Collections.newSetFromMap(new IdentityHashMap<>()), 0);
     }
 
-    public CompoundTag serializeNBT(double panX, double panY, double zoom, Set<FlowGraph> visitedGraphs, int depth) {
+    public @Nonnull CompoundTag serializeNBT(double panX, double panY, double zoom, Set<FlowGraph> visitedGraphs, int depth) {
         CompoundTag tag = new CompoundTag();
         tag.putDouble("panX", panX);
         tag.putDouble("panY", panY);

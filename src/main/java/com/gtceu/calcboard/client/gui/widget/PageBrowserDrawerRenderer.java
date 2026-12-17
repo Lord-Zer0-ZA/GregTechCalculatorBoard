@@ -81,7 +81,7 @@ public final class PageBrowserDrawerRenderer {
         graphics.drawString(font, "§c✕", closeX + 2, btnY + 3, closeHover ? 0xFFFF6666 : 0xFFAAAAAA, false);
     }
 
-    private static void renderSearchBox(PageBrowserDrawer drawer, GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, int topY) {
+    private static void renderSearchBox(PageBrowserDrawer drawer, @Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, int topY) {
         if (drawer.getSearchBox() == null) return;
         drawer.getSearchBox().setX(PageBrowserDrawer.DRAWER_X + 8);
         drawer.getSearchBox().setY(topY + 24);

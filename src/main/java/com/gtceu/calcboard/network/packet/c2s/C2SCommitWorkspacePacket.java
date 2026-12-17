@@ -15,9 +15,11 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 public class C2SCommitWorkspacePacket {
 
-    private final UUID teamId;
+    private final @Nonnull UUID teamId;
     private final String pageId;
     private final String pageTitle;
     private final String folderPath;

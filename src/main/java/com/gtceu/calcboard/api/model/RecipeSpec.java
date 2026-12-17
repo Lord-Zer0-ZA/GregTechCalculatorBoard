@@ -8,6 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Immutable recipe specification definition.
  * Holds the source-of-truth recipe inputs, outputs, duration, and EU/t.
@@ -40,7 +42,7 @@ public record RecipeSpec(
         return new RecipeSpec(recipeId, categoryId, durationTicks, eut, inputs, outputs);
     }
 
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         if (recipeId != null && !recipeId.isEmpty()) {
             tag.putString("recipeId", recipeId);

@@ -230,7 +230,7 @@ public class IngredientStack {
         return type == Type.ITEM;
     }
 
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putString("type", type.name());
         if (id != null) {

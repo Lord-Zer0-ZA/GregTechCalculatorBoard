@@ -93,7 +93,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         render(context.graphics(), context.mouseX(), context.mouseY());
     }
 
-    public void render(GuiGraphics graphics, int mouseX, int mouseY) {
+    public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY) {
         if (!visible || targetNode == null || outputIndex < 0) return;
 
         Minecraft mc = Minecraft.getInstance();

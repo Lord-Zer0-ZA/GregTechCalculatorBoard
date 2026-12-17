@@ -112,7 +112,7 @@ public class AddonCatalogView {
         return this.cachedFilteredCatalog;
     }
 
-    public void renderCatalogGrid(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void renderCatalogGrid(@Nonnull GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         if (!node.hasMultiblockOption() && !ModAdapterRegistry.getAdapterForNode(node).supportsAddons(node) && !dialog.isCustomBuilderActive()) {
             int bannerY = startY + 12;
             graphics.drawCenteredString(font, Component.translatable("gui.gtcalcboard.config.singleblock_no_addons").getString(), startX + width / 2, bannerY, 0xFFAAAAAA);

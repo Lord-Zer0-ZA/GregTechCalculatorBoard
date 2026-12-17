@@ -46,7 +46,10 @@ public class BoardScreenDefensiveTest {
         screen.addListener();
         var snapshot = screen.children();
 
-        Assertions.assertDoesNotThrow(() -> snapshot.forEach(screen::removeListener));
+        Assertions.assertDoesNotThrow(() -> snapshot.forEach(listener -> {
+            Assertions.assertNotNull(listener);
+            screen.removeListener(listener);
+        }));
         Assertions.assertEquals(2, snapshot.size());
         Assertions.assertTrue(screen.children().isEmpty());
     }

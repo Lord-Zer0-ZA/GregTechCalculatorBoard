@@ -6,6 +6,8 @@ import net.minecraft.nbt.CompoundTag;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Type-safe, lightweight dynamic property store for {@link com.gtceu.calcboard.api.model.RecipeNode}.
  * Holds special machine metadata (temperatures, fusion ignition, RPM, cleanroom, etc.)
@@ -140,7 +142,7 @@ public class NodePropertyStore {
      * Serializes all non-default property values into a {@link CompoundTag}.
      */
     @SuppressWarnings("unchecked")
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         for (Map.Entry<NodePropertyKey<?>, Object> entry : values.entrySet()) {
             NodePropertyKey<Object> key = (NodePropertyKey<Object>) entry.getKey();

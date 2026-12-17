@@ -15,9 +15,11 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import javax.annotation.Nonnull;
+
 public class C2SRequestWorkspacePacket {
 
-    private final UUID teamId;
+    private final @Nonnull UUID teamId;
     private final String requestedPageId;
 
     public C2SRequestWorkspacePacket(UUID teamId, String requestedPageId) {
