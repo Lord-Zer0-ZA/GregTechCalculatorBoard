@@ -31,6 +31,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.lang.reflect.Method;
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Client Forge screen event hook for AE2 CraftConfirmScreen and item tooltips.
  * Renders an unobtrusive top header Total ETA banner, linked graph indicators, step breakdowns, and interactive bottleneck deep-link badges.
@@ -247,7 +249,7 @@ public class ClientAe2CraftConfirmHook {
         }
     }
 
-    private static void renderEtaPanel(GuiGraphics graphics, Font font, AbstractContainerScreen<?> screen, int mouseX, int mouseY, Ae2PlanEvaluationResult eta) {
+    private static void renderEtaPanel(GuiGraphics graphics, @Nonnull Font font, AbstractContainerScreen<?> screen, int mouseX, int mouseY, Ae2PlanEvaluationResult eta) {
         int left = screen.getGuiLeft();
         int top = screen.getGuiTop();
         int width = screen.getXSize();
@@ -278,7 +280,7 @@ public class ClientAe2CraftConfirmHook {
         renderEtaTooltipIfHovered(graphics, font, panelX, panelY, mouseX, mouseY, eta);
     }
 
-    private static void renderEtaTooltipIfHovered(GuiGraphics graphics, Font font, int panelX, int panelY, int mouseX, int mouseY, Ae2PlanEvaluationResult eta) {
+    private static void renderEtaTooltipIfHovered(GuiGraphics graphics, @Nonnull Font font, int panelX, int panelY, int mouseX, int mouseY, Ae2PlanEvaluationResult eta) {
         if (mouseX < panelX || mouseX > panelX + 160 || mouseY < panelY || mouseY > panelY + 13) {
             return;
         }

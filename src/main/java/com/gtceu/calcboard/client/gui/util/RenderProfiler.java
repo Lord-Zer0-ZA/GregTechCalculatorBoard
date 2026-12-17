@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+
 /**
  * Real-time rendering and computation profiler for F3 Debug HUD.
  * Tracks per-subsystem frame times using Exponential Moving Average (EMA).
@@ -95,7 +97,7 @@ public class RenderProfiler {
         graphics.renderOutline(x, y, w, h, 0xFF334155);
     }
 
-    private void renderHeader(GuiGraphics graphics, Font font, int x, int y, int w) {
+    private void renderHeader(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w) {
         graphics.fill(x + 1, y + 1, x + w - 1, y + 15, 0xEE1E293B);
         String title = "⚙ " + Component.translatable("gui.gtcalcboard.debug.profiler_title").getString();
         String fpsStr = fps + " FPS";
@@ -116,7 +118,7 @@ public class RenderProfiler {
         renderMetricRow(graphics, font, startX, curY, w, totalLabel, totalFrameTimeMs);
     }
 
-    private void renderMetricRow(GuiGraphics graphics, Font font, int x, int y, int w, String label, double ms) {
+    private void renderMetricRow(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, String label, double ms) {
         int color = (ms < 1.0) ? 0xFF4ADE80 : ((ms < 4.0) ? 0xFFFACC15 : 0xFFF87171);
         String valStr = String.format(java.util.Locale.ROOT, "%.2f ms", ms);
 

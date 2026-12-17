@@ -7,6 +7,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Objects;
 
+import javax.annotation.Nonnull;
+
 public class IngredientStack {
     public enum Type {
         ITEM,
@@ -140,7 +142,7 @@ public class IngredientStack {
         return other.id != null && this.alternatives.contains(other.id);
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         if (id == null) {
             return displayName != null ? displayName : "";
         }

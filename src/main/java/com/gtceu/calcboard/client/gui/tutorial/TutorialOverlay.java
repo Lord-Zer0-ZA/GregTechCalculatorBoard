@@ -9,12 +9,14 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Renders interactive tutorial guidance cards, spotlight bounding boxes, and animated wiring hints.
  */
 public class TutorialOverlay {
 
-    public static void render(GuiGraphics graphics, Font font, BoardScreen screen, int screenW, int screenH, int mouseX, int mouseY) {
+    public static void render(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, int screenW, int screenH, int mouseX, int mouseY) {
         TutorialManager mgr = TutorialManager.getInstance();
         if (!mgr.isActive()) return;
 
@@ -227,7 +229,7 @@ public class TutorialOverlay {
         return null;
     }
 
-    private static void drawTutorialBtn(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textColor, boolean highlighted) {
+    private static void drawTutorialBtn(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textColor, boolean highlighted) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int bg = hover ? 0xFF2A3649 : (highlighted ? 0xFF1B382B : 0xFF1C2432);
         int border = hover ? 0xFF00FFFF : (highlighted ? 0xFF00FFCC : 0xFF3D4B66);

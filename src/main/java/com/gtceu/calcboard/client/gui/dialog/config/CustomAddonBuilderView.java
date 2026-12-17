@@ -11,6 +11,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 public class CustomAddonBuilderView {
 
     private final MachineConfigDialog dialog;
@@ -35,7 +37,7 @@ public class CustomAddonBuilderView {
         this.customParallelMult = 1;
     }
 
-    public void render(GuiGraphics graphics, Font font, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         if (customNameBox != null) {
             customNameBox.setX(startX + 4);
             customNameBox.setY(startY + 4);
@@ -69,7 +71,7 @@ public class CustomAddonBuilderView {
         graphics.drawCenteredString(font, Component.translatable("gui.gtcalcboard.config.create_install").getString(), createBtnX + 63, startY + 52, 0xFFFFFFFF);
     }
 
-    private void renderMiniBtn(GuiGraphics graphics, Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
+    private void renderMiniBtn(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
         boolean h = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 14;
         graphics.fill(bx, by, bx + bw, by + 14, h ? 0xFF3F4658 : 0xFF2B313E);
         graphics.renderOutline(bx, by, bw, 14, 0xFF454E62);

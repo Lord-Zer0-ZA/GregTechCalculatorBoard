@@ -26,6 +26,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class SingleblockTierSection implements IInspectorSection {
 
     private NodeWidget widget;
@@ -172,7 +174,7 @@ public class SingleblockTierSection implements IInspectorSection {
         }
     }
 
-    private void renderChip(GuiGraphics graphics, Font font, int cx, int cy, int chipW, int chipH,
+    private void renderChip(GuiGraphics graphics, @Nonnull Font font, int cx, int cy, int chipW, int chipH,
                             GTVoltageTier tier, boolean isCur, boolean hov, boolean locked) {
         int bg = locked ? (isCur ? 0xFF1E3A5F : 0xFF0F172A) : (isCur ? 0xFF0284C7 : (hov ? 0xFF334155 : 0xFF1E293B));
         int border = locked ? (isCur ? 0xFF2563EB : 0xFF1E293B) : (isCur ? 0xFF38BDF8 : (hov ? 0xFF64748B : 0xFF334155));

@@ -26,6 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated header renderer and click selector for Star Technology Hellforge and Fornax's Infernal Rotary Engine.
  */
@@ -59,7 +61,7 @@ public final class StarTHellForgeHeaderRenderer {
         }
     }
 
-    private static void renderHeaderTitles(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int dialogW) {
+    private static void renderHeaderTitles(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int dialogW) {
         String mbHeader = "§6🔥 " + Component.translatable("gui.gtcalcboard.config.multiblock_controller_title").getString()
                 + " & " + Component.translatable("gui.gtcalcboard.hellforge.crucible_heat").getString();
         graphics.drawString(font, mbHeader, x + 10, y + 28, 0xFFFFFFFF, false);
@@ -258,7 +260,7 @@ public final class StarTHellForgeHeaderRenderer {
 
     private static void drawRowScrollIndicators(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             int rowX,
             int rowY,
             int areaW,

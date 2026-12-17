@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class ThreadingHelixView {
 
     private static final int LEFT_PANEL_WIDTH = 212;
@@ -40,7 +42,7 @@ public class ThreadingHelixView {
         this.dialog = dialog;
     }
 
-    public void render(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         NodeThreadingConfig cfg = RecipeNodeThreadingHelper.getThreadingConfig(node);
         int maxHelix = MultiblockDetector.getMaxHelixCount(node);
         if (maxHelix > 0) {
@@ -202,7 +204,7 @@ public class ThreadingHelixView {
         renderMiniBtn(graphics, font, pText, curBtnX, actY, btnW4, mouseX, mouseY);
     }
 
-    private void renderStatAllocationRow(GuiGraphics graphics, Font font, int rx, int ry, int rw, String label, int assigned, int total, String statEffect, int mouseX, int mouseY) {
+    private void renderStatAllocationRow(GuiGraphics graphics, @Nonnull Font font, int rx, int ry, int rw, String label, int assigned, int total, String statEffect, int mouseX, int mouseY) {
         graphics.drawString(font, label + " §8(+" + assigned + ")", rx + 4, ry + 1, 0xFFFFFFFF, false);
         graphics.drawString(font, statEffect, rx + 4, ry + 10, 0xFFAAAAAA, false);
 
@@ -213,7 +215,7 @@ public class ThreadingHelixView {
         renderMiniBtn(graphics, font, "+10", btnX + 50, ry + 2, 20, mouseX, mouseY);
     }
 
-    private void renderMiniBtn(GuiGraphics graphics, Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
+    private void renderMiniBtn(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
         boolean h = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 14;
         graphics.fill(bx, by, bx + bw, by + 14, h ? 0xFF3F4658 : 0xFF2B313E);
         graphics.renderOutline(bx, by, bw, 14, 0xFF454E62);

@@ -27,6 +27,8 @@ import net.minecraft.sounds.SoundEvents;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Top horizontal toolbar widget managing quick access buttons, layout modes, tools, and dropdown menus.
  */
@@ -115,7 +117,7 @@ public class ToolbarWidget {
         renderGuideButton(graphics, font, curX, mouseX, mouseY);
     }
 
-    private int renderSettingsButton(GuiGraphics graphics, Font font, int x, int mouseX, int mouseY) {
+    private int renderSettingsButton(GuiGraphics graphics, @Nonnull Font font, int x, int mouseX, int mouseY) {
         this.settingsBtnX = x;
         this.settingsBtnW = 18;
         boolean hovered = isHovered(mouseX, mouseY, settingsBtnX, settingsBtnW);
@@ -218,7 +220,7 @@ public class ToolbarWidget {
         graphics.drawString(font, label, guideBtnX + 5, tbY + 5, hovered ? 0xFFFFFFFF : 0xFFCBD5E1, false);
     }
 
-    private void renderRightHeaderGroup(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private void renderRightHeaderGroup(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         int rightEdge = tbX + tbW - 2;
 
         this.closeBtnX = rightEdge - 18;
@@ -246,7 +248,7 @@ public class ToolbarWidget {
         graphics.drawCenteredString(font, "↶", undoBtnX + undoBtnW / 2, tbY + 5, undoHover ? 0xFFFFFFFF : 0xFF94A3B8);
     }
 
-    private void renderActiveDropdownPopup(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private void renderActiveDropdownPopup(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         if (activeDropdown == DropdownMenu.NONE || currentDropdownItems.isEmpty()) return;
 
         buildCurrentDropdownItems();

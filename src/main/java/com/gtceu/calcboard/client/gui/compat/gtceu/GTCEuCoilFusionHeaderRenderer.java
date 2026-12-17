@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated header renderer for GTCEu heating coil and fusion reflector multiblock machines.
  */
@@ -44,7 +46,7 @@ public final class GTCEuCoilFusionHeaderRenderer {
     }
 
     public static void renderFusionReflectorHeader(
-            MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+            MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
             int x, int y, int dialogW, int mouseX, int mouseY, GTCEuMachineDialogState state) {
         List<ResourceLocation> mbWorkstations = ModAdapterRegistry.getAdapterForNode(node).getMultiblockWorkstations(node);
         if (mbWorkstations.isEmpty() && node.getMachineIcon() != null) {
@@ -233,7 +235,7 @@ public final class GTCEuCoilFusionHeaderRenderer {
     }
 
     public static void renderCoilDialogHeader(
-            MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+            MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
             int x, int y, int dialogW, int mouseX, int mouseY, GTCEuMachineDialogState state) {
         List<ResourceLocation> mbWorkstations = ModAdapterRegistry.getAdapterForNode(node).getMultiblockWorkstations(node);
         if (mbWorkstations.isEmpty() && node.getMachineIcon() != null) {

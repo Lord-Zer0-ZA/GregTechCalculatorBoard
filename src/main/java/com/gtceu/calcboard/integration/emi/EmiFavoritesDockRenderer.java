@@ -22,6 +22,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public final class EmiFavoritesDockRenderer {
 
     public static final int EXPANDED_WIDTH = 145;
@@ -123,7 +125,7 @@ public final class EmiFavoritesDockRenderer {
         graphics.pose().popPose();
     }
 
-    private static void renderEmptyDock(EmiFavoritesDockImpl dock, GuiGraphics graphics, Font font, boolean loading, int listY) {
+    private static void renderEmptyDock(EmiFavoritesDockImpl dock, GuiGraphics graphics, @Nonnull Font font, boolean loading, int listY) {
         int dockX = dock.getDockX();
         if (loading) {
             Component syncComp = Component.translatable("gui.gtcalcboard.favorites_dock.syncing");

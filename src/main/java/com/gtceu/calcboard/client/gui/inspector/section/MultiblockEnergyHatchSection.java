@@ -18,6 +18,8 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 public class MultiblockEnergyHatchSection implements IInspectorSection {
 
     private NodeWidget widget;
@@ -87,7 +89,7 @@ public class MultiblockEnergyHatchSection implements IInspectorSection {
         }
     }
 
-    private void renderHatchTierGrid(GuiGraphics graphics, Font font, int x, int y, int w,
+    private void renderHatchTierGrid(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w,
                                      GTEnergyHatchAddon hatch, int mouseX, int mouseY) {
         List<GTVoltageTier> tiers = SingleblockTierSection.getInspectorTiers(node);
         GTVoltageTier currentTier = hatch != null ? hatch.getTier() : null;

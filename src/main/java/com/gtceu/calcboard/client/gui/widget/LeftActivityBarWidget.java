@@ -20,6 +20,8 @@ import net.minecraft.sounds.SoundEvents;
 
 import java.util.UUID;
 
+import javax.annotation.Nonnull;
+
 public class LeftActivityBarWidget {
 
     public static final int BAR_WIDTH = 22;
@@ -154,7 +156,7 @@ public class LeftActivityBarWidget {
         graphics.pose().popPose();
     }
 
-    private void renderPopupRow(GuiGraphics graphics, Font font, int px, int rowY, String icon, String textKey, int mouseX, int mouseY) {
+    private void renderPopupRow(GuiGraphics graphics, @Nonnull Font font, int px, int rowY, String icon, String textKey, int mouseX, int mouseY) {
         boolean hovered = isHovered(mouseX, mouseY, px + 2, rowY, POPUP_W - 4, POPUP_ITEM_H);
         if (hovered) {
             graphics.fill(px + 2, rowY, px + POPUP_W - 2, rowY + POPUP_ITEM_H, 0xFF1E293B);

@@ -19,6 +19,8 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class CanvasContextMenuManager {
 
     private final BoardScreen screen;
@@ -407,7 +409,7 @@ public class CanvasContextMenuManager {
         return null;
     }
 
-    public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         if (!open || items.isEmpty()) return;
 
         this.menuW = calculateMenuWidth(font);

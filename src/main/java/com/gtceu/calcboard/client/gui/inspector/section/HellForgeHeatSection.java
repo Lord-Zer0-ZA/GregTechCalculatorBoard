@@ -14,6 +14,8 @@ import net.minecraft.sounds.SoundEvents;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Declarative node inspector section for configuring Star Technology Hellforge crucible heating fluid and infernal parallels.
  */
@@ -74,7 +76,7 @@ public class HellForgeHeatSection implements IInspectorSection {
         graphics.drawString(font, font.plainSubstrByWidth(fluidLine, w), x, y + 30, 0xFFFFFFFF, false);
     }
 
-    private void renderMiniButton(GuiGraphics graphics, Font font, String text,
+    private void renderMiniButton(GuiGraphics graphics, @Nonnull Font font, String text,
                                   int bx, int by, int bw, int bh, int mouseX, int mouseY) {
         boolean hov = isMouseOver(mouseX, mouseY, bx, by, bw, bh);
         graphics.fill(bx, by, bx + bw, by + bh, hov ? 0xFF35445E : 0xFF1E293B);
@@ -82,7 +84,7 @@ public class HellForgeHeatSection implements IInspectorSection {
         graphics.drawCenteredString(font, text, bx + bw / 2, by + (bh - 8) / 2, 0xFFFFFFFF);
     }
 
-    private void renderValueChip(GuiGraphics graphics, Font font, String text,
+    private void renderValueChip(GuiGraphics graphics, @Nonnull Font font, String text,
                                  int bx, int by, int bw, int bh, boolean isDeficit, int mouseX, int mouseY) {
         boolean hov = isMouseOver(mouseX, mouseY, bx, by, bw, bh);
         int bg = isDeficit ? (hov ? 0xFF4A1E24 : 0xFF3A1C22) : (hov ? 0xFF4A2E1A : 0xFF3A2416);

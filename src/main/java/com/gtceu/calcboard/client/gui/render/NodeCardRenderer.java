@@ -674,7 +674,7 @@ public class NodeCardRenderer {
         drawBtn(graphics, font, text, -1, bx, by, bw, bh, mx, my, textColor, isAlert, isGlowing);
     }
 
-    public static void drawBtn(GuiGraphics graphics, Font font, String text, int textW, int bx, int by, int bw, int bh, int mx, int my, int textColor, boolean isAlert, boolean isGlowing) {
+    public static void drawBtn(GuiGraphics graphics, @Nonnull Font font, String text, int textW, int bx, int by, int bw, int bh, int mx, int my, int textColor, boolean isAlert, boolean isGlowing) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int defaultBg = isAlert ? 0xFF351818 : 0xFF282E3B;
         int hoverBg = isAlert ? 0xFF4D2222 : 0xFF3E475A;

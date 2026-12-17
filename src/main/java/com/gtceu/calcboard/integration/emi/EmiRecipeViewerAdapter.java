@@ -32,6 +32,8 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 public class EmiRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     private static final java.lang.reflect.Field CURRENT_PAGE_FIELD;
@@ -519,7 +521,7 @@ public class EmiRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     private static int renderEmiOutputs(
             GuiGraphics graphics,
-            net.minecraft.client.gui.Font font,
+            @Nonnull Font font,
             int startX,
             int rowY,
             List<EmiStack> outputs,
@@ -578,7 +580,7 @@ public class EmiRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     private static int renderNodeOutputs(
             GuiGraphics graphics,
-            net.minecraft.client.gui.Font font,
+            @Nonnull Font font,
             int startX,
             int rowY,
             List<IngredientStack> outputs,

@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+
 public class MCFConfigView {
 
     private final MachineConfigDialog dialog;
@@ -28,7 +30,7 @@ public class MCFConfigView {
         this.dialog = dialog;
     }
 
-    public void render(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         int leftW = 168;
         renderLeftPanel(graphics, font, node, startX, startY, leftW, height, mouseX, mouseY);
 
@@ -37,7 +39,7 @@ public class MCFConfigView {
         renderRightPanel(graphics, font, node, rightX, startY, rightW, height, mouseX, mouseY);
     }
 
-    private void renderLeftPanel(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int leftW, int height, int mouseX, int mouseY) {
+    private void renderLeftPanel(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int leftW, int height, int mouseX, int mouseY) {
         graphics.fill(startX, startY, startX + leftW, startY + height, 0xFF14161E);
         graphics.renderOutline(startX, startY, leftW, height, 0xFF2D3342);
 
@@ -89,7 +91,7 @@ public class MCFConfigView {
         graphics.drawString(font, font.plainSubstrByWidth(label, ow - 4), ox + 4, oy + 3, selected ? 0xFFFFFFFF : 0xFFAAAAAA, false);
     }
 
-    private void renderRightPanel(GuiGraphics graphics, Font font, RecipeNode node, int rightX, int startY, int rightW, int height, int mouseX, int mouseY) {
+    private void renderRightPanel(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int rightX, int startY, int rightW, int height, int mouseX, int mouseY) {
         graphics.fill(rightX, startY, rightX + rightW, startY + height, 0xFF14161E);
         graphics.renderOutline(rightX, startY, rightW, height, 0xFF2D3342);
 
@@ -100,13 +102,13 @@ public class MCFConfigView {
         renderSlotRows(graphics, font, cfg, rightX, startY, rightW, height, mouseX, mouseY);
     }
 
-    private void renderPresetButtons(GuiGraphics graphics, Font font, int rightX, int startY, int rightW, int mouseX, int mouseY) {
+    private void renderPresetButtons(GuiGraphics graphics, @Nonnull Font font, int rightX, int startY, int rightW, int mouseX, int mouseY) {
         renderMiniBtn(graphics, font, Component.translatable("gui.gtcalcboard.mcf.preset_8x_ucm").getString(), rightX + 4, startY + 3, 86, mouseX, mouseY);
         renderMiniBtn(graphics, font, Component.translatable("gui.gtcalcboard.mcf.preset_8x_scm").getString(), rightX + 94, startY + 3, 86, mouseX, mouseY);
         renderMiniBtn(graphics, font, Component.translatable("gui.gtcalcboard.mcf.preset_clear").getString(), rightX + 184, startY + 3, 64, mouseX, mouseY);
     }
 
-    private void renderSlotRows(GuiGraphics graphics, Font font, MCFSlotConfiguration cfg, int rightX, int startY, int rightW, int height, int mouseX, int mouseY) {
+    private void renderSlotRows(GuiGraphics graphics, @Nonnull Font font, MCFSlotConfiguration cfg, int rightX, int startY, int rightW, int height, int mouseX, int mouseY) {
         int clipTop = startY + 20;
         int clipBottom = startY + height - 2;
         dialog.enableScaledScissor(graphics, rightX + 2, clipTop, rightX + rightW - 2, clipBottom);
@@ -155,14 +157,14 @@ public class MCFConfigView {
         BoardScissorHelper.disableScissor(graphics);
     }
 
-    private void renderSlotBtn(GuiGraphics graphics, Font font, String label, int bx, int by, int bw, int bh, int mouseX, int mouseY, boolean active, int textColor) {
+    private void renderSlotBtn(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int bh, int mouseX, int mouseY, boolean active, int textColor) {
         boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
         graphics.fill(bx, by, bx + bw, by + bh, hover ? 0xFF35445C : (active ? 0xFF232B3A : 0xFF1A1E29));
         graphics.renderOutline(bx, by, bw, bh, hover ? 0xFF58D3FF : (active ? 0xFF3D4C63 : 0xFF2A303F));
         graphics.drawCenteredString(font, font.plainSubstrByWidth(label, bw - 2), bx + bw / 2, by + 2, active ? textColor : 0xFF666666);
     }
 
-    private void renderMiniBtn(GuiGraphics graphics, Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
+    private void renderMiniBtn(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
         boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 13;
         graphics.fill(bx, by, bx + bw, by + 13, hover ? 0xFF35445C : 0xFF232B3A);
         graphics.renderOutline(bx, by, bw, 13, hover ? 0xFF58D3FF : 0xFF3D4C63);

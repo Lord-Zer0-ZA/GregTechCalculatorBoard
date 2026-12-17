@@ -5,6 +5,8 @@ import com.gtceu.calcboard.client.gui.dialog.BoardSettingsDialog;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 
+import javax.annotation.Nonnull;
+
 /**
  * Base class for BoardSettingsDialog tabs providing shared UI primitives and callbacks.
  */
@@ -18,7 +20,7 @@ public abstract class AbstractSettingsTab implements ISettingsTab {
         this.parent = parent;
     }
 
-    protected void drawCheckbox(GuiGraphics graphics, Font font, int x, int y, int w, int h, int mouseX, int mouseY, String label, boolean checked) {
+    protected void drawCheckbox(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, int mouseX, int mouseY, String label, boolean checked) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
 
         int boxSize = 14;
@@ -38,7 +40,7 @@ public abstract class AbstractSettingsTab implements ISettingsTab {
         graphics.drawString(font, label, boxX + boxSize + 8, y + (h - 8) / 2, hover ? 0xFFFFFFFF : 0xFFDDDDDD, false);
     }
 
-    protected void drawButton(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int border) {
+    protected void drawButton(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int border) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int actualBg = hover ? (bg + 0x00151515) : bg;
         int actualBorder = hover ? 0xFF657595 : border;

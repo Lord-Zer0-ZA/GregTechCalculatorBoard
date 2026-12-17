@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
 
+import javax.annotation.Nonnull;
+
 /**
  * HUD overlay widget for rendering keyboard shortcut cheatsheet and quick action guides on the canvas.
  */
@@ -134,7 +136,7 @@ public class HotkeyHudWidget {
         }
     }
 
-    private void renderKeyLine(GuiGraphics graphics, Font font, int x, int y, String key, String langKey) {
+    private void renderKeyLine(GuiGraphics graphics, @Nonnull Font font, int x, int y, String key, String langKey) {
         graphics.drawString(font, key, x, y, 0xFFE2E8F0, false);
         String desc = Component.translatable(langKey).getString();
         int descW = font.width(desc);

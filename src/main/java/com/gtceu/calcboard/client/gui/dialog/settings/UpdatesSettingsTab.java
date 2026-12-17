@@ -15,6 +15,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.net.URI;
 
+import javax.annotation.Nonnull;
+
 /**
  * Settings tab for viewing version status, toggling update checks, and opening download links.
  */
@@ -61,7 +63,7 @@ public class UpdatesSettingsTab extends AbstractSettingsTab {
                 CalcBoardClientConfig.ENABLE_LOCAL_WEB_SERVER.get());
     }
 
-    private void renderUpdateStatusCard(GuiGraphics graphics, Font font, int cx, int cy, int cw, int mouseX, int mouseY, ClientUpdateNotifier notifier) {
+    private void renderUpdateStatusCard(GuiGraphics graphics, @Nonnull Font font, int cx, int cy, int cw, int mouseX, int mouseY, ClientUpdateNotifier notifier) {
         int cardH = 58;
         graphics.fill(cx, cy, cx + cw, cy + cardH, 0xEE161B26);
         graphics.renderOutline(cx, cy, cw, cardH, 0xFF2A364D);

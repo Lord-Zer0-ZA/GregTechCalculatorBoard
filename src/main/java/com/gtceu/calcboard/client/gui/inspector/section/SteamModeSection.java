@@ -14,6 +14,8 @@ import net.minecraft.sounds.SoundEvents;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 public class SteamModeSection implements IInspectorSection {
 
     private NodeWidget widget;
@@ -63,7 +65,7 @@ public class SteamModeSection implements IInspectorSection {
         renderSteamRateInfo(graphics, font, x, infoY, w, curMode);
     }
 
-    private void renderSteamButton(GuiGraphics graphics, Font font, int x, int y, int w,
+    private void renderSteamButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w,
                                    SteamMode mode, boolean isActive, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 18;
         int bg = isActive ? 0xFF0284C7 : (hov ? 0xFF334155 : 0xFF1E293B);
@@ -75,7 +77,7 @@ public class SteamModeSection implements IInspectorSection {
         graphics.drawCenteredString(font, mode.getDisplayName(), x + w / 2, y + 5, textColor);
     }
 
-    private void renderSteamRateInfo(GuiGraphics graphics, Font font, int x, int y, int w, SteamMode mode) {
+    private void renderSteamRateInfo(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, SteamMode mode) {
         graphics.fill(x, y, x + w, y + 18, 0xFF0F172A);
         graphics.renderOutline(x, y, w, 18, 0xFF334155);
 

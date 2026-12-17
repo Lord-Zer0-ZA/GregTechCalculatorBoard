@@ -18,6 +18,8 @@ import net.minecraft.sounds.SoundEvents;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 public class BoundaryPinInspector implements INodeSubInspector {
 
     private final IBoardScreenContext screen;
@@ -94,7 +96,7 @@ public class BoundaryPinInspector implements INodeSubInspector {
         graphics.drawString(font, "✕", closeX + 1, closeY + 1, closeHov ? 0xFFEF4444 : 0xFF94A3B8, false);
     }
 
-    private void renderBoundaryPinDirectionSection(GuiGraphics graphics, Font font, int x, int y, int w, RecipeNode pin) {
+    private void renderBoundaryPinDirectionSection(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, RecipeNode pin) {
         boolean isInput = pin.asBoundaryPin().getDirection() == BoundaryPinNode.PinDirection.INPUT;
         graphics.drawString(font, Component.translatable("gui.gtcalcboard.boundary_pin.label").getString(), x, y, 0xFF94A3B8, false);
         int boxY = y + 12;
@@ -118,7 +120,7 @@ public class BoundaryPinInspector implements INodeSubInspector {
         graphics.drawString(font, "»", x + w - 12, y + 11, hov ? 0xFF38BDF8 : 0xFF64748B, false);
     }
 
-    private void renderBoundaryPinIngredientSection(GuiGraphics graphics, Font font, int x, int y, int w, RecipeNode pin) {
+    private void renderBoundaryPinIngredientSection(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, RecipeNode pin) {
         IngredientStack bound = pin.asBoundaryPin().getBoundIngredient();
         graphics.drawString(font, Component.translatable("gui.gtcalcboard.boundary_pin.bound_ingredient").getString(), x, y, 0xFF94A3B8, false);
         int boxY = y + 12;
@@ -134,7 +136,7 @@ public class BoundaryPinInspector implements INodeSubInspector {
         }
     }
 
-    private void renderBoundaryPinFlowSection(GuiGraphics graphics, Font font, int x, int y, int w, RecipeNode pin) {
+    private void renderBoundaryPinFlowSection(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, RecipeNode pin) {
         graphics.fill(x, y, x + w, y + 48, 0xFF0B1120);
         graphics.renderOutline(x, y, w, 48, 0xFF1E293B);
 

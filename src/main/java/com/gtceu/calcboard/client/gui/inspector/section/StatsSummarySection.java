@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 public class StatsSummarySection implements IInspectorSection {
 
     private NodeWidget widget;
@@ -45,7 +47,7 @@ public class StatsSummarySection implements IInspectorSection {
         renderDuration(graphics, font, x, y, w);
     }
 
-    private void renderSinglePower(GuiGraphics graphics, Font font, int x, int y, int w) {
+    private void renderSinglePower(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w) {
         double power = node.getSingleMachineEUt();
         String powerStr = formatPowerValue(node, power);
         int powerCol = power > 0 ? 0xFF10B981 : (power < 0 ? 0xFFF59E0B : 0xFF94A3B8);
@@ -54,7 +56,7 @@ public class StatsSummarySection implements IInspectorSection {
         graphics.drawString(font, powerStr, x + w - font.width(powerStr) - 6, y + 6, powerCol, false);
     }
 
-    private void renderTotalPower(GuiGraphics graphics, Font font, int x, int y, int w) {
+    private void renderTotalPower(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w) {
         double totalPower = node.getTotalEUt();
         String totalStr = formatPowerValue(node, totalPower);
         int powerCol = totalPower > 0 ? 0xFF10B981 : (totalPower < 0 ? 0xFFF59E0B : 0xFF94A3B8);
@@ -63,7 +65,7 @@ public class StatsSummarySection implements IInspectorSection {
         graphics.drawString(font, totalStr, x + w - font.width(totalStr) - 6, y + 20, powerCol, false);
     }
 
-    private void renderDuration(GuiGraphics graphics, Font font, int x, int y, int w) {
+    private void renderDuration(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w) {
         double duration = node.getEffectiveDurationSeconds();
         String durStr = String.format(Locale.ROOT, "%.2f s", duration);
 

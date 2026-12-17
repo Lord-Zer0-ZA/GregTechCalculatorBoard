@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
+import javax.annotation.Nonnull;
+
 /**
  * Central Preferences & Customization Modal Dialog for GregTech Calculator Board.
  * Coordinates multi-tab settings for toolbars, HUDs, units, auto-ratio solver, wire colors, and updates.
@@ -130,7 +132,7 @@ public class BoardSettingsDialog implements IBoardModal {
         graphics.renderOutline(dialogX, dialogY, dialogW, dialogH, 0xFF35445E);
     }
 
-    private void renderHeader(GuiGraphics graphics, Font font, int dialogX, int dialogY, int dialogW, int mouseX, int mouseY) {
+    private void renderHeader(GuiGraphics graphics, @Nonnull Font font, int dialogX, int dialogY, int dialogW, int mouseX, int mouseY) {
         int headerH = 26;
         graphics.fill(dialogX, dialogY, dialogX + dialogW, dialogY + headerH, 0xEE1C2433);
         graphics.fill(dialogX, dialogY + headerH - 1, dialogX + dialogW, dialogY + headerH, 0xFF2F3C54);
@@ -160,7 +162,7 @@ public class BoardSettingsDialog implements IBoardModal {
         }
     }
 
-    private void renderSidebarTabButton(GuiGraphics graphics, Font font, int dialogX, int contentY, int sidebarW,
+    private void renderSidebarTabButton(GuiGraphics graphics, @Nonnull Font font, int dialogX, int contentY, int sidebarW,
                                         int tabBtnH, int index, SettingsTab tab, int mouseX, int mouseY) {
         int tabY = contentY + 6 + index * (tabBtnH + 4);
         boolean isSelected = (index == activeTab);
@@ -186,7 +188,7 @@ public class BoardSettingsDialog implements IBoardModal {
         }
     }
 
-    private void renderActiveTabContent(GuiGraphics graphics, Font font, int dialogX, int dialogY,
+    private void renderActiveTabContent(GuiGraphics graphics, @Nonnull Font font, int dialogX, int dialogY,
                                         int dialogW, int dialogH, int mouseX, int mouseY) {
         int mainX = dialogX + SIDEBAR_WIDTH + 8;
         int mainY = dialogY + 26 + 8;

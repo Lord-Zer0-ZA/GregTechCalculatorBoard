@@ -36,6 +36,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     private static volatile IJeiRuntime jeiRuntime = null;
@@ -506,7 +508,7 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     private int renderOutputIngredients(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             RecipeNode rn,
             List<IngredientStack> outputs,
             ResourceLocation matchedOutputId,

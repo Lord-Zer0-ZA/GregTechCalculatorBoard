@@ -17,6 +17,8 @@ import net.minecraft.sounds.SoundEvents;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 public class PageSettingsInspector implements INodeSubInspector {
 
     private final IBoardScreenContext screen;
@@ -90,7 +92,7 @@ public class PageSettingsInspector implements INodeSubInspector {
         graphics.drawString(font, "📁 " + font.plainSubstrByWidth(folder, w - 20), x + 6, y + 16, 0xFF94A3B8, false);
     }
 
-    private void renderVoltageTierGrid(GuiGraphics graphics, Font font, int x, int y, int w, BoardPage page, int mouseX, int mouseY) {
+    private void renderVoltageTierGrid(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, BoardPage page, int mouseX, int mouseY) {
         int cols = 4;
         int gap = 4;
         int rowGap = 4;
@@ -124,7 +126,7 @@ public class PageSettingsInspector implements INodeSubInspector {
         }
     }
 
-    private void renderAutoHatchCheckbox(GuiGraphics graphics, Font font, int x, int y, int w, BoardPage page, int mouseX, int mouseY) {
+    private void renderAutoHatchCheckbox(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, BoardPage page, int mouseX, int mouseY) {
         boolean autoHatch = page.isAutoEquipEnergyHatches();
         boolean checkHov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 16;
         graphics.fill(x, y + 1, x + 14, y + 15, autoHatch ? 0xFF0284C7 : (checkHov ? 0xFF334155 : 0xFF1E293B));

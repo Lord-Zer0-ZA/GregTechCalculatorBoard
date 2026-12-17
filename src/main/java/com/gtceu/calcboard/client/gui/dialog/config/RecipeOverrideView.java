@@ -57,7 +57,7 @@ public class RecipeOverrideView {
         syncBoxesFromNode();
     }
 
-    private void initDurationBox(Font font) {
+    private void initDurationBox(@Nonnull Font font) {
         this.durationBox = new EditBox(font, 0, 0, 34, 14, Component.translatable("gui.gtcalcboard.config.override.duration"));
         this.durationBox.setMaxLength(8);
         this.durationBox.setResponder(text -> {
@@ -72,7 +72,7 @@ public class RecipeOverrideView {
         });
     }
 
-    private void initPowerBox(Font font) {
+    private void initPowerBox(@Nonnull Font font) {
         this.powerBox = new EditBox(font, 0, 0, 36, 14, Component.translatable("gui.gtcalcboard.config.override.power"));
         this.powerBox.setMaxLength(10);
         this.powerBox.setResponder(text -> {
@@ -87,7 +87,7 @@ public class RecipeOverrideView {
         });
     }
 
-    private void initAmountBox(Font font) {
+    private void initAmountBox(@Nonnull Font font) {
         this.amountBox = new EditBox(font, 0, 0, 42, 14, Component.translatable("gui.gtcalcboard.config.override.amount"));
         this.amountBox.setMaxLength(10);
         this.amountBox.setResponder(text -> {

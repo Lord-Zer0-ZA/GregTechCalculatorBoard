@@ -9,6 +9,8 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Renders non-intrusive contextual toast notifications in the bottom-right corner.
  */
@@ -16,7 +18,7 @@ public class ContextualNudgeToast {
     private static final int TOAST_WIDTH = 300;
     private static final int TOAST_HEIGHT = 48;
 
-    public static void render(GuiGraphics graphics, Font font, int screenW, int screenH, int mouseX, int mouseY) {
+    public static void render(GuiGraphics graphics, @Nonnull Font font, int screenW, int screenH, int mouseX, int mouseY) {
         ContextualNudge nudge = ContextualNudgeManager.getInstance().getActiveNudge();
         if (nudge == null) return;
 

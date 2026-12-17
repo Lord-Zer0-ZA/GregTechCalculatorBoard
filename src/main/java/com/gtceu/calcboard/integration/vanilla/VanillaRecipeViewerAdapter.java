@@ -19,6 +19,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 public class VanillaRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     @Override
@@ -176,7 +178,7 @@ public class VanillaRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     private int renderOutputIngredients(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             RecipeNode rn,
             List<IngredientStack> outputs,
             ResourceLocation matchedOutputId,

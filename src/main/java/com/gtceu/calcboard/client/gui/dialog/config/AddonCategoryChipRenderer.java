@@ -16,6 +16,8 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Renderer and layout coordinator for category filter chips in the addon catalog.
  */
@@ -88,7 +90,7 @@ public final class AddonCategoryChipRenderer {
     }
 
     public static double renderCategoryFilterChips(
-            GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int dialogW,
+            GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int dialogW,
             int mouseX, int mouseY, double categoryScrollX, MachineConfigDialog dialog, List<AddonCategory> allCats) {
         int totalCats = allCats.size();
         int availW = dialogW - 20;
@@ -136,7 +138,7 @@ public final class AddonCategoryChipRenderer {
         return categoryScrollX;
     }
 
-    private static void renderChip(GuiGraphics graphics, Font font, String label, boolean active, int bx, int by, int bw, int mouseX, int mouseY, int clipMinX, int clipMaxX) {
+    private static void renderChip(GuiGraphics graphics, @Nonnull Font font, String label, boolean active, int bx, int by, int bw, int mouseX, int mouseY, int clipMinX, int clipMaxX) {
         boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 16 && mouseX >= clipMinX && mouseX <= clipMaxX;
         graphics.fill(bx, by, bx + bw, by + 16, active ? 0xFF1B1E28 : (hover ? 0xFF2E3544 : 0xFF222733));
         graphics.renderOutline(bx, by, bw, 16, active ? 0xFF58D3FF : 0xFF333A48);

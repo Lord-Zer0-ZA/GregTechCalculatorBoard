@@ -11,6 +11,8 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Renders independent, standalone sticky notes and comment cards on the canvas.
  */
@@ -46,7 +48,7 @@ public class CanvasStickyNoteRenderer {
         }
     }
 
-    private static void renderSingleNote(GuiGraphics graphics, Font font, CanvasStickyNote note, double mouseX, double mouseY, boolean selected) {
+    private static void renderSingleNote(GuiGraphics graphics, @Nonnull Font font, CanvasStickyNote note, double mouseX, double mouseY, boolean selected) {
         int x = (int) note.getPosX();
         int y = (int) note.getPosY();
         int w = (int) note.getWidth();

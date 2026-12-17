@@ -8,6 +8,8 @@ import net.minecraft.network.chat.Component;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Modal dialog for toggling recipe category filters & blacklists with real-time category search.
  */
@@ -236,7 +238,7 @@ public class RecipeFilterDialog {
         graphics.pose().popPose();
     }
 
-    private void renderSmallButton(GuiGraphics graphics, Font font, int x, int y, int w, int h, String text, int mouseX, int mouseY) {
+    private void renderSmallButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, String text, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
         graphics.fill(x, y, x + w, y + h, hov ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(x, y, w, h, 0xFF475569);

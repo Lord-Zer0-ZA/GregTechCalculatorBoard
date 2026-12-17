@@ -13,6 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 /**
  * Service Provider Interface for external recipe viewers (EMI, JEI, REI, and Vanilla Fallback).
  */
@@ -53,7 +55,7 @@ public interface IRecipeViewerAdapter {
     // 5. Preview & UI Rendering
     int[] calculatePreviewBounds(SearchableRecipe sr, int dialogX, int dialogY, int dialogW, int dialogH, int hoveredRowY, int screenW, int screenH);
 
-    void renderPreviewCard(GuiGraphics graphics, Font font, SearchableRecipe sr, int dialogX, int dialogY, int dialogW, int dialogH, int hoveredRowY, int mouseX, int mouseY, float partialTick, int screenW, int screenH);
+    void renderPreviewCard(GuiGraphics graphics, @Nonnull Font font, SearchableRecipe sr, int dialogX, int dialogY, int dialogW, int dialogH, int hoveredRowY, int mouseX, int mouseY, float partialTick, int screenW, int screenH);
 
     Object getHoveredPreviewIngredient(SearchableRecipe sr, int dialogX, int dialogY, int dialogW, int dialogH, int hoveredRowY, int mouseX, int mouseY, int screenW, int screenH);
 
@@ -61,11 +63,11 @@ public interface IRecipeViewerAdapter {
 
     boolean handleHoveredIngredientLookup(Object hoveredIngredient, boolean isRecipes);
 
-    default int renderRowIcon(GuiGraphics graphics, Font font, Object viewerRecipe, int listX, int rowY) {
+    default int renderRowIcon(GuiGraphics graphics, @Nonnull Font font, Object viewerRecipe, int listX, int rowY) {
         return renderRowIcon(graphics, font, viewerRecipe, listX, rowY, null, null);
     }
 
-    int renderRowIcon(GuiGraphics graphics, Font font, Object viewerRecipe, int listX, int rowY, ResourceLocation matchedOutputId, String matchedOutputName);
+    int renderRowIcon(GuiGraphics graphics, @Nonnull Font font, Object viewerRecipe, int listX, int rowY, ResourceLocation matchedOutputId, String matchedOutputName);
 
     // 6. Multiblock BoM Integration
     boolean isBoMGoalRegistrationSupported();

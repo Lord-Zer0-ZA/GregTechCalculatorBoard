@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
+import javax.annotation.Nonnull;
+
 /**
  * Floating contextual action toolbar that appears above multi-selected nodes on the canvas.
  * Provides quick actions for framing, grouping into modules, auto ratio scaling, and copying.
@@ -254,7 +256,7 @@ public class SelectionFloatingToolbarWidget {
         graphics.renderOutline(barX + 1, barY + 1, barWidth - 2, BAR_HEIGHT - 2, 0x3338BDF8);
     }
 
-    private void renderBadge(GuiGraphics graphics, Font font) {
+    private void renderBadge(GuiGraphics graphics, @Nonnull Font font) {
         String badgeText = getBadgeText();
         int textY = barY + 7;
         graphics.drawString(font, badgeText, barX + 6, textY, 0xFF38BDF8, false);

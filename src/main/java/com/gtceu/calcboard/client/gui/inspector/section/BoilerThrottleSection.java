@@ -14,6 +14,8 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
+import javax.annotation.Nonnull;
+
 public class BoilerThrottleSection implements IInspectorSection {
 
     private static final int[] PRESETS = new int[]{25, 50, 75, 100};
@@ -64,7 +66,7 @@ public class BoilerThrottleSection implements IInspectorSection {
         renderThrottlePresets(graphics, font, x, presetY, w, mouseX, mouseY);
     }
 
-    private void renderTierButton(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderTierButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 20;
         graphics.fill(x, y, x + w, y + 20, hov ? 0xFF1E293B : 0xFF0F172A);
         graphics.renderOutline(x, y, w, 20, hov ? 0xFF38BDF8 : 0xFF334155);
@@ -75,7 +77,7 @@ public class BoilerThrottleSection implements IInspectorSection {
         graphics.drawString(font, "»", x + w - 12, y + 6, 0xFF64748B, false);
     }
 
-    private void renderThrottlePresets(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderThrottlePresets(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         int cur = node.getBoilerThrottle();
         int cols = 4;
         int gap = 4;

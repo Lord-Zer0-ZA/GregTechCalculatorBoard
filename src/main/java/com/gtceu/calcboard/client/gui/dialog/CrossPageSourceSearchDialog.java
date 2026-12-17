@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.BiConsumer;
 
+import javax.annotation.Nonnull;
+
 /**
  * Modal dialog for searching and selecting remote source junctions across workspace pages.
  * Supports filtering candidates by page name, junction label, or resource display name.
@@ -209,7 +211,7 @@ public class CrossPageSourceSearchDialog implements IBoardModal {
         graphics.drawString(font, "§8[↑/↓] " + Component.translatable("gui.gtcalcboard.cross_page_search.nav_hint").getString() + "  [Enter] " + Component.translatable("gui.gtcalcboard.cross_page_search.select_hint").getString(), x + 12, y + DIALOG_HEIGHT - 12, 0xFF777777, false);
     }
 
-    private void renderResultsList(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderResultsList(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int listX = x + 10;
         int listY = y + 50;
         int listW = DIALOG_WIDTH - 20;
@@ -238,7 +240,7 @@ public class CrossPageSourceSearchDialog implements IBoardModal {
         BoardScissorHelper.disableScissor(graphics);
     }
 
-    private void renderCandidateRow(GuiGraphics graphics, Font font, SourceCandidate candidate, int index, int listX, int listY, int listW, int rowOffset, int mouseX, int mouseY) {
+    private void renderCandidateRow(GuiGraphics graphics, @Nonnull Font font, SourceCandidate candidate, int index, int listX, int listY, int listW, int rowOffset, int mouseX, int mouseY) {
         int rowY = listY + 2 + rowOffset * ROW_HEIGHT;
         boolean isSelected = (index == selectedIndex);
         boolean isHovered = mouseX >= listX + 2 && mouseX <= listX + listW - 2 && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT - 2;

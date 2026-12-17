@@ -7,6 +7,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 public class AdaptiveStatusBar {
 
     public static final int BAR_HEIGHT = 20;
@@ -42,7 +44,7 @@ public class AdaptiveStatusBar {
         graphics.fill(0, y, width, y + 1, 0xFF1E293B);
     }
 
-    private void renderLeftStatus(GuiGraphics graphics, Font font, int y) {
+    private void renderLeftStatus(GuiGraphics graphics, @Nonnull Font font, int y) {
         int selectedCount = screen.getSelectedNodeIds().size();
         String text;
         if (selectedCount > 0) {
@@ -69,7 +71,7 @@ public class AdaptiveStatusBar {
         renderPauseChip(graphics, font, y, width - 8, mouseX, mouseY);
     }
 
-    private int renderPauseChip(GuiGraphics graphics, Font font, int y, int rightEdge, int mouseX, int mouseY) {
+    private int renderPauseChip(GuiGraphics graphics, @Nonnull Font font, int y, int rightEdge, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getInstance();
         if (!mc.hasSingleplayerServer()) {
             this.pauseChipW = 0;

@@ -17,6 +17,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 
 import java.util.Optional;
 
+import javax.annotation.Nonnull;
+
 /**
  * Modal dialog for inspecting and managing the 1:1 binding between the active page and an AE2 autocrafting pattern.
  */
@@ -105,7 +107,7 @@ public class PatternBindingDialog implements IBoardModal {
         graphics.pose().popPose();
     }
 
-    private void drawBtn(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int border) {
+    private void drawBtn(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int border) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int activeBg = hover ? (bg + 0x00151515) : bg;
         int activeBorder = hover ? 0xFFFFFFFF : border;

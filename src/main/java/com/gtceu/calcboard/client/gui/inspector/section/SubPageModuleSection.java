@@ -10,6 +10,8 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
+import javax.annotation.Nonnull;
+
 public class SubPageModuleSection implements IInspectorSection {
 
     private NodeWidget widget;
@@ -59,7 +61,7 @@ public class SubPageModuleSection implements IInspectorSection {
         graphics.drawString(font, "📁 " + font.plainSubstrByWidth(path, w - 20), x + 6, y + 6, 0xFFE2E8F0, false);
     }
 
-    private void renderOpenSubPageButton(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderOpenSubPageButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 22;
         graphics.fill(x, y, x + w, y + 22, hov ? 0xFF0369A1 : 0xFF0C4A6E);
         graphics.renderOutline(x, y, w, 22, hov ? 0xFF38BDF8 : 0xFF0284C7);
@@ -68,7 +70,7 @@ public class SubPageModuleSection implements IInspectorSection {
         graphics.drawCenteredString(font, btnLabel, x + w / 2, y + 7, 0xFFFFFFFF);
     }
 
-    private void renderPinSummary(GuiGraphics graphics, Font font, int x, int y, int w) {
+    private void renderPinSummary(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w) {
         graphics.fill(x, y, x + w, y + 20, 0xFF0B1120);
         graphics.renderOutline(x, y, w, 20, 0xFF1E293B);
 

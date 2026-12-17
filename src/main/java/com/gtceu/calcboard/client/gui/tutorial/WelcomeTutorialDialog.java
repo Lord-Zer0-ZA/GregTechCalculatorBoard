@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Onboarding welcome modal shown when a user opens the calculator board for the first time.
  */
@@ -143,7 +145,7 @@ public class WelcomeTutorialDialog implements IBoardModal {
         return true; // Modal blocks underlying clicks
     }
 
-    private void drawBtn(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textColor, int bgHover) {
+    private void drawBtn(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textColor, int bgHover) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         graphics.fill(bx, by, bx + bw, by + bh, hover ? bgHover : 0xFF222834);
         graphics.renderOutline(bx, by, bw, bh, hover ? 0xFF00E676 : 0xFF3D4B66);

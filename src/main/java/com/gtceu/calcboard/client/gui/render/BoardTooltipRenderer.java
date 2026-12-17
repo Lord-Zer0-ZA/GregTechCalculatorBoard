@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public final class BoardTooltipRenderer {
 
     public record VirtualTooltipPositioner(int screenWidth, int screenHeight) implements ClientTooltipPositioner {
@@ -112,11 +114,11 @@ public final class BoardTooltipRenderer {
     }
 
     public static void renderTooltips(BoardScreen screen, GuiGraphics graphics, Font font, int mouseX, int mouseY) {
-        if (screen == null) return;
+        if (screen == null || font == null) return;
         renderTooltipsInternal(screen, graphics, font, mouseX, mouseY);
     }
 
-    private static void renderTooltipsInternal(BoardScreen screen, GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private static void renderTooltipsInternal(BoardScreen screen, GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         double canvasMouseX = screen.toCanvasX(mouseX);
         double canvasMouseY = screen.toCanvasY(mouseY);
         FlowGraph graph = screen.getGraph();
@@ -139,7 +141,7 @@ public final class BoardTooltipRenderer {
         }
     }
 
-    private static boolean renderNodeWidgetsTooltips(BoardScreen screen, GuiGraphics graphics, Font font, List<NodeWidget> nodeWidgets, FlowGraph graph, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    private static boolean renderNodeWidgetsTooltips(BoardScreen screen, GuiGraphics graphics, @Nonnull Font font, List<NodeWidget> nodeWidgets, FlowGraph graph, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         for (int i = nodeWidgets.size() - 1; i >= 0; i--) {
             NodeWidget widget = nodeWidgets.get(i);
             if (graph != null && graph.isNodeInFoldedOrEmbeddedFrame(widget.getNode().getId())) {
@@ -154,7 +156,7 @@ public final class BoardTooltipRenderer {
         return false;
     }
 
-    private static boolean renderWidgetHoverAction(BoardScreen screen, GuiGraphics graphics, Font font, NodeWidget widget, FlowGraph graph, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    private static boolean renderWidgetHoverAction(BoardScreen screen, GuiGraphics graphics, @Nonnull Font font, NodeWidget widget, FlowGraph graph, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         if (renderWidgetHeaderButtons(screen, graphics, font, widget, canvasMouseX, canvasMouseY, mouseX, mouseY)) {
             return true;
         }
@@ -259,7 +261,7 @@ public final class BoardTooltipRenderer {
         return true;
     }
 
-    private static boolean renderCanvasHandlerTooltips(BoardScreen screen, GuiGraphics graphics, Font font, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    private static boolean renderCanvasHandlerTooltips(BoardScreen screen, GuiGraphics graphics, @Nonnull Font font, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         CanvasInteractionHandler canvasHandler = screen.getCanvasHandler();
         if (canvasHandler == null) return false;
 
