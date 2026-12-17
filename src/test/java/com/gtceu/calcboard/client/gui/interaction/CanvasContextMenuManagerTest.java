@@ -10,6 +10,23 @@ import org.junit.jupiter.api.Test;
 public class CanvasContextMenuManagerTest {
 
     @Test
+    public void missingWidgetClosesPreviousMenu() {
+        var menu = new CanvasContextMenuManager(null);
+        var widget = new NodeWidget(RecipeNode.createReroute(100.0, 100.0));
+
+        menu.openForNode(100, 100, widget);
+        Assertions.assertTrue(menu.isOpen());
+        menu.openForNode(100, 100, null);
+        Assertions.assertFalse(menu.isOpen());
+        Assertions.assertTrue(menu.getItems().isEmpty());
+
+        menu.openForNode(100, 100, widget);
+        menu.openForPort(100, 100, null, true, 0);
+        Assertions.assertFalse(menu.isOpen());
+        Assertions.assertTrue(menu.getItems().isEmpty());
+    }
+
+    @Test
     public void testJunctionContextMenuContainsFlipAction() {
         CanvasContextMenuManager menuManager = new CanvasContextMenuManager(null);
         RecipeNode reroute = RecipeNode.createReroute(100.0, 100.0);

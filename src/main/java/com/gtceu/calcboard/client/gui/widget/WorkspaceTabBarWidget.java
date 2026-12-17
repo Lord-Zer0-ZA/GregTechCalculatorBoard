@@ -2,6 +2,7 @@ package com.gtceu.calcboard.client.gui.widget;
 
 import com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
+import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.c2s.C2SPingPresencePacket;
@@ -90,10 +91,8 @@ public class WorkspaceTabBarWidget {
                 lockBadge = "✎ " + Component.translatable("gui.gtcalcboard.lock.editing_by_me").getString();
                 lockCol = 0xFFFFAA00;
                 lockBg = 0xFF423518;
-            } else if (isLockedByOther) {
-                String holder = activePage.getLockHolderName() != null && !activePage.getLockHolderName().isEmpty()
-                        ? activePage.getLockHolderName()
-                        : state.resolvePlayerName(activePage.getLockHolderUUID());
+            } else if (activePage != null && isLockedByOther) {
+                String holder = lockHolderName(state, activePage);
                 lockBadge = "✕ " + Component.translatable("gui.gtcalcboard.lock.locked_by", holder).getString();
                 lockCol = 0xFFFF6B6B;
                 lockBg = 0xFF421C1C;
@@ -144,10 +143,8 @@ public class WorkspaceTabBarWidget {
         String lockBadge;
         if (isLockedByMe) {
             lockBadge = "✎ " + Component.translatable("gui.gtcalcboard.lock.editing_by_me").getString();
-        } else if (isLockedByOther) {
-            String holder = activePage.getLockHolderName() != null && !activePage.getLockHolderName().isEmpty()
-                    ? activePage.getLockHolderName()
-                    : state.resolvePlayerName(activePage.getLockHolderUUID());
+        } else if (activePage != null && isLockedByOther) {
+            String holder = lockHolderName(state, activePage);
             lockBadge = "✕ " + Component.translatable("gui.gtcalcboard.lock.locked_by", holder).getString();
         } else {
             lockBadge = "● " + Component.translatable("gui.gtcalcboard.lock.editable").getString();
@@ -161,10 +158,8 @@ public class WorkspaceTabBarWidget {
             List<Component> tooltipLines = new ArrayList<>();
             if (isLockedByMe) {
                 tooltipLines.add(Component.translatable("gui.gtcalcboard.lock.editing_by_me"));
-            } else if (isLockedByOther) {
-                String holder = activePage.getLockHolderName() != null && !activePage.getLockHolderName().isEmpty()
-                        ? activePage.getLockHolderName()
-                        : state.resolvePlayerName(activePage.getLockHolderUUID());
+            } else if (activePage != null && isLockedByOther) {
+                String holder = lockHolderName(state, activePage);
                 tooltipLines.add(Component.translatable("gui.gtcalcboard.lock.locked_by", holder));
             } else {
                 tooltipLines.add(Component.translatable("gui.gtcalcboard.lock.editable"));
@@ -238,10 +233,8 @@ public class WorkspaceTabBarWidget {
             String lockBadge;
             if (isLockedByMe) {
                 lockBadge = "✎ " + Component.translatable("gui.gtcalcboard.lock.editing_by_me").getString();
-            } else if (isLockedByOther) {
-                String holder = activePage.getLockHolderName() != null && !activePage.getLockHolderName().isEmpty()
-                        ? activePage.getLockHolderName()
-                        : state.resolvePlayerName(activePage.getLockHolderUUID());
+            } else if (activePage != null && isLockedByOther) {
+                String holder = lockHolderName(state, activePage);
                 lockBadge = "✕ " + Component.translatable("gui.gtcalcboard.lock.locked_by", holder).getString();
             } else {
                 lockBadge = "● " + Component.translatable("gui.gtcalcboard.lock.editable").getString();
@@ -250,10 +243,8 @@ public class WorkspaceTabBarWidget {
             int lockLeft = rightEdge - lockW;
 
             if (mouseX >= lockLeft && mouseX <= rightEdge && mouseY >= barY && mouseY <= barY + BAR_HEIGHT - 2) {
-                if (isLockedByOther) {
-                    String holder = activePage.getLockHolderName() != null && !activePage.getLockHolderName().isEmpty()
-                            ? activePage.getLockHolderName()
-                            : state.resolvePlayerName(activePage.getLockHolderUUID());
+                if (activePage != null && isLockedByOther) {
+                    String holder = lockHolderName(state, activePage);
                     BoardToast.show(Component.literal("§c✕ ").append(Component.translatable("gui.gtcalcboard.lock.locked_by", holder)));
                     mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_NO, 1.0F));
                 } else if (isLockedByMe) {
@@ -271,6 +262,11 @@ public class WorkspaceTabBarWidget {
         }
 
         return false;
+    }
+
+    private static String lockHolderName(ClientWorkspaceState state, TeamWorkspacePage page) {
+        String name = page.getLockHolderName();
+        return name == null || name.isEmpty() ? state.resolvePlayerName(page.getLockHolderUUID()) : name;
     }
 }
 

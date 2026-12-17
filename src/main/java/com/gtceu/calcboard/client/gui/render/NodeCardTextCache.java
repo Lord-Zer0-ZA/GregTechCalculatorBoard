@@ -354,13 +354,13 @@ public class NodeCardTextCache {
         if (!isOperational) {
             return new RawPortData("§c-" + FormatUtil.formatRate(0.0, in), 0xFFFF7777, portColor);
         }
-        if (!isConnected) {
+        if (stats == null || !isConnected) {
             return new RawPortData("§7-" + FormatUtil.formatRate(rate, in), 0xFFFFAAAA, portColor);
         }
         if (isBalanced) {
             return new RawPortData("§a" + FormatUtil.formatRate(rate, in) + " §2✔", 0xFFFFFFFF, portColor);
         }
-        double requiredRate = (isDeficit && stats != null) ? stats.requiredOrProducedRate() : rate;
+        double requiredRate = isDeficit ? stats.requiredOrProducedRate() : rate;
         return new RawPortData(FormatUtil.formatConnectedInput(stats.connectedRate(), requiredRate, in, isDeficit, isBuffered, isThrottled, isSteadyRecirc), 0xFFFFFFFF, portColor);
     }
 
@@ -381,7 +381,7 @@ public class NodeCardTextCache {
             return new RawPortData("§c-" + FormatUtil.formatRecipeBatchAmount(0.0, in), 0xFFFF7777, portColor);
         }
         double reqAmount = in.getAmount();
-        if (!isConnected) {
+        if (stats == null || !isConnected) {
             return new RawPortData("§7-" + FormatUtil.formatRecipeBatchAmount(reqAmount, in), 0xFFFFAAAA, portColor);
         }
         if (isBalanced) {
@@ -407,7 +407,7 @@ public class NodeCardTextCache {
         if (!isOperational) {
             return new RawPortData("§c" + FormatUtil.formatRate(0.0, out) + " §4⏸", 0xFFFF7777, portColor);
         }
-        if (!isConnected) {
+        if (stats == null || !isConnected) {
             if (isInactive) {
                 return new RawPortData("§8+0/s §7(0%)", 0xFF778092, portColor);
             }
@@ -434,7 +434,7 @@ public class NodeCardTextCache {
             return new RawPortData("§c" + FormatUtil.formatRecipeBatchAmount(0.0, out) + " §4⏸", 0xFFFF7777, portColor);
         }
         double prodAmount = out.getAmount() * out.getChance();
-        if (!isConnected) {
+        if (stats == null || !isConnected) {
             return new RawPortData("§a+" + FormatUtil.formatRecipeBatchAmount(prodAmount, out), 0xFFAAFFAA, portColor);
         }
         if (isBalanced) {

@@ -96,10 +96,18 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
     }
 
+    private UUID resolvePacketTeamId() {
+        UUID teamId = getCurrentTeamId();
+        if (teamId != null) return teamId;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        var player = mc == null ? null : mc.player;
+        return player != null ? player.getUUID() : UUID.randomUUID();
+    }
+
     public void releaseCurrentLockIfHeld() {
         String activePageId = getActiveTeamPageId();
         if (activePageId != null && doesHoldLock(activePageId)) {
-            UUID teamId = getCurrentTeamId() != null ? getCurrentTeamId() : (net.minecraft.client.Minecraft.getInstance().player != null ? net.minecraft.client.Minecraft.getInstance().player.getUUID() : UUID.randomUUID());
+            UUID teamId = resolvePacketTeamId();
             com.gtceu.calcboard.network.NetworkHandler.sendToServer(new com.gtceu.calcboard.network.packet.c2s.C2SReleaseLockPacket(teamId, activePageId));
             setLockHeld(activePageId, false);
         }
@@ -108,7 +116,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     public void autoCommitAndRelease(com.gtceu.calcboard.client.gui.api.IBoardScreenContext screen, String pageId) {
         if (pageId == null) pageId = getActiveTeamPageId();
         if (screen != null && isPageDirty(pageId)) {
-            UUID teamId = getCurrentTeamId() != null ? getCurrentTeamId() : (net.minecraft.client.Minecraft.getInstance().player != null ? net.minecraft.client.Minecraft.getInstance().player.getUUID() : UUID.randomUUID());
+            UUID teamId = resolvePacketTeamId();
             TeamWorkspacePage remotePage = getRemotePage(pageId);
             String pageTitle = (remotePage != null && remotePage.getTitle() != null) ? remotePage.getTitle() : "Main Workspace";
             String folderPath = (remotePage != null && remotePage.getFolderPath() != null) ? remotePage.getFolderPath() : "";
@@ -520,12 +528,13 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
         try {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc != null && mc.player != null) {
-                UUID myUUID = mc.player.getUUID();
+            var player = mc == null ? null : mc.player;
+            if (player != null) {
+                UUID myUUID = player.getUUID();
                 if (myUUID != null && myUUID.equals(lockHolderUUID)) {
                     return true;
                 }
-                String myName = mc.player.getGameProfile().getName();
+                String myName = player.getGameProfile().getName();
                 return myName != null && !myName.isEmpty() && myName.equalsIgnoreCase(lockHolderName);
             }
         } catch (Throwable ignored) {}
@@ -562,9 +571,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         markPageDirty(page.getPageId());
 
         if (isCollaborationEnabled()) {
-            UUID teamId = getCurrentTeamId() != null
-                    ? getCurrentTeamId()
-                    : (net.minecraft.client.Minecraft.getInstance().player != null ? net.minecraft.client.Minecraft.getInstance().player.getUUID() : UUID.randomUUID());
+            UUID teamId = resolvePacketTeamId();
             byte[] data = page.getCompressedGraphData();
             if ((data == null || data.length == 0) && graph != null) {
                 data = BlueprintCodec.compressTag(graph.serializeNBT());
@@ -589,9 +596,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         pageViewports.remove(pageId);
 
         if (isCollaborationEnabled()) {
-            UUID teamId = getCurrentTeamId() != null
-                    ? getCurrentTeamId()
-                    : (net.minecraft.client.Minecraft.getInstance().player != null ? net.minecraft.client.Minecraft.getInstance().player.getUUID() : UUID.randomUUID());
+            UUID teamId = resolvePacketTeamId();
             com.gtceu.calcboard.network.NetworkHandler.sendToServer(
                     new com.gtceu.calcboard.network.packet.c2s.C2SDeleteTeamPagePacket(teamId, pageId)
             );

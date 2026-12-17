@@ -102,17 +102,21 @@ public class CanvasContextMenuManager {
     }
 
     public void openForNode(double screenX, double screenY, NodeWidget widget) {
-        if (widget != null && widget.getNode() != null && widget.getNode().isReroute()) {
+        if (widget == null || widget.getNode() == null) {
+            close();
+            return;
+        }
+        if (widget.getNode().isReroute()) {
             openForJunctionNode(screenX, screenY, widget);
             return;
         }
-        if (widget != null && widget.getNode() != null && widget.getNode().isBoundaryPin()) {
+        if (widget.getNode().isBoundaryPin()) {
             openForBoundaryPinNode(screenX, screenY, widget);
             return;
         }
 
         this.items.clear();
-        if (widget != null && widget.getNode() != null && widget.getNode().isModule()) {
+        if (widget.getNode().isModule()) {
             this.items.add(ContextMenuItem.item("gui.gtcalcboard.subpage.open_canvas", "📦", "Enter", () -> {
                 if (screen != null) {
                     screen.openModuleSubPage(widget.getNode());
@@ -152,7 +156,7 @@ public class CanvasContextMenuManager {
             }
         }));
         this.items.add(ContextMenuItem.separator());
-        if (screen != null && screen.getGraph() != null && widget != null && com.gtceu.calcboard.api.solver.FlowBalanceMatrixSolver.findDampedLoopMetaForNode(screen.getGraph(), widget.getNode()) != null) {
+        if (screen != null && screen.getGraph() != null && com.gtceu.calcboard.api.solver.FlowBalanceMatrixSolver.findDampedLoopMetaForNode(screen.getGraph(), widget.getNode()) != null) {
             this.items.add(ContextMenuItem.item("gui.gtcalcboard.menu.scale_steady_state", "🔄", "Shift+R-Click", () -> {
                 screen.scaleLoopToSteadyState(widget.getNode().getId());
             }));
@@ -312,8 +316,12 @@ public class CanvasContextMenuManager {
     }
 
     public void openForPort(double screenX, double screenY, NodeWidget widget, boolean isInput, int portIndex) {
+        if (widget == null || widget.getNode() == null) {
+            close();
+            return;
+        }
         this.items.clear();
-        FlowGraphSolver.PortFlowStats portStats = isInput && screen != null && screen.getGraph() != null && widget != null
+        FlowGraphSolver.PortFlowStats portStats = isInput && screen != null && screen.getGraph() != null
                 ? screen.getGraph().getInputPortStats(widget.getNode(), portIndex)
                 : null;
         if (portStats != null && portStats.isSteadyStateRecirculating()) {
