@@ -178,10 +178,28 @@ GregTech Calculator Board is an ideal companion for modern GregTech ecosystems. 
 ## Building from Source
 
 ```bash
-git clone https://github.com/Amvermain/GregTechCalculatorBoard.git
+git clone https://github.com/Lord-Zer0-ZA/GregTechCalculatorBoard.git
 cd GregTechCalculatorBoard
-./gradlew build
 ```
+
+Use JDK 17 for both `JAVA_HOME` and your IDE's Gradle JVM. This fork defaults to Minecraft 1.20.1, Forge 47.4.20, StarT GTCEu 1.7.0b and EMI.
+
+Copy these jars from your Star Technology installation into the git-ignored `instance/mods/` directory before importing the Gradle project. The build also needs the integration jars for compilation and tests.
+
+```text
+appliedenergistics2-forge-15.4.10.jar
+cofh_core-1.20.1-11.0.2.56.jar
+create-1.20.1-6.0.8.jar
+create-new-age-forge-1.20.1-1.1.4.jar
+gtceu-st-1.20.1-1.7.0b.jar
+ldlib-forge-1.20.1-1.0.50.jar
+thermal_cultivation-1.20.1-11.0.1.24.jar
+thermal_expansion-1.20.1-11.0.1.29.jar
+thermal_foundation-1.20.1-11.0.6.70.jar
+```
+
+Run `./gradlew build` to test and package the mod. Use `./gradlew runClient` for the Forge development client with a subset of the pack. To check against official GTCEu, use `./gradlew build -Pgtceu_variant=official`.
+
 The compiled jar will be located in `build/libs/gtcalcboard-1.20.1-2.4.4.jar`.
 
 ---

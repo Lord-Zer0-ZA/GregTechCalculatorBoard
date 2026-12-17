@@ -180,7 +180,11 @@ dependencies {
     runtimeOnly fg.deobf("maven.modrinth:jade:11.13.2+forge")
 
     // GregTech Modern & LowDragLib (Switchable: 'official' or 'start_fork')
-    def gtceuVariant = project.findProperty('gtceu_variant') ?: 'official'
+    def gtceuVariant = project.property('gtceu_variant')
+    if (!(gtceuVariant in ['start_fork', 'official'])) {
+        throw new GradleException('gtceu_variant must be start_fork or official')
+    }
+    logger.lifecycle("GTCEu variant: $gtceuVariant")
     if (gtceuVariant == 'start_fork') {
         compileOnly fg.deobf("local:gtceu-st-${minecraft_version}-${gtceu_st_version}:${gtceu_st_version}")
         testImplementation fg.deobf("local:gtceu-st-${minecraft_version}-${gtceu_st_version}:${gtceu_st_version}")
