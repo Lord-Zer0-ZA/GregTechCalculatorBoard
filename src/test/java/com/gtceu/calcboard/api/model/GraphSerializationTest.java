@@ -383,12 +383,14 @@ public class GraphSerializationTest {
         FlowGraph graph = new FlowGraph();
 
         RecipeNode macerator = RecipeNode.create("Macerator", 100.0, 30.0, GTVoltageTier.LV);
+        macerator.setId("8f5b1d92-e47a-498c-bc31-6ea80f3d2597");
         macerator.setRecipeCategoryId(ResourceLocation.tryParse("gtceu:macerator"));
         macerator.addInput(IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ore"), "Iron Ore", 1.0));
         macerator.addOutput(IngredientStack.item(ResourceLocation.tryParse("gtceu:crushed_iron_ore"), "Crushed Iron Ore", 2.0));
         graph.addNode(macerator);
 
         RecipeNode furnace = RecipeNode.create("Furnace", 200.0, 120.0, GTVoltageTier.MV);
+        furnace.setId("eb190f42-71d5-4648-91ae-5d8bb32ef6c4");
         furnace.setRecipeCategoryId(ResourceLocation.tryParse("gtceu:electric_blast_furnace"));
         furnace.setMultiblock(true);
         furnace.setParallel(8);
