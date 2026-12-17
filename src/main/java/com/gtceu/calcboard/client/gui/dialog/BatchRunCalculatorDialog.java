@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+
 /**
  * Interactive modal dialog for computing finite batch processing runs.
  * Supports input-driven limiting reagent and output-driven target production modes.
@@ -221,7 +223,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         graphics.renderOutline(x, y, DIALOG_WIDTH, DIALOG_HEIGHT, 0xFF334155);
     }
 
-    private void renderHeader(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderHeader(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         graphics.fill(x, y, x + DIALOG_WIDTH, y + 22, 0xFF1E293B);
         graphics.renderOutline(x, y, DIALOG_WIDTH, 22, 0xFF334155);
 
@@ -235,7 +237,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         graphics.drawCenteredString(font, "✕", closeX + 8, closeY + 4, closeHover ? 0xFFFFFFFF : 0xFF94A3B8);
     }
 
-    private void renderModeTabs(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderModeTabs(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int tabY = y + 26;
         int tabW = 150;
         int tabH = 18;
@@ -249,7 +251,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         renderTab(graphics, font, tab2X, tabY, tabW, tabH, "⬆ " + Component.translatable("gui.gtcalcboard.dialog.batch_run.tab_output").getString(), !isInputMode, tab2Hover);
     }
 
-    private void renderTab(GuiGraphics graphics, Font font, int tx, int ty, int tw, int th, String text, boolean active, boolean hover) {
+    private void renderTab(GuiGraphics graphics, @Nonnull Font font, int tx, int ty, int tw, int th, String text, boolean active, boolean hover) {
         int bg = active ? 0xFF1E3A8A : (hover ? 0xFF334155 : 0xFF1E293B);
         int border = active ? 0xFF38BDF8 : (hover ? 0xFF94A3B8 : 0xFF334155);
         int textColor = active ? 0xFFFFFFFF : 0xFF94A3B8;
@@ -259,7 +261,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         graphics.drawCenteredString(font, text, tx + tw / 2, ty + 5, textColor);
     }
 
-    private void renderCandidateSelector(GuiGraphics graphics, Font font, int x, int y, List<IngredientStack> candidates, BalanceSummary summary, int mouseX, int mouseY) {
+    private void renderCandidateSelector(GuiGraphics graphics, @Nonnull Font font, int x, int y, List<IngredientStack> candidates, BalanceSummary summary, int mouseX, int mouseY) {
         int areaX = x + 12;
         int areaY = y + 48;
         String label = Component.translatable("gui.gtcalcboard.dialog.batch_run.select_resource").getString();
@@ -298,7 +300,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         }
     }
 
-    private void renderNavButton(GuiGraphics graphics, Font font, int bx, int by, String symbol, boolean enabled, int mouseX, int mouseY) {
+    private void renderNavButton(GuiGraphics graphics, @Nonnull Font font, int bx, int by, String symbol, boolean enabled, int mouseX, int mouseY) {
         int bw = 12;
         int bh = 30;
         boolean hover = enabled && mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
@@ -310,7 +312,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         graphics.drawCenteredString(font, symbol, bx + bw / 2, by + 11, enabled ? 0xFFE2E8F0 : 0xFF475569);
     }
 
-    private void renderCandidateChip(GuiGraphics graphics, Font font, int cx, int cy, int cw, int ch, IngredientStack candidate, BalanceSummary summary, int mouseX, int mouseY) {
+    private void renderCandidateChip(GuiGraphics graphics, @Nonnull Font font, int cx, int cy, int cw, int ch, IngredientStack candidate, BalanceSummary summary, int mouseX, int mouseY) {
         boolean selected = candidate.equals(selectedIngredient);
         boolean hover = mouseX >= cx && mouseX <= cx + cw && mouseY >= cy && mouseY <= cy + ch;
 
@@ -334,7 +336,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         graphics.drawString(font, "§7" + rateStr, cx + 22, cy + 16, 0xFF94A3B8, false);
     }
 
-    private void renderAmountInput(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderAmountInput(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int areaX = x + 322;
         int areaY = y + 48;
 
@@ -348,7 +350,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         }
     }
 
-    private void renderSummaryBar(GuiGraphics graphics, Font font, int x, int y) {
+    private void renderSummaryBar(GuiGraphics graphics, @Nonnull Font font, int x, int y) {
         int barX = x + 12;
         int barY = y + 96;
         int barW = DIALOG_WIDTH - 24;
@@ -399,7 +401,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         return sb.toString();
     }
 
-    private void renderBreakdownColumns(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderBreakdownColumns(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int colY = y + 122;
         int colW = (DIALOG_WIDTH - 30) / 2;
         int colH = DIALOG_HEIGHT - 130;
@@ -413,11 +415,11 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         renderOutputList(graphics, font, rightX, colY + 14, colW, colH - 14, mouseX, mouseY);
     }
 
-    private void renderColumnHeader(GuiGraphics graphics, Font font, int cx, int cy, String title) {
+    private void renderColumnHeader(GuiGraphics graphics, @Nonnull Font font, int cx, int cy, String title) {
         graphics.drawString(font, title, cx, cy, 0xFFFFFFFF, false);
     }
 
-    private void renderInputList(GuiGraphics graphics, Font font, int cx, int cy, int cw, int ch, int mouseX, int mouseY) {
+    private void renderInputList(GuiGraphics graphics, @Nonnull Font font, int cx, int cy, int cw, int ch, int mouseX, int mouseY) {
         graphics.fill(cx, cy, cx + cw, cy + ch, 0xEE0A0F1A);
         graphics.renderOutline(cx, cy, cw, ch, 0xFF1E293B);
 
@@ -450,7 +452,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         renderScrollbar(graphics, cx + cw - 4, cy, ch, leftScrollY, maxLeftScrollY, totalH);
     }
 
-    private void renderOutputList(GuiGraphics graphics, Font font, int cx, int cy, int cw, int ch, int mouseX, int mouseY) {
+    private void renderOutputList(GuiGraphics graphics, @Nonnull Font font, int cx, int cy, int cw, int ch, int mouseX, int mouseY) {
         graphics.fill(cx, cy, cx + cw, cy + ch, 0xEE0A0F1A);
         graphics.renderOutline(cx, cy, cw, ch, 0xFF1E293B);
 
@@ -491,7 +493,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         renderScrollbar(graphics, cx + cw - 4, cy, ch, rightScrollY, maxRightScrollY, totalH);
     }
 
-    private void renderMaterialRow(GuiGraphics graphics, Font font, int rx, int ry, int rw, IngredientStack stack, double amount, boolean isInput, int mouseX, int mouseY, int clipY, int clipH) {
+    private void renderMaterialRow(GuiGraphics graphics, @Nonnull Font font, int rx, int ry, int rw, IngredientStack stack, double amount, boolean isInput, int mouseX, int mouseY, int clipY, int clipH) {
         boolean isRef = stack.matchesOrAlternative(selectedIngredient) || (selectedIngredient != null && selectedIngredient.matchesOrAlternative(stack));
 
         if (isRef) {
@@ -515,7 +517,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         }
     }
 
-    private void renderVoidedRow(GuiGraphics graphics, Font font, int rx, int ry, int rw, IngredientStack stack, double amount, int mouseX, int mouseY, int clipY, int clipH) {
+    private void renderVoidedRow(GuiGraphics graphics, @Nonnull Font font, int rx, int ry, int rw, IngredientStack stack, double amount, int mouseX, int mouseY, int clipY, int clipH) {
         IngredientRenderer.render(graphics, stack, rx + 4, ry - 1);
 
         String amtStr = "§d\uD83D\uDDD1 " + FormatUtil.formatRecipeBatchAmount(amount, stack);
@@ -540,7 +542,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         graphics.fill(sx, thumbY, sx + 3, thumbY + thumbH, 0xFFAAAAAA);
     }
 
-    private void renderTooltips(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         if (hoveredStack != null) {
             List<Component> tooltip = new ArrayList<>();
             tooltip.add(Component.literal(hoveredStack.getDisplayName()));

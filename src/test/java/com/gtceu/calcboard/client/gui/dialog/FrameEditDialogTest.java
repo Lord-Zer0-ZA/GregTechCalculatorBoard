@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.testutil.TestFixtures;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import net.minecraft.client.gui.components.EditBox;
@@ -14,10 +15,8 @@ public class FrameEditDialogTest {
     static class TestEditBox extends EditBox {
         private boolean focused;
 
-        // The test exercises focus and layout without rendering text.
-        @SuppressWarnings("null")
         public TestEditBox(int x, int y, int width, int height) {
-            super(null, x, y, width, height, Component.empty());
+            super(TestFixtures.createLayoutTestFont(), x, y, width, height, Component.empty());
         }
 
         @Override

@@ -8,6 +8,8 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+import javax.annotation.Nonnull;
+
 /**
  * Type-safe, identifier-bound property key for {@link NodePropertyStore}.
  * Encapsulates property ID, class token, default value, and NBT serialization functions.
@@ -16,7 +18,7 @@ import java.util.function.Function;
  */
 public final class NodePropertyKey<T> {
 
-    private final String id;
+    private final @Nonnull String id;
     private final Class<T> type;
     private final T defaultValue;
     private final BiConsumer<CompoundTag, T> serializer;
@@ -24,13 +26,13 @@ public final class NodePropertyKey<T> {
 
     private final java.util.function.Predicate<CompoundTag> presenceChecker;
 
-    public NodePropertyKey(String id, Class<T> type, T defaultValue,
+    public NodePropertyKey(@Nonnull String id, Class<T> type, T defaultValue,
                            BiConsumer<CompoundTag, T> serializer,
                            Function<CompoundTag, T> deserializer) {
         this(id, type, defaultValue, serializer, deserializer, tag -> tag != null && tag.contains(id));
     }
 
-    public NodePropertyKey(String id, Class<T> type, T defaultValue,
+    public NodePropertyKey(@Nonnull String id, Class<T> type, T defaultValue,
                            BiConsumer<CompoundTag, T> serializer,
                            Function<CompoundTag, T> deserializer,
                            java.util.function.Predicate<CompoundTag> presenceChecker) {
@@ -42,7 +44,7 @@ public final class NodePropertyKey<T> {
         this.presenceChecker = presenceChecker != null ? presenceChecker : tag -> tag != null && tag.contains(id);
     }
 
-    public String getId() {
+    public @Nonnull String getId() {
         return id;
     }
 
@@ -74,7 +76,7 @@ public final class NodePropertyKey<T> {
     }
 
     // Factory methods for standard types
-    public static NodePropertyKey<Integer> ofInt(String id, int defaultValue) {
+    public static NodePropertyKey<Integer> ofInt(@Nonnull String id, int defaultValue) {
         return new NodePropertyKey<>(
                 id,
                 Integer.class,
@@ -84,7 +86,7 @@ public final class NodePropertyKey<T> {
         );
     }
 
-    public static NodePropertyKey<Long> ofLong(String id, long defaultValue) {
+    public static NodePropertyKey<Long> ofLong(@Nonnull String id, long defaultValue) {
         return new NodePropertyKey<>(
                 id,
                 Long.class,
@@ -97,7 +99,7 @@ public final class NodePropertyKey<T> {
         );
     }
 
-    public static NodePropertyKey<Double> ofDouble(String id, double defaultValue) {
+    public static NodePropertyKey<Double> ofDouble(@Nonnull String id, double defaultValue) {
         return new NodePropertyKey<>(
                 id,
                 Double.class,
@@ -107,7 +109,7 @@ public final class NodePropertyKey<T> {
         );
     }
 
-    public static NodePropertyKey<Boolean> ofBoolean(String id, boolean defaultValue) {
+    public static NodePropertyKey<Boolean> ofBoolean(@Nonnull String id, boolean defaultValue) {
         return new NodePropertyKey<>(
                 id,
                 Boolean.class,
@@ -117,7 +119,7 @@ public final class NodePropertyKey<T> {
         );
     }
 
-    public static NodePropertyKey<String> ofString(String id, String defaultValue) {
+    public static NodePropertyKey<String> ofString(@Nonnull String id, String defaultValue) {
         return new NodePropertyKey<>(
                 id,
                 String.class,
@@ -129,7 +131,7 @@ public final class NodePropertyKey<T> {
         );
     }
 
-    public static NodePropertyKey<ResourceLocation> ofResourceLocation(String id, ResourceLocation defaultValue) {
+    public static NodePropertyKey<ResourceLocation> ofResourceLocation(@Nonnull String id, ResourceLocation defaultValue) {
         return new NodePropertyKey<>(
                 id,
                 ResourceLocation.class,
@@ -141,7 +143,7 @@ public final class NodePropertyKey<T> {
         );
     }
 
-    public static <E extends Enum<E>> NodePropertyKey<E> ofEnum(String id, Class<E> enumClass, E defaultValue) {
+    public static <E extends Enum<E>> NodePropertyKey<E> ofEnum(@Nonnull String id, Class<E> enumClass, E defaultValue) {
         return new NodePropertyKey<>(
                 id,
                 enumClass,
@@ -160,7 +162,7 @@ public final class NodePropertyKey<T> {
         );
     }
 
-    public static NodePropertyKey<CompoundTag> ofCompoundTag(String id) {
+    public static NodePropertyKey<CompoundTag> ofCompoundTag(@Nonnull String id) {
         return new NodePropertyKey<>(
                 id,
                 CompoundTag.class,

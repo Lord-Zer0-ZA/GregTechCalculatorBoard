@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Renderer for addon catalog grid and list view cards, status badges, and deep scan pill.
  */
@@ -130,7 +132,7 @@ public final class AddonCatalogCardRenderer {
         return aName;
     }
 
-    public static void renderListViewCard(GuiGraphics graphics, Font font, CachedCardData card, ItemStack sample, int bx, int by, int cardW, boolean hover) {
+    public static void renderListViewCard(GuiGraphics graphics, @Nonnull Font font, CachedCardData card, ItemStack sample, int bx, int by, int cardW, boolean hover) {
         if (sample != null && !sample.isEmpty()) {
             graphics.renderItem(sample, bx + 2, by + 2);
         }
@@ -147,7 +149,7 @@ public final class AddonCatalogCardRenderer {
         }
     }
 
-    public static void renderGridViewCard(GuiGraphics graphics, Font font, CachedCardData card, ItemStack sample, int bx, int by, int cardW, int cardH, boolean hover) {
+    public static void renderGridViewCard(GuiGraphics graphics, @Nonnull Font font, CachedCardData card, ItemStack sample, int bx, int by, int cardW, int cardH, boolean hover) {
         if (sample != null && !sample.isEmpty()) {
             graphics.renderItem(sample, bx + 4, by + (cardH - 16) / 2);
         }
@@ -159,7 +161,7 @@ public final class AddonCatalogCardRenderer {
         graphics.drawString(font, card.subtitleText(), bx + 24, by + 33, 0xFF888888, false);
     }
 
-    public static void renderCardStatusBadge(GuiGraphics graphics, Font font, CachedCardData card, int bx, int by, int cardW, boolean hover) {
+    public static void renderCardStatusBadge(GuiGraphics graphics, @Nonnull Font font, CachedCardData card, int bx, int by, int cardW, boolean hover) {
         int count = card.installedCount();
         MachineAddon addon = card.addon();
 
@@ -202,7 +204,7 @@ public final class AddonCatalogCardRenderer {
         }
     }
 
-    public static void renderIndexerStatusPill(GuiGraphics graphics, Font font, int rightX, int y, int mouseX, int mouseY, MachineConfigDialog dialog) {
+    public static void renderIndexerStatusPill(GuiGraphics graphics, @Nonnull Font font, int rightX, int y, int mouseX, int mouseY, MachineConfigDialog dialog) {
         var catalog = MachineAddonCatalog.getInstance();
         boolean running = catalog.isExhaustiveScanRunning();
         boolean complete = catalog.isExhaustiveScanComplete();

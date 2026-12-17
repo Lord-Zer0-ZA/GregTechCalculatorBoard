@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Configuration dialog view that allows players to manually override recipe durations,
  * base power (EU/t), and ingredient quantities on machine nodes.
@@ -172,7 +174,7 @@ public class RecipeOverrideView {
         }
     }
 
-    public void render(GuiGraphics graphics, Font font, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         if (node == null) return;
 
         renderHeaderControls(graphics, font, startX, startY, width, mouseX, mouseY);
@@ -187,7 +189,7 @@ public class RecipeOverrideView {
         return new HeaderLayout(font, startX, width, durLabel, secStr, pwrLabel);
     }
 
-    private void renderHeaderControls(GuiGraphics graphics, Font font, int startX, int startY, int width, int mouseX, int mouseY) {
+    private void renderHeaderControls(GuiGraphics graphics, @Nonnull Font font, int startX, int startY, int width, int mouseX, int mouseY) {
         HeaderLayout layout = computeHeaderLayout(font, startX, width);
 
         graphics.drawString(font, layout.durLabel, startX + 4, startY + 4, 0xFFFFFFFF, false);
@@ -226,13 +228,13 @@ public class RecipeOverrideView {
         renderMiniButton(graphics, font, "512", layout.pwrBtnStartX + 60, startY + 2, 22, mouseX, mouseY);
     }
 
-    private void renderIngredientColumns(GuiGraphics graphics, Font font, int startX, int startY, int width, int mouseX, int mouseY) {
+    private void renderIngredientColumns(GuiGraphics graphics, @Nonnull Font font, int startX, int startY, int width, int mouseX, int mouseY) {
         int colW = (width - 8) / 2;
         renderIngredientList(graphics, font, startX, startY, colW, true, mouseX, mouseY);
         renderIngredientList(graphics, font, startX + colW + 8, startY, colW, false, mouseX, mouseY);
     }
 
-    private void renderIngredientList(GuiGraphics graphics, Font font, int x, int y, int width, boolean isInput, int mouseX, int mouseY) {
+    private void renderIngredientList(GuiGraphics graphics, @Nonnull Font font, int x, int y, int width, boolean isInput, int mouseX, int mouseY) {
         String title = isInput ? ("§b⬇ " + Component.translatable("gui.gtcalcboard.config.override.inputs").getString())
                 : ("§a⬆ " + Component.translatable("gui.gtcalcboard.config.override.outputs").getString());
         graphics.drawString(font, title, x + 2, y + 2, 0xFFFFFFFF, false);
@@ -258,7 +260,7 @@ public class RecipeOverrideView {
         }
     }
 
-    private void renderIngredientRow(GuiGraphics graphics, Font font, int x, int y, int width,
+    private void renderIngredientRow(GuiGraphics graphics, @Nonnull Font font, int x, int y, int width,
                                      IngredientStack stack, int index, boolean isInput, int mouseX, int mouseY) {
         boolean selected = (this.isInputSelected == isInput && this.selectedIngredientIndex == index);
         boolean hover = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + 18;
@@ -306,7 +308,7 @@ public class RecipeOverrideView {
         return new BottomBarLayout(font, startX, width, prefix);
     }
 
-    private void renderBottomBar(GuiGraphics graphics, Font font, int startX, int startY, int width, int mouseX, int mouseY) {
+    private void renderBottomBar(GuiGraphics graphics, @Nonnull Font font, int startX, int startY, int width, int mouseX, int mouseY) {
         BottomBarLayout layout = computeBottomBarLayout(font, startX, width);
         IngredientStack selected = getSelectedStack();
         boolean isAux = isSelectedAuxiliary();
@@ -356,7 +358,7 @@ public class RecipeOverrideView {
         }
     }
 
-    private void renderMiniButton(GuiGraphics graphics, Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
+    private void renderMiniButton(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
         boolean h = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 14;
         graphics.fill(bx, by, bx + bw, by + 14, h ? 0xFF3F4E6B : 0xFF283142);
         graphics.renderOutline(bx, by, bw, 14, h ? 0xFF58D3FF : 0xFF3E4B63);

@@ -33,6 +33,8 @@ import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 public class MultiblockBOMDialog implements IBoardModal {
     private final BoardScreen parent;
     private boolean visible = false;
@@ -353,7 +355,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         graphics.pose().popPose();
     }
 
-    private void renderSidebar(GuiGraphics graphics, Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
+    private void renderSidebar(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
         graphics.fill(x, y, x + w, y + h, 0xDD121620);
         graphics.renderOutline(x, y, w, h, 0xFF253042);
 
@@ -409,7 +411,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         }
     }
 
-    private void renderSidebarRow(GuiGraphics graphics, Font font, BOMPageEntry entry, int x, int y, int w, int rowH, int mouseX, int mouseY) {
+    private void renderSidebarRow(GuiGraphics graphics, @Nonnull Font font, BOMPageEntry entry, int x, int y, int w, int rowH, int mouseX, int mouseY) {
         if (entry.isHeader()) {
             int bg = entry.isTeam() ? 0xFF172820 : 0xFF1B2332;
             int border = entry.isTeam() ? 0xFF2A5538 : 0xFF2D3C52;
@@ -444,7 +446,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         graphics.drawString(font, colorPrefix + clippedTitle, cbX + 14, y + 4, 0xFFFFFFFF, false);
     }
 
-    private void renderMainContent(GuiGraphics graphics, Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
+    private void renderMainContent(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
         // Row 1: Category Filter Tabs (Left) + Dual Hatch Toggle (Right)
         int row1Y = y + 1;
         String[] catLabels = {
@@ -572,7 +574,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         }
     }
 
-    private void renderTooltips(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         int screenW = parent != null && parent.width > 0 ? parent.width : Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int screenH = parent != null && parent.height > 0 ? parent.height : Minecraft.getInstance().getWindow().getGuiScaledHeight();
 
@@ -1080,7 +1082,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         }
     }
 
-    private void renderBOMItemRow(GuiGraphics graphics, Font font, MultiblockBOMSummary.BOMItemEntry entry, int x, int curY, int w, int rowH, int mouseX, int mouseY) {
+    private void renderBOMItemRow(GuiGraphics graphics, @Nonnull Font font, MultiblockBOMSummary.BOMItemEntry entry, int x, int curY, int w, int rowH, int mouseX, int mouseY) {
         boolean prepared = preparedItemIds.contains(entry.itemId());
         boolean rowHover = mouseX >= x && mouseX <= x + w - 4 && mouseY >= curY && mouseY <= curY + rowH;
 
@@ -1119,7 +1121,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         }
     }
 
-    private void renderBOMItemIcon(GuiGraphics graphics, Font font, MultiblockBOMSummary.BOMItemEntry entry, int iconX, int iconY) {
+    private void renderBOMItemIcon(GuiGraphics graphics, @Nonnull Font font, MultiblockBOMSummary.BOMItemEntry entry, int iconX, int iconY) {
         ItemStack is = entry.resolveItemStack();
         if (is.isEmpty()) {
             return;

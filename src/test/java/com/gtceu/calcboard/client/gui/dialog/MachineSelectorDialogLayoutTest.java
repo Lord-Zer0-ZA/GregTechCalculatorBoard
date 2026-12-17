@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.testutil.TestFixtures;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -52,10 +53,8 @@ public class MachineSelectorDialogLayoutTest {
     private static class TestableEditBox extends EditBox {
         private boolean focusedState = false;
 
-        // The test exercises focus and layout without rendering text.
-        @SuppressWarnings("null")
         TestableEditBox(int x, int y, int width, int height) {
-            super(null, x, y, width, height, Component.empty());
+            super(TestFixtures.createLayoutTestFont(), x, y, width, height, Component.empty());
         }
 
         @Override

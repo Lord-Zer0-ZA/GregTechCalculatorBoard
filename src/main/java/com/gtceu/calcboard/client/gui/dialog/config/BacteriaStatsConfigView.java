@@ -15,6 +15,8 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Configuration view for editing Bacterial Hydrocarbon Harvester production and metabolism tiers in MachineConfigDialog.
  */
@@ -26,7 +28,7 @@ public class BacteriaStatsConfigView {
         this.dialog = dialog;
     }
 
-    public void render(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         int leftW = 210;
         renderLeftPanel(graphics, font, node, startX, startY, leftW, height, mouseX, mouseY);
 
@@ -35,7 +37,7 @@ public class BacteriaStatsConfigView {
         renderRightPanel(graphics, font, node, rightX, startY, rightW, height, mouseX, mouseY);
     }
 
-    private void renderLeftPanel(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int leftW, int height, int mouseX, int mouseY) {
+    private void renderLeftPanel(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int leftW, int height, int mouseX, int mouseY) {
         graphics.fill(startX, startY, startX + leftW, startY + height, 0xFF14161E);
         graphics.renderOutline(startX, startY, leftW, height, 0xFF2D3342);
 
@@ -52,7 +54,7 @@ public class BacteriaStatsConfigView {
         renderPresetSection(graphics, font, startX + 6, startY + 118, leftW - 12, mouseX, mouseY);
     }
 
-    private void renderProductionControl(GuiGraphics graphics, Font font, int prod, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderProductionControl(GuiGraphics graphics, @Nonnull Font font, int prod, int x, int y, int w, int mouseX, int mouseY) {
         String prodTitle = Component.translatable("gui.gtcalcboard.bacteria_stats.production").getString();
         graphics.drawString(font, "§f" + prodTitle + ": " + formatStatBar(prod, true), x, y, 0xFFFFFFFF, false);
 
@@ -66,7 +68,7 @@ public class BacteriaStatsConfigView {
         graphics.drawString(font, "§7" + desc, x, y + 28, 0xFFAAAAAA, false);
     }
 
-    private void renderMetabolismControl(GuiGraphics graphics, Font font, int meta, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderMetabolismControl(GuiGraphics graphics, @Nonnull Font font, int meta, int x, int y, int w, int mouseX, int mouseY) {
         String metaTitle = Component.translatable("gui.gtcalcboard.bacteria_stats.metabolism").getString();
         graphics.drawString(font, "§f" + metaTitle + ": " + formatStatBar(meta, false), x, y, 0xFFFFFFFF, false);
 
@@ -84,7 +86,7 @@ public class BacteriaStatsConfigView {
         graphics.drawString(font, font.plainSubstrByWidth(summary, w), x, y + 28, 0xFF888888, false);
     }
 
-    private void renderPresetSection(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderPresetSection(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         graphics.drawString(font, "§6★ " + Component.translatable("gui.gtcalcboard.bacteria_stats.presets").getString(), x, y, 0xFFFFFFFF, false);
 
         renderButton(graphics, font, "gui.gtcalcboard.bacteria_stats.preset_perfect", x, y + 12, w, 14, 0xFF2A422D, 0xFF3E6643, mouseX, mouseY);
@@ -92,7 +94,7 @@ public class BacteriaStatsConfigView {
         renderButton(graphics, font, "gui.gtcalcboard.bacteria_stats.preset_initial", x, y + 46, w, 14, 0xFF3D2525, 0xFF5E3535, mouseX, mouseY);
     }
 
-    private void renderRightPanel(GuiGraphics graphics, Font font, RecipeNode node, int rightX, int startY, int rightW, int height, int mouseX, int mouseY) {
+    private void renderRightPanel(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int rightX, int startY, int rightW, int height, int mouseX, int mouseY) {
         graphics.fill(rightX, startY, rightX + rightW, startY + height, 0xFF14161E);
         graphics.renderOutline(rightX, startY, rightW, height, 0xFF2D3342);
 
@@ -205,14 +207,14 @@ public class BacteriaStatsConfigView {
         return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
     }
 
-    private static void renderStepperButton(GuiGraphics graphics, Font font, String text, int x, int y, int w, int h, int mouseX, int mouseY) {
+    private static void renderStepperButton(GuiGraphics graphics, @Nonnull Font font, String text, int x, int y, int w, int h, int mouseX, int mouseY) {
         boolean hov = isMouseOver(mouseX, mouseY, x, y, w, h);
         graphics.fill(x, y, x + w, y + h, hov ? 0xFF35445E : 0xFF1C273A);
         graphics.renderOutline(x, y, w, h, hov ? 0xFF5890FF : 0xFF2A3448);
         graphics.drawCenteredString(font, text, x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
     }
 
-    private static void renderButton(GuiGraphics graphics, Font font, String transKey, int x, int y, int w, int h, int bg, int hoverBg, int mouseX, int mouseY) {
+    private static void renderButton(GuiGraphics graphics, @Nonnull Font font, String transKey, int x, int y, int w, int h, int bg, int hoverBg, int mouseX, int mouseY) {
         boolean hov = isMouseOver(mouseX, mouseY, x, y, w, h);
         graphics.fill(x, y, x + w, y + h, hov ? hoverBg : bg);
         graphics.renderOutline(x, y, w, h, hov ? 0xFF88BBFF : 0xFF3D4C63);

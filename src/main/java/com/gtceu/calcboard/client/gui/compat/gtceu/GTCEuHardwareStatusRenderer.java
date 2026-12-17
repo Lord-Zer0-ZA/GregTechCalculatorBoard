@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated renderer for hardware status controls: combustion engines, boilers, steam mode,
  * fusion reflectors, and multiblock coils.
@@ -44,7 +46,7 @@ public final class GTCEuHardwareStatusRenderer {
         }
     }
 
-    public static void renderCombustionDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+    public static void renderCombustionDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                                     int x, int y, int dialogW, int mouseX, int mouseY, float partialTicks,
                                                     EditBox parallelBox, BoardScreen parent) {
         double totEUt = node.getEffectiveTotalEUt();
@@ -141,7 +143,7 @@ public final class GTCEuHardwareStatusRenderer {
         }
     }
 
-    public static void renderBoilerDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+    public static void renderBoilerDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                                 int x, int y, int dialogW, int mouseX, int mouseY) {
         if (com.gtceu.calcboard.compat.tfg.TFGBoilerPhysics.isTFGLargeBoiler(node)) {
             com.gtceu.calcboard.client.gui.compat.tfg.TFGBoilerDialogRenderer.renderBoilerDialogHeader(dialog, graphics, font, node, x, y, dialogW, mouseX, mouseY);
@@ -218,7 +220,7 @@ public final class GTCEuHardwareStatusRenderer {
         }
     }
 
-    public static void renderSteamModeDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int mouseX, int mouseY) {
+    public static void renderSteamModeDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int mouseX, int mouseY) {
         if (node.supportsSteamMode()) {
             graphics.drawString(font, "§6♨ " + Component.translatable("gui.gtcalcboard.config.steam_mode_title").getString(), x + 10, y + 30, 0xFFFFFFFF, false);
             int btnX = x + 10;
@@ -250,7 +252,7 @@ public final class GTCEuHardwareStatusRenderer {
     }
 
     public static void renderGenericMultiblockControllerHeader(
-            MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+            MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
             int x, int y, int dialogW, int mouseX, int mouseY) {
         List<ResourceLocation> mbWorkstations = ModAdapterRegistry.getAdapterForNode(node).getMultiblockWorkstations(node);
         if (mbWorkstations.isEmpty() && node.getMachineIcon() != null) {

@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Renders visual group frames, headers, action buttons, and multi-edge resize handles on the canvas.
  */
@@ -72,7 +74,7 @@ public class CanvasGroupFrameRenderer {
         }
     }
 
-    public static void renderSingleFrame(GuiGraphics graphics, Font font, FlowGraph graph, CanvasGroupFrame frame, double mouseX, double mouseY, boolean isEditing, boolean isSelected) {
+    public static void renderSingleFrame(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, CanvasGroupFrame frame, double mouseX, double mouseY, boolean isEditing, boolean isSelected) {
         if (frame == null) return;
         if (frame.isSharedMachineFrame()) {
             if (frame.getViewMode() == com.gtceu.calcboard.api.model.PoolViewMode.FOLDED_CARD) {
@@ -232,7 +234,7 @@ public class CanvasGroupFrameRenderer {
         }
     }
 
-    public static void renderFrameTooltips(GuiGraphics graphics, Font font, FlowGraph graph, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    public static void renderFrameTooltips(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         if (graph == null || graph.getFrames().isEmpty()) return;
 
         for (CanvasGroupFrame frame : graph.getFrames()) {
@@ -242,7 +244,7 @@ public class CanvasGroupFrameRenderer {
         }
     }
 
-    private static boolean renderSingleFrameTooltip(GuiGraphics graphics, Font font, FlowGraph graph, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    private static boolean renderSingleFrameTooltip(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         if (frame.isSharedMachineFrame()) {
             if (frame.getViewMode() == com.gtceu.calcboard.api.model.PoolViewMode.FOLDED_CARD) {
                 return renderFoldedFrameTooltip(graphics, font, graph, frame, canvasMouseX, canvasMouseY, mouseX, mouseY);
@@ -272,7 +274,7 @@ public class CanvasGroupFrameRenderer {
         return false;
     }
 
-    private static boolean renderEmbeddedFrameTooltip(GuiGraphics graphics, Font font, FlowGraph graph, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    private static boolean renderEmbeddedFrameTooltip(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         int x = (int) frame.getPosX();
         int y = (int) frame.getPosY();
         int w = (int) frame.getWidth();
@@ -388,7 +390,7 @@ public class CanvasGroupFrameRenderer {
         return false;
     }
 
-    private static boolean renderHeaderButtonsTooltip(GuiGraphics graphics, Font font, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int x, int y, int w, int mouseX, int mouseY) {
+    private static boolean renderHeaderButtonsTooltip(GuiGraphics graphics, @Nonnull Font font, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int x, int y, int w, int mouseX, int mouseY) {
         int btnY = y + 4;
         int curBtnX = x + w - BTN_SIZE - 5;
 
@@ -445,7 +447,7 @@ public class CanvasGroupFrameRenderer {
         return false;
     }
 
-    private static boolean renderSharedHeaderButtonsTooltip(GuiGraphics graphics, Font font, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int curBtnX, int btnY, int mouseX, int mouseY) {
+    private static boolean renderSharedHeaderButtonsTooltip(GuiGraphics graphics, @Nonnull Font font, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int curBtnX, int btnY, int mouseX, int mouseY) {
         int cfgBtnX = curBtnX - (BTN_SIZE + BTN_SPACING);
         if (isMouseOver(canvasMouseX, canvasMouseY, cfgBtnX, btnY, BTN_SIZE, BTN_SIZE)) {
             FlowGraph graph = Minecraft.getInstance().screen instanceof com.gtceu.calcboard.client.gui.BoardScreen bs ? bs.getGraph() : null;
@@ -461,7 +463,7 @@ public class CanvasGroupFrameRenderer {
         return false;
     }
 
-    private static void renderSharedMachineBreakdownTooltip(GuiGraphics graphics, Font font, FlowGraph graph, CanvasGroupFrame frame, int mouseX, int mouseY) {
+    private static void renderSharedMachineBreakdownTooltip(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, CanvasGroupFrame frame, int mouseX, int mouseY) {
         double totalDuty = frame.computeTotalMachineDuty(graph);
         int reqMachines = frame.computeRequiredMachines(graph);
         boolean isCompatible = frame.isMachineCompatible(graph);
@@ -730,7 +732,7 @@ public class CanvasGroupFrameRenderer {
 
     private static void renderFoldedMachineCard(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             FlowGraph graph,
             CanvasGroupFrame frame,
             double mouseX,
@@ -770,7 +772,7 @@ public class CanvasGroupFrameRenderer {
         renderFoldedPortRows(graphics, font, summary, frame, x, y, w, portRows, mouseX, mouseY);
     }
 
-    private static void renderFoldedHeader(GuiGraphics graphics, Font font, List<RecipeNode> enclosedNodes, CanvasGroupFrame frame, int x, int y, int w, int color, boolean isSelected, boolean hasWarning, double mouseX, double mouseY) {
+    private static void renderFoldedHeader(GuiGraphics graphics, @Nonnull Font font, List<RecipeNode> enclosedNodes, CanvasGroupFrame frame, int x, int y, int w, int color, boolean isSelected, boolean hasWarning, double mouseX, double mouseY) {
         int headerH = (int) CanvasGroupFrame.HEADER_HEIGHT;
         int headerCol = hasWarning
                 ? (isSelected ? 0xEE4D161A : 0xDD3D1419)
@@ -831,7 +833,7 @@ public class CanvasGroupFrameRenderer {
         drawIconButton(graphics, font, "⚙", curBtnX, btnY, BTN_SIZE, BTN_SIZE, cfgHover, cfgColor, cfgHoverBg);
     }
 
-    private static void renderFoldedCountRow(GuiGraphics graphics, Font font, FlowGraph graph, List<RecipeNode> enclosedNodes, CanvasGroupFrame frame, int x, int y, int w, double mouseX, double mouseY) {
+    private static void renderFoldedCountRow(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, List<RecipeNode> enclosedNodes, CanvasGroupFrame frame, int x, int y, int w, double mouseX, double mouseY) {
         int ctrlY = y + 26;
         graphics.drawString(font, "Count:", x + 6, ctrlY + 3, 0xFFAAAAAA, false);
 
@@ -857,7 +859,7 @@ public class CanvasGroupFrameRenderer {
         graphics.drawString(font, rBadge, x + w - rBadgeW - 6, ctrlY + 3, 0xFF34D399, false);
     }
 
-    private static void renderFoldedHardwareRow(GuiGraphics graphics, Font font, FlowGraph graph, List<RecipeNode> enclosedNodes, CanvasGroupFrame frame, int x, int y, int w, boolean hasWarning) {
+    private static void renderFoldedHardwareRow(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, List<RecipeNode> enclosedNodes, CanvasGroupFrame frame, int x, int y, int w, boolean hasWarning) {
         int hwY = y + 44;
         com.gtceu.calcboard.api.type.GTVoltageTier tier = frame.getSharedVoltageTier(enclosedNodes);
         com.gtceu.calcboard.api.type.OverclockMode ocMode = frame.getSharedOverclockMode(enclosedNodes);
@@ -892,7 +894,7 @@ public class CanvasGroupFrameRenderer {
         graphics.fill(x + 4, y + 62, x + w - 4, y + 63, hasWarning ? 0x55E53935 : 0x33FFFFFF);
     }
 
-    private static void renderFoldedPortRows(GuiGraphics graphics, Font font, FlowGraphTopologyAnalyzer.FoldedPortSummary summary, CanvasGroupFrame frame, int x, int y, int w, int portRows, double mouseX, double mouseY) {
+    private static void renderFoldedPortRows(GuiGraphics graphics, @Nonnull Font font, FlowGraphTopologyAnalyzer.FoldedPortSummary summary, CanvasGroupFrame frame, int x, int y, int w, int portRows, double mouseX, double mouseY) {
         boolean flipped = frame.isFlipped();
         for (int r = 0; r < portRows; r++) {
             int rowY = y + 64 + r * 18;
@@ -905,7 +907,7 @@ public class CanvasGroupFrameRenderer {
         }
     }
 
-    private static void renderFoldedInputPort(GuiGraphics graphics, Font font, FlowGraphTopologyAnalyzer.AggregatedFoldedPort in, int x, int w, int rowY, boolean flipped, double mouseX, double mouseY) {
+    private static void renderFoldedInputPort(GuiGraphics graphics, @Nonnull Font font, FlowGraphTopologyAnalyzer.AggregatedFoldedPort in, int x, int w, int rowY, boolean flipped, double mouseX, double mouseY) {
         int portX = flipped ? (x + w - 9) : (x + 3);
         int portY = rowY + 5;
         boolean hover = flipped
@@ -930,7 +932,7 @@ public class CanvasGroupFrameRenderer {
         graphics.drawString(font, rateText, textX, rowY + 4, textCol, false);
     }
 
-    private static void renderFoldedOutputPort(GuiGraphics graphics, Font font, FlowGraphTopologyAnalyzer.AggregatedFoldedPort out, int x, int w, int rowY, boolean flipped, double mouseX, double mouseY) {
+    private static void renderFoldedOutputPort(GuiGraphics graphics, @Nonnull Font font, FlowGraphTopologyAnalyzer.AggregatedFoldedPort out, int x, int w, int rowY, boolean flipped, double mouseX, double mouseY) {
         int portX = flipped ? (x + 3) : (x + w - 9);
         int portY = rowY + 5;
         boolean hover = flipped
@@ -1006,7 +1008,7 @@ public class CanvasGroupFrameRenderer {
         graphics.drawString(font, text, bx + (bw - textW) / 2, by + (bh - 8) / 2, textCol, false);
     }
 
-    private static boolean renderFoldedFrameTooltip(GuiGraphics graphics, Font font, FlowGraph graph, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    private static boolean renderFoldedFrameTooltip(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, CanvasGroupFrame frame, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         int x = (int) frame.getPosX();
         int y = (int) frame.getPosY();
         int w = (int) frame.getWidth();
@@ -1071,7 +1073,7 @@ public class CanvasGroupFrameRenderer {
         return false;
     }
 
-    private static boolean renderFoldedPortTooltip(GuiGraphics graphics, Font font, FlowGraphTopologyAnalyzer.FoldedPortSummary summary, CanvasGroupFrame frame, int r, int x, int w, int mouseX, int mouseY, double canvasMouseX) {
+    private static boolean renderFoldedPortTooltip(GuiGraphics graphics, @Nonnull Font font, FlowGraphTopologyAnalyzer.FoldedPortSummary summary, CanvasGroupFrame frame, int r, int x, int w, int mouseX, int mouseY, double canvasMouseX) {
         boolean flipped = frame.isFlipped();
         boolean hoverLeft = canvasMouseX >= x + 2 && canvasMouseX <= x + w / 2;
         boolean hoverRight = canvasMouseX >= x + w / 2 && canvasMouseX <= x + w - 2;
@@ -1094,7 +1096,7 @@ public class CanvasGroupFrameRenderer {
         return false;
     }
 
-    private static boolean renderFoldedInputTooltip(GuiGraphics graphics, Font font, FlowGraphTopologyAnalyzer.AggregatedFoldedPort in, int mouseX, int mouseY) {
+    private static boolean renderFoldedInputTooltip(GuiGraphics graphics, @Nonnull Font font, FlowGraphTopologyAnalyzer.AggregatedFoldedPort in, int mouseX, int mouseY) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal(in.ingredient().getDisplayName()));
         lines.add(Component.translatable("gui.gtcalcboard.frame.nominal_demand", "§e" + FormatUtil.formatRate(in.nominalRate(), in.ingredient().isFluid())).withStyle(net.minecraft.ChatFormatting.GRAY));
@@ -1106,7 +1108,7 @@ public class CanvasGroupFrameRenderer {
         return true;
     }
 
-    private static boolean renderFoldedOutputTooltip(GuiGraphics graphics, Font font, FlowGraphTopologyAnalyzer.AggregatedFoldedPort out, int mouseX, int mouseY) {
+    private static boolean renderFoldedOutputTooltip(GuiGraphics graphics, @Nonnull Font font, FlowGraphTopologyAnalyzer.AggregatedFoldedPort out, int mouseX, int mouseY) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal(out.ingredient().getDisplayName()));
         lines.add(Component.translatable("gui.gtcalcboard.frame.production_rate", "§a" + FormatUtil.formatRate(out.nominalRate(), out.ingredient().isFluid())).withStyle(net.minecraft.ChatFormatting.GRAY));
@@ -1114,7 +1116,7 @@ public class CanvasGroupFrameRenderer {
         return true;
     }
 
-    private static void renderDutyBadgeWithWarning(GuiGraphics graphics, Font font, int badgeStartX, int badgeY, int badgeW, int badgeH, int badgeBg, int badgeBorder, String dutyText, int badgeTextCol, boolean isCompatible, int rightButtonsBoundary) {
+    private static void renderDutyBadgeWithWarning(GuiGraphics graphics, @Nonnull Font font, int badgeStartX, int badgeY, int badgeW, int badgeH, int badgeBg, int badgeBorder, String dutyText, int badgeTextCol, boolean isCompatible, int rightButtonsBoundary) {
         graphics.fill(badgeStartX, badgeY, badgeStartX + badgeW, badgeY + badgeH, badgeBg);
         graphics.renderOutline(badgeStartX, badgeY, badgeW, badgeH, badgeBorder);
         graphics.drawString(font, dutyText, badgeStartX + 4, badgeY + 2, badgeTextCol, false);
@@ -1136,14 +1138,14 @@ public class CanvasGroupFrameRenderer {
         tooltipLines.add(Component.literal("§e⚡ ").append(Component.translatable("gui.gtcalcboard.tooltip.multiblock_energy_hatch_hint")));
     }
 
-    private static void renderSharedConfigButtonTooltip(GuiGraphics graphics, Font font, CanvasGroupFrame frame, FlowGraph graph, int mouseX, int mouseY) {
+    private static void renderSharedConfigButtonTooltip(GuiGraphics graphics, @Nonnull Font font, CanvasGroupFrame frame, FlowGraph graph, int mouseX, int mouseY) {
         List<Component> cfgLines = new ArrayList<>();
         appendFrameOperationalWarnings(cfgLines, frame, graph);
         cfgLines.add(Component.literal("§e⚙ ").append(Component.translatable("gui.gtcalcboard.frame.tooltip_config")));
         BoardTooltipRenderer.renderComponentTooltip(graphics, font, cfgLines, mouseX, mouseY);
     }
 
-    private static void renderFrameAutoRatioTooltip(GuiGraphics graphics, Font font, CanvasGroupFrame frame, int mouseX, int mouseY) {
+    private static void renderFrameAutoRatioTooltip(GuiGraphics graphics, @Nonnull Font font, CanvasGroupFrame frame, int mouseX, int mouseY) {
         String capacityStr = String.format(Locale.ROOT, "%.1f", frame.getTargetPoolCapacity());
         List<Component> lines = List.of(
                 Component.literal("§b⚖ ").append(Component.translatable("gui.gtcalcboard.frame.tooltip_auto_ratio_1", capacityStr)),
@@ -1153,7 +1155,7 @@ public class CanvasGroupFrameRenderer {
         BoardTooltipRenderer.renderComponentTooltip(graphics, font, lines, mouseX, mouseY);
     }
 
-    private static void renderGroupAutoRatioTooltip(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private static void renderGroupAutoRatioTooltip(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         List<Component> lines = List.of(
                 Component.literal("§b⚖ ").append(Component.translatable("gui.gtcalcboard.frame.tooltip_group_auto_ratio_1")),
                 Component.literal("   ").append(Component.translatable("gui.gtcalcboard.frame.tooltip_group_auto_ratio_2")),

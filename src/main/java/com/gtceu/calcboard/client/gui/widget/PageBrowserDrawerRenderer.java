@@ -13,6 +13,8 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public final class PageBrowserDrawerRenderer {
 
     private PageBrowserDrawerRenderer() {}
@@ -48,7 +50,7 @@ public final class PageBrowserDrawerRenderer {
         graphics.renderOutline(PageBrowserDrawer.DRAWER_X + 1, topY + 1, PageBrowserDrawer.DRAWER_WIDTH - 2, drawerH - 2, 0xFF0D1117);
     }
 
-    private static void renderHeader(GuiGraphics graphics, Font font, int topY, int mouseX, int mouseY) {
+    private static void renderHeader(GuiGraphics graphics, @Nonnull Font font, int topY, int mouseX, int mouseY) {
         graphics.drawString(font, "§6≡ " + Component.translatable("gui.gtcalcboard.browser.title").getString(), PageBrowserDrawer.DRAWER_X + 8, topY + 8, 0xFFFFFFFF, false);
 
         boolean isTeam = com.gtceu.calcboard.client.team.ClientWorkspaceState.getInstance().isTeamMode();
@@ -88,7 +90,7 @@ public final class PageBrowserDrawerRenderer {
         drawer.getSearchBox().render(graphics, mouseX, mouseY, partialTicks);
     }
 
-    private static void renderTreeView(PageBrowserDrawer drawer, GuiGraphics graphics, Font font, int topY, int drawerH, int mouseX, int mouseY) {
+    private static void renderTreeView(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, int topY, int drawerH, int mouseX, int mouseY) {
         int listX = PageBrowserDrawer.DRAWER_X + 6;
         int listY = topY + 44;
         int listW = PageBrowserDrawer.DRAWER_WIDTH - 12;
@@ -113,7 +115,7 @@ public final class PageBrowserDrawerRenderer {
         BoardScissorHelper.disableScissor(graphics);
     }
 
-    private static int renderTreeNodeRecursive(PageBrowserDrawer drawer, GuiGraphics graphics, Font font, PageBrowserTreeModel.FolderTreeNode node, String activePageId, int listX, int listW, int curY, int mouseX, int mouseY, String query) {
+    private static int renderTreeNodeRecursive(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, PageBrowserTreeModel.FolderTreeNode node, String activePageId, int listX, int listW, int curY, int mouseX, int mouseY, String query) {
         if (!node.folderPath.isEmpty()) {
             curY = renderFolderRow(drawer, graphics, font, node, listX, listW, curY, mouseX, mouseY);
             if (drawer.getCollapsedFolders().contains(node.folderPath) && query.isEmpty()) {
@@ -132,7 +134,7 @@ public final class PageBrowserDrawerRenderer {
         return curY;
     }
 
-    private static int renderFolderRow(PageBrowserDrawer drawer, GuiGraphics graphics, Font font, PageBrowserTreeModel.FolderTreeNode node, int listX, int listW, int curY, int mouseX, int mouseY) {
+    private static int renderFolderRow(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, PageBrowserTreeModel.FolderTreeNode node, int listX, int listW, int curY, int mouseX, int mouseY) {
         boolean isCollapsed = drawer.getCollapsedFolders().contains(node.folderPath);
         boolean isSelected = drawer.getSelectedFolderPaths().contains(node.folderPath);
         boolean folderHover = mouseX >= listX + 2 && mouseX <= listX + listW - 2 && mouseY >= curY && mouseY <= curY + 16;
@@ -151,7 +153,7 @@ public final class PageBrowserDrawerRenderer {
         return curY + 18;
     }
 
-    private static int renderPageRow(PageBrowserDrawer drawer, GuiGraphics graphics, Font font, PageBrowserTreeModel.IndexedPage ip, int depth, String activePageId, int listX, int listW, int curY, int mouseX, int mouseY) {
+    private static int renderPageRow(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, PageBrowserTreeModel.IndexedPage ip, int depth, String activePageId, int listX, int listW, int curY, int mouseX, int mouseY) {
         int pageIdx = ip.index();
         BoardPage page = ip.page();
         boolean isActive = activePageId != null && activePageId.equals(page.getId());
@@ -218,7 +220,7 @@ public final class PageBrowserDrawerRenderer {
         return curY + PageBrowserDrawer.ITEM_HEIGHT + 2;
     }
 
-    private static void renderBadgeTooltip(PageBrowserDrawer drawer, GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private static void renderBadgeTooltip(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         if (drawer.isContextMenuOpen() || drawer.getPromptMode() != PageBrowserDrawer.PromptMode.NONE) return;
         BoardPage page = drawer.getHoveredBadgePage();
         if (page == null) return;
@@ -236,7 +238,7 @@ public final class PageBrowserDrawerRenderer {
         );
     }
 
-    private static void renderDragGhost(PageBrowserDrawer drawer, GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private static void renderDragGhost(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         if (!drawer.isDragging() || (drawer.getDraggingPage() == null && drawer.getDraggingFolder() == null)) return;
         String ghostText;
         int totalSelectedCount = drawer.getSelectedFolderPaths().size() + drawer.getSelectedPageIds().size();
@@ -268,7 +270,7 @@ public final class PageBrowserDrawerRenderer {
         graphics.drawString(font, ghostText, mouseX + 8, mouseY + 9, 0xFFFFFFFF, false);
     }
 
-    private static void renderContextMenuOverlay(PageBrowserDrawer drawer, GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private static void renderContextMenuOverlay(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         if (!drawer.isContextMenuOpen()) return;
         List<PageBrowserDrawer.ContextMenuItem> items = drawer.buildContextMenuItems();
         int menuW = 140;
@@ -291,7 +293,7 @@ public final class PageBrowserDrawerRenderer {
         }
     }
 
-    private static void renderPromptModalOverlay(PageBrowserDrawer drawer, GuiGraphics graphics, Font font, int mouseX, int mouseY, float partialTicks) {
+    private static void renderPromptModalOverlay(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY, float partialTicks) {
         if (drawer.getPromptMode() == PageBrowserDrawer.PromptMode.NONE) return;
 
         IBoardScreenContext screen = drawer.getScreen();

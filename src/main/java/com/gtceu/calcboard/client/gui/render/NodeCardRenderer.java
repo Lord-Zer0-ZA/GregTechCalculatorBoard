@@ -40,6 +40,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated visual renderer for Recipe Node cards in the Calculator Board.
  */
@@ -212,7 +214,7 @@ public class NodeCardRenderer {
         IngredientRenderer.renderItemStack(graphics, iconStack, x + 3, y + 2);
     }
 
-    private static void renderCardTitle(NodeWidget widget, GuiGraphics graphics, Font font, int x, int y, int cardW, int titleX, int headerBtnMargin, NodeCardTextCache textCache) {
+    private static void renderCardTitle(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, int x, int y, int cardW, int titleX, int headerBtnMargin, NodeCardTextCache textCache) {
         NodeNameEditor nameEditor = widget.getNameEditor();
         if (nameEditor != null && nameEditor.isEditing()) {
             int editW = Math.max(60, cardW - (titleX - x) - headerBtnMargin);
@@ -237,14 +239,14 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderHeaderButtons(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
+    private static void renderHeaderButtons(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
         renderExpandOrSwitchButton(widget, graphics, font, node, x, y, cardW, activeMouseX, activeMouseY);
         renderFlipButton(widget, graphics, font, node, x, y, cardW, activeMouseX, activeMouseY);
         renderTargetButton(widget, graphics, font, node, x, y, cardW, activeMouseX, activeMouseY);
         renderCloseButton(widget, graphics, font, node, x, y, cardW, activeMouseX, activeMouseY);
     }
 
-    private static void renderExpandOrSwitchButton(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
+    private static void renderExpandOrSwitchButton(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
         if (node.isModule()) {
             int expandX = x + cardW - 72;
             int expandY = y + 2;
@@ -264,7 +266,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderFlipButton(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
+    private static void renderFlipButton(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
         int flipX = x + cardW - 54;
         int flipY = y + 2;
         boolean flipHover = widget.isFlipButtonHovered(activeMouseX, activeMouseY);
@@ -275,7 +277,7 @@ public class NodeCardRenderer {
         graphics.drawString(font, node.isFlipped() ? "⬅" : "➔", flipX + 5, flipY + 4, flipHover ? 0xFFFFFFFF : 0xFFAAAAAA, false);
     }
 
-    private static void renderTargetButton(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
+    private static void renderTargetButton(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
         int targetX = x + cardW - 36;
         int targetY = y + 2;
         boolean isTargetGlowing = !ExportRenderScope.isActive() && TutorialManager.getInstance().isNodeBaseTargetButtonGlowing(node.getId());
@@ -290,7 +292,7 @@ public class NodeCardRenderer {
         graphics.drawString(font, "⌖", targetX + 5, targetY + 4, (node.isBaseNode() || isTargetGlowing) ? 0xFFFFEE55 : 0xFFAAAAAA, false);
     }
 
-    private static void renderCloseButton(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
+    private static void renderCloseButton(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int cardW, int activeMouseX, int activeMouseY) {
         int closeX = x + cardW - 18;
         int closeY = y + 2;
         boolean isCloseGlowing = !ExportRenderScope.isActive() && TutorialManager.getInstance().isNodeCloseButtonGlowing(node.getId());
@@ -303,7 +305,7 @@ public class NodeCardRenderer {
         graphics.drawString(font, "x", closeX + 5, closeY + 3, 0xFFFFFFFF, false);
     }
 
-    private static void renderCountControls(NodeWidget widget, GuiGraphics graphics, Font font, int x, int ctrlY, boolean isCardHovered, int mouseX, int mouseY, int activeMouseX, int activeMouseY, boolean isOperational) {
+    private static void renderCountControls(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, int x, int ctrlY, boolean isCardHovered, int mouseX, int mouseY, int activeMouseX, int activeMouseY, boolean isOperational) {
         NodeCountEditor countEditor = widget.getCountEditor();
         String countText = countEditor.getDisplayText();
 
@@ -329,7 +331,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderCircuitIcon(GuiGraphics graphics, Font font, RecipeNode node, NodeLayoutBounds.RectBounds bounds, boolean isCardHovered, int mouseX, int mouseY) {
+    private static void renderCircuitIcon(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, NodeLayoutBounds.RectBounds bounds, boolean isCardHovered, int mouseX, int mouseY) {
         int circuit = node.getCircuitNumber();
         if (circuit < 0) return;
 
@@ -355,7 +357,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderCountBox(GuiGraphics graphics, Font font, NodeCountEditor countEditor, String countText, int countBoxX, int ctrlY, int countBoxW, int countTextW, boolean isCardHovered, int mouseX, int mouseY, boolean isOperational) {
+    private static void renderCountBox(GuiGraphics graphics, @Nonnull Font font, NodeCountEditor countEditor, String countText, int countBoxX, int ctrlY, int countBoxW, int countTextW, boolean isCardHovered, int mouseX, int mouseY, boolean isOperational) {
         boolean countHover = isCardHovered && mouseX >= countBoxX && mouseX <= countBoxX + countBoxW && mouseY >= ctrlY && mouseY <= ctrlY + 14;
         boolean isEditing = countEditor.isEditing();
         int countBg = isEditing ? 0xFF0D1B2A : (!isOperational ? (countHover ? 0xFF36161A : 0xFF220E12) : (countHover ? 0xFF252A36 : 0xFF14171E));
@@ -379,13 +381,13 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderModuleBadge(GuiGraphics graphics, Font font, RecipeNode node, int x, int cardW, int ctrlY) {
+    private static void renderModuleBadge(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int cardW, int ctrlY) {
         String machinesBadge = String.format("§d▦ %d%s", node.getContainedMachineCount(), Component.translatable("gui.gtcalcboard.machine_unit").getString());
         int badgeW = font.width(machinesBadge);
         graphics.drawString(font, machinesBadge, x + cardW - 6 - badgeW, ctrlY + 3, 0xFFFFFFFF, false);
     }
 
-    private static void renderAddonTray(GuiGraphics graphics, Font font, RecipeNode node, int x, int cardW, int ctrlY, boolean isCardHovered, int mouseX, int mouseY) {
+    private static void renderAddonTray(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int cardW, int ctrlY, boolean isCardHovered, int mouseX, int mouseY) {
         List<MachineAddon> addons = node.getAddons();
         int maxIcons = Math.min(addons.size(), 3);
         int trayX = x + cardW - 6;
@@ -402,7 +404,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderAddonSlot(GuiGraphics graphics, Font font, RecipeNode node, MachineAddon addon, int trayX, int ctrlY, boolean isCardHovered, int mouseX, int mouseY) {
+    private static void renderAddonSlot(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, MachineAddon addon, int trayX, int ctrlY, boolean isCardHovered, int mouseX, int mouseY) {
         boolean iconHover = isCardHovered && mouseX >= trayX && mouseX <= trayX + 14 && mouseY >= ctrlY - 1 && mouseY <= ctrlY + 13;
         graphics.fill(trayX, ctrlY - 1, trayX + 14, ctrlY + 13, iconHover ? 0xFF2F3B4D : 0xFF181D26);
         graphics.renderOutline(trayX, ctrlY - 1, 14, 14, iconHover ? 0xFF58D3FF : 0xFF354054);
@@ -413,7 +415,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderAddonItem(GuiGraphics graphics, Font font, MachineAddon addon, int trayX, int ctrlY) {
+    private static void renderAddonItem(GuiGraphics graphics, @Nonnull Font font, MachineAddon addon, int trayX, int ctrlY) {
         ItemStack sample = addon.getRenderItemStack();
         if (sample == null || sample.isEmpty()) return;
 
@@ -427,7 +429,7 @@ public class NodeCardRenderer {
         graphics.pose().popPose();
     }
 
-    private static void renderMiddleControlsAndInfo(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int row2Y, int cardW, int ctrlY, int activeMouseX, int activeMouseY, NodeCardTextCache textCache) {
+    private static void renderMiddleControlsAndInfo(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int row2Y, int cardW, int ctrlY, int activeMouseX, int activeMouseY, NodeCardTextCache textCache) {
         if (BoardManager.getInstance().isSlimCardMode()) return;
 
         if (!node.isModule()) {
@@ -441,7 +443,7 @@ public class NodeCardRenderer {
         graphics.drawString(font, textCache.getFittedPowerStr(), x + 6, infoY, 0xFFFFFFFF, false);
     }
 
-    private static void renderPortRows(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int cardW, int contentY, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
+    private static void renderPortRows(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int cardW, int contentY, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
         List<IngredientStack> inputs = node.getInputs();
         List<IngredientStack> outputs = node.getOutputs();
         List<Integer> visInputs = node.getVisibleInputIndices();
@@ -455,7 +457,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderSinglePortRow(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int cardW, int rowY, int r, boolean isFlipped, List<IngredientStack> inputs, List<IngredientStack> outputs, List<Integer> visInputs, List<Integer> visOutputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
+    private static void renderSinglePortRow(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int cardW, int rowY, int r, boolean isFlipped, List<IngredientStack> inputs, List<IngredientStack> outputs, List<Integer> visInputs, List<Integer> visOutputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
         boolean hasInput = (r < visInputs.size());
         boolean hasOutput = (r < visOutputs.size());
         int inOrigIdx = hasInput ? visInputs.get(r) : -1;
@@ -474,7 +476,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderLeftInputSlot(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int cardW, int rowY, int r, int inOrigIdx, List<IngredientStack> inputs, List<IngredientStack> outputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
+    private static void renderLeftInputSlot(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int cardW, int rowY, int r, int inOrigIdx, List<IngredientStack> inputs, List<IngredientStack> outputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
         IngredientStack in = inputs.get(inOrigIdx);
         int inPortX = x + 4;
         int inPortY = rowY + 5;
@@ -505,7 +507,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderLeftOutputSlot(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int cardW, int rowY, int r, int outOrigIdx, List<IngredientStack> inputs, List<IngredientStack> outputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
+    private static void renderLeftOutputSlot(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int cardW, int rowY, int r, int outOrigIdx, List<IngredientStack> inputs, List<IngredientStack> outputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
         IngredientStack out = outputs.get(outOrigIdx);
         int outPortX = x + 4;
         int outPortY = rowY + 5;
@@ -536,7 +538,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderRightOutputSlot(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int cardW, int rowY, int r, int outOrigIdx, List<IngredientStack> inputs, List<IngredientStack> outputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
+    private static void renderRightOutputSlot(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int cardW, int rowY, int r, int outOrigIdx, List<IngredientStack> inputs, List<IngredientStack> outputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
         IngredientStack out = outputs.get(outOrigIdx);
         int outPortX = x + cardW - 10;
         int outPortY = rowY + 5;
@@ -568,7 +570,7 @@ public class NodeCardRenderer {
         renderIngredient(graphics, out, x + cardW - 28, rowY - 1);
     }
 
-    private static void renderRightInputSlot(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int cardW, int rowY, int r, int inOrigIdx, List<IngredientStack> inputs, List<IngredientStack> outputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
+    private static void renderRightInputSlot(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int cardW, int rowY, int r, int inOrigIdx, List<IngredientStack> inputs, List<IngredientStack> outputs, boolean isCardHovered, int mouseX, int mouseY, NodeCardTextCache textCache) {
         IngredientStack in = inputs.get(inOrigIdx);
         int inPortX = x + cardW - 10;
         int inPortY = rowY + 5;
@@ -599,7 +601,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderHiddenPorts(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int cardW, int height, boolean isCardHovered, int mouseX, int mouseY) {
+    private static void renderHiddenPorts(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int cardW, int height, boolean isCardHovered, int mouseX, int mouseY) {
         int totalHidden = node.getTotalHiddenCount();
         if (totalHidden > 0) {
             renderHiddenPortsBadge(widget, graphics, font, node, x, y, cardW, height, totalHidden, isCardHovered, mouseX, mouseY);
@@ -607,7 +609,7 @@ public class NodeCardRenderer {
         widget.getHiddenPortsPopup().render(graphics, mouseX, mouseY);
     }
 
-    private static void renderHiddenPortsBadge(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int cardW, int height, int totalHidden, boolean isCardHovered, int mouseX, int mouseY) {
+    private static void renderHiddenPortsBadge(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int cardW, int height, int totalHidden, boolean isCardHovered, int mouseX, int mouseY) {
         int hiddenIn = node.getHiddenInputCount();
         int hiddenOut = node.getHiddenOutputCount();
         String hiddenText;
@@ -637,7 +639,7 @@ public class NodeCardRenderer {
         graphics.drawString(font, hiddenText, badgeX, badgeY, textColor, false);
     }
 
-    private static void renderResizeHandle(NodeWidget widget, GuiGraphics graphics, Font font, int x, int y, int cardW, int height, boolean isCardHovered, int mouseX, int mouseY) {
+    private static void renderResizeHandle(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, int x, int y, int cardW, int height, boolean isCardHovered, int mouseX, int mouseY) {
         int handleX = x + cardW - 8;
         int handleY = y + height - 8;
         boolean handleHover = isCardHovered && widget.isResizeHandleHovered(mouseX, mouseY);
@@ -645,7 +647,7 @@ public class NodeCardRenderer {
         graphics.drawString(font, "⤡", handleX - 2, handleY - 3, handleColor, false);
     }
 
-    public static void renderAlternativeBadge(GuiGraphics graphics, Font font, int itemX, int itemY) {
+    public static void renderAlternativeBadge(GuiGraphics graphics, @Nonnull Font font, int itemX, int itemY) {
         int bx = itemX + 8;
         int by = itemY + 8;
         graphics.pose().pushPose();
@@ -704,7 +706,7 @@ public class NodeCardRenderer {
         return FormatUtil.formatConnectedFraction(connected, required, isFluid, symbol);
     }
 
-    private static void renderLOD(NodeWidget widget, GuiGraphics graphics, Font font, int x, int y, int cardW, int height, RecipeNode node) {
+    private static void renderLOD(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, int x, int y, int cardW, int height, RecipeNode node) {
         int cardBg = node.isModule() ? 0xF01D172E : (node.isGenerator() ? 0xF0122218 : 0xF01E222B);
         graphics.fill(x, y, x + cardW, y + height, cardBg);
 
@@ -738,7 +740,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderRerouteNode(NodeWidget widget, GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private static void renderRerouteNode(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         RecipeNode node = widget.getNode();
         boolean isSelected = false;
         if (Minecraft.getInstance().screen instanceof BoardScreen bs) {
@@ -892,7 +894,7 @@ public class NodeCardRenderer {
 
     private record LinkedBadgeVisual(String text, int border, int bg, int textCol) {}
 
-    private static void renderLinkedJunctionBadge(NodeWidget widget, GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private static void renderLinkedJunctionBadge(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         RecipeNode node = widget.getNode();
         if (!node.isLinkedJunction()) return;
 
@@ -946,7 +948,7 @@ public class NodeCardRenderer {
         return new LinkedBadgeVisual("\uD83D\uDD17 " + pageName, 0xFF38BDF8, 0xEE082F49, 0xFFBAE6FD);
     }
 
-    private static void renderJunctionTimeBadge(GuiGraphics graphics, Font font, FlowGraph graph, RecipeNode node, int x, int y) {
+    private static void renderJunctionTimeBadge(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, RecipeNode node, int x, int y) {
         boolean isInputSource = isInputSourceJunction(graph, node);
         double targetAmount = node.getTargetBatchAmount();
 
@@ -1002,7 +1004,7 @@ public class NodeCardRenderer {
     private static void renderBoundaryPinNode(
             NodeWidget widget,
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             RecipeNode pin,
             int x,
             int y,
@@ -1042,7 +1044,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderBoundaryPinDirectionBadge(GuiGraphics graphics, Font font, int x, int y, boolean isInput) {
+    private static void renderBoundaryPinDirectionBadge(GuiGraphics graphics, @Nonnull Font font, int x, int y, boolean isInput) {
         String dirText = isInput ? "IN" : "OUT";
         int dirTextW = font.width(dirText);
         int dirBadgeW = dirTextW + 6;
@@ -1056,7 +1058,7 @@ public class NodeCardRenderer {
         graphics.pose().popPose();
     }
 
-    private static void renderBoundaryPinCenterIcon(GuiGraphics graphics, Font font, RecipeNode pin, int x, int y, boolean isInput) {
+    private static void renderBoundaryPinCenterIcon(GuiGraphics graphics, @Nonnull Font font, RecipeNode pin, int x, int y, boolean isInput) {
         IngredientStack stack = pin.asBoundaryPin().getBoundIngredient();
         if (stack == null) {
             stack = isInput
@@ -1070,7 +1072,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderBoundaryPinRateBadge(GuiGraphics graphics, Font font, NodeWidget widget, RecipeNode pin, int x, int y, boolean isInput) {
+    private static void renderBoundaryPinRateBadge(GuiGraphics graphics, @Nonnull Font font, NodeWidget widget, RecipeNode pin, int x, int y, boolean isInput) {
         IngredientStack stack = pin.asBoundaryPin().getBoundIngredient();
         if (stack == null) {
             stack = isInput
@@ -1117,7 +1119,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderBoundaryPinCloseButton(GuiGraphics graphics, Font font, NodeWidget widget, int x, int y, boolean isHovered, boolean isInput, boolean isFlipped, int mouseX, int mouseY) {
+    private static void renderBoundaryPinCloseButton(GuiGraphics graphics, @Nonnull Font font, NodeWidget widget, int x, int y, boolean isHovered, boolean isInput, boolean isFlipped, int mouseX, int mouseY) {
         if (!isHovered) {
             return;
         }
@@ -1137,7 +1139,7 @@ public class NodeCardRenderer {
         graphics.pose().popPose();
     }
 
-    private static void renderBoundaryPinNameEditor(GuiGraphics graphics, Font font, NodeWidget widget, int x, int y) {
+    private static void renderBoundaryPinNameEditor(GuiGraphics graphics, @Nonnull Font font, NodeWidget widget, int x, int y) {
         NodeNameEditor nameEditor = widget.getNameEditor();
         if (nameEditor == null || !nameEditor.isEditing()) {
             return;

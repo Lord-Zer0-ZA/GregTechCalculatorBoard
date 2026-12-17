@@ -5,6 +5,7 @@ import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import net.minecraft.client.gui.Font;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -13,6 +14,12 @@ import net.minecraft.resources.ResourceLocation;
 public final class TestFixtures {
 
     private TestFixtures() {}
+
+    public static Font createLayoutTestFont() {
+        return new Font(fontId -> {
+            throw new UnsupportedOperationException("This test font does not supply glyphs");
+        }, false);
+    }
 
     public static RecipeNode createNode(String name, double durationTicks, double eut, GTVoltageTier tier) {
         return RecipeNode.create(name, durationTicks, eut, tier);

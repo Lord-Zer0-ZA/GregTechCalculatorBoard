@@ -18,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Renders shared machine pool frames in EMBEDDED_PANEL view mode.
  * Displays a master header, summary bar, vertically stacked compact sub-cards, and inline recipe add slot.
@@ -39,7 +41,7 @@ public final class EmbeddedPanelRenderer {
 
     public static void renderPanel(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             FlowGraph graph,
             CanvasGroupFrame frame,
             double mouseX,
@@ -94,7 +96,7 @@ public final class EmbeddedPanelRenderer {
 
     private static void renderMasterHeader(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             FlowGraph graph,
             CanvasGroupFrame frame,
             int x,
@@ -177,7 +179,7 @@ public final class EmbeddedPanelRenderer {
 
     private static void renderSummaryBar(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             FlowGraph graph,
             CanvasGroupFrame frame,
             int x,
@@ -251,11 +253,11 @@ public final class EmbeddedPanelRenderer {
         graphics.drawString(font, eutStr, eutX, y + 5, hasWarning ? 0xFF94A3B8 : 0xFFFCD34D, false);
     }
 
-    private static void renderWarningBadge(GuiGraphics graphics, Font font, NodeBadge badge, int bx, int by, int bw, int bh) {
+    private static void renderWarningBadge(GuiGraphics graphics, @Nonnull Font font, NodeBadge badge, int bx, int by, int bw, int bh) {
         renderBadgeBox(graphics, font, badge.text(), bx, by, bw, bh, badge.outlineColor(), badge.bgColor());
     }
 
-    private static void renderBadgeBox(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, int outlineCol, int bgCol) {
+    private static void renderBadgeBox(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int outlineCol, int bgCol) {
         graphics.fill(bx, by, bx + bw, by + bh, bgCol);
         graphics.renderOutline(bx, by, bw, bh, outlineCol);
         int tw = font.width(text);
@@ -264,7 +266,7 @@ public final class EmbeddedPanelRenderer {
 
     private static void renderSubCard(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             FlowGraph graph,
             CanvasGroupFrame frame,
             RecipeNode node,
@@ -319,7 +321,7 @@ public final class EmbeddedPanelRenderer {
         graphics.drawString(font, arrow, arrowB.x(), arrowB.y(), 0xFF64748B, false);
     }
 
-    private static void renderSubCardInputPort(GuiGraphics graphics, Font font, RecipeNode node, SubCardLayoutBounds.SubCardPortBounds portB, boolean onRight) {
+    private static void renderSubCardInputPort(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, SubCardLayoutBounds.SubCardPortBounds portB, boolean onRight) {
         IngredientStack stack = node.getInputs().get(portB.portIndex());
         if (stack == null) return;
 
@@ -329,7 +331,7 @@ public final class EmbeddedPanelRenderer {
         renderPortPinAndSlot(graphics, font, stack, rateStr, portB, onRight, 0xFF38BDF8, 0xFF0284C7, 0xFF94A3B8);
     }
 
-    private static void renderSubCardOutputPort(GuiGraphics graphics, Font font, RecipeNode node, SubCardLayoutBounds.SubCardPortBounds portB, boolean onRight) {
+    private static void renderSubCardOutputPort(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, SubCardLayoutBounds.SubCardPortBounds portB, boolean onRight) {
         IngredientStack stack = node.getOutputs().get(portB.portIndex());
         if (stack == null) return;
 
@@ -341,7 +343,7 @@ public final class EmbeddedPanelRenderer {
 
     private static void renderPortPinAndSlot(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             IngredientStack stack,
             String rateStr,
             SubCardLayoutBounds.SubCardPortBounds portB,
@@ -364,7 +366,7 @@ public final class EmbeddedPanelRenderer {
 
     private static void renderAddRecipeButton(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             CanvasGroupFrame frame,
             int x,
             int y,

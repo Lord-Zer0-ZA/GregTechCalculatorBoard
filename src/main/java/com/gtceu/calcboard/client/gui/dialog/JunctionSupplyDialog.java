@@ -39,6 +39,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 /**
  * Modal dialog for configuring external supply mode, priority flow allocation,
  * and batch accumulation buffer for Junction/Reroute nodes (RFC-020).
@@ -227,7 +229,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         renderFooterButtons(graphics, font, x, y, mouseX, mouseY);
     }
 
-    private void renderHeader(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderHeader(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         String title = "↔ " + Component.translatable("gui.gtcalcboard.junction.dialog_title").getString();
         graphics.drawString(font, title, x + 8, y + 6, 0xFFE0E6F0, false);
 
@@ -260,7 +262,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         nameEditBox.setHint(Component.literal("§8" + defaultName));
     }
 
-    private void renderTabs(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderTabs(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int tabY = y + 46;
         int tabW = (DIALOG_WIDTH - 24) / 2;
 
@@ -268,7 +270,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         renderSingleTab(graphics, font, x + 14 + tabW, tabY, tabW, 1, "gui.gtcalcboard.junction.tab_flow_allocation", mouseX, mouseY);
     }
 
-    private void renderSingleTab(GuiGraphics graphics, Font font, int tx, int ty, int tw, int tabIdx, String key, int mouseX, int mouseY) {
+    private void renderSingleTab(GuiGraphics graphics, @Nonnull Font font, int tx, int ty, int tw, int tabIdx, String key, int mouseX, int mouseY) {
         boolean selected = (activeTab == tabIdx);
         boolean hover = mouseX >= tx && mouseX <= tx + tw && mouseY >= ty && mouseY <= ty + 16;
         int bg = selected ? 0xFF283548 : (hover ? 0xFF202634 : 0xFF181C26);
@@ -280,7 +282,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         graphics.drawCenteredString(font, Component.translatable(key).getString(), tx + tw / 2, ty + 4, textCol);
     }
 
-    private void renderSupplyModeTab(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderSupplyModeTab(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int optStartY = y + 68;
         int optH = 17;
 
@@ -312,7 +314,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderRateEditBoxWithMatchButton(GuiGraphics graphics, Font font, int x, int optY, SupplyMode mode, int mouseX, int mouseY) {
+    private void renderRateEditBoxWithMatchButton(GuiGraphics graphics, @Nonnull Font font, int x, int optY, SupplyMode mode, int mouseX, int mouseY) {
         int btnW = 16;
         int matchX = x + DIALOG_WIDTH - 24;
         int matchY = optY;
@@ -368,7 +370,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         return suffix;
     }
 
-    private void renderAnchorCheckbox(GuiGraphics graphics, Font font, int x, int anchorY, int mouseX, int mouseY) {
+    private void renderAnchorCheckbox(GuiGraphics graphics, @Nonnull Font font, int x, int anchorY, int mouseX, int mouseY) {
         int cbX = x + 14;
         int cbY = anchorY + 2;
         boolean isHover = mouseX >= x + 10 && mouseX <= x + DIALOG_WIDTH - 10 && mouseY >= anchorY && mouseY <= anchorY + 16;
@@ -387,7 +389,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderLinkedSourceSelectors(GuiGraphics graphics, Font font, int x, int startY, int mouseX, int mouseY) {
+    private void renderLinkedSourceSelectors(GuiGraphics graphics, @Nonnull Font font, int x, int startY, int mouseX, int mouseY) {
         List<BoardPage> pages = getCandidatePages();
         BoardPage curPage = findCurrentSelectedPage(pages);
         List<RecipeNode> junctions = getCandidateJunctions(curPage);
@@ -412,7 +414,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         renderJunctionRowAndRate(graphics, font, x, startY + 20, pBtnLeftX, pBtnRightX, pBoxW, curPage, curJunction, mouseX, mouseY);
     }
 
-    private void renderJunctionRowAndRate(GuiGraphics graphics, Font font, int x, int row2Y, int pBtnLeftX, int pBtnRightX, int pBoxW, BoardPage curPage, RecipeNode curJunction, int mouseX, int mouseY) {
+    private void renderJunctionRowAndRate(GuiGraphics graphics, @Nonnull Font font, int x, int row2Y, int pBtnLeftX, int pBtnRightX, int pBoxW, BoardPage curPage, RecipeNode curJunction, int mouseX, int mouseY) {
         String nodeLabel = Component.translatable("gui.gtcalcboard.junction.source_junction_label").getString() + ":";
         graphics.drawString(font, nodeLabel, x + 14, row2Y + 3, 0xFF94A3B8, false);
 
@@ -424,7 +426,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         renderSourceJunctionStatus(graphics, font, pBtnRightX + 18, row2Y + 3, curPage, curJunction, mouseX, mouseY);
     }
 
-    private void renderSourceJunctionStatus(GuiGraphics graphics, Font font, int sx, int sy, BoardPage page, RecipeNode junction, int mouseX, int mouseY) {
+    private void renderSourceJunctionStatus(GuiGraphics graphics, @Nonnull Font font, int sx, int sy, BoardPage page, RecipeNode junction, int mouseX, int mouseY) {
         if (page == null || junction == null || page.getGraph() == null) {
             graphics.drawString(font, "§7--", sx, sy, 0xFF94A3B8, false);
             return;
@@ -462,7 +464,7 @@ public class JunctionSupplyDialog implements IBoardModal {
 
     private void renderSourceJunctionTooltip(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             RecipeNode junction,
             WorkspaceFlowCoordinator.SourceJunctionMetrics metrics,
             IngredientStack rStack,
@@ -484,21 +486,21 @@ public class JunctionSupplyDialog implements IBoardModal {
         graphics.renderComponentTooltip(font, tipLines, mouseX, mouseY);
     }
 
-    private static void renderNavArrow(GuiGraphics graphics, Font font, int ax, int ay, String arrow, int mouseX, int mouseY) {
+    private static void renderNavArrow(GuiGraphics graphics, @Nonnull Font font, int ax, int ay, String arrow, int mouseX, int mouseY) {
         boolean hover = mouseX >= ax && mouseX <= ax + 14 && mouseY >= ay && mouseY <= ay + 14;
         graphics.fill(ax, ay, ax + 14, ay + 14, hover ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(ax, ay, 14, 14, hover ? 0xFF64748B : 0xFF475569);
         graphics.drawCenteredString(font, arrow, ax + 7, ay + 3, hover ? 0xFFFFFFFF : 0xFF94A3B8);
     }
 
-    private static void renderSelectorBox(GuiGraphics graphics, Font font, int bx, int by, int bw, String text) {
+    private static void renderSelectorBox(GuiGraphics graphics, @Nonnull Font font, int bx, int by, int bw, String text) {
         graphics.fill(bx, by, bx + bw, by + 14, 0xFF0F172A);
         graphics.renderOutline(bx, by, bw, 14, 0xFF334155);
         String trimmed = font.plainSubstrByWidth(text, bw - 8);
         graphics.drawString(font, trimmed, bx + 4, by + 3, 0xFFE2E8F0, false);
     }
 
-    private static void renderSearchButton(GuiGraphics graphics, Font font, int bx, int by, int bw, int mouseX, int mouseY) {
+    private static void renderSearchButton(GuiGraphics graphics, @Nonnull Font font, int bx, int by, int bw, int mouseX, int mouseY) {
         boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 14;
         graphics.fill(bx, by, bx + bw, by + 14, hover ? 0xFF0284C7 : 0xFF1E293B);
         graphics.renderOutline(bx, by, bw, 14, hover ? 0xFF38BDF8 : 0xFF475569);
@@ -674,7 +676,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         return false;
     }
 
-    private void renderAllocationTab(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderAllocationTab(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         FlowGraph graph = parent != null ? parent.getGraph() : null;
         double inflow = (graph != null && targetNode != null)
                 ? FlowBalanceMatrixSolver.getEffectiveProducerOutputRate(graph, targetNode, 0)
@@ -688,7 +690,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         renderOutgoingList(graphics, font, x, y, mouseX, mouseY);
     }
 
-    private void renderBufferToggle(GuiGraphics graphics, Font font, int x, int y, double inflow, int mouseX, int mouseY) {
+    private void renderBufferToggle(GuiGraphics graphics, @Nonnull Font font, int x, int y, double inflow, int mouseX, int mouseY) {
         int toggleY = y + 84;
         int radioX = x + 14;
         int radioY = toggleY + 1;
@@ -710,7 +712,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderSplitModeSelector(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderSplitModeSelector(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int modeY = y + 102;
         String modeLabel = Component.translatable("gui.gtcalcboard.junction.split_mode_label").getString();
         graphics.drawString(font, font.plainSubstrByWidth(modeLabel, 54), x + 14, modeY + 3, 0xFFCBD5E1, false);
@@ -728,7 +730,7 @@ public class JunctionSupplyDialog implements IBoardModal {
 
     private void renderSplitModeButton(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             int btnX,
             int btnY,
             int btnW,
@@ -753,7 +755,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderOutgoingList(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderOutgoingList(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int listHeaderY = y + 120;
         graphics.drawString(font, "§6── " + Component.translatable("gui.gtcalcboard.junction.port_allocation").getString() + " ──", x + 14, listHeaderY, 0xFFD97706, false);
         renderAddExportTargetButton(graphics, font, x, listHeaderY, mouseX, mouseY);
@@ -799,7 +801,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         for (EditBox eb : targetLimitEditBoxes.values()) eb.setY(-1000);
     }
 
-    private void renderEdgeRow(GuiGraphics graphics, Font font, FlowGraph graph, FlowGraph.ConnectionEdge edge, int x, int rowY, boolean isWeighted, int mouseX, int mouseY) {
+    private void renderEdgeRow(GuiGraphics graphics, @Nonnull Font font, FlowGraph graph, FlowGraph.ConnectionEdge edge, int x, int rowY, boolean isWeighted, int mouseX, int mouseY) {
         RecipeNode toNode = graph != null ? graph.findNodeById(edge.toNodeId()) : null;
         String toName = (toNode != null && toNode.getName() != null && !toNode.getName().isBlank()) ? toNode.getName() : edge.toNodeId();
         String portLabel = String.format("#%d → %s", edge.outputIndex() + 1, toName);
@@ -814,7 +816,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderWeightedEdgeControls(GuiGraphics graphics, Font font, int x, int rowY, String portLabel, EditBox ebPri, EditBox ebWeight, EditBox ebLimit, int mouseX, int mouseY) {
+    private void renderWeightedEdgeControls(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, String portLabel, EditBox ebPri, EditBox ebWeight, EditBox ebLimit, int mouseX, int mouseY) {
         graphics.drawString(font, font.plainSubstrByWidth(portLabel, 85), x + 14, rowY + 3, 0xFFE2E8F0, false);
         graphics.drawString(font, "P:", x + 103, rowY + 3, 0xFF94A3B8, false);
         if (ebPri != null) {
@@ -839,7 +841,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderStandardEdgeControls(GuiGraphics graphics, Font font, int x, int rowY, String portLabel, EditBox ebPri, EditBox ebLimit, int mouseX, int mouseY) {
+    private void renderStandardEdgeControls(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, String portLabel, EditBox ebPri, EditBox ebLimit, int mouseX, int mouseY) {
         graphics.drawString(font, font.plainSubstrByWidth(portLabel, 135), x + 14, rowY + 3, 0xFFE2E8F0, false);
         graphics.drawString(font, "P:", x + 155, rowY + 3, 0xFF94A3B8, false);
         if (ebPri != null) {
@@ -857,7 +859,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderExportTargetRow(GuiGraphics graphics, Font font, int x, int rowY, CrossPageExportTarget target, int mouseX, int mouseY) {
+    private void renderExportTargetRow(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, CrossPageExportTarget target, int mouseX, int mouseY) {
         BoardPage targetPage = ClientWorkspaceState.resolveActiveWorkspacePage(target.targetPageId());
         String pageName = targetPage != null && targetPage.getName() != null && !targetPage.getName().isEmpty() ? targetPage.getName() : target.targetPageId();
         String label = "\uD83D\uDD17 " + pageName;
@@ -890,7 +892,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         graphics.drawCenteredString(font, "✕", delX + 7, rowY + 3, 0xFFFFFFFF);
     }
 
-    private void renderAddExportTargetButton(GuiGraphics graphics, Font font, int x, int listHeaderY, int mouseX, int mouseY) {
+    private void renderAddExportTargetButton(GuiGraphics graphics, @Nonnull Font font, int x, int listHeaderY, int mouseX, int mouseY) {
         int btnX = x + 160;
         int btnY = listHeaderY - 2;
         int btnW = 80;
@@ -1004,7 +1006,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         return false;
     }
 
-    private void renderFooterButtons(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderFooterButtons(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int btnW = 75;
         int btnH = 18;
         int btnY = y + DIALOG_HEIGHT - 24;

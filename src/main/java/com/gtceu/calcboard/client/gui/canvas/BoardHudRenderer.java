@@ -22,6 +22,8 @@ import com.gtceu.calcboard.client.gui.interaction.CanvasQuickAddMarkerHandler;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Handles canvas background grid dots, loading card status, modal dialog rendering, and quick-add marker HUD.
  */
@@ -87,7 +89,7 @@ public class BoardHudRenderer {
         RenderSystem.disableBlend();
     }
 
-    public static void renderEmptyCanvasWatermark(GuiGraphics graphics, Font font, int width, int height, int nodeCount) {
+    public static void renderEmptyCanvasWatermark(GuiGraphics graphics, @Nonnull Font font, int width, int height, int nodeCount) {
         if (nodeCount > 0) return;
         String title = "GREGTECH CALCULATOR BOARD";
         String hint = Component.translatable("gui.gtcalcboard.canvas.empty_watermark_hint").getString();
@@ -102,13 +104,13 @@ public class BoardHudRenderer {
         graphics.drawString(font, hint, cx - hintW / 2, cy + 6, 0x4464748B, false);
     }
 
-    public static void renderQuickAddMarker(GuiGraphics graphics, Font font, double qx, double qy, double canvasMouseX, double canvasMouseY) {
+    public static void renderQuickAddMarker(GuiGraphics graphics, @Nonnull Font font, double qx, double qy, double canvasMouseX, double canvasMouseY) {
         renderQuickAddMarker(graphics, font, qx, qy, canvasMouseX, canvasMouseY, null, null);
     }
 
     public static void renderQuickAddMarker(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             double qx,
             double qy,
             double canvasMouseX,
@@ -120,7 +122,7 @@ public class BoardHudRenderer {
         renderQuickAddFlyout(graphics, font, qx, qy, canvasMouseX, canvasMouseY, markerHandler, graph);
     }
 
-    private static void renderQuickAddBaseCapsule(GuiGraphics graphics, Font font, double qx, double qy, double canvasMouseX, double canvasMouseY) {
+    private static void renderQuickAddBaseCapsule(GuiGraphics graphics, @Nonnull Font font, double qx, double qy, double canvasMouseX, double canvasMouseY) {
         boolean searchHovered = canvasMouseX >= qx - 44 && canvasMouseX <= qx - 24 && canvasMouseY >= qy - 10 && canvasMouseY <= qy + 10;
         boolean junctionHovered = canvasMouseX >= qx - 21 && canvasMouseX <= qx - 1 && canvasMouseY >= qy - 10 && canvasMouseY <= qy + 10;
         boolean frameHovered = canvasMouseX >= qx + 2 && canvasMouseX <= qx + 22 && canvasMouseY >= qy - 10 && canvasMouseY <= qy + 10;
@@ -135,7 +137,7 @@ public class BoardHudRenderer {
         renderButton(graphics, font, (int)(qx + 25), (int)(qy - 10), noteHovered, "▪", 0xEEF59E0B, 0xBBB45309, 0xFFFDE68A, 0xCCD97706);
     }
 
-    private static void renderButton(GuiGraphics graphics, Font font, int bx, int by, boolean hover, String icon, int hoverBg, int baseBg, int hoverBorder, int baseBorder) {
+    private static void renderButton(GuiGraphics graphics, @Nonnull Font font, int bx, int by, boolean hover, String icon, int hoverBg, int baseBg, int hoverBorder, int baseBorder) {
         int bg = hover ? hoverBg : baseBg;
         int border = hover ? hoverBorder : baseBorder;
         graphics.fill(bx, by, bx + 20, by + 20, bg);
@@ -145,7 +147,7 @@ public class BoardHudRenderer {
 
     private static void renderQuickAddFlyout(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             double qx,
             double qy,
             double canvasMouseX,
@@ -170,7 +172,7 @@ public class BoardHudRenderer {
 
     private static void renderOutputWireFlyout(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             double qx,
             double qy,
             double canvasMouseX,
@@ -202,7 +204,7 @@ public class BoardHudRenderer {
 
     private static void renderInputWireFlyout(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             double qx,
             double qy,
             double canvasMouseX,
@@ -234,7 +236,7 @@ public class BoardHudRenderer {
 
     public record BackgroundLoadingTask(String title, int percent, boolean indeterminate, String statusText, String subtitle) {}
 
-    public static void renderCentralLoadingCard(GuiGraphics graphics, Font font, int screenWidth, int screenHeight, boolean anyModalOpen, FavoritesDockWidget favoritesDockWidget) {
+    public static void renderCentralLoadingCard(GuiGraphics graphics, @Nonnull Font font, int screenWidth, int screenHeight, boolean anyModalOpen, FavoritesDockWidget favoritesDockWidget) {
         if (anyModalOpen) return;
 
         List<BackgroundLoadingTask> tasks = new ArrayList<>();
