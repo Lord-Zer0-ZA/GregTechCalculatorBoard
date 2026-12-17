@@ -1,7 +1,7 @@
 # GregTech Calculator Board (GTCalcBoard)
 
 <p align="center">
-  <b>English</b> | <a href="README_KR.md">한국어</a> | <a href="CHANGELOG.md">Changelog</a>
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
@@ -213,10 +213,8 @@ The compiled jar will be located in `build/libs/gtcalcboard-1.20.1-2.4.4.jar`.
 
 ## Developer & Architecture Documentation
 
-- **[Architecture & Developer Guide (English)](docs/ARCHITECTURE.md)**: Internal solver engine, 4-tier architecture, multi-mod physical models, and rendering pipeline.
-- **[Architecture & Developer Guide (Korean)](docs/ARCHITECTURE_KR.md)**: 내부 엔진 구조, 4계층 아키텍처, 멀티 모드 물리 모델 및 렌더링 파이프라인.
-- **[Detailed Code Specification (English)](docs/en_us/CODE_SPECIFICATION.md)**: Full system architecture, 5 graph algorithms, overclocking formulas, `CategoryCapabilityMatrix`, multiplayer concurrency lock protocol, and SavedData persistence schemas.
-- **[Detailed Code Specification (Korean)](docs/ko_kr/CODE_SPECIFICATION.md)**: 전체 시스템 아키텍처, 5대 그래프 알고리즘, 오버클럭 연산 공식, `CategoryCapabilityMatrix`, 멀티플레이 동시성 락 프로토콜 및 영속화 스키마.
+- **[Architecture & Developer Guide](docs/ARCHITECTURE.md)**: Internal solver engine, layered architecture, multi-mod physical models, and rendering pipeline.
+- **[Detailed Code Specification](docs/en_us/CODE_SPECIFICATION.md)**: Full system architecture, 5 graph algorithms, overclocking formulas, `CategoryCapabilityMatrix`, multiplayer concurrency lock protocol, and SavedData persistence schemas.
 - **[Architecture Decision Records (ADR)](docs/adr/README.md)**: System design decisions and evolution records.
 
 ---

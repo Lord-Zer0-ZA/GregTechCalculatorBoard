@@ -148,6 +148,10 @@ Compatible Star Technology multiblocks (such as Ultra Barrel) support 5 discrete
 - **`64:52`**: 64x input batching, 52x duration multiplier
 Modes are mutually exclusive and match in-game machine settings to simulate exact throughput per second.
 
+### 2.2 Star Technology Basic Compound Generator
+
+The selected LV, MV, or HV controller sets the generator's voltage tier. In **Machine Config**, open **Energy Hatches** and add one matching 2 A Dynamo Hatch per slice. The calculator models one slice by default and supports up to eight. Eight LV slices provide 16 A of LV output capacity (512 EU/t).
+
 ---
 
 ## 3. In-Place Alternative Recipe Switching (`AlternativeRecipeFinder`)

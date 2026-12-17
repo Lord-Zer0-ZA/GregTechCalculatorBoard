@@ -1,9 +1,5 @@
 # Changelog
 
-<p align="center">
-  <b>English</b> | <a href="CHANGELOG_KR.md">한국어</a>
-</p>
-
 > **Archived Versions**:
 > - [v2.3.x Changelog](docs/changelogs/CHANGELOG_v2.3.md)
 > - [v2.2.x Changelog](docs/changelogs/CHANGELOG_v2.2.md)
@@ -12,6 +8,13 @@
 > - [v1.0.x Changelog](docs/changelogs/CHANGELOG_v1.0.md)
 
 ## [Unreleased]
+
+### Fixed
+
+- Star Technology's Basic Compound Generator now uses its LV, MV, or HV controller tier and scales power and material estimates with up to eight dynamo slices.
+- Compound Process Modules restore their boundary ports without duplicates when reopening a saved board.
+- The page add button only responds to hover within its visible bounds.
+- Create Sequenced Assembly cards show the final recipe output.
 
 ## [2.4.4] - 2026-11-01
 

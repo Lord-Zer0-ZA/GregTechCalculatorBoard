@@ -1,13 +1,6 @@
 # GregTech Calculator Board - Architecture & Developer Guide
 
-<p align="center">
-  <b>English</b> | <a href="ARCHITECTURE_KR.md">한국어</a>
-</p>
-
-> 📘 **Detailed Technical Specification Series**:
-> * 🇰🇷 **Korean Edition**: [docs/ko_kr/CODE_SPECIFICATION.md](ko_kr/CODE_SPECIFICATION.md)
-> * 🇺🇸 **English Edition**: [docs/en_us/CODE_SPECIFICATION.md](en_us/CODE_SPECIFICATION.md)
-> The complete v2.3.0 architecture specifications, 5 graph algorithms, Gauss-Jordan mass balance linear solver, `CategoryCapabilityMatrix`, and 2-tier on-demand streaming protocol are documented in the links above.
+See the [technical specifications](en_us/CODE_SPECIFICATION.md) for the solver algorithms, capability matrix, and multiplayer streaming protocol.
 
 This document describes the internal architecture, mathematical solver engine, canvas rendering pipeline, and multi-mod compatibility layer (SPI) of **GregTech Calculator Board**.
 

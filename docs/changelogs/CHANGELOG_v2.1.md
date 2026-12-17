@@ -1,9 +1,5 @@
 # Changelog (v2.1.x)
 
-<p align="center">
-  <b>English</b> | <a href="CHANGELOG_v2.1_KR.md">한국어</a>
-</p>
-
 > **Version Navigation**:
 > - [Latest Changelog (v2.2.x)](../../CHANGELOG.md)
 > - **v2.1.x Changelog (Current)**

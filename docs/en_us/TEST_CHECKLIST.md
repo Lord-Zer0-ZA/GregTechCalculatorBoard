@@ -1,7 +1,5 @@
 # GregTech Calculator Board Release QA & Smoke Test Checklist
 
-> 🌐 **Language / 언어**: **English** | [한국어](../ko_kr/TEST_CHECKLIST.md)
-
 This checklist is the official, streamlined verification runbook for `GregTechCalculatorBoard` release builds.
 All deterministic calculations, mathematical solvers, NBT serialization, and layer boundaries are already 100% automatically validated by our automated test suites. This document focuses exclusively on the **5-Minute In-Game & Dedicated Server Smoke Test** that requires human sensory verification.
 
