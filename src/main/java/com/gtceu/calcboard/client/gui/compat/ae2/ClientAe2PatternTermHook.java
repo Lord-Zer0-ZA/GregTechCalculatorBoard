@@ -98,7 +98,7 @@ public class ClientAe2PatternTermHook {
 
     private static boolean tryCreateFromTerminal(AbstractContainerScreen<?> screen) {
         if (!isPatternEncodingScreen(screen)) return false;
-        if (!(screen.getMenu() instanceof PatternEncodingTermMenu termMenu)) return false;
+        if (!(screen.getMenu() instanceof PatternEncodingTermMenu)) return false;
 
         createOrSwitchFromTerminal(screen);
         return true;

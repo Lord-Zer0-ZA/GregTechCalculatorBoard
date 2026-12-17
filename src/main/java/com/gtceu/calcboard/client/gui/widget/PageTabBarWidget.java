@@ -22,6 +22,8 @@ import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Top bar widget for managing and switching between multiple open board preset pages / tabs (IDE/Browser style).
  * Supports Local Board open tabs and Team Board pages, inline renaming, horizontal drag/wheel scrolling,
@@ -106,7 +108,7 @@ public class PageTabBarWidget {
         graphics.pose().popPose();
     }
 
-    private void renderBrowserToggleButton(GuiGraphics graphics, Font font, int mouseX, int mouseY, int tabY, int browserBtnW) {
+    private void renderBrowserToggleButton(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY, int tabY, int browserBtnW) {
         int brX = screen.getDynamicLeftMargin();
         boolean brHover = mouseX >= brX && mouseX <= brX + browserBtnW && mouseY >= tabY && mouseY <= tabY + TAB_HEIGHT;
         boolean isDrawerOpen = screen.getPageBrowserDrawer() != null && screen.getPageBrowserDrawer().isOpen();
@@ -115,7 +117,7 @@ public class PageTabBarWidget {
         graphics.drawCenteredString(font, isDrawerOpen ? "§a≡" : "§f≡", brX + browserBtnW / 2, tabY + 5, 0xFFFFFFFF);
     }
 
-    private int renderTabList(GuiGraphics graphics, Font font, List<String> pageTitles, int activeIdx, boolean isTeam, int leftMargin, int tabY, int mouseX, int mouseY, float partialTicks) {
+    private int renderTabList(GuiGraphics graphics, @Nonnull Font font, List<String> pageTitles, int activeIdx, boolean isTeam, int leftMargin, int tabY, int mouseX, int mouseY, float partialTicks) {
         int curX = leftMargin;
 
         for (int i = 0; i < pageTitles.size(); i++) {
@@ -170,7 +172,7 @@ public class PageTabBarWidget {
         return curX;
     }
 
-    private void renderAddTabButton(GuiGraphics graphics, Font font, int curX, int tabY, int mouseX) {
+    private void renderAddTabButton(GuiGraphics graphics, @Nonnull Font font, int curX, int tabY, int mouseX) {
         int addW = 18;
         double virtualMouseX = mouseX + scrollX;
         boolean addHover = virtualMouseX >= curX && virtualMouseX <= curX + addW;
@@ -179,7 +181,7 @@ public class PageTabBarWidget {
         graphics.drawCenteredString(font, "§a+", curX + addW / 2, tabY + 5, 0xFFFFFFFF);
     }
 
-    private void renderScrollButtons(GuiGraphics graphics, Font font, boolean hasLeft, boolean hasRight, int leftMargin, int navBtnW, int tabY, int mouseX, int mouseY) {
+    private void renderScrollButtons(GuiGraphics graphics, @Nonnull Font font, boolean hasLeft, boolean hasRight, int leftMargin, int navBtnW, int tabY, int mouseX, int mouseY) {
         if (hasLeft) {
             int btnX = leftMargin;
             boolean btnHover = mouseX >= btnX && mouseX <= btnX + navBtnW && mouseY >= tabY && mouseY <= tabY + TAB_HEIGHT;
@@ -767,7 +769,7 @@ public class PageTabBarWidget {
         );
     }
 
-    private void renderBreadcrumbBar(GuiGraphics graphics, Font font, BoardPage activePage, int mouseX, int mouseY, int tabY, int browserBtnW) {
+    private void renderBreadcrumbBar(GuiGraphics graphics, @Nonnull Font font, BoardPage activePage, int mouseX, int mouseY, int tabY, int browserBtnW) {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 300.0f);
         com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
@@ -885,7 +887,7 @@ public class PageTabBarWidget {
         screen.rebuildBoardWidgets();
     }
 
-    public void renderTooltips(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    public void renderTooltips(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         int hoveredBadgeTabIdx = findHoveredBadgeTabIndex(mouseX, mouseY);
         if (hoveredBadgeTabIdx < 0) return;
 

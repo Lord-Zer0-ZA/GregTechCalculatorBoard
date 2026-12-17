@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class ActiveAddonsView {
 
     private final MachineConfigDialog dialog;
@@ -36,7 +38,7 @@ public class ActiveAddonsView {
         this.scrollOffset = scrollOffset;
     }
 
-    public void render(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int dialogW, int virtualMouseX, int virtualMouseY, BoardScreen parent) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int dialogW, int virtualMouseX, int virtualMouseY, BoardScreen parent) {
         graphics.fill(x + 6, y + 70, x + dialogW - 6, y + 124, 0xFF1A1C25);
         graphics.renderOutline(x + 6, y + 70, dialogW - 12, 54, 0xFF353C4D);
 

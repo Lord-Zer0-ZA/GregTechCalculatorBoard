@@ -902,9 +902,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         if (!visible) return false;
 
         int dialogW = Math.min(DIALOG_WIDTH, parent.width - 16);
-        int dialogH = Math.min(DIALOG_HEIGHT, parent.height - 16);
         int dialogX = (parent.width - dialogW) / 2;
-        int dialogY = (parent.height - dialogH) / 2;
 
         int sidebarX = dialogX + 6;
         if (mouseX >= sidebarX && mouseX <= sidebarX + SIDEBAR_WIDTH) {

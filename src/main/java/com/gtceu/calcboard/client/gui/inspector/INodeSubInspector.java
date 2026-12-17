@@ -5,11 +5,13 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 public interface INodeSubInspector {
 
     void bind(NodeWidget targetWidget);
 
-    void render(GuiGraphics graphics, Font font, int px, int py, int ph, int mouseX, int mouseY);
+    void render(GuiGraphics graphics, @Nonnull Font font, int px, int py, int ph, int mouseX, int mouseY);
 
     boolean mouseClicked(int px, int py, double mouseX, double mouseY, int button);
 

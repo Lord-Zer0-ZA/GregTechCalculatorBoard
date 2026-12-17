@@ -1020,6 +1020,7 @@ public class PageBrowserDrawer {
                 case NEW_SUBFOLDER -> handleNewSubfolderPrompt(val);
                 case RENAME_FOLDER -> handleRenameFolderPrompt(val);
                 case RENAME_PAGE -> handleRenamePagePrompt(val);
+                case NONE -> {}
             }
             playClickSound();
         }

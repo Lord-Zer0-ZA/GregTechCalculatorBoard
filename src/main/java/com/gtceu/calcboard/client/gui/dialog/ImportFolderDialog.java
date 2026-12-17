@@ -19,6 +19,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class ImportFolderDialog implements IBoardModal {
     private final BoardScreen screen;
     private boolean visible = false;
@@ -111,7 +113,7 @@ public class ImportFolderDialog implements IBoardModal {
         graphics.pose().popPose();
     }
 
-    private void renderEmptyClipboardState(GuiGraphics graphics, Font font, int x, int y, int dialogW, int dialogH, int mouseX, int mouseY) {
+    private void renderEmptyClipboardState(GuiGraphics graphics, @Nonnull Font font, int x, int y, int dialogW, int dialogH, int mouseX, int mouseY) {
         graphics.drawCenteredString(font, "§c" + Component.translatable("gui.gtcalcboard.quick_switcher.no_results").getString(), x + dialogW / 2, y + 55, 0xFFFFFFFF);
         graphics.drawCenteredString(font, "§7Copy a folder blueprint (GTFOLDER:...) or browse saved files", x + dialogW / 2, y + 75, 0xFFFFFFFF);
 
@@ -132,9 +134,8 @@ public class ImportFolderDialog implements IBoardModal {
         graphics.drawCenteredString(font, "≡ " + Component.translatable("gui.gtcalcboard.dialog.btn_disk_files").getString(), diskBrowseBtnX + btnW / 2, btnY + 7, 0xFF66DDFF);
     }
 
-    private void renderPackagePreviewState(GuiGraphics graphics, Font font, int x, int y, int dialogW, int dialogH, int mouseX, int mouseY) {
+    private void renderPackagePreviewState(GuiGraphics graphics, @Nonnull Font font, int x, int y, int dialogW, int dialogH, int mouseX, int mouseY) {
         String rootFolder = currentPackage.getRootFolderName();
-        int pageCount = currentPackage.getPages().size();
         int totalNodes = currentPackage.getPages().stream().mapToInt(p -> p.graph() != null ? p.graph().getNodes().size() : 0).sum();
         int totalWires = currentPackage.getPages().stream().mapToInt(p -> p.graph() != null ? p.graph().getConnections().size() : 0).sum();
 
@@ -187,7 +188,6 @@ public class ImportFolderDialog implements IBoardModal {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!visible) return false;
 
-        Minecraft mc = Minecraft.getInstance();
         int screenWidth = getScreenWidth();
         int screenHeight = getScreenHeight();
         int dialogW = 340;

@@ -31,7 +31,7 @@ import java.util.Set;
 /**
  * Mod Adapter facade for Create kinetic generators and processing machinery.
  */
-public class CreateModAdapter extends AbstractKineticModAdapter implements IHardwareAddonProvider, IMultiblockBOMProvider {
+public class CreateModAdapter extends AbstractKineticModAdapter implements IMultiblockBOMProvider {
 
     private static final Set<Class<? extends IModExtension>> SUPPORTED_EXTENSIONS = Set.of(
             IEnergySimulationProvider.class,

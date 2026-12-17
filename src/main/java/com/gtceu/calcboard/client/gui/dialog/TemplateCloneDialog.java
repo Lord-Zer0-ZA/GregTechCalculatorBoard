@@ -28,6 +28,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class TemplateCloneDialog implements IBoardModal {
     private final BoardScreen screen;
     private boolean visible = false;
@@ -146,7 +148,7 @@ public class TemplateCloneDialog implements IBoardModal {
         renderActionButtons(graphics, font, x, y, mouseX, mouseY);
     }
 
-    private void renderHardwareSummary(GuiGraphics graphics, Font font, int x, int y) {
+    private void renderHardwareSummary(GuiGraphics graphics, @Nonnull Font font, int x, int y) {
         String hwName = template != null ? template.getDisplayName() : "Machine";
         String hwSummary = template != null ? template.getHardwareSummary() : "Standard";
         graphics.fill(x + 14, y + 24, x + DIALOG_WIDTH - 14, y + 46, 0xFF222B3D);
@@ -161,7 +163,7 @@ public class TemplateCloneDialog implements IBoardModal {
         recipeSearchBox.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderSearchResultsList(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderSearchResultsList(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int listX = x + 16;
         int listY = y + 74;
         int listW = DIALOG_WIDTH - 32;
@@ -190,7 +192,7 @@ public class TemplateCloneDialog implements IBoardModal {
         BoardScissorHelper.disableScissor(graphics);
     }
 
-    private void renderRecipeRow(GuiGraphics graphics, Font font, SearchableRecipe r, int listX, int listY, int listW, int rowOffset, int mouseX, int mouseY) {
+    private void renderRecipeRow(GuiGraphics graphics, @Nonnull Font font, SearchableRecipe r, int listX, int listY, int listW, int rowOffset, int mouseX, int mouseY) {
         int rowY = listY + 2 + rowOffset * RECIPE_ROW_HEIGHT;
         boolean isSelected = (r == selectedRecipe);
         boolean isHovered = mouseX >= listX + 2 && mouseX <= listX + listW - 2 && mouseY >= rowY && mouseY < rowY + RECIPE_ROW_HEIGHT - 2;
@@ -218,7 +220,7 @@ public class TemplateCloneDialog implements IBoardModal {
         graphics.drawString(font, "§8" + catDesc, listX + 24, rowY + 12, 0xFF888888, false);
     }
 
-    private void renderTargetFolderAndName(GuiGraphics graphics, Font font, int mouseX, int mouseY, float partialTick, int x, int y) {
+    private void renderTargetFolderAndName(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY, float partialTick, int x, int y) {
         graphics.drawString(font, "§7" + Component.translatable("gui.gtcalcboard.template_clone.folder_label").getString(), x + 16, y + DIALOG_HEIGHT - 76, 0xFFAAAAAA, false);
         graphics.drawString(font, "§7" + Component.translatable("gui.gtcalcboard.template_clone.name_label").getString(), x + DIALOG_WIDTH / 2 + 4, y + DIALOG_HEIGHT - 76, 0xFFAAAAAA, false);
 
@@ -234,7 +236,7 @@ public class TemplateCloneDialog implements IBoardModal {
         }
     }
 
-    private void renderActionButtons(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderActionButtons(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int btnW = 90;
         int btnH = 20;
         int cancelX = x + DIALOG_WIDTH - btnW * 2 - 24;

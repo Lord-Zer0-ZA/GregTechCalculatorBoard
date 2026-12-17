@@ -26,6 +26,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Interactive Cross-Page Global Balance Dashboard Modal Dialog.
  * Provides multi-page process net balance aggregation, total generation vs consumption power balance,
@@ -242,7 +244,7 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
         }
     }
 
-    private void renderSidebar(GuiGraphics graphics, Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
+    private void renderSidebar(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
         // Container background
         graphics.fill(x, y, x + w, y + h, 0x88141C29);
         graphics.renderOutline(x, y, w, h, 0xFF283448);
@@ -308,7 +310,7 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
         BoardScissorHelper.disableScissor(graphics);
     }
 
-    private void renderMainContent(GuiGraphics graphics, Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
+    private void renderMainContent(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
         // Container background
         graphics.fill(x, y, x + w, y + h, 0x88141C29);
         graphics.renderOutline(x, y, w, h, 0xFF283448);
@@ -446,7 +448,7 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
         return stack.getDisplayName().toLowerCase().contains(searchQuery);
     }
 
-    private void renderItemRow(GuiGraphics graphics, Font font, int x, int y, int w, int h, BalanceRowItem item, int mouseX, int mouseY, int listY, int listH) {
+    private void renderItemRow(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, BalanceRowItem item, int mouseX, int mouseY, int listY, int listH) {
         boolean rowHover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h && mouseY >= listY && mouseY <= listY + listH;
 
         int rowBg = rowHover ? 0x8825354D : 0x55192230;
@@ -490,7 +492,7 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
         }
     }
 
-    private void renderTooltips(GuiGraphics graphics, Font font, int mouseX, int mouseY, int screenWidth, int screenHeight) {
+    private void renderTooltips(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY, int screenWidth, int screenHeight) {
         if (hoveredPower && cachedSummary != null) {
             List<Component> tooltip = new ArrayList<>();
             tooltip.add(Component.literal("§6⚡ " + Component.translatable("gui.gtcalcboard.global_balance.modal_title").getString()));

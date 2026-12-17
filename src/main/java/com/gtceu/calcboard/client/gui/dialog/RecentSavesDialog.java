@@ -137,7 +137,6 @@ public class RecentSavesDialog implements IBoardModal {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!visible) return false;
 
-        Minecraft mc = Minecraft.getInstance();
         int screenWidth = getScreenWidth();
         int screenHeight = getScreenHeight();
         int dialogW = 340;

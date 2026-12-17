@@ -11,6 +11,8 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Settings tab for configuring auto ratio solver preferences, harmonize limits, and tolerances.
  */
@@ -67,7 +69,7 @@ public class RatioSettingsTab extends AbstractSettingsTab {
         renderRatioHintBox(graphics, font, x, rowY, w);
     }
 
-    private int renderAutoRatioModeRow(GuiGraphics graphics, Font font, int x, int rowY, int w, int mouseX, int mouseY, BoardManager bm) {
+    private int renderAutoRatioModeRow(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, int w, int mouseX, int mouseY, BoardManager bm) {
         graphics.drawString(font, Component.translatable("gui.gtcalcboard.settings.auto_ratio_default_mode").getString(), x, rowY + 4, 0xFFCCCCCC, false);
         boolean frac = bm.isAutoRatioFractionalDefault();
         String modeTxt = frac
@@ -79,14 +81,14 @@ public class RatioSettingsTab extends AbstractSettingsTab {
         return rowY + 22;
     }
 
-    private int renderPreserveAnchorRow(GuiGraphics graphics, Font font, int x, int rowY, int w, int mouseX, int mouseY, BoardManager bm) {
+    private int renderPreserveAnchorRow(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, int w, int mouseX, int mouseY, BoardManager bm) {
         drawCheckbox(graphics, font, x, rowY, w, 18, mouseX, mouseY,
                 Component.translatable("gui.gtcalcboard.settings.preserve_fractional_anchor").getString(),
                 bm.isPreserveFractionalAnchor());
         return rowY + 20;
     }
 
-    private int renderHarmonizeScaleSection(GuiGraphics graphics, Font font, int x, int rowY, int w, int mouseX, int mouseY, BoardManager bm) {
+    private int renderHarmonizeScaleSection(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, int w, int mouseX, int mouseY, BoardManager bm) {
         graphics.drawString(font, Component.translatable("gui.gtcalcboard.settings.max_harmonize_scale_label").getString(), x, rowY + 4, 0xFFCCCCCC, false);
 
         int inputW = 44;
@@ -123,7 +125,7 @@ public class RatioSettingsTab extends AbstractSettingsTab {
         return rowY + 20;
     }
 
-    private int renderSurplusToleranceRow(GuiGraphics graphics, Font font, int x, int rowY, int w, int mouseX, int mouseY, BoardManager bm) {
+    private int renderSurplusToleranceRow(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, int w, int mouseX, int mouseY, BoardManager bm) {
         graphics.drawString(font, Component.translatable("gui.gtcalcboard.settings.surplus_tolerance_label").getString(), x, rowY + 4, 0xFFCCCCCC, false);
         double curTol = bm.getHarmonizeSurplusTolerance();
         String tolPercent = String.format(Locale.ROOT, "%.0f%%", curTol * 100.0);
@@ -134,7 +136,7 @@ public class RatioSettingsTab extends AbstractSettingsTab {
         return rowY + 22;
     }
 
-    private void renderRatioHintBox(GuiGraphics graphics, Font font, int x, int rowY, int w) {
+    private void renderRatioHintBox(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, int w) {
         graphics.fill(x, rowY, x + w - 4, rowY + 52, 0x55111822);
         graphics.renderOutline(x, rowY, w - 4, 52, 0xFF2C394F);
         graphics.drawString(font, "§e★ " + Component.translatable("gui.gtcalcboard.settings.ratio_hint_title").getString(), x + 8, rowY + 5, 0xFFFFF176, false);

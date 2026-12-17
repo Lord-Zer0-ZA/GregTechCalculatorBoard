@@ -16,6 +16,8 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
+import javax.annotation.Nonnull;
+
 public class JunctionNodeInspector implements INodeSubInspector {
 
     private final IBoardScreenContext screen;
@@ -73,7 +75,7 @@ public class JunctionNodeInspector implements INodeSubInspector {
         renderJunctionFlowStats(graphics, font, x, curY, contentW, node);
     }
 
-    private void renderJunctionHeader(GuiGraphics graphics, Font font, int px, int py, RecipeNode node, int mouseX, int mouseY) {
+    private void renderJunctionHeader(GuiGraphics graphics, @Nonnull Font font, int px, int py, RecipeNode node, int mouseX, int mouseY) {
         graphics.fill(px, py, px + NodeInspectorPanel.PANEL_WIDTH, py + 22, 0xFF1E293B);
         graphics.renderOutline(px, py, NodeInspectorPanel.PANEL_WIDTH, 22, 0xFF475569);
 
@@ -92,7 +94,7 @@ public class JunctionNodeInspector implements INodeSubInspector {
         graphics.drawString(font, "✕", closeX + 1, closeY + 1, closeHov ? 0xFFEF4444 : 0xFF94A3B8, false);
     }
 
-    private void renderJunctionSupplySection(GuiGraphics graphics, Font font, int x, int y, int w, RecipeNode node) {
+    private void renderJunctionSupplySection(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, RecipeNode node) {
         graphics.drawString(font, Component.translatable("gui.gtcalcboard.inspector.supply_mode").getString(), x, y, 0xFF94A3B8, false);
         int boxY = y + 12;
         graphics.fill(x, boxY, x + w, boxY + 20, 0xFF0F172A);
@@ -117,7 +119,7 @@ public class JunctionNodeInspector implements INodeSubInspector {
         graphics.drawString(font, font.plainSubstrByWidth(label, w - 8), x + 5, boxY + 6, col, false);
     }
 
-    private void renderJunctionBufferSection(GuiGraphics graphics, Font font, int x, int y, int w, RecipeNode node) {
+    private void renderJunctionBufferSection(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, RecipeNode node) {
         graphics.drawString(font, Component.translatable("gui.gtcalcboard.inspector.buffer_mode").getString(), x, y, 0xFF94A3B8, false);
         int boxY = y + 12;
         graphics.fill(x, boxY, x + w, boxY + 20, 0xFF0F172A);
@@ -132,7 +134,7 @@ public class JunctionNodeInspector implements INodeSubInspector {
         graphics.drawString(font, font.plainSubstrByWidth(label, w - 8), x + 5, boxY + 6, col, false);
     }
 
-    private void renderJunctionBatchSection(GuiGraphics graphics, Font font, int x, int y, int w, RecipeNode node) {
+    private void renderJunctionBatchSection(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, RecipeNode node) {
         graphics.drawString(font, Component.translatable("gui.gtcalcboard.inspector.target_batch").getString(), x, y, 0xFF94A3B8, false);
         int boxY = y + 12;
         graphics.fill(x, boxY, x + w, boxY + 24, 0xFF0F172A);
@@ -173,7 +175,7 @@ public class JunctionNodeInspector implements INodeSubInspector {
         return "ET: " + FormatUtil.formatETA(etaSec);
     }
 
-    private void renderJunctionConfigButton(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderJunctionConfigButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 36;
         graphics.fill(x, y, x + w, y + 36, hov ? 0xFF1E293B : 0xFF0F172A);
         graphics.renderOutline(x, y, w, 36, hov ? 0xFF38BDF8 : 0xFF334155);
@@ -186,7 +188,7 @@ public class JunctionNodeInspector implements INodeSubInspector {
         graphics.drawString(font, "»", x + w - 12, y + 13, hov ? 0xFF38BDF8 : 0xFF64748B, false);
     }
 
-    private void renderJunctionFlowStats(GuiGraphics graphics, Font font, int x, int y, int w, RecipeNode node) {
+    private void renderJunctionFlowStats(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, RecipeNode node) {
         graphics.fill(x, y, x + w, y + 48, 0xFF0B1120);
         graphics.renderOutline(x, y, w, 48, 0xFF1E293B);
 

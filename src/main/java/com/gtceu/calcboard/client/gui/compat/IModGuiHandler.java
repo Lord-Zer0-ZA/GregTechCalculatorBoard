@@ -14,6 +14,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Client-only Service Provider Interface (SPI) for GUI rendering, card controls,
  * and dialog interaction handling of machine nodes.
@@ -31,9 +33,9 @@ public interface IModGuiHandler {
     /**
      * Renders row 2 machine controls (tiers, speeds, overclock modes, generator badges, parallel buttons).
      */
-    void renderCardControls(GuiGraphics graphics, Font font, RecipeNode node, int x, int row2Y, int cardW, int mouseX, int mouseY, boolean isGlowing);
+    void renderCardControls(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int row2Y, int cardW, int mouseX, int mouseY, boolean isGlowing);
 
-    default void renderCardControls(NodeWidget widget, GuiGraphics graphics, Font font, RecipeNode node, int x, int row2Y, int cardW, int mouseX, int mouseY, boolean isGlowing) {
+    default void renderCardControls(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int row2Y, int cardW, int mouseX, int mouseY, boolean isGlowing) {
         List<NodeCardTextCache.Row2Button> buttons = (widget != null && widget.getTextCache() != null)
                 ? widget.getTextCache().getRow2Buttons()
                 : null;
@@ -63,7 +65,7 @@ public interface IModGuiHandler {
     /**
      * Renders Section 1 (Top Header / Machine Base Settings) inside MachineConfigDialog.
      */
-    default void renderDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int dialogW,
+    default void renderDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int dialogW,
                                     int mouseX, int mouseY, float partialTicks,
                                     EditBox parallelBox, BoardScreen parent) {
         renderDialogHeader(graphics, font, node, x, y, dialogW, mouseX, mouseY, partialTicks, parallelBox, parent);
@@ -72,7 +74,7 @@ public interface IModGuiHandler {
     /**
      * Renders Section 1 (Top Header / Machine Base Settings) inside MachineConfigDialog (legacy fallback).
      */
-    default void renderDialogHeader(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int dialogW,
+    default void renderDialogHeader(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int dialogW,
                                     int mouseX, int mouseY, float partialTicks,
                                     EditBox parallelBox, BoardScreen parent) {}
 

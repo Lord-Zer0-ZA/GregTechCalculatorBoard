@@ -163,7 +163,6 @@ public class HotkeyHudWidget {
             return false;
         }
 
-        int screenW = screen.getScreenWidth();
         int screenH = screen.getScreenHeight();
         int bottomOffset = getBottomOffset();
         int panelX = getPanelX();

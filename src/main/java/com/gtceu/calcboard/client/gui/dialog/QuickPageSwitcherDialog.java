@@ -20,6 +20,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class QuickPageSwitcherDialog implements IBoardModal {
     private final BoardScreen screen;
     private boolean visible = false;
@@ -121,7 +123,7 @@ public class QuickPageSwitcherDialog implements IBoardModal {
         graphics.drawString(font, "§8[↑/↓] " + Component.translatable("gui.gtcalcboard.quick_switcher.nav_hint").getString() + "  [Enter] " + Component.translatable("gui.gtcalcboard.quick_switcher.select_hint").getString(), x + 12, y + DIALOG_HEIGHT - 12, 0xFF777777, false);
     }
 
-    private void renderResultsList(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderResultsList(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int listX = x + 10;
         int listY = y + 50;
         int listW = DIALOG_WIDTH - 20;
@@ -151,7 +153,7 @@ public class QuickPageSwitcherDialog implements IBoardModal {
         BoardScissorHelper.disableScissor(graphics);
     }
 
-    private void renderResultRow(GuiGraphics graphics, Font font, SearchResult sr, int index, int activeIdx, int listX, int listY, int listW, int rowOffset, int mouseX, int mouseY) {
+    private void renderResultRow(GuiGraphics graphics, @Nonnull Font font, SearchResult sr, int index, int activeIdx, int listX, int listY, int listW, int rowOffset, int mouseX, int mouseY) {
         int rowY = listY + 2 + rowOffset * ROW_HEIGHT;
         boolean isSelected = (index == selectedIndex);
         boolean isHovered = mouseX >= listX + 2 && mouseX <= listX + listW - 2 && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT - 2;

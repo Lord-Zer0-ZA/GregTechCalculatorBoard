@@ -22,6 +22,8 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated modal dialog for configuring page-level target voltage tier,
  * multiblock energy hatch auto-provisioning, and batch tier application.
@@ -102,7 +104,7 @@ public class PageSettingsDialog implements IBoardModal {
         }
     }
 
-    private void renderBackground(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderBackground(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         graphics.fill(x, y, x + DIALOG_WIDTH, y + DIALOG_HEIGHT, 0xF5101522);
         graphics.renderOutline(x, y, DIALOG_WIDTH, DIALOG_HEIGHT, 0xFF334155);
 
@@ -118,7 +120,7 @@ public class PageSettingsDialog implements IBoardModal {
         graphics.drawString(font, "✕", closeX, closeY, closeHover ? 0xFFEF4444 : 0xFF94A3B8, false);
     }
 
-    private void renderPageInfo(GuiGraphics graphics, Font font, int x, int y, int w) {
+    private void renderPageInfo(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w) {
         graphics.fill(x, y, x + w, y + 26, 0xFF182234);
         graphics.renderOutline(x, y, w, 26, 0xFF334155);
 
@@ -127,7 +129,7 @@ public class PageSettingsDialog implements IBoardModal {
         graphics.drawString(font, "📁 " + font.plainSubstrByWidth(folder, w - 20), x + 6, y + 15, 0xFF94A3B8, false);
     }
 
-    private void renderVoltageGrid(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderVoltageGrid(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         String label = Component.translatable("gui.gtcalcboard.page_settings.target_voltage").getString();
         graphics.drawString(font, label, x, y - 11, 0xFF94A3B8, false);
 
@@ -164,7 +166,7 @@ public class PageSettingsDialog implements IBoardModal {
         }
     }
 
-    private void renderAutoHatchToggle(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderAutoHatchToggle(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         boolean autoHatch = targetPage.isAutoEquipEnergyHatches();
         boolean checkHov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 16;
 
@@ -182,7 +184,7 @@ public class PageSettingsDialog implements IBoardModal {
         }
     }
 
-    private void renderBatchApplyButton(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderBatchApplyButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         int applicableCount = BoardActionHandler.countBatchApplicableNodes(parent.getGraph(), targetPage.getDefaultVoltageTier());
         boolean canApply = targetPage.getDefaultVoltageTier() != null && applicableCount > 0;
         boolean btnHov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 22;

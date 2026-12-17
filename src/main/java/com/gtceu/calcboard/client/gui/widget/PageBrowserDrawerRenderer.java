@@ -154,7 +154,6 @@ public final class PageBrowserDrawerRenderer {
     }
 
     private static int renderPageRow(PageBrowserDrawer drawer, GuiGraphics graphics, @Nonnull Font font, PageBrowserTreeModel.IndexedPage ip, int depth, String activePageId, int listX, int listW, int curY, int mouseX, int mouseY) {
-        int pageIdx = ip.index();
         BoardPage page = ip.page();
         boolean isActive = activePageId != null && activePageId.equals(page.getId());
         boolean isSelected = drawer.getSelectedPageIds().contains(page.getId());

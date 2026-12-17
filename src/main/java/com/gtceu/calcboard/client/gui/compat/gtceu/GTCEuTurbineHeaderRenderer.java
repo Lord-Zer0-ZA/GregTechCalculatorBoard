@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated renderer for GTCEu large turbine header controls, rotor parameters, and lifespans.
  */
@@ -36,7 +38,7 @@ public final class GTCEuTurbineHeaderRenderer {
         }
     }
 
-    public static void renderTurbineDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+    public static void renderTurbineDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                                  int x, int y, int dialogW, int mouseX, int mouseY) {
         String rName = node.getRotorName();
         if (rName == null || rName.isEmpty() || rName.startsWith("Standard")) {
@@ -143,7 +145,7 @@ public final class GTCEuTurbineHeaderRenderer {
     }
 
     private static void renderTurbineTooltips(
-            MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+            MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
             int mouseX, int mouseY, int pmax, boolean isDynamoBottleneck,
             boolean pmaxHover, boolean dynamoHover, boolean ampsHover, boolean rotorInfoHover,
             boolean boostHover, boolean supportsBoost, IModAdapter adapter,

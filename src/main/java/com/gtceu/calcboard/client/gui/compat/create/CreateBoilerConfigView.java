@@ -20,6 +20,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Client GUI view component for configuring Create Steam Boiler physical parameters (ADR-036).
  */
@@ -35,7 +37,7 @@ public class CreateBoilerConfigView {
         this.dialog = dialog;
     }
 
-    public void render(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         renderHeaderSummary(graphics, font, node, startX, startY, width, mouseX, mouseY);
         renderSizeControlRow(graphics, font, node, startX, startY + 38, width, mouseX, mouseY);
         renderHeatControlRow(graphics, font, node, startX, startY + 68, width, mouseX, mouseY);
@@ -43,7 +45,7 @@ public class CreateBoilerConfigView {
         renderQuickAddonRow(graphics, font, node, startX, startY + 128, width, mouseX, mouseY);
     }
 
-    private void renderHeaderSummary(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
+    private void renderHeaderSummary(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
         int size = node.getProperties().get(CreateProperties.BOILER_SIZE_BLOCKS);
         int heat = node.getProperties().get(CreateProperties.BOILER_HEAT_LEVEL);
         int water = node.getProperties().get(CreateProperties.BOILER_WATER_MB_TICK);
@@ -78,7 +80,7 @@ public class CreateBoilerConfigView {
         return String.format(Locale.ROOT, "§6♨ %s §7(+%,.0f SU) |%s", levelStr, su, bnStr);
     }
 
-    private void renderMiniStatusBar(GuiGraphics graphics, Font font, String label, int current, int max, int bx, int by, int bw, int color) {
+    private void renderMiniStatusBar(GuiGraphics graphics, @Nonnull Font font, String label, int current, int max, int bx, int by, int bw, int color) {
         graphics.fill(bx, by, bx + bw, by + 12, 0xFF1C202B);
         graphics.renderOutline(bx, by, bw, 12, 0xFF353C4D);
         int fillW = Math.max(0, Math.min(bw - 2, (bw - 2) * current / max));
@@ -89,7 +91,7 @@ public class CreateBoilerConfigView {
         graphics.drawCenteredString(font, text, bx + bw / 2, by + 2, 0xFFE0E6F0);
     }
 
-    private void renderSizeControlRow(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
+    private void renderSizeControlRow(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
         int size = node.getProperties().get(CreateProperties.BOILER_SIZE_BLOCKS);
         int cap = CreateProperties.getSizeLevel(size);
 
@@ -113,7 +115,7 @@ public class CreateBoilerConfigView {
         }
     }
 
-    private void renderHeatControlRow(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
+    private void renderHeatControlRow(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
         int heat = node.getProperties().get(CreateProperties.BOILER_HEAT_LEVEL);
         String heatName = heat == 0
                 ? Component.translatable("gui.gtcalcboard.create.boiler_passive").getString()
@@ -141,7 +143,7 @@ public class CreateBoilerConfigView {
         }
     }
 
-    private void renderWaterControlRow(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
+    private void renderWaterControlRow(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
         int water = node.getProperties().get(CreateProperties.BOILER_WATER_MB_TICK);
         double flowSec = water * 20.0;
 
@@ -163,7 +165,7 @@ public class CreateBoilerConfigView {
         renderButton(graphics, font, matchLabel, bx, y + 5, matchW, 16, mx, my, false);
     }
 
-    private void renderQuickAddonRow(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
+    private void renderQuickAddonRow(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int w, int mx, int my) {
         long heatedBurners = node.getAddons().stream().filter(a -> a instanceof CreateHeaterAddon h && !h.isSuperheated()).count();
         long superheatedBurners = node.getAddons().stream().filter(a -> a instanceof CreateHeaterAddon h && h.isSuperheated()).count();
         long totalBurners = heatedBurners + superheatedBurners;
@@ -186,11 +188,11 @@ public class CreateBoilerConfigView {
         renderButton(graphics, font, "Clr", bx, y + 5, 26, 16, mx, my, false, totalBurners > 0);
     }
 
-    private void renderButton(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, int mx, int my, boolean active) {
+    private void renderButton(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, boolean active) {
         renderButton(graphics, font, text, bx, by, bw, bh, mx, my, active, true);
     }
 
-    private void renderButton(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, int mx, int my, boolean active, boolean enabled) {
+    private void renderButton(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, boolean active, boolean enabled) {
         boolean hover = enabled && mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int bg = !enabled ? 0xFF1A1C24 : (active ? 0xFF5D3E1A : (hover ? 0xFF3D4558 : 0xFF282D3B));
         int border = !enabled ? 0xFF2A2D3A : (active ? 0xFFFFAA00 : (hover ? 0xFF65728F : 0xFF3F4658));

@@ -7,6 +7,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 public interface IInspectorSection {
 
     void bind(NodeWidget widget, RecipeNode node, IBoardScreenContext screen);
@@ -15,7 +17,7 @@ public interface IInspectorSection {
 
     int getHeight(RecipeNode node);
 
-    void render(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY);
+    void render(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY);
 
     boolean mouseClicked(int x, int y, int w, double mouseX, double mouseY, int button);
 

@@ -177,7 +177,6 @@ public class ExportFolderDialog implements IBoardModal {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!visible || currentPackage == null) return false;
 
-        Minecraft mc = Minecraft.getInstance();
         int screenWidth = getScreenWidth();
         int screenHeight = getScreenHeight();
         int dialogW = 340;

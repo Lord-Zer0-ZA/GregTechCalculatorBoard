@@ -240,7 +240,6 @@ public class FrameEditDialog implements IBoardModal {
         int swatchSize = 14;
         int swatchSpacing = 5;
         for (int i = 0; i < CanvasGroupFrame.PALETTE.length; i++) {
-            int col = CanvasGroupFrame.PALETTE[i];
             int sx = x + 16 + i * (swatchSize + swatchSpacing);
             if (mouseX >= sx && mouseX <= sx + swatchSize && mouseY >= swatchY && mouseY <= swatchY + swatchSize) {
                 selectedColor = CanvasGroupFrame.PALETTE[i];

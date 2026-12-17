@@ -625,7 +625,6 @@ public class CanvasGroupFrameRenderer {
         int x = (int) frame.getPosX();
         int y = (int) frame.getPosY();
         int w = (int) frame.getWidth();
-        int h = (int) frame.getHeight();
 
         // 1. Header Bar Action Buttons
         int headerH = (int) CanvasGroupFrame.HEADER_HEIGHT;

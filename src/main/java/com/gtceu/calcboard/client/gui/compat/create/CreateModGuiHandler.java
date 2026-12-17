@@ -19,6 +19,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Create implementation of {@link IModGuiHandler}.
  */
@@ -56,7 +58,7 @@ public class CreateModGuiHandler implements IModGuiHandler {
         }
     }
 
-    private void renderBoilerCardControls(GuiGraphics graphics, Font font, RecipeNode node, int x, int row2Y, int cardW, int mouseX, int mouseY) {
+    private void renderBoilerCardControls(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int row2Y, int cardW, int mouseX, int mouseY) {
         String levelText = getBoilerLevelText(node);
         int levelW = Math.max(48, font.width(levelText) + 8);
         NodeCardRenderer.drawBtn(graphics, font, levelText, x + 6, row2Y, levelW, 14, mouseX, mouseY, 0xFFFF8822);
@@ -198,7 +200,7 @@ public class CreateModGuiHandler implements IModGuiHandler {
         renderRpmPresetButtons(graphics, font, node, x + 10, y + 44, mouseX, mouseY, GENERATOR_RPM_PRESETS);
     }
 
-    private void renderWindmillDialogHeader(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int mouseX, int mouseY) {
+    private void renderWindmillDialogHeader(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int mouseX, int mouseY) {
         int sails = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.WINDMILL_SAILS);
         if (sails <= 0) sails = 8;
         int rpm = node.getRpm();
@@ -212,7 +214,7 @@ public class CreateModGuiHandler implements IModGuiHandler {
         renderWindmillPresetButtons(graphics, font, node, x + 10, y + 44, mouseX, mouseY);
     }
 
-    private void renderWindmillPresetButtons(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int mouseX, int mouseY) {
+    private void renderWindmillPresetButtons(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int mouseX, int mouseY) {
         int curSails = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.WINDMILL_SAILS);
         if (curSails <= 0) curSails = 8;
         int btnX = startX;
@@ -230,7 +232,7 @@ public class CreateModGuiHandler implements IModGuiHandler {
         drawPresetButton(graphics, font, "+8", btnX, startY, 24, false, mouseX, mouseY);
     }
 
-    private void renderBoilerDialogHeader(GuiGraphics graphics, Font font, RecipeNode node, int x, int y, int mouseX, int mouseY) {
+    private void renderBoilerDialogHeader(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int x, int y, int mouseX, int mouseY) {
         int level = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.BOILER_LEVEL);
         int size = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.BOILER_SIZE_BLOCKS);
         int heat = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.BOILER_HEAT_LEVEL);
@@ -254,7 +256,7 @@ public class CreateModGuiHandler implements IModGuiHandler {
         renderBoilerPresetButtons(graphics, font, node, x + 10, y + 44, mouseX, mouseY);
     }
 
-    private void renderBoilerPresetButtons(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int mouseX, int mouseY) {
+    private void renderBoilerPresetButtons(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int mouseX, int mouseY) {
         int curLevel = node.getProperties().get(com.gtceu.calcboard.compat.create.CreateProperties.BOILER_LEVEL);
         int btnX = startX;
 
@@ -280,7 +282,7 @@ public class CreateModGuiHandler implements IModGuiHandler {
         graphics.drawCenteredString(font, label, btnX + w / 2, startY + 4, active ? 0xFFFFD28C : 0xFFB0B8C8);
     }
 
-    private static void renderRpmPresetButtons(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int mouseX, int mouseY, int[] presets) {
+    private static void renderRpmPresetButtons(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int mouseX, int mouseY, int[] presets) {
         int btnX = startX;
         for (int r : presets) {
             boolean active = node.getRpm() == r;

@@ -23,6 +23,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 import java.util.Locale;
 import java.util.OptionalDouble;
 
+import javax.annotation.Nonnull;
+
 public class TargetOutputRateDialog implements IBoardModal {
 
     private static final int DIALOG_WIDTH = 280;
@@ -119,14 +121,14 @@ public class TargetOutputRateDialog implements IBoardModal {
         graphics.renderOutline(x, y, DIALOG_WIDTH, DIALOG_HEIGHT, 0xFF35445E);
     }
 
-    private void renderHeader(GuiGraphics graphics, Font font, int x, int y) {
+    private void renderHeader(GuiGraphics graphics, @Nonnull Font font, int x, int y) {
         graphics.fill(x, y, x + DIALOG_WIDTH, y + 20, 0xFF222834);
         graphics.renderOutline(x, y, DIALOG_WIDTH, 20, 0xFF35445E);
         String title = Component.translatable("gui.gtcalcboard.editor.target_rate_title").getString();
         graphics.drawString(font, "§e🎯 " + title, x + 8, y + 6, 0xFFFFFFFF, false);
     }
 
-    private void renderTargetInfo(GuiGraphics graphics, Font font, int x, int y, IngredientStack stack) {
+    private void renderTargetInfo(GuiGraphics graphics, @Nonnull Font font, int x, int y, IngredientStack stack) {
         IngredientRenderer.render(graphics, stack, x + 16, y + 26);
         graphics.drawString(font, stack.getDisplayName(), x + 38, y + 30, 0xFFFFFFFF, false);
 
@@ -140,7 +142,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         graphics.drawString(font, currentInfo, x + 16, y + 60, 0xFFAABBCC, false);
     }
 
-    private void renderPreview(GuiGraphics graphics, Font font, int x, int y, IngredientStack stack) {
+    private void renderPreview(GuiGraphics graphics, @Nonnull Font font, int x, int y, IngredientStack stack) {
         String input = rateEditBox != null ? rateEditBox.getValue() : "";
         OptionalDouble parsed = TargetRateParser.parseRate(input, stack.isFluid(), FormatUtil.getActiveTimeUnit());
 
@@ -159,7 +161,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         graphics.drawString(font, "§7" + hint, x + 16, y + 102, 0xFF888888, false);
     }
 
-    private void renderButtons(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderButtons(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         int applyX = x + DIALOG_WIDTH - 120;
         int cancelX = x + DIALOG_WIDTH - 60;
         int btnY = y + DIALOG_HEIGHT - 26;

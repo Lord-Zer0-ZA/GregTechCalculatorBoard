@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated GUI renderer and interaction handler for TFG Large Boiler headers in {@link MachineConfigDialog}.
  * Fits within the 40px Section 1 area (y + 26 to y + 66) without overlapping adjacent dialog components.
@@ -27,14 +29,14 @@ public final class TFGBoilerDialogRenderer {
 
     private TFGBoilerDialogRenderer() {}
 
-    public static void renderBoilerDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+    public static void renderBoilerDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                                 int x, int y, int dialogW, int mouseX, int mouseY) {
         boolean isSteel = TFGBoilerPhysics.isSteelBoiler(node);
         renderRow1Controls(dialog, graphics, font, node, x, y, dialogW, isSteel, mouseX, mouseY);
         renderRow2Controls(dialog, graphics, font, node, x, y, dialogW, mouseX, mouseY);
     }
 
-    private static void renderRow1Controls(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+    private static void renderRow1Controls(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                            int x, int y, int dialogW, boolean isSteel, int mouseX, int mouseY) {
         int r1Y = y + 28;
         int curX = x + 10;
@@ -78,7 +80,7 @@ public final class TFGBoilerDialogRenderer {
         renderThrottleControls(dialog, graphics, font, node, x, y, dialogW, mouseX, mouseY);
     }
 
-    private static void renderThrottleControls(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+    private static void renderThrottleControls(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                                int x, int y, int dialogW, int mouseX, int mouseY) {
         int curThrottle = node.getBoilerThrottle();
         int thrX = x + dialogW - 215;
@@ -125,7 +127,7 @@ public final class TFGBoilerDialogRenderer {
         }
     }
 
-    private static void renderRow2Controls(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+    private static void renderRow2Controls(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                            int x, int y, int dialogW, int mouseX, int mouseY) {
         int r2Y = y + 46;
         int waterX = x + 10;

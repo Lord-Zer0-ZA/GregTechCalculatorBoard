@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+
 /**
  * Overlay panel widget displaying real-time power balance, machine statistics,
  * external raw materials, and net products for the active board page.
@@ -295,7 +297,7 @@ public class SummaryOverlay {
         graphics.pose().popPose();
     }
 
-    private void renderSummaryRow(GuiGraphics graphics, Font font, int x, int y, IngredientStack stack, double rate, int rateColor, int mouseX, int mouseY, int contentY, int contentH, int panelW, boolean isVoidSection, boolean hasActionButton, boolean isInput) {
+    private void renderSummaryRow(GuiGraphics graphics, @Nonnull Font font, int x, int y, IngredientStack stack, double rate, int rateColor, int mouseX, int mouseY, int contentY, int contentH, int panelW, boolean isVoidSection, boolean hasActionButton, boolean isInput) {
         IngredientRenderer.render(graphics, stack, x + 8, y - 2);
 
         String ratePrefix = rate > 0 ? "+" : "";
@@ -331,7 +333,7 @@ public class SummaryOverlay {
         }
     }
 
-    private int renderPowerLine(GuiGraphics graphics, Font font, int x, int curY, int effectiveW, String label, String valStr) {
+    private int renderPowerLine(GuiGraphics graphics, @Nonnull Font font, int x, int curY, int effectiveW, String label, String valStr) {
         int labelW = font.width(label) + 6;
         int valW = font.width(valStr);
         if (labelW + valW <= effectiveW - 16) {
@@ -345,7 +347,7 @@ public class SummaryOverlay {
         return curY + 13;
     }
 
-    public void renderTooltips(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    public void renderTooltips(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         if (hoveredPower && lastSummary != null) {
             List<Component> tooltip = new ArrayList<>();
             tooltip.add(Component.literal("§6⚡ " + Component.translatable("gui.gtcalcboard.power_summary").getString()));
@@ -624,7 +626,7 @@ public class SummaryOverlay {
         return changed;
     }
 
-    private int renderVoidedOutputsSection(GuiGraphics graphics, Font font, BalanceSummary summary, int x, int curY, int mouseX, int mouseY, int contentY, int contentH, int effectiveW) {
+    private int renderVoidedOutputsSection(GuiGraphics graphics, @Nonnull Font font, BalanceSummary summary, int x, int curY, int mouseX, int mouseY, int contentY, int contentH, int effectiveW) {
         curY += 8;
         String voidSymbol = voidedCollapsed ? "▶ " : "▼ ";
         String voidHeader = "§d\uD83D\uDDD1 " + Component.translatable("gui.gtcalcboard.voided_outputs").getString() + " §7" + voidSymbol;

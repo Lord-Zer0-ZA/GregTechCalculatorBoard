@@ -169,12 +169,10 @@ public final class GTPowerCalculator {
 
         double baseDuration = resolvePreOverclockBaseDuration(node);
         double currentEUt = node.getBaseEUt();
-        double durationMultiplier = 1.0;
         int performedOcs = 0;
 
         double energyFactor = node.isFusion() ? 2.0 : node.getOverclockMode().getEnergyFactor();
         double speedFactor = node.isFusion() ? 2.0 : node.getOverclockMode().getSpeedFactor();
-        double durationFactor = 1.0 / speedFactor;
 
         boolean allowSubtick = node.isMultiblock();
         double subtickParallel = 1.0;

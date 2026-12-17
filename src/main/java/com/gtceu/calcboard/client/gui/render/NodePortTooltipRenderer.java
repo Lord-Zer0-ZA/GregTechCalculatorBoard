@@ -19,11 +19,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 public final class NodePortTooltipRenderer {
 
     private NodePortTooltipRenderer() {}
 
-    public static boolean renderInputPortTooltip(GuiGraphics graphics, Font font, BoardScreen screen, NodeWidget widget, int inIdx, int mouseX, int mouseY) {
+    public static boolean renderInputPortTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, int inIdx, int mouseX, int mouseY) {
         if (inIdx < 0 || inIdx >= widget.getNode().getInputs().size()) {
             return false;
         }
@@ -79,7 +81,7 @@ public final class NodePortTooltipRenderer {
         return true;
     }
 
-    public static boolean renderOutputPortTooltip(GuiGraphics graphics, Font font, BoardScreen screen, NodeWidget widget, int outIdx, int mouseX, int mouseY) {
+    public static boolean renderOutputPortTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, int outIdx, int mouseX, int mouseY) {
         if (outIdx < 0 || outIdx >= widget.getNode().getOutputs().size()) {
             return false;
         }

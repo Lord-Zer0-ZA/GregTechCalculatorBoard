@@ -3,12 +3,14 @@ package com.gtceu.calcboard.client.gui.dialog.settings;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 
+import javax.annotation.Nonnull;
+
 /**
  * Interface representing an individual tab within the BoardSettingsDialog.
  */
 public interface ISettingsTab {
 
-    void render(GuiGraphics graphics, Font font, int x, int y, int w, int h, int mouseX, int mouseY);
+    void render(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, int mouseX, int mouseY);
 
     boolean mouseClicked(double mouseX, double mouseY, int x, int y, int w, int h, int button);
 

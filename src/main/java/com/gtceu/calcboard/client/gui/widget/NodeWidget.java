@@ -533,7 +533,6 @@ public class NodeWidget {
         if (font == null) return false;
 
         int x = (int) node.getPosX();
-        int y = (int) node.getPosY();
 
         if (nameEditor.isEditing()) {
             if (node.isBoundaryPin()) {

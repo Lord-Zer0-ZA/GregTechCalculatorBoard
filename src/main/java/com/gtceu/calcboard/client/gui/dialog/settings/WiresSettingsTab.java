@@ -11,6 +11,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 /**
  * Settings tab for customizing default and matched wire color palettes and previewing interpolation.
  */
@@ -77,7 +79,7 @@ public class WiresSettingsTab extends AbstractSettingsTab {
         renderLiveWirePreview(graphics, font, x, rowY, w, curDef, curMatched);
     }
 
-    private void renderLiveWirePreview(GuiGraphics graphics, Font font, int x, int rowY, int w,
+    private void renderLiveWirePreview(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, int w,
                                        WireColorPreset curDef, WireColorPreset curMatched) {
         int previewH = 54;
         int previewW = w - 4;

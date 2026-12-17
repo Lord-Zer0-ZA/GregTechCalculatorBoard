@@ -11,6 +11,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 public class MachineCountSection implements IInspectorSection {
 
     private NodeWidget widget;
@@ -54,14 +56,14 @@ public class MachineCountSection implements IInspectorSection {
         renderAnchorButton(graphics, font, anchorX, ctrlY, mouseX, mouseY);
     }
 
-    private void renderMinusButton(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderMinusButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + 16 && mouseY >= y && mouseY <= y + 16;
         graphics.fill(x, y, x + 16, y + 16, hov ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(x, y, 16, 16, hov ? 0xFF64748B : 0xFF334155);
         graphics.drawCenteredString(font, "-", x + 8, y + 4, hov ? 0xFFFFFFFF : 0xFFCBD5E1);
     }
 
-    private void renderCountBox(GuiGraphics graphics, Font font, int x, int y) {
+    private void renderCountBox(GuiGraphics graphics, @Nonnull Font font, int x, int y) {
         graphics.fill(x, y, x + 56, y + 16, 0xFF0F172A);
         graphics.renderOutline(x, y, 56, 16, 0xFF38BDF8);
         String countStr = (widget != null && widget.getCountEditor() != null && widget.getCountEditor().isEditing())
@@ -70,28 +72,28 @@ public class MachineCountSection implements IInspectorSection {
         graphics.drawCenteredString(font, countStr, x + 28, y + 4, 0xFFFCD34D);
     }
 
-    private void renderPlusButton(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderPlusButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + 16 && mouseY >= y && mouseY <= y + 16;
         graphics.fill(x, y, x + 16, y + 16, hov ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(x, y, 16, 16, hov ? 0xFF64748B : 0xFF334155);
         graphics.drawCenteredString(font, "+", x + 8, y + 4, hov ? 0xFFFFFFFF : 0xFFCBD5E1);
     }
 
-    private void renderHalfButton(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderHalfButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + 22 && mouseY >= y && mouseY <= y + 16;
         graphics.fill(x, y, x + 22, y + 16, hov ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(x, y, 22, 16, hov ? 0xFF64748B : 0xFF334155);
         graphics.drawCenteredString(font, "/2", x + 11, y + 4, hov ? 0xFFFFFFFF : 0xFF94A3B8);
     }
 
-    private void renderDoubleButton(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderDoubleButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + 22 && mouseY >= y && mouseY <= y + 16;
         graphics.fill(x, y, x + 22, y + 16, hov ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(x, y, 22, 16, hov ? 0xFF64748B : 0xFF334155);
         graphics.drawCenteredString(font, "x2", x + 11, y + 4, hov ? 0xFFFFFFFF : 0xFF94A3B8);
     }
 
-    private void renderAnchorButton(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
+    private void renderAnchorButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         boolean isBase = node.isBaseNode();
         boolean hov = mouseX >= x && mouseX <= x + 18 && mouseY >= y && mouseY <= y + 16;
         int bg = isBase ? 0xFF78350F : (hov ? 0xFF334155 : 0xFF1E293B);

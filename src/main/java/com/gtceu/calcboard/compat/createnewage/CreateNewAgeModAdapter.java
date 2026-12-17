@@ -411,7 +411,6 @@ public class CreateNewAgeModAdapter implements IModAdapter {
         if (node == null) return tooltipLines;
         if (node.getEnergyType() == EnergyType.ELECTRIC_FE) {
             double singlePower = node.getSingleMachineEUt();
-            double totPower = node.getTotalEUt();
             if (node.isGenerator()) {
                 tooltipLines.add(Component.literal("§e⚡ ").append(Component.translatable("gui.gtcalcboard.single_gen")));
                 tooltipLines.add(Component.literal("§7").append(Component.translatable("gui.gtcalcboard.cna.generation", String.format(Locale.ROOT, "%,.2f", singlePower), String.format(Locale.ROOT, "%,.2f", singlePower / 4.0))));

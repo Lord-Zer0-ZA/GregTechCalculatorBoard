@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Modal dialog for selecting onboarding tracks and topic-based academy chapters.
  */
@@ -81,7 +83,7 @@ public class TutorialLauncherDialog implements IBoardModal {
         graphics.renderOutline(x + 1, y + 1, w - 2, h - 2, 0x6600E676);
     }
 
-    private void renderHeader(GuiGraphics graphics, Font font, int x, int y, int w, int mx, int my) {
+    private void renderHeader(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mx, int my) {
         String title = "§a▶ " + Component.translatable("gui.gtcalcboard.tutorial.launcher.title").getString();
         graphics.drawString(font, title, x + 12, y + 10, 0xFFFFFFFF, false);
 
@@ -89,7 +91,7 @@ public class TutorialLauncherDialog implements IBoardModal {
         graphics.drawString(font, "✕", x + w - 18, y + 10, closeHov ? 0xFFFFFFFF : 0xFF888888, false);
     }
 
-    private void renderFastTrackCard(GuiGraphics graphics, Font font, int x, int y, int w, int mx, int my) {
+    private void renderFastTrackCard(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mx, int my) {
         int cardH = 58;
         graphics.fill(x, y, x + w, y + cardH, 0xFF1C2432);
         graphics.renderOutline(x, y, w, cardH, 0xFF00E676);
@@ -111,7 +113,7 @@ public class TutorialLauncherDialog implements IBoardModal {
         drawButton(graphics, font, btnText, btnX, btnY, btnW, btnH, mx, my, 0xFF00FF88, 0xFF1B4D3E);
     }
 
-    private void renderChapterGrid(GuiGraphics graphics, Font font, int x, int y, int w, int mx, int my) {
+    private void renderChapterGrid(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mx, int my) {
         String header = "── " + Component.translatable("gui.gtcalcboard.tutorial.launcher.academy_header").getString() + " ──";
         graphics.drawCenteredString(font, header, x + w / 2, y, 0xFF888888);
 
@@ -128,7 +130,7 @@ public class TutorialLauncherDialog implements IBoardModal {
         }
     }
 
-    private void renderChapterCard(GuiGraphics graphics, Font font, ITutorialChapter ch, int cx, int cy, int cw, int chH, int mx, int my) {
+    private void renderChapterCard(GuiGraphics graphics, @Nonnull Font font, ITutorialChapter ch, int cx, int cy, int cw, int chH, int mx, int my) {
         graphics.fill(cx, cy, cx + cw, cy + chH, 0xFF1C2432);
         graphics.renderOutline(cx, cy, cw, chH, 0xFF3D4B66);
 
@@ -147,7 +149,7 @@ public class TutorialLauncherDialog implements IBoardModal {
         drawButton(graphics, font, btnText, btnX, btnY, btnW, btnH, mx, my, 0xFF38BDF8, 0xFF0C4A6E);
     }
 
-    private void renderFooter(GuiGraphics graphics, Font font, int x, int y, int w, int mx, int my) {
+    private void renderFooter(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mx, int my) {
         boolean nudgesOn = ContextualNudgeManager.getInstance().isNudgesEnabled();
         int checkX = x;
         int checkY = y;

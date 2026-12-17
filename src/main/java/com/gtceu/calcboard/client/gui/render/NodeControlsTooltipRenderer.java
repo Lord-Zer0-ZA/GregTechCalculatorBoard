@@ -31,11 +31,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 public final class NodeControlsTooltipRenderer {
 
     private NodeControlsTooltipRenderer() {}
 
-    public static boolean renderTierButtonTooltip(GuiGraphics graphics, Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    public static boolean renderTierButtonTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         if (!widget.isTierButtonHovered(canvasMouseX, canvasMouseY)) {
             return false;
         }
@@ -62,7 +64,7 @@ public final class NodeControlsTooltipRenderer {
         return true;
     }
 
-    public static boolean renderNodeBadgeTooltip(GuiGraphics graphics, Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    public static boolean renderNodeBadgeTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         RecipeNode node = widget.getNode();
         if (node == null || node.isReroute()) return false;
         FlowGraph graph = screen != null ? screen.getGraph() : (widget != null && widget.getParent() != null ? widget.getParent().getGraph() : (node != null ? node.getParentGraph() : null));
@@ -93,7 +95,7 @@ public final class NodeControlsTooltipRenderer {
         return false;
     }
 
-    public static boolean renderCircuitBadgeTooltip(GuiGraphics graphics, Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    public static boolean renderCircuitBadgeTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         if (widget == null || widget.getNode() == null) return false;
         var bounds = widget.getLayoutBounds();
         if (bounds == null || bounds.getCircuitIconBounds().isEmpty()) return false;
@@ -110,7 +112,7 @@ public final class NodeControlsTooltipRenderer {
         return true;
     }
 
-    public static boolean renderNodeInfoTooltip(GuiGraphics graphics, Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    public static boolean renderNodeInfoTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         int nodeX = (int) widget.getNode().getPosX();
         int nodeY = (int) widget.getNode().getPosY();
         int ctrlY = nodeY + NodeWidget.HEADER_HEIGHT + 6;
@@ -139,7 +141,7 @@ public final class NodeControlsTooltipRenderer {
         return true;
     }
 
-    public static boolean renderCountBoxTooltip(GuiGraphics graphics, Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    public static boolean renderCountBoxTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         int nodeX = (int) widget.getNode().getPosX();
         int nodeY = (int) widget.getNode().getPosY();
         int ctrlY = nodeY + NodeWidget.HEADER_HEIGHT + 6;
@@ -157,7 +159,7 @@ public final class NodeControlsTooltipRenderer {
         return true;
     }
 
-    public static boolean renderMachineConfigTooltip(GuiGraphics graphics, Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
+    public static boolean renderMachineConfigTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         if (!widget.isMachineConfigButtonHovered(canvasMouseX, canvasMouseY) && !widget.isAddonTrayHovered(canvasMouseX, canvasMouseY)) {
             return false;
         }

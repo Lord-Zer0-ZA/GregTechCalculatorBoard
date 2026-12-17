@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Searchable machine addon catalog view supporting dynamic responsive row layouts
  * and one-click grid/list view mode toggling.
@@ -96,7 +98,7 @@ public class AddonCatalogView {
 
     public String getCategoryLabel(AddonCategory cat) { return AddonCategoryChipRenderer.getCategoryLabel(cat); }
 
-    public void renderCategoryFilterChips(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int dialogW, int mouseX, int mouseY) {
+    public void renderCategoryFilterChips(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int dialogW, int mouseX, int mouseY) {
         List<AddonCategory> allCats = getAllCategoriesForFilter(node);
         this.categoryScrollX = AddonCategoryChipRenderer.renderCategoryFilterChips(
                 graphics, font, node, startX, startY, dialogW, mouseX, mouseY, this.categoryScrollX, dialog, allCats);
@@ -110,7 +112,7 @@ public class AddonCatalogView {
         return this.cachedFilteredCatalog;
     }
 
-    public void renderCatalogGrid(GuiGraphics graphics, Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
+    public void renderCatalogGrid(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {
         if (!node.hasMultiblockOption() && !ModAdapterRegistry.getAdapterForNode(node).supportsAddons(node) && !dialog.isCustomBuilderActive()) {
             int bannerY = startY + 12;
             graphics.drawCenteredString(font, Component.translatable("gui.gtcalcboard.config.singleblock_no_addons").getString(), startX + width / 2, bannerY, 0xFFAAAAAA);

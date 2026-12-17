@@ -398,7 +398,6 @@ public class NodeCardTextCache {
         FlowGraphSolver.PortFlowStats stats = graph != null ? graph.getOutputPortStats(node, outOrigIdx) : null;
         boolean isConnected = stats != null && stats.isConnected();
         boolean isBalanced = stats != null && stats.isBalanced();
-        boolean isSurplus = stats != null && stats.isOutputSurplus();
         boolean isDeficit = stats != null && stats.isOutputDeficit();
         boolean isInactive = rate <= 0.00001;
 

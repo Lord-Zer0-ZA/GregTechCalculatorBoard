@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public final class RecipeSearchDialogRenderer {
 
     public static final int ROW_HEIGHT = 32;
@@ -62,7 +64,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderHeader(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int x, int y, int dialogW, int mouseX, int mouseY) {
+    private static void renderHeader(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int x, int y, int dialogW, int mouseX, int mouseY) {
         graphics.fill(x, y, x + dialogW, y + 24, 0xFF282E3B);
         String headerTitle = resolveHeaderTitle(dialog);
         graphics.drawString(font, font.plainSubstrByWidth(headerTitle, dialogW - 36), x + 10, y + 8, 0xFFFFFFFF, false);
@@ -87,7 +89,7 @@ public final class RecipeSearchDialogRenderer {
         return "§6➕ " + Component.translatable("gui.gtcalcboard.add_recipe").getString();
     }
 
-    private static void renderTopControls(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int x, int y, int dialogW, int mouseX, int mouseY, int screenWidth, int screenHeight) {
+    private static void renderTopControls(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int x, int y, int dialogW, int mouseX, int mouseY, int screenWidth, int screenHeight) {
         int topBtnW = 20;
         int topBtnH = 16;
         int filterBtnX = x + dialogW - 12 - topBtnW;
@@ -107,7 +109,7 @@ public final class RecipeSearchDialogRenderer {
         renderFilterButton(dialog, graphics, font, filterBtnX, y + 30, topBtnW, topBtnH, mouseX, mouseY, screenWidth, screenHeight);
     }
 
-    private static void renderHelpButton(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int btnX, int btnY, int btnW, int btnH, int mouseX, int mouseY, int sw, int sh) {
+    private static void renderHelpButton(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int btnX, int btnY, int btnW, int btnH, int mouseX, int mouseY, int sw, int sh) {
         boolean helpHover = mouseX >= btnX && mouseX <= btnX + btnW && mouseY >= btnY && mouseY <= btnY + btnH;
         graphics.fill(btnX, btnY, btnX + btnW, btnY + btnH, helpHover ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(btnX, btnY, btnW, btnH, helpHover ? 0xFFF59E0B : 0xFF475569);
@@ -124,7 +126,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderFavoritesButton(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int btnX, int btnY, int btnW, int btnH, int mouseX, int mouseY, int sw, int sh) {
+    private static void renderFavoritesButton(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int btnX, int btnY, int btnW, int btnH, int mouseX, int mouseY, int sw, int sh) {
         boolean favHover = mouseX >= btnX && mouseX <= btnX + btnW && mouseY >= btnY && mouseY <= btnY + btnH;
         boolean favOnly = dialog.isShowFavoritesOnly();
         graphics.fill(btnX, btnY, btnX + btnW, btnY + btnH, favHover ? 0xFF3D3A20 : (favOnly ? 0xFF353018 : 0xFF1E293B));
@@ -136,7 +138,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderFilterButton(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int btnX, int btnY, int btnW, int btnH, int mouseX, int mouseY, int sw, int sh) {
+    private static void renderFilterButton(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int btnX, int btnY, int btnW, int btnH, int mouseX, int mouseY, int sw, int sh) {
         boolean filterHover = mouseX >= btnX && mouseX <= btnX + btnW && mouseY >= btnY && mouseY <= btnY + btnH;
         boolean filterActive = !RecipeFilterConfig.getInstance().getExcludedCategories().isEmpty();
         graphics.fill(btnX, btnY, btnX + btnW, btnY + btnH, filterHover ? 0xFF334155 : (filterActive ? 0xFF2A3649 : 0xFF1E293B));
@@ -154,7 +156,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderListArea(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int x, int y, int dialogW, int dialogH, int mouseX, int mouseY, int sw, int sh) {
+    private static void renderListArea(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int x, int y, int dialogW, int dialogH, int mouseX, int mouseY, int sw, int sh) {
         int listX = x + 12;
         int listY = y + 52;
         int listW = dialogW - 24;
@@ -184,7 +186,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderEmptyOrLoadingList(GuiGraphics graphics, Font font, int listX, int listY, int listW, int listH) {
+    private static void renderEmptyOrLoadingList(GuiGraphics graphics, @Nonnull Font font, int listX, int listY, int listW, int listH) {
         boolean isLoading = RecipeSearchCacheManager.getCachedRecipeCount() == 0 || !RecipeSearchCacheManager.isGlobalCached();
         if (isLoading) {
             renderLoadingProgressBar(graphics, font, listX, listY, listW, listH);
@@ -194,7 +196,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderLoadingProgressBar(GuiGraphics graphics, Font font, int listX, int listY, int listW, int listH) {
+    private static void renderLoadingProgressBar(GuiGraphics graphics, @Nonnull Font font, int listX, int listY, int listW, int listH) {
         long animDots = (System.currentTimeMillis() / 400L) % 4;
         String dots = ".".repeat((int) animDots);
         var progress = RecipeSearchCacheManager.getCachingProgress();
@@ -224,7 +226,7 @@ public final class RecipeSearchDialogRenderer {
         graphics.drawCenteredString(font, hint, listX + listW / 2, centerY + 20, 0xFF666666);
     }
 
-    private static void renderRecipeRows(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int listX, int listY, int listW, int visibleRows, int scrollOffset, int mouseX, int mouseY) {
+    private static void renderRecipeRows(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int listX, int listY, int listW, int visibleRows, int scrollOffset, int mouseX, int mouseY) {
         List<SearchableRecipe> filteredRecipes = dialog.getFilteredRecipes();
         SearchableRecipe newlyHoveredRecipe = null;
         int newlyHoveredRowY = 0;
@@ -257,7 +259,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderSingleRow(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, SearchableRecipe sr, int rowIdx, int listX, int rowY, int listW, int btnX, int btnY, int btnW, int btnH, boolean rowHover, boolean btnHover, int mouseX, int mouseY) {
+    private static void renderSingleRow(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, SearchableRecipe sr, int rowIdx, int listX, int rowY, int listW, int btnX, int btnY, int btnW, int btnH, boolean rowHover, boolean btnHover, int mouseX, int mouseY) {
         boolean isDefault = false;
         if (ModCompatHelper.isEmiLoaded()) {
             String query = dialog.getSearchBox() != null ? dialog.getSearchBox().getValue().trim() : "";
@@ -295,14 +297,14 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderRowText(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, SearchableRecipe sr, int listX, int rowY, int iconW, int btnX, boolean isDefault, String matchedName) {
+    private static void renderRowText(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, SearchableRecipe sr, int listX, int rowY, int iconW, int btnX, boolean isDefault, String matchedName) {
         String rName = sr.displayName();
         String catText = !sr.categoryName().isEmpty() ? "§7[" + sr.categoryName() + "§7]" : (!sr.categoryId().isEmpty() ? "§7[" + sr.categoryId() + "§7]" : "");
         String star = isDefault ? "§6★ " : "";
         String genericBadge = !sr.isSupported() ? "§6[" + Component.translatable("gui.gtcalcboard.search.badge.unsupported").getString() + "] " : "";
 
         String line1 = star + genericBadge + (isDefault ? "§b" : "§f") + rName;
-        String genInfo = dialog.resolveGenerationInfo(sr);
+        String genInfo = RecipeSearchDialog.resolveGenerationInfo(sr);
         String line2;
         if (genInfo != null) {
             line2 = catText.isEmpty() ? genInfo : (catText + " " + genInfo);
@@ -322,7 +324,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderRowFavoriteStar(GuiGraphics graphics, Font font, SearchableRecipe sr, int btnX, int rowY, int mouseX, int mouseY, boolean isHovered) {
+    private static void renderRowFavoriteStar(GuiGraphics graphics, @Nonnull Font font, SearchableRecipe sr, int btnX, int rowY, int mouseX, int mouseY, boolean isHovered) {
         boolean isFav = RecipeSearchDialog.isRecipeFavorite(sr.recipe());
         int favStarX = btnX - 20;
         int favStarY = rowY + 7;
@@ -333,7 +335,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderRowActionButton(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int btnX, int btnY, int btnW, int btnH, boolean btnHover) {
+    private static void renderRowActionButton(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int btnX, int btnY, int btnW, int btnH, boolean btnHover) {
         graphics.fill(btnX, btnY, btnX + btnW, btnY + btnH, btnHover ? 0xFF2A6840 : 0xFF1E4D2F);
         graphics.renderOutline(btnX, btnY, btnW, btnH, 0xFF359050);
         String btnText = (dialog.getSwitchTargetNode() != null)
@@ -370,7 +372,7 @@ public final class RecipeSearchDialogRenderer {
         }
     }
 
-    private static void renderPrefixSidePanel(RecipeSearchDialog dialog, GuiGraphics graphics, Font font, int sideX, int y, int sideW, int dialogH, int mouseX, int mouseY) {
+    private static void renderPrefixSidePanel(RecipeSearchDialog dialog, GuiGraphics graphics, @Nonnull Font font, int sideX, int y, int sideW, int dialogH, int mouseX, int mouseY) {
         graphics.fill(sideX, y, sideX + sideW, y + dialogH, 0xFF1E222B);
         graphics.renderOutline(sideX, y, sideW, dialogH, 0xFF4A90E2);
 
