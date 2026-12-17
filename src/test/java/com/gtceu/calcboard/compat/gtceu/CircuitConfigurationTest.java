@@ -56,6 +56,7 @@ public class CircuitConfigurationTest {
         CompoundTag tag1 = new CompoundTag();
         tag1.putInt("Configuration", 18);
         Object recipe1 = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public CompoundTag data() { return tag1; }
         };
         Assertions.assertEquals(18, GTCEuRecipeDetailExtractor.extractCircuitNumber(recipe1));
@@ -63,6 +64,7 @@ public class CircuitConfigurationTest {
         CompoundTag tag2 = new CompoundTag();
         tag2.putInt("circuit_config", 7);
         Object recipe2 = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public CompoundTag getData() { return tag2; }
         };
         Assertions.assertEquals(7, GTCEuRecipeDetailExtractor.extractCircuitNumber(recipe2));
@@ -75,11 +77,13 @@ public class CircuitConfigurationTest {
         circuitStack.getOrCreateTag().putInt("Configuration", 24);
 
         Object content = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public Object content() { return circuitStack; }
         };
 
         Map<String, List<Object>> inputsMap = Map.of("item", List.of(content));
         Object recipe = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public Map<String, List<Object>> inputs() { return inputsMap; }
         };
 
@@ -100,6 +104,7 @@ public class CircuitConfigurationTest {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Configuration", 3);
         Object recipe = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public CompoundTag data() { return tag; }
         };
 

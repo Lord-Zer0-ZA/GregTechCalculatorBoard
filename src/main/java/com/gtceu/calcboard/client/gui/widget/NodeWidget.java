@@ -522,8 +522,7 @@ public class NodeWidget {
 
     public boolean mouseDragged(double canvasMouseX, double canvasMouseY, int button, double dragX, double dragY) {
         if (button != 0) return false;
-        var mc = Minecraft.getInstance();
-        var font = mc != null ? mc.font : null;
+        var font = ClientSafetyHelper.getFontIfAvailable();
         if (font == null) return false;
 
         int x = (int) node.getPosX();

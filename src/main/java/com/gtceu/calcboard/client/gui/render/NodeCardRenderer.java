@@ -892,7 +892,7 @@ public class NodeCardRenderer {
         }
     }
 
-    private record LinkedBadgeVisual(String text, int border, int bg, int textCol) {}
+    private record LinkedBadgeVisual(@Nonnull String text, int border, int bg, int textCol) {}
 
     private static void renderLinkedJunctionBadge(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font, int x, int y, int mouseX, int mouseY) {
         RecipeNode node = widget.getNode();

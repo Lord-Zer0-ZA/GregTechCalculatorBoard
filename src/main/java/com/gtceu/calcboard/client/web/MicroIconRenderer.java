@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.web;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.render.IngredientRenderer;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -26,7 +27,7 @@ public final class MicroIconRenderer {
 
     public static boolean isClientRenderAvailable() {
         try {
-            Minecraft mc = Minecraft.getInstance();
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
             if (mc == null) {
                 return false;
             }

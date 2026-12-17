@@ -343,7 +343,9 @@ public class MachineAddonTest {
     @Test
     public void testDynamicCoilHelperStats() {
         Object mockCoil = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getCoilTemperature() { return 2700; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getTier() { return 1; }
             public int getLevel() { return 1; }
         };
@@ -356,7 +358,9 @@ public class MachineAddonTest {
         Assertions.assertEquals(32, kanthal.smelterParallel());
 
         Object mockCupronickel = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getCoilTemperature() { return 1800; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getTier() { return 0; }
         };
         var cupro = CoilHelper.extractStatsFromBlockObject(mockCupronickel);
@@ -378,6 +382,7 @@ public class MachineAddonTest {
         Assertions.assertEquals(100.0 / 75.0, evaluatedCupro.getDurationMultiplier(), 0.001);
 
         Object decorativeStairs = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public String getName() { return "Abyssaline Stairs"; }
         };
         Assertions.assertNull(CoilHelper.extractStatsFromBlockObject(decorativeStairs));
@@ -749,8 +754,11 @@ public class MachineAddonTest {
     @Test
     void testTurbineRotorHelperReflectionAndStrictRejection() {
         Object mockRotorProperty = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public double getEfficiency() { return 1.4; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public double getPower() { return 1.2; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public double getDurability() { return 8000.0; }
         };
 
@@ -765,6 +773,7 @@ public class MachineAddonTest {
         Assertions.assertTrue(tiStats.efficiency() > 0);
 
         Object nonRotor = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public String getName() { return "Fluid Bucket"; }
         };
         Assertions.assertNull(TurbineRotorHelper.extractStatsFromRotorProperty(nonRotor));
@@ -773,7 +782,9 @@ public class MachineAddonTest {
     @Test
     void testParallelHelperReflectionAndNbtExtraction() {
         Object mockParallelHatch = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getCurrentParallel() { return 16; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public boolean isAbsolute() { return true; }
         };
 
@@ -1301,18 +1312,21 @@ public class MachineAddonTest {
         class MockIdentifiedModifier {
             private final String id;
             MockIdentifiedModifier(String id) { this.id = id; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public String getId() { return id; }
         }
 
         class MockRecipeModifierList {
             private final Object[] modifiers;
             MockRecipeModifierList(Object... modifiers) { this.modifiers = modifiers; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public Object[] modifiers() { return modifiers; }
         }
 
         class MockMachineDefinition {
             private final Object recipeModifier;
             MockMachineDefinition(Object recipeModifier) { this.recipeModifier = recipeModifier; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public Object getRecipeModifier() { return recipeModifier; }
         }
 

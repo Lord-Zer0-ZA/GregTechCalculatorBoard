@@ -40,6 +40,11 @@ public class NodeCardTextCache {
         ButtonRole role,
         NodeBadge badge
     ) {
+        @Override
+        public @Nonnull String text() {
+            return text != null ? text : "";
+        }
+
         public enum ButtonRole {
             TIER,
             BADGE,

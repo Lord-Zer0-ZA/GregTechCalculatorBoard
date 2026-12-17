@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.event;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.client.gui.BoardHotkeyHandler;
@@ -51,8 +52,8 @@ public class ClientForgeEvents {
     @SubscribeEvent
     public static void onScreenMouseClicked(ScreenEvent.MouseButtonPressed.Pre event) {
         if (!(event.getScreen() instanceof net.minecraft.client.gui.screens.ChatScreen)) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.gui == null || mc.gui.getChat() == null) return;
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc == null || mc.gui == null || mc.gui.getChat() == null) return;
 
         net.minecraft.network.chat.Style style = mc.gui.getChat().getClickedComponentStyleAt(event.getMouseX(), event.getMouseY());
         var clickEvent = style == null ? null : style.getClickEvent();

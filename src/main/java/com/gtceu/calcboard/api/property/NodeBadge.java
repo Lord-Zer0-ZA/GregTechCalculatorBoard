@@ -4,6 +4,8 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Immutable UI model for a declarative node card badge.
  *
@@ -24,6 +26,11 @@ public record NodeBadge(
         boolean isWarning,
         Runnable onClick
 ) {
+    @Override
+    public @Nonnull String text() {
+        return text != null ? text : "";
+    }
+
     public NodeBadge(String text, int textColor, int bgColor, int outlineColor, List<Component> tooltipLines, boolean isWarning) {
         this(text, textColor, bgColor, outlineColor, tooltipLines, isWarning, null);
     }

@@ -90,6 +90,7 @@ public class GTRecipeExtractionTest {
     }
 
     public static class PrivateBackingRecipeWrapperFixture {
+        @SuppressWarnings("unused") // Accessed through integration reflection.
         private final Object backing;
 
         public PrivateBackingRecipeWrapperFixture(Object backing) {

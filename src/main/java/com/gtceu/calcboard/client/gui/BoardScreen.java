@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.history.BoardCommand;
@@ -156,7 +157,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     public static void openScreen(Screen previousScreen) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null) return;
         if (previousScreen instanceof BoardScreen existingBoard) {
             previousScreen = existingBoard.getPreviousScreen();

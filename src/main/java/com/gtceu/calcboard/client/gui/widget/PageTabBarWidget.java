@@ -53,7 +53,7 @@ public class PageTabBarWidget {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
         boolean isTeam = teamState.isTeamMode();
-        Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         if (font == null) return;
         int browserBtnW = 22;
         int tabY = screen.getPageTabY();

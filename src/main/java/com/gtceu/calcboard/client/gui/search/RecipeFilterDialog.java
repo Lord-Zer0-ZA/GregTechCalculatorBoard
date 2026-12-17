@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.search;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,8 +26,7 @@ public class RecipeFilterDialog {
     private Runnable onFilterChanged;
 
     public RecipeFilterDialog() {
-        Minecraft mc = Minecraft.getInstance();
-        Font font = mc != null ? mc.font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         if (font != null) {
             this.searchBox = new EditBox(font, 0, 0, 100, 14, Component.translatable("gui.gtcalcboard.search"));
             this.searchBox.setMaxLength(256);

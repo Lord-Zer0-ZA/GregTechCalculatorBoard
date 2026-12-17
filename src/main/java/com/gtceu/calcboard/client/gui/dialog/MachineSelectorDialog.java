@@ -23,6 +23,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Modal dialog for inspecting and switching available machine workstations / multiblock controllers
  * for a RecipeNode. Automatically applies machine presets upon selection.
@@ -82,7 +84,7 @@ public class MachineSelectorDialog implements IBoardModal {
     private static final int LIST_PADDING_HORIZONTAL = 10;
     private static final int LIST_PADDING_BOTTOM = 10;
 
-    private record MachineBadge(String text, int fgColor, int bgColor, int borderColor) {}
+    private record MachineBadge(@Nonnull String text, int fgColor, int bgColor, int borderColor) {}
 
     public MachineSelectorDialog(BoardScreen parent) {
         this.parent = parent;

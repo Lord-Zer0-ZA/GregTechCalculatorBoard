@@ -73,6 +73,7 @@ public class CreateNewAgeTest {
     public void testMagnetDiscoveryAndExtraction() {
         // Test deductive extraction via IMagneticBlock.getStrength() reflection
         Object mockMagnetBlock = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public float getStrength() {
                 return 24.0f;
             }

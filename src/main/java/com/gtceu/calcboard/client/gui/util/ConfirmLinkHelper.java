@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.util;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
@@ -21,7 +22,7 @@ public final class ConfirmLinkHelper {
      * @param url the external URL to open
      */
     public static void openExternalLink(Screen parent, String url) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null) return;
 
         Screen returnScreen = parent != null ? parent : mc.screen;

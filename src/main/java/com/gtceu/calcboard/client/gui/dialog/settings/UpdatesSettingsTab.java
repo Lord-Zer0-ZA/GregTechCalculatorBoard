@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog.settings;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.BoardSettingsDialog;
 import com.gtceu.calcboard.client.storage.ClientPreferenceManager;
@@ -193,7 +194,7 @@ public class UpdatesSettingsTab extends AbstractSettingsTab {
     }
 
     private void openDownloadUrl(String url) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null) return;
         playClickSound();
         mc.setScreen(new ConfirmLinkScreen(confirmed -> {

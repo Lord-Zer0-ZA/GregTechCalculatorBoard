@@ -242,6 +242,7 @@ public class CoilModifierDeductionTest {
     @DisplayName("Test Chemical Reactor OC modifier directly classified without mod gating")
     public void testDirectModifierClassificationWithoutModGating() {
         Object modifierWithId = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public String getId() {
                 return "chemical_reactor_oc";
             }

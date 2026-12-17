@@ -142,22 +142,6 @@ public class JeiRecipeIntegrationTest {
         }
     }
 
-    private static ItemStack createItem(String modId, String path, int count) {
-        var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse(modId + ":" + path));
-        if (item != null) {
-            return new ItemStack(item, count);
-        }
-        return ItemStack.EMPTY;
-    }
-
-    private static FluidStack createFluid(String modId, String path, int amount) {
-        var fluid = net.minecraftforge.registries.ForgeRegistries.FLUIDS.getValue(ResourceLocation.tryParse(modId + ":" + path));
-        if (fluid != null) {
-            return new FluidStack(fluid, amount);
-        }
-        return FluidStack.EMPTY;
-    }
-
     @Test
     public void testJeiRecipeLayoutCollector() {
         JeiRecipeLayoutCollector collector = new JeiRecipeLayoutCollector();

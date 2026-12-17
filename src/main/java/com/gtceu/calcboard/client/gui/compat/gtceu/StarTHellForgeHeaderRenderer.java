@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.compat.gtceu;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -353,7 +354,7 @@ public final class StarTHellForgeHeaderRenderer {
             BoardScreen parent,
             GTCEuMachineDialogState state
     ) {
-        var font = Minecraft.getInstance().font;
+        var font = ClientSafetyHelper.getFontIfAvailable();
         if (font == null) return false;
         List<HeatingFluid> allFluids = StarTHellForgeHelper.getAllHeatingFluids();
         List<Integer> widths = computeFluidWidths(font, allFluids);

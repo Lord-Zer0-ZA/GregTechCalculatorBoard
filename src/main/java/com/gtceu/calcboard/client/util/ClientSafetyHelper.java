@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SoundInstance;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * Centralized defensive helpers for client-side Minecraft resources,
@@ -17,8 +18,18 @@ public final class ClientSafetyHelper {
 
     private ClientSafetyHelper() {}
 
+    /** The singleton can be absent during startup and in headless tests. */
+    public static @Nullable Minecraft getMinecraftIfAvailable() {
+        return Minecraft.getInstance();
+    }
+
+    public static @Nullable Font getFontIfAvailable() {
+        Minecraft mc = getMinecraftIfAvailable();
+        return mc != null ? mc.font : null;
+    }
+
     public static boolean isShiftDown() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = getMinecraftIfAvailable();
         if (mc == null) return false;
         try {
             return Screen.hasShiftDown();
@@ -28,7 +39,7 @@ public final class ClientSafetyHelper {
     }
 
     public static boolean isControlDown() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = getMinecraftIfAvailable();
         if (mc == null) return false;
         try {
             return Screen.hasControlDown();
@@ -38,7 +49,7 @@ public final class ClientSafetyHelper {
     }
 
     public static long getWindowHandleSafely() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = getMinecraftIfAvailable();
         if (mc == null || mc.getWindow() == null) return 0L;
         try {
             return mc.getWindow().getWindow();
@@ -48,14 +59,14 @@ public final class ClientSafetyHelper {
     }
 
     public static void playSoundSafely(SoundInstance sound) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = getMinecraftIfAvailable();
         if (mc == null || mc.getSoundManager() == null || sound == null) return;
         mc.getSoundManager().play(sound);
     }
 
     public static EditBox createEditBox(int x, int y, int width, int height, @Nonnull Component label) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null) return new EditBox(mc.font, x, y, width, height, label);
+        Font font = getFontIfAvailable();
+        if (font != null) return new EditBox(font, x, y, width, height, label);
 
         // Headless tests exercise text and focus without rendering or a font engine.
         @SuppressWarnings("null")

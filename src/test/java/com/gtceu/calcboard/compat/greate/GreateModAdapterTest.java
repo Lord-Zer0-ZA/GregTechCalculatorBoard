@@ -124,8 +124,11 @@ public class GreateModAdapterTest {
     @Test
     public void testAdaptRecipeDetails() {
         Object mockRecipe = new Object() {
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getRecipeTier() { return 2; } // MV
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getCircuitNumber() { return 4; }
+            @SuppressWarnings("unused") // Accessed through integration reflection.
             public int getProcessingDuration() { return 80; }
         };
 

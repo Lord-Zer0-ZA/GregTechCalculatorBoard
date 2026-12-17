@@ -443,13 +443,15 @@ public class CanvasContextMenuManager {
             int iconCol = it.isDanger ? 0xFFEF4444 : 0xFF38BDF8;
             graphics.drawString(font, it.icon, mx + 6, curY + 4, iconCol, false);
 
-            String label = Component.translatable(it.labelKey).getString();
+            String labelKey = it.labelKey;
+            String label = labelKey != null ? Component.translatable(labelKey).getString() : "";
             int labelCol = hovered ? 0xFFFFFFFF : (it.isDanger ? 0xFFFCA5A5 : 0xFFE2E8F0);
             graphics.drawString(font, label, mx + 18, curY + 4, labelCol, false);
 
-            if (it.shortcut != null) {
-                int scW = font.width(it.shortcut);
-                graphics.drawString(font, it.shortcut, mx + menuW - scW - 6, curY + 4, 0xFF64748B, false);
+            String shortcut = it.shortcut;
+            if (shortcut != null) {
+                int scW = font.width(shortcut);
+                graphics.drawString(font, shortcut, mx + menuW - scW - 6, curY + 4, 0xFF64748B, false);
             }
 
             curY += 18;
@@ -483,11 +485,13 @@ public class CanvasContextMenuManager {
         int maxW = 160;
         if (font == null) return maxW;
         for (ContextMenuItem it : items) {
-            if (it.isSeparator || it.labelKey == null) continue;
-            String label = Component.translatable(it.labelKey).getString();
+            String labelKey = it.labelKey;
+            if (it.isSeparator || labelKey == null) continue;
+            String label = Component.translatable(labelKey).getString();
             int itemW = 18 + font.width(label) + 8;
-            if (it.shortcut != null && !it.shortcut.isEmpty()) {
-                itemW += 16 + font.width(it.shortcut);
+            String shortcut = it.shortcut;
+            if (shortcut != null && !shortcut.isEmpty()) {
+                itemW += 16 + font.width(shortcut);
             }
             if (itemW > maxW) {
                 maxW = itemW;

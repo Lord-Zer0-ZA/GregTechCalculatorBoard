@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.compat.gtceu;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
@@ -55,7 +56,7 @@ public class GTCEuMachineDialogHeaderHandler {
 
         int btnY = y + 46;
         int curX = x + 10;
-        Font font = Minecraft.getInstance().font;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         if (font == null) {
             return false;
         }

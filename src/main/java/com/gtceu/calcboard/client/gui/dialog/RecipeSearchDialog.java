@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.event.CatalogLifecycleEvent;
 import com.gtceu.calcboard.api.type.EnergyType;
@@ -136,8 +137,7 @@ public class RecipeSearchDialog implements IBoardModal {
 
     public RecipeSearchDialog(BoardScreen parent) {
         this.parent = parent;
-        Minecraft mc = Minecraft.getInstance();
-        Font font = mc != null ? mc.font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         if (font != null) {
             this.searchBox = new EditBox(font, 0, 0, BASE_DIALOG_WIDTH - 48, 16, Component.translatable("gui.gtcalcboard.search"));
             this.searchBox.setMaxLength(256);

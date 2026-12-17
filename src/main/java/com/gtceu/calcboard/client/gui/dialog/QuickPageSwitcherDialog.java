@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.client.gui.BoardScreen;
@@ -50,8 +51,7 @@ public class QuickPageSwitcherDialog implements IBoardModal {
         this.scrollY = 0;
         this.selectedIndex = 0;
 
-        Minecraft mc = Minecraft.getInstance();
-        Font font = mc != null ? mc.font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         int cx = (screen.width - DIALOG_WIDTH) / 2;
         int cy = (screen.height - DIALOG_HEIGHT) / 2;
 

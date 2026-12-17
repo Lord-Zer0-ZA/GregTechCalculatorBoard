@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator;
@@ -77,8 +78,7 @@ public class CrossPageSourceSearchDialog implements IBoardModal {
         this.scrollY = 0;
         this.selectedIndex = 0;
 
-        Minecraft mc = Minecraft.getInstance();
-        Font font = mc != null ? mc.font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         int cx = (screen.width - DIALOG_WIDTH) / 2;
         int cy = (screen.height - DIALOG_HEIGHT) / 2;
 
