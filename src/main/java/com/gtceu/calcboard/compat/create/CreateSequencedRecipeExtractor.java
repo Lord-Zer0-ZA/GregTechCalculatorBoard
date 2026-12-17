@@ -4,9 +4,11 @@ import com.gtceu.calcboard.api.model.CompoundRecipeBuilder;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Method;
@@ -30,6 +32,15 @@ public final class CreateSequencedRecipeExtractor {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    static ItemStack getAssemblyResult(Object backingRecipe) throws ReflectiveOperationException {
+        if (backingRecipe instanceof Recipe<?> recipe) {
+            return recipe.getResultItem(RegistryAccess.EMPTY);
+        }
+        // Older Create versions exposed a no-argument result method.
+        Object result = backingRecipe.getClass().getMethod("getResultItem").invoke(backingRecipe);
+        return result instanceof ItemStack stack ? stack : ItemStack.EMPTY;
     }
 
     public static CompoundRecipeBuilder.CompoundCluster buildCompoundCluster(
@@ -71,18 +82,14 @@ public final class CreateSequencedRecipeExtractor {
 
             List<IngredientStack> finalOutputs = new ArrayList<>();
             try {
-                Method getResultMethod = seqClass.getMethod("getResultItem");
-                Object resItemObj = getResultMethod.invoke(backingRecipe);
-                if (resItemObj instanceof ItemStack resStack && !resStack.isEmpty()) {
-                    ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(resStack.getItem());
-                    String name = resStack.getHoverName().getString();
-                    finalOutputs.add(IngredientStack.item(itemId, name, resStack.getCount()));
+                ItemStack result = getAssemblyResult(backingRecipe);
+                if (!result.isEmpty()) {
+                    ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(result.getItem());
+                    if (itemId != null) {
+                        finalOutputs.add(IngredientStack.item(itemId, result.getHoverName().getString(), result.getCount()));
+                    }
                 }
-            } catch (Throwable ignored) {
-                try {
-                    Method getResultMethod = seqClass.getMethod("getResultItem", net.minecraft.core.RegistryAccess.class);
-                } catch (Throwable ignored2) {}
-            }
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {}
 
             List<CompoundRecipeBuilder.LayerSpec> layers = new ArrayList<>();
             double totalDurationTicks = 0.0;
