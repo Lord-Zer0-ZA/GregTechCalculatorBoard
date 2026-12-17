@@ -28,7 +28,6 @@ public class EnergyHatchHelper {
     private static final EnergyHatchStats NULL_STATS = new EnergyHatchStats(null, 0, false, false, false);
     private static final Map<ResourceLocation, EnergyHatchStats> KNOWN_HATCH_SPECS;
 
-    private static final Class<?> GT_REGISTRIES_CLS;
     private static final Field MACHINES_FIELD;
     private static final Class<?> HOLDER_CLS;
     private static final Class<?> ENERGY_HATCH_PART_CLS;
@@ -149,7 +148,6 @@ public class EnergyHatchHelper {
             outLaser = getStaticFieldValue(abilityCls, "OUTPUT_LASER");
         } catch (ReflectiveOperationException | LinkageError ignored) {}
 
-        GT_REGISTRIES_CLS = gtRegs;
         MACHINES_FIELD = mField;
         HOLDER_CLS = hCls;
         ENERGY_HATCH_PART_CLS = ehCls;

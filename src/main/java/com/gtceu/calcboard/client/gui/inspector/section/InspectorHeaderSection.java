@@ -15,13 +15,11 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 public class InspectorHeaderSection implements IInspectorSection {
 
-    private NodeWidget widget;
     private RecipeNode node;
     private IBoardScreenContext screen;
 
     @Override
     public void bind(NodeWidget widget, RecipeNode node, IBoardScreenContext screen) {
-        this.widget = widget;
         this.node = node;
         this.screen = screen;
     }

@@ -24,14 +24,12 @@ public class TurbineRotorHelper {
 
     private static final Map<String, RotorStats> STATS_CACHE = new ConcurrentHashMap<>();
 
-    private static final Class<?> BEHAVIOUR_CLS;
     private static final Method GET_BEHAVIOUR_METHOD;
     private static final Method GET_EFFICIENCY_METHOD;
     private static final Method GET_POWER_METHOD;
     private static final Method GET_DURABILITY_METHOD;
     private static final Method SET_PART_MATERIAL_METHOD;
 
-    private static final Class<?> GT_REGISTRIES_CLS;
     private static final Field MATERIALS_REGISTRY_FIELD;
     private static final Class<?> PROPERTY_KEY_CLS;
     private static final Field ROTOR_KEY_FIELD;
@@ -59,7 +57,6 @@ public class TurbineRotorHelper {
             setMatM = behCls.getMethod("setPartMaterial", ItemStack.class, Class.forName("com.gregtechceu.gtceu.api.data.chemical.material.Material", false, cl));
         } catch (ReflectiveOperationException | LinkageError ignored) {}
 
-        BEHAVIOUR_CLS = behCls;
         GET_BEHAVIOUR_METHOD = getBehM;
         GET_EFFICIENCY_METHOD = getEffM;
         GET_POWER_METHOD = getPowM;
@@ -88,7 +85,6 @@ public class TurbineRotorHelper {
             getLocNameM = matCls.getMethod("getLocalizedName");
         } catch (ReflectiveOperationException | LinkageError ignored) {}
 
-        GT_REGISTRIES_CLS = gtRegs;
         MATERIALS_REGISTRY_FIELD = matField;
         PROPERTY_KEY_CLS = propKeyCls;
         ROTOR_KEY_FIELD = rotorKeyF;

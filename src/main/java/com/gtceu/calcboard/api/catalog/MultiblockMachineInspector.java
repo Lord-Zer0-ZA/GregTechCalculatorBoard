@@ -20,7 +20,6 @@ public final class MultiblockMachineInspector {
     private static final Class<?> THREADING_MODIFIER_CLS;
     private static final Class<?> START_THREADING_MOD_CLS;
     private static final Class<?> GT_MODIFIERS_CLS;
-    private static final Class<?> GT_REGISTRIES_CLS;
     private static final Field RECIPE_TYPES_FIELD;
 
     static {
@@ -65,7 +64,6 @@ public final class MultiblockMachineInspector {
             gtRegs = Class.forName("com.gregtechceu.gtceu.api.registry.GTRegistries", false, cl);
             rtField = gtRegs.getField("RECIPE_TYPES");
         } catch (ReflectiveOperationException | LinkageError ignored) {}
-        GT_REGISTRIES_CLS = gtRegs;
         RECIPE_TYPES_FIELD = rtField;
     }
 

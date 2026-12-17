@@ -231,20 +231,6 @@ public class RecipeSearchEngine {
     public record StackSearchData(String name, String searchText) {}
     private static final Map<ResourceLocation, StackSearchData> STACK_DATA_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static String formatName(String path) {
-        String[] parts = path.replace('_', ' ').replace('-', ' ').split("\\s+");
-        StringBuilder sb = new StringBuilder();
-        for (String part : parts) {
-            if (part.isEmpty()) continue;
-            sb.append(Character.toUpperCase(part.charAt(0)));
-            if (part.length() > 1) {
-                sb.append(part.substring(1));
-            }
-            sb.append(" ");
-        }
-        return sb.toString().trim();
-    }
-
     /**
      * Parses a user search query into boolean AST (OR groups containing AND terms).
      */

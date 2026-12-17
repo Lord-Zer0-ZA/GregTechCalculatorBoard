@@ -4,13 +4,11 @@ import com.gtceu.calcboard.api.bom.MultiblockStructureCatalog;
 
 import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.type.GTThreadingHelix;
-import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Field;
@@ -258,62 +256,6 @@ public class GTCEuMultiblockScanner {
         }
     }
 
-    private static ResourceLocation extractRecipeTypeId(Object rt) {
-        if (rt == null) return null;
-        if (rt instanceof ResourceLocation rl) return rl;
-        try {
-            if (rt instanceof RecipeType<?> rType) {
-                ResourceLocation loc = ForgeRegistries.RECIPE_TYPES.getKey(rType);
-                if (loc != null && !loc.getPath().equals("air")) return loc;
-            }
-        } catch (Throwable ignored) {}
-        try {
-            Method mGetId = rt.getClass().getMethod("getId");
-            Object idVal = mGetId.invoke(rt);
-            if (idVal instanceof ResourceLocation rl) return rl;
-        } catch (Throwable ignored) {}
-        try {
-            Method mRegistryName = rt.getClass().getMethod("getRegistryName");
-            Object idVal = mRegistryName.invoke(rt);
-            if (idVal instanceof ResourceLocation rl) return rl;
-        } catch (Throwable ignored) {}
-        return null;
-    }
-
-    private static Iterable<?> getRegistryIterable(Object registry) {
-        if (registry == null) return null;
-        if (registry instanceof Iterable<?> iterable) {
-            return iterable;
-        }
-        try {
-            Method valuesMethod = registry.getClass().getMethod("values");
-            Object result = valuesMethod.invoke(registry);
-            if (result instanceof Iterable<?> iterable) {
-                return iterable;
-            }
-        } catch (Throwable ignored) {}
-        return null;
-    }
-
-    private static GTVoltageTier extractTurbineBaseTier(ResourceLocation id, Object def) {
-        GTVoltageTier registered = MultiblockDetector.getTurbineBaseTier(id);
-        if (registered != null && registered != GTVoltageTier.ULV) {
-            return registered;
-        }
-        GTVoltageTier fromDef = GTCEuReflectionBridge.getMachineTier(def);
-        if (fromDef != null) {
-            return fromDef;
-        }
-        return GTVoltageTier.HV;
-    }
-
-    private static double extractBaseEnergyFromDefinition(ResourceLocation id, Object def, GTVoltageTier tier) {
-        Double registered = MultiblockDetector.getTurbineBaseProduction(id);
-        if (registered != null && registered > 0) {
-            return registered;
-        }
-        return GTCEuReflectionBridge.getTurbineBaseEnergy(def, tier);
-    }
 }
 
 

@@ -27,7 +27,6 @@ import java.util.function.DoubleConsumer;
 
 public class DynamicAddonCrawler {
 
-    private static final Class<?> GT_REGISTRIES_CLS;
     private static final Field RECIPE_TYPES_FIELD;
 
     static {
@@ -39,7 +38,6 @@ public class DynamicAddonCrawler {
             rtField = gtRegs.getField("RECIPE_TYPES");
         } catch (ReflectiveOperationException | LinkageError ignored) {}
 
-        GT_REGISTRIES_CLS = gtRegs;
         RECIPE_TYPES_FIELD = rtField;
     }
 

@@ -14,15 +14,11 @@ import javax.annotation.Nonnull;
 
 public class StatsSummarySection implements IInspectorSection {
 
-    private NodeWidget widget;
     private RecipeNode node;
-    private IBoardScreenContext screen;
 
     @Override
     public void bind(NodeWidget widget, RecipeNode node, IBoardScreenContext screen) {
-        this.widget = widget;
         this.node = node;
-        this.screen = screen;
     }
 
     @Override

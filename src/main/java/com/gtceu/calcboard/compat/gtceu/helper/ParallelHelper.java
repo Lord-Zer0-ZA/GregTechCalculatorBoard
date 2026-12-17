@@ -23,7 +23,6 @@ public class ParallelHelper {
 
     private static final Map<String, ParallelStats> STATS_CACHE = new ConcurrentHashMap<>();
 
-    private static final Class<?> GT_REGISTRIES_CLS;
     private static final Field MACHINES_FIELD;
     private static final Class<?> HOLDER_CLS;
     private static final Class<?> BASE_HATCH_CLS;
@@ -48,7 +47,6 @@ public class ParallelHelper {
             bhCls = Class.forName("com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine", false, cl);
         } catch (ReflectiveOperationException | LinkageError ignored) {}
 
-        GT_REGISTRIES_CLS = gtRegs;
         MACHINES_FIELD = mField;
         HOLDER_CLS = hCls;
         BASE_HATCH_CLS = bhCls;

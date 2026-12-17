@@ -68,7 +68,6 @@ public class MachineSelectorDialog implements IBoardModal {
 
     private static final int PADDING_HORIZONTAL = 12;
     private static final int PADDING_TOP = 8;
-    private static final int PADDING_BOTTOM = 10;
     private static final int ELEMENT_SPACING = 6;
 
     private static final int CLOSE_BUTTON_SIZE = 12;

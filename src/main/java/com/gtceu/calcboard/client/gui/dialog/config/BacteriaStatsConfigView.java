@@ -22,10 +22,8 @@ import javax.annotation.Nonnull;
  */
 public class BacteriaStatsConfigView {
 
-    private final MachineConfigDialog dialog;
 
     public BacteriaStatsConfigView(MachineConfigDialog dialog) {
-        this.dialog = dialog;
     }
 
     public void render(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int width, int height, int mouseX, int mouseY) {

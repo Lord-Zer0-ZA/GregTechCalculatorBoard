@@ -24,12 +24,10 @@ import javax.annotation.Nonnull;
  */
 public class PatternBindingDialog implements IBoardModal {
 
-    private final BoardScreen parent;
     private boolean visible = false;
     private BoardPage targetPage = null;
 
     public PatternBindingDialog(BoardScreen parent) {
-        this.parent = parent;
     }
 
     public void open(BoardPage page) {

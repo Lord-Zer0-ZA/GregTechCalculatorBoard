@@ -47,7 +47,6 @@ public class TutorialManager {
     private int activeChapterStepIndex = 0;
 
     // Track user actions for step transitions
-    private boolean pannedOrZoomed = false;
     private String practiceNodeId = null;
     private String boilerNodeId = null;
     private String turbineNodeId = null;
@@ -139,7 +138,6 @@ public class TutorialManager {
         this.activeChapterStepIndex = 0;
         this.mode = mode;
         this.currentStep = (mode == TutorialMode.ADVANCED) ? TutorialStep.STEP_10_SHARED_MACHINE : TutorialStep.STEP_1_ADD_RECIPE;
-        this.pannedOrZoomed = false;
         this.stepActionCompleted = false;
         this.stepResultDescKey = null;
 
@@ -174,7 +172,6 @@ public class TutorialManager {
         this.activeChapterStepIndex = 0;
         this.mode = TutorialMode.BASIC;
         this.currentStep = TutorialStep.STEP_1_ADD_RECIPE;
-        this.pannedOrZoomed = false;
         this.stepActionCompleted = false;
         this.stepResultDescKey = null;
 
@@ -207,7 +204,6 @@ public class TutorialManager {
         this.activeChapterStepIndex = 0;
         this.mode = TutorialMode.BASIC;
         this.currentStep = TutorialStep.STEP_1_ADD_RECIPE;
-        this.pannedOrZoomed = false;
         this.stepActionCompleted = false;
         this.stepResultDescKey = null;
 

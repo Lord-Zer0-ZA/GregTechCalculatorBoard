@@ -17,7 +17,6 @@ public class GTHatchHelper {
 
     private static final Map<ResourceLocation, GTHatchStats> STATS_CACHE = new ConcurrentHashMap<>();
 
-    private static final Class<?> GT_REGISTRIES_CLS;
     private static final Field MACHINES_FIELD;
 
     static {
@@ -29,7 +28,6 @@ public class GTHatchHelper {
             mField = gtRegs.getField("MACHINES");
         } catch (ReflectiveOperationException | LinkageError ignored) {}
 
-        GT_REGISTRIES_CLS = gtRegs;
         MACHINES_FIELD = mField;
     }
 

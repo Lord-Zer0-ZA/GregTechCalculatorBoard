@@ -18,7 +18,6 @@ public class CategoryCapabilityMatrix {
 
     private static final CategoryCapabilityMatrix INSTANCE = new CategoryCapabilityMatrix();
 
-    private static final Class<?> GT_REGISTRIES_CLS;
     private static final Field MACHINES_FIELD;
     private static final Method GET_MACHINE_METHOD;
 
@@ -35,7 +34,6 @@ public class CategoryCapabilityMatrix {
             }
         } catch (ReflectiveOperationException | LinkageError ignored) {}
 
-        GT_REGISTRIES_CLS = gtRegs;
         MACHINES_FIELD = mField;
         GET_MACHINE_METHOD = getM;
     }

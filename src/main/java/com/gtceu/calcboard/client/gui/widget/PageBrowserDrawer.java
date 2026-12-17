@@ -54,7 +54,6 @@ public class PageBrowserDrawer {
 
     private String draggingFolder = null;
     private BoardPage draggingPage = null;
-    private int draggingPageIndex = -1;
     private double dragStartX = 0;
     private double dragStartY = 0;
     private boolean isDragging = false;
@@ -626,7 +625,6 @@ public class PageBrowserDrawer {
 
             draggingFolder = folder;
             draggingPage = null;
-            draggingPageIndex = -1;
             dragStartX = mouseX;
             dragStartY = mouseY;
             isDragging = false;
@@ -740,7 +738,6 @@ public class PageBrowserDrawer {
         playClickSound();
 
         draggingPage = ip.page();
-        draggingPageIndex = ip.index();
         draggingFolder = null;
         dragStartX = mouseX;
         dragStartY = mouseY;
@@ -794,7 +791,6 @@ public class PageBrowserDrawer {
         boolean wasInteracting = (draggingPage != null || draggingFolder != null);
         draggingFolder = null;
         draggingPage = null;
-        draggingPageIndex = -1;
         isDragging = false;
         return wasInteracting || isMouseOver(mouseX, mouseY);
     }

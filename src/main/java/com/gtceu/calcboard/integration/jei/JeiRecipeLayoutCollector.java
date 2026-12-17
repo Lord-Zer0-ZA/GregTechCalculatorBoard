@@ -68,16 +68,12 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
     public static class CollectedSlot implements IRecipeSlotBuilder {
         private final RecipeIngredientRole role;
-        private final int x;
-        private final int y;
         private final List<ItemStack> itemStacks = new ArrayList<>();
         private final List<FluidStack> fluidStacks = new ArrayList<>();
         private String slotName = "";
 
         public CollectedSlot(RecipeIngredientRole role, int x, int y) {
             this.role = role != null ? role : RecipeIngredientRole.INPUT;
-            this.x = x;
-            this.y = y;
         }
 
         public RecipeIngredientRole getRole() {

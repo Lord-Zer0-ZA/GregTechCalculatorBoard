@@ -15,14 +15,12 @@ import javax.annotation.Nonnull;
 
 public class CustomAddonBuilderView {
 
-    private final MachineConfigDialog dialog;
     private EditBox customNameBox;
     private double customDurationMult = 1.0;
     private double customEutMult = 1.0;
     private int customParallelMult = 1;
 
     public CustomAddonBuilderView(MachineConfigDialog dialog) {
-        this.dialog = dialog;
     }
 
     public void init() {

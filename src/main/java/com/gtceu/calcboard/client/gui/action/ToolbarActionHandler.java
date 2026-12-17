@@ -16,7 +16,6 @@ import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -48,12 +47,6 @@ public class ToolbarActionHandler {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && mc.getSoundManager() != null && sound != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch));
-        }
-    }
-
-    private static void playUiSound(Holder<SoundEvent> sound, float pitch) {
-        if (sound != null && sound.isBound()) {
-            playUiSound(sound.value(), pitch);
         }
     }
 
@@ -261,10 +254,6 @@ public class ToolbarActionHandler {
 
         public boolean isInputPortFed(String toNodeId, int inIdx) {
             return inEdges.containsKey(toNodeId + ":" + inIdx);
-        }
-
-        public boolean isOutputFeedingReroute(FlowGraph graph, String fromNodeId, int outIdx) {
-            return isOutputFeedingReroute(graph, fromNodeId, outIdx, null);
         }
 
         public boolean isOutputFeedingReroute(FlowGraph graph, String fromNodeId, int outIdx, Set<String> targetNodeIds) {

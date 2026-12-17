@@ -25,11 +25,9 @@ public class MultiblockBOMEmiRecipe implements EmiRecipe {
     private final ResourceLocation id;
     private final List<EmiIngredient> inputs;
     private final List<EmiStack> outputs;
-    private final String customName;
 
     public MultiblockBOMEmiRecipe(ResourceLocation id, String customName, List<EmiIngredient> inputs, List<EmiStack> outputs) {
         this.id = id;
-        this.customName = customName;
         this.inputs = inputs != null ? inputs : List.of();
         this.outputs = outputs != null ? outputs : List.of();
     }

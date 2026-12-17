@@ -19,7 +19,6 @@ import java.util.UUID;
  */
 public class BoardTeamSyncCoordinator {
     private final BoardScreen screen;
-    private long lastEditTimestamp = 0;
     private int presencePingTicks = 0;
 
     public BoardTeamSyncCoordinator(BoardScreen screen) {
@@ -53,7 +52,6 @@ public class BoardTeamSyncCoordinator {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
         if (state.isTeamMode()) {
             state.markPageDirty(state.getActiveTeamPageId());
-            this.lastEditTimestamp = System.currentTimeMillis();
         }
     }
 
@@ -63,7 +61,6 @@ public class BoardTeamSyncCoordinator {
 
         String activePageId = state.getActiveTeamPageId();
         state.markPageDirty(activePageId);
-        this.lastEditTimestamp = System.currentTimeMillis();
 
         if (state.doesHoldLock(activePageId)) return true;
 

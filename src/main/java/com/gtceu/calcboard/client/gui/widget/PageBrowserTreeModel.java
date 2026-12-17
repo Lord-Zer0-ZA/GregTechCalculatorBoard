@@ -164,7 +164,7 @@ public final class PageBrowserTreeModel {
             if (found != null) return found;
             curY = calculateNodeHeight(sub, curY, query, collapsedFolders, itemHeight);
         }
-        for (IndexedPage ignored : node.directPages) {
+        for (int pageIndex = 0; pageIndex < node.directPages.size(); pageIndex++) {
             if (mouseY >= curY && mouseY <= curY + itemHeight) {
                 return node.folderPath;
             }

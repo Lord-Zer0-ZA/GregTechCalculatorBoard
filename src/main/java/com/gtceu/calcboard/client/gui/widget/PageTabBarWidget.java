@@ -42,7 +42,6 @@ public class PageTabBarWidget {
     private boolean isDraggingTabBar = false;
     private double dragStartX = 0;
     private double initialScrollX = 0;
-    private boolean hasDragged = false;
 
     private long lastClickTime = 0;
     private int lastClickedTabIdx = -1;
@@ -264,7 +263,6 @@ public class PageTabBarWidget {
             this.isDraggingTabBar = true;
             this.dragStartX = mouseX;
             this.initialScrollX = this.scrollX;
-            this.hasDragged = false;
             return true;
         }
 
@@ -568,7 +566,6 @@ public class PageTabBarWidget {
             double delta = dragStartX - mouseX;
             this.scrollX = Math.max(0, Math.min(maxScrollX, initialScrollX + delta));
             if (Math.abs(delta) > 3) {
-                this.hasDragged = true;
             }
             return true;
         }
