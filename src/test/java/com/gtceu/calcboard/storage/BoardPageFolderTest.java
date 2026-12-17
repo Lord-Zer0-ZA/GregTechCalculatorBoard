@@ -57,8 +57,8 @@ public class BoardPageFolderTest {
         BoardPage p1 = bm.addPage("Iron Ingot", "Metals/Smelting");
         BoardPage p2 = bm.addPage("Titanium Ingot", "Metals/Refining");
         BoardPage p3 = bm.addPage("Tungsten Ingot", "Metals/Refining");
-        BoardPage p4 = bm.addPage("EV Circuit", "Electronics");
-        BoardPage p5 = bm.addPage("Main Base", "");
+        bm.addPage("EV Circuit", "Electronics");
+        bm.addPage("Main Base", "");
 
         List<String> folders = bm.getAllFolders();
         assertEquals(3, folders.size());

@@ -449,7 +449,6 @@ public class SysteamsBoilerTest {
         ResourceLocation steamId = ResourceLocation.tryParse("gtceu:steam");
         ResourceLocation warmSteamId = ResourceLocation.tryParse("systeams:steamier");
         ResourceLocation hotSteamId = ResourceLocation.tryParse("systeams:steamiest");
-        ResourceLocation superhotSteamId = ResourceLocation.tryParse("systeams:steamiester");
 
         // Boiler 1: [Diamond, Water] -> [Steam] (Count: 1)
         RecipeNode b1 = new RecipeNode("b1", "Boiler 1", 20.0, 0.0, GTVoltageTier.LV);

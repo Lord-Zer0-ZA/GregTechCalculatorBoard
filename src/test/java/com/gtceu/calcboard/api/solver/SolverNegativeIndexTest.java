@@ -122,7 +122,7 @@ public class SolverNegativeIndexTest {
         graph.addConnection(p.getId(), 0, c.getId(), -1);
 
         Assertions.assertDoesNotThrow(() -> {
-            Map<String, Double> res = MassBalanceSolver.solve(graph, c, 1.0);
+            MassBalanceSolver.solve(graph, c, 1.0);
         });
     }
 }

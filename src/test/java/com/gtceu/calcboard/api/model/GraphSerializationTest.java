@@ -399,7 +399,7 @@ public class GraphSerializationTest {
         graph.addConnection(macerator.getId(), 0, furnace.getId(), 0);
 
         // Serialize to NBT and export to Blueprint string
-        CompoundTag tag = graph.serializeNBT(100.0, 200.0, 1.25);
+        graph.serializeNBT(100.0, 200.0, 1.25);
         String blueprint = BlueprintCodec.exportToString(graph, 100.0, 200.0, 1.25);
 
         // Ensure compact size

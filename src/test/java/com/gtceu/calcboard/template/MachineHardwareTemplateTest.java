@@ -39,7 +39,6 @@ public class MachineHardwareTemplateTest {
         assertEquals(1, template.getAddons().size());
 
         // Create a new recipe template node (e.g. Tungsten Ingot)
-        ResourceLocation tungstenIcon = ResourceLocation.tryParse("gtceu:tungsten_ingot");
         RecipeNode tungstenRecipe = RecipeNode.create(null, "Tungsten Ingot", 500, 1920, GTVoltageTier.EV);
 
         // Apply template to new recipe

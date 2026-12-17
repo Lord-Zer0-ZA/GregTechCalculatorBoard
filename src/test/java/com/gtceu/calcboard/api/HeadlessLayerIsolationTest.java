@@ -35,7 +35,6 @@ public class HeadlessLayerIsolationTest {
     @Test
     void testSearchableRecipeDomainModel() {
         ResourceLocation id = ResourceLocation.tryParse("minecraft:iron_ingot");
-        ResourceLocation catId = ResourceLocation.tryParse("minecraft:smelting");
         ResourceLocation inId = ResourceLocation.tryParse("minecraft:raw_iron");
         ResourceLocation outId = ResourceLocation.tryParse("minecraft:iron_ingot");
 

@@ -37,9 +37,9 @@ public class OpenTabsManagerTest {
 
     @Test
     public void testCloseTabUndocksWithoutDeletingPage() {
-        BoardPage page1 = boardManager.getActivePage();
+        boardManager.getActivePage();
         BoardPage page2 = boardManager.addPage("Page 2", "circuits");
-        BoardPage page3 = boardManager.addPage("Page 3", "materials");
+        boardManager.addPage("Page 3", "materials");
 
         Assertions.assertEquals(3, boardManager.getOpenPages().size());
         Assertions.assertEquals(3, boardManager.getPages().size());
@@ -73,7 +73,7 @@ public class OpenTabsManagerTest {
 
     @Test
     public void testOpenPageDocksAndSwitches() {
-        BoardPage page1 = boardManager.getActivePage();
+        boardManager.getActivePage();
         BoardPage page2 = boardManager.addPage("Page 2", "ae2");
         boardManager.closeTab(page2.getId());
 
@@ -87,9 +87,9 @@ public class OpenTabsManagerTest {
 
     @Test
     public void testCloseOtherTabs() {
-        BoardPage page1 = boardManager.getActivePage();
+        boardManager.getActivePage();
         BoardPage page2 = boardManager.addPage("Page 2");
-        BoardPage page3 = boardManager.addPage("Page 3");
+        boardManager.addPage("Page 3");
 
         boardManager.closeOtherTabs(page2.getId());
 
@@ -101,7 +101,7 @@ public class OpenTabsManagerTest {
 
     @Test
     public void testPermanentDeleteCleansUpOpenTabs() {
-        BoardPage page1 = boardManager.getActivePage();
+        boardManager.getActivePage();
         BoardPage page2 = boardManager.addPage("Page 2");
 
         Assertions.assertEquals(2, boardManager.getOpenPages().size());

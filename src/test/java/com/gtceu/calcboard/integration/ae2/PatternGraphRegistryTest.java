@@ -71,7 +71,7 @@ public class PatternGraphRegistryTest {
     @Test
     public void testAutomaticUnbindOnPageRemoval() {
         BoardPage page1 = boardManager.addPage("Auto Page", "ae2");
-        BoardPage page2 = boardManager.addPage("Spare Page", "ae2");
+        boardManager.addPage("Spare Page", "ae2");
         PatternId patternId = PatternId.ofKey("test:auto_pattern", "Auto Pattern", ItemStack.EMPTY);
 
         registry.bind(patternId, page1);

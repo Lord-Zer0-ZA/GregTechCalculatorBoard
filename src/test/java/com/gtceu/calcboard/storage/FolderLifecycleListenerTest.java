@@ -27,8 +27,8 @@ public class FolderLifecycleListenerTest {
         IFolderChangeListener listener = events::add;
         bm.addFolderChangeListener(listener);
 
-        BoardPage p1 = bm.addPage("Page 1", "electronics/wafers");
-        BoardPage p2 = bm.addPage("Page 2", "electronics/chips");
+        bm.addPage("Page 1", "electronics/wafers");
+        bm.addPage("Page 2", "electronics/chips");
 
         // 1. Created notification
         bm.notifyFolderCreated("power/generators");
@@ -91,10 +91,10 @@ public class FolderLifecycleListenerTest {
 
         bm.addPageLifecycleListener(listener);
 
-        BoardPage p1 = bm.addPage("Factory Alpha", "");
+        bm.addPage("Factory Alpha", "");
         assertTrue(eventLogs.contains("ADDED:Factory Alpha@0"));
 
-        BoardPage p2 = bm.addPage("Factory Beta", "Sub");
+        bm.addPage("Factory Beta", "Sub");
         assertTrue(eventLogs.contains("ADDED:Factory Beta@1"));
 
         bm.switchPage(0);

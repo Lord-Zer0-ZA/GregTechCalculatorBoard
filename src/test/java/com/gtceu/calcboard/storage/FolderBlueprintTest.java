@@ -82,8 +82,8 @@ public class FolderBlueprintTest {
         BoardManager bm = BoardManager.getInstance();
 
         BoardPage rootPage = bm.addPage("Root Page", "Metals");
-        BoardPage subPage = bm.addPage("Sub Page", "Metals/Refining");
-        BoardPage otherPage = bm.addPage("Other Page", "Unrelated");
+        bm.addPage("Sub Page", "Metals/Refining");
+        bm.addPage("Other Page", "Unrelated");
 
         FlowGraph g1 = rootPage.getGraph();
         RecipeNode n1 = new RecipeNode("m1", "Macerating", 20.0, 20.0, com.gtceu.calcboard.api.type.GTVoltageTier.LV);

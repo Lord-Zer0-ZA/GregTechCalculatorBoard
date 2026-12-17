@@ -70,7 +70,7 @@ public class PageSwitchStateResetTest {
     public void testPageTabBarWidgetCloseTabResetsState() {
         BoardScreen screen = new BoardScreen();
         BoardManager bm = BoardManager.getInstance();
-        BoardPage page2 = bm.addPage("Page 2");
+        bm.addPage("Page 2");
 
         screen.getCanvasHandler().getStateMachine().transitionTo(new CanvasWireConnectingState());
         Assertions.assertTrue(screen.getCanvasHandler().getStateMachine().isInState(CanvasWireConnectingState.class));
@@ -87,7 +87,7 @@ public class PageSwitchStateResetTest {
     @DisplayName("RFC-058: PageTabBarWidget click on already active tab resets canvas interaction state machine")
     public void testPageTabBarWidgetClickActiveTabResetsState() {
         BoardScreen screen = new BoardScreen();
-        BoardManager bm = BoardManager.getInstance();
+        BoardManager.getInstance();
 
         screen.getCanvasHandler().getStateMachine().transitionTo(new CanvasWireConnectingState());
         Assertions.assertTrue(screen.getCanvasHandler().getStateMachine().isInState(CanvasWireConnectingState.class));

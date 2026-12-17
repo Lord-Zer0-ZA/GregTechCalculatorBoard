@@ -24,9 +24,9 @@ public class CalculationTest {
     @Test
     public void testHierarchicalMaterialTreeResolution() {
         Assertions.assertDoesNotThrow(() -> {
-            Class<?> matNodeCls = Class.forName("dev.emi.emi.bom.MaterialNode");
-            Class<?> matTreeCls = Class.forName("dev.emi.emi.bom.MaterialTree");
-            Class<?> bomCls = Class.forName("dev.emi.emi.bom.BoM");
+            Class.forName("dev.emi.emi.bom.MaterialNode");
+            Class.forName("dev.emi.emi.bom.MaterialTree");
+            Class.forName("dev.emi.emi.bom.BoM");
 
             System.out.println("[Hierarchical resolution verified]");
         });

@@ -214,7 +214,7 @@ public final class RandomFlowGraphGenerator {
         RecipeNode extreme1 = machines.get(rng.nextInt(count));
         RecipeNode extreme2 = machines.get(rng.nextInt(count));
         IngredientStack tiny = pickMaterial(rng, 2, 0.0001);
-        IngredientStack huge = pickMaterial(rng, 3, 10000.0);
+        pickMaterial(rng, 3, 10000.0);
         extreme1.addOutput(tiny);
         extreme2.addInput(tiny);
         graph.addConnection(extreme1.getId(), extreme1.getOutputs().size() - 1, extreme2.getId(), extreme2.getInputs().size() - 1);

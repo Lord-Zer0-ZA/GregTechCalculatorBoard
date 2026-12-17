@@ -389,7 +389,7 @@ public class CrossPageJunctionFlowTest {
         pageB.getGraph().addNode(consumerMach);
         pageB.getGraph().addConnection(new FlowGraph.ConnectionEdge(consJunc.getId(), 0, consumerMach.getId(), 0));
 
-        WorkspaceFlowCoordinator.WorkspaceFlowResult result = WorkspaceFlowCoordinator.coordinate(List.of(pageA, pageB));
+        WorkspaceFlowCoordinator.coordinate(List.of(pageA, pageB));
 
         // 1. Verify consumer allocation
         Assertions.assertEquals(2.67, consJunc.getAllocatedInputRate(), 0.001);
