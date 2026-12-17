@@ -78,7 +78,7 @@ public class RenderProfiler {
         timer.emaDurationMs = timer.emaDurationMs == 0.0 ? ms : (timer.emaDurationMs * 0.85 + ms * 0.15);
     }
 
-    public void render(GuiGraphics graphics, Font font, int screenWidth, int screenHeight, int bottomOffset) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, int screenWidth, int screenHeight, int bottomOffset) {
         int panelW = 160;
         int rowH = 11;
         int headerH = 16;
@@ -105,7 +105,7 @@ public class RenderProfiler {
         graphics.drawString(font, fpsStr, x + w - font.width(fpsStr) - 6, y + 4, 0xFF94A3B8, false);
     }
 
-    private void renderSectionRows(GuiGraphics graphics, Font font, int startX, int startY, int w, int rowH) {
+    private void renderSectionRows(GuiGraphics graphics, @Nonnull Font font, int startX, int startY, int w, int rowH) {
         int curY = startY;
         for (Map.Entry<String, SubsystemTimer> entry : timers.entrySet()) {
             renderMetricRow(graphics, font, startX, curY, w, entry.getKey(), entry.getValue().emaDurationMs);

@@ -137,7 +137,7 @@ public class LeftActivityBarWidget {
         }
     }
 
-    private void renderCommunityPopup(GuiGraphics graphics, Font font, int bottomY, int mouseX, int mouseY) {
+    private void renderCommunityPopup(GuiGraphics graphics, @Nonnull Font font, int bottomY, int mouseX, int mouseY) {
         int px = BAR_WIDTH + 3;
         int py = getCommunityPopupY(bottomY);
 

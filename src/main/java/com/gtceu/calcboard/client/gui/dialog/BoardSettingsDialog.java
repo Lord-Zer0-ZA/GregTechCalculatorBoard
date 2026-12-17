@@ -148,7 +148,7 @@ public class BoardSettingsDialog implements IBoardModal {
         graphics.drawCenteredString(font, "✕", closeBtnX + 8, closeBtnY + 4, 0xFFFFFFFF);
     }
 
-    private void renderSidebar(GuiGraphics graphics, Font font, int dialogX, int dialogY, int dialogH, int mouseX, int mouseY) {
+    private void renderSidebar(GuiGraphics graphics, @Nonnull Font font, int dialogX, int dialogY, int dialogH, int mouseX, int mouseY) {
         int contentY = dialogY + 26;
         int sidebarW = SIDEBAR_WIDTH;
 

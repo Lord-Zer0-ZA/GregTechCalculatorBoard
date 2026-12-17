@@ -4,6 +4,8 @@ import com.gtceu.calcboard.api.type.GTVoltageTier;
 
 import java.util.Locale;
 
+import javax.annotation.Nonnull;
+
 /**
  * Pure headless utility for formatting SI-prefixed numbers, EU/t values, and Amperes.
  * Safe for server/headless execution without any client or GUI class dependencies.
@@ -20,7 +22,7 @@ public final class NumberFormatUtil {
      * Formats any floating point value with standard SI prefixes (k, M, G, T, P, E, Z, Y)
      * or scientific E-notation if extremely small (< 0.0001) or large (> 10^27).
      */
-    public static String formatCompactNumber(double val) {
+    public static @Nonnull String formatCompactNumber(double val) {
         if (val == 0.0) return "0";
         double abs = Math.abs(val);
 
@@ -65,7 +67,7 @@ public final class NumberFormatUtil {
     /**
      * Formats an EU/t power value (e.g. "32.0 EU/t", "128.0 EU/t", "1.5M EU/t").
      */
-    public static String formatEUt(double eut) {
+    public static @Nonnull String formatEUt(double eut) {
         double abs = Math.abs(eut);
         if (abs >= 10_000.0) {
             return formatCompactNumber(eut) + " EU/t";
@@ -77,7 +79,7 @@ public final class NumberFormatUtil {
     /**
      * Formats Amperes cleanly with SI prefixes for large currents or E-notation for small currents.
      */
-    public static String formatAmps(double amps, GTVoltageTier tier) {
+    public static @Nonnull String formatAmps(double amps, GTVoltageTier tier) {
         String tierName = tier != null ? tier.getName() : "";
         double abs = Math.abs(amps);
 
@@ -101,7 +103,7 @@ public final class NumberFormatUtil {
     /**
      * Formats multiplier values cleanly without trailing zeros, preserving up to 2 decimal places.
      */
-    public static String formatMultiplier(double val) {
+    public static @Nonnull String formatMultiplier(double val) {
         if (Math.abs(val - Math.round(val)) < 1e-6) {
             return String.valueOf(Math.round(val));
         }

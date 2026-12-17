@@ -39,7 +39,7 @@ public final class StarTHellForgeHeaderRenderer {
     public static void renderHellForgeHeader(
             MachineConfigDialog dialog,
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             RecipeNode node,
             int x,
             int y,
@@ -74,7 +74,7 @@ public final class StarTHellForgeHeaderRenderer {
 
     private static ResourceLocation renderControllerRow(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             RecipeNode node,
             int x,
             int y,
@@ -153,7 +153,7 @@ public final class StarTHellForgeHeaderRenderer {
 
     private static HeatingFluid renderFluidRow(
             GuiGraphics graphics,
-            Font font,
+            @Nonnull Font font,
             RecipeNode node,
             int x,
             int y,

@@ -13,6 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated renderer for GTCEu machine configuration dialog headers.
  * Delegated to GTCEuTurbineHeaderRenderer and GTCEuHardwareStatusRenderer.
@@ -26,13 +28,13 @@ public class GTCEuMachineDialogHeaderRenderer {
         this.state = state;
     }
 
-    public void renderDialogHeader(GuiGraphics graphics, Font font, RecipeNode node,
+    public void renderDialogHeader(GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                    int x, int y, int dialogW, int mouseX, int mouseY, float partialTicks,
                                    EditBox parallelBox, BoardScreen parent) {
         renderDialogHeader(null, graphics, font, node, x, y, dialogW, mouseX, mouseY, partialTicks, parallelBox, parent);
     }
 
-    public void renderDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, Font font, RecipeNode node,
+    public void renderDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                    int x, int y, int dialogW, int mouseX, int mouseY, float partialTicks,
                                    EditBox parallelBox, BoardScreen parent) {
         if (MachineAddon.isTurbineMachine(node) && node.isMultiblock()) {

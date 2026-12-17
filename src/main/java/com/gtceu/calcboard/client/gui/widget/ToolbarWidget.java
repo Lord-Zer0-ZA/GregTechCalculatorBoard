@@ -103,7 +103,7 @@ public class ToolbarWidget {
         graphics.renderOutline(x, y, w, h, 0xFF1E293B);
     }
 
-    private void renderLeftHeaderGroup(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    private void renderLeftHeaderGroup(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         int curX = tbX + 2;
 
         curX = renderSettingsButton(graphics, font, curX, mouseX, mouseY);

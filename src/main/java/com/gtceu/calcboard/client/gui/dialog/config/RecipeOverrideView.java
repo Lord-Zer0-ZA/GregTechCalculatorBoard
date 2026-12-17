@@ -644,7 +644,7 @@ public class RecipeOverrideView {
         return (amt == Math.floor(amt)) ? String.format(Locale.ROOT, "%.0fx", amt) : String.format(Locale.ROOT, "%.2fx", amt);
     }
 
-    private String formatNumber(double val) {
+    private @Nonnull String formatNumber(double val) {
         return (val == Math.floor(val)) ? String.format(Locale.ROOT, "%.0f", val) : String.format(Locale.ROOT, "%.2f", val);
     }
 

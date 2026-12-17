@@ -8,6 +8,8 @@ import com.gtceu.calcboard.api.type.GTVoltageTier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.resources.ResourceLocation;
 
+import javax.annotation.Nonnull;
+
 /**
  * Common test fixtures and factory helpers for creating mock nodes, ingredients, and graphs.
  */
@@ -15,7 +17,7 @@ public final class TestFixtures {
 
     private TestFixtures() {}
 
-    public static Font createLayoutTestFont() {
+    public static @Nonnull Font createLayoutTestFont() {
         return new Font(fontId -> {
             throw new UnsupportedOperationException("This test font does not supply glyphs");
         }, false);

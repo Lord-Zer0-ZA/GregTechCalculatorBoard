@@ -36,6 +36,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated GUI handler for GTCEu node card row 2 controls, badges, and click interactions.
  */
@@ -76,13 +78,13 @@ public class GTCEuNodeCardGuiHandler {
         return node.getProperties().get(GTCEuProperties.EBF_TEMPERATURE) > 0;
     }
 
-    public void renderCardControls(GuiGraphics graphics, Font font,
+    public void renderCardControls(GuiGraphics graphics, @Nonnull Font font,
                                    RecipeNode node, int x, int row2Y, int cardW, int mouseX, int mouseY,
                                    boolean isGlowing) {
         renderCardControls(null, graphics, font, node, x, row2Y, cardW, mouseX, mouseY, isGlowing);
     }
 
-    public void renderCardControls(NodeWidget widget, GuiGraphics graphics, Font font,
+    public void renderCardControls(NodeWidget widget, GuiGraphics graphics, @Nonnull Font font,
                                    RecipeNode node, int x, int row2Y, int cardW, int mouseX, int mouseY,
                                    boolean isGlowing) {
         List<com.gtceu.calcboard.client.gui.render.NodeCardTextCache.Row2Button> buttons = (widget != null && widget.getTextCache() != null)

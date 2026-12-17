@@ -149,7 +149,7 @@ public class SingleblockTierSection implements IInspectorSection {
         renderTierChips(graphics, font, x, gridY, w, mouseX, mouseY);
     }
 
-    private void renderTierChips(GuiGraphics graphics, Font font, int x, int y, int w, int mouseX, int mouseY) {
+    private void renderTierChips(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int mouseX, int mouseY) {
         GTVoltageTier currentTier = node.getTargetTier();
         List<GTVoltageTier> tiers = getInspectorTiers(node);
         boolean isEnergyHatchLocked = GTAddonCompatibilityHandler.hasEnergyHatch(node);

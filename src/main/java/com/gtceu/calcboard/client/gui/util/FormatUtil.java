@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
 
 import com.gtceu.calcboard.api.util.NumberFormatUtil;
 
+import javax.annotation.Nonnull;
+
 /**
  * Standard SI / Metric prefix and scientific notation formatter for numbers, rates, and power.
  * Supports units up to Yotta (10^24) and scientific E-notation for extreme values.
@@ -70,14 +72,14 @@ public final class FormatUtil {
      * Formats any floating point value with standard SI prefixes (k, M, G, T, P, E, Z, Y)
      * or scientific E-notation if extremely small (< 0.0001) or large (> 10^27).
      */
-    public static String formatCompactNumber(double val) {
+    public static @Nonnull String formatCompactNumber(double val) {
         return NumberFormatUtil.formatCompactNumber(val);
     }
 
     /**
      * Formats ingredient rates (fluid in B/s, mB/s or item in /s) with SI units and active time unit.
      */
-    public static String formatRate(double rate, IngredientStack stack) {
+    public static @Nonnull String formatRate(double rate, IngredientStack stack) {
         if (stack != null && stack.isStressUnit()) {
             return formatCompactNumber(rate) + " SU";
         }
@@ -88,7 +90,7 @@ public final class FormatUtil {
         return formatRate(rate, stack != null && stack.isFluid());
     }
 
-    public static String formatRate(double rate, boolean isFluid) {
+    public static @Nonnull String formatRate(double rate, boolean isFluid) {
         RateTimeUnit timeUnit = getActiveTimeUnit();
         if (timeUnit.isRecipeBatchMode()) {
             return formatRecipeBatchAmount(rate, isFluid);
@@ -168,7 +170,7 @@ public final class FormatUtil {
         }
     }
 
-    private static String formatWithTrimmedZeros(double value, int decimals, String unit, String suffix) {
+    private static @Nonnull String formatWithTrimmedZeros(double value, int decimals, String unit, String suffix) {
         String numStr = switch (decimals) {
             case 1 -> String.format(Locale.ROOT, "%.1f", value);
             case 2 -> String.format(Locale.ROOT, "%.2f", value);
@@ -195,19 +197,19 @@ public final class FormatUtil {
         return numStr + unit + suffix;
     }
 
-    public static String formatConnectedInput(double supplied, double required, IngredientStack stack, boolean isDeficit) {
+    public static @Nonnull String formatConnectedInput(double supplied, double required, IngredientStack stack, boolean isDeficit) {
         return formatConnectedInput(supplied, required, stack, isDeficit, false);
     }
 
-    public static String formatConnectedInput(double supplied, double required, IngredientStack stack, boolean isDeficit, boolean isBuffered) {
+    public static @Nonnull String formatConnectedInput(double supplied, double required, IngredientStack stack, boolean isDeficit, boolean isBuffered) {
         return formatConnectedInput(supplied, required, stack, isDeficit, isBuffered, false);
     }
 
-    public static String formatConnectedInput(double supplied, double required, IngredientStack stack, boolean isDeficit, boolean isBuffered, boolean isThrottled) {
+    public static @Nonnull String formatConnectedInput(double supplied, double required, IngredientStack stack, boolean isDeficit, boolean isBuffered, boolean isThrottled) {
         return formatConnectedInput(supplied, required, stack, isDeficit, isBuffered, isThrottled, false);
     }
 
-    public static String formatConnectedInput(double supplied, double required, IngredientStack stack, boolean isDeficit, boolean isBuffered, boolean isThrottled, boolean isSteadyRecirculating) {
+    public static @Nonnull String formatConnectedInput(double supplied, double required, IngredientStack stack, boolean isDeficit, boolean isBuffered, boolean isThrottled, boolean isSteadyRecirculating) {
         if (stack != null && stack.isStressUnit()) {
             String unit = " SU";
             String supStr = formatCompactNumber(supplied);
@@ -227,19 +229,19 @@ public final class FormatUtil {
         return formatConnectedInput(supplied, required, stack != null && stack.isFluid(), isDeficit, isBuffered, isThrottled, isSteadyRecirculating);
     }
 
-    public static String formatConnectedInput(double supplied, double required, boolean isFluid, boolean isDeficit) {
+    public static @Nonnull String formatConnectedInput(double supplied, double required, boolean isFluid, boolean isDeficit) {
         return formatConnectedInput(supplied, required, isFluid, isDeficit, false, false, false);
     }
 
-    public static String formatConnectedInput(double supplied, double required, boolean isFluid, boolean isDeficit, boolean isBuffered) {
+    public static @Nonnull String formatConnectedInput(double supplied, double required, boolean isFluid, boolean isDeficit, boolean isBuffered) {
         return formatConnectedInput(supplied, required, isFluid, isDeficit, isBuffered, false, false);
     }
 
-    public static String formatConnectedInput(double supplied, double required, boolean isFluid, boolean isDeficit, boolean isBuffered, boolean isThrottled) {
+    public static @Nonnull String formatConnectedInput(double supplied, double required, boolean isFluid, boolean isDeficit, boolean isBuffered, boolean isThrottled) {
         return formatConnectedInput(supplied, required, isFluid, isDeficit, isBuffered, isThrottled, false);
     }
 
-    public static String formatConnectedInput(double supplied, double required, boolean isFluid, boolean isDeficit, boolean isBuffered, boolean isThrottled, boolean isSteadyRecirculating) {
+    public static @Nonnull String formatConnectedInput(double supplied, double required, boolean isFluid, boolean isDeficit, boolean isBuffered, boolean isThrottled, boolean isSteadyRecirculating) {
         RateTimeUnit timeUnit = getActiveTimeUnit();
         FluidUnitMode fluidMode = getActiveFluidUnitMode();
         double scaledSup = supplied * timeUnit.getFactor();
@@ -286,7 +288,7 @@ public final class FormatUtil {
         }
     }
 
-    public static String formatConnectedOutput(double produced, double demanded, IngredientStack stack, boolean isDeficit) {
+    public static @Nonnull String formatConnectedOutput(double produced, double demanded, IngredientStack stack, boolean isDeficit) {
         if (stack != null && stack.isStressUnit()) {
             String unit = " SU";
             String prodStr = formatCompactNumber(produced);
@@ -300,7 +302,7 @@ public final class FormatUtil {
         return formatConnectedOutput(produced, demanded, stack != null && stack.isFluid(), isDeficit);
     }
 
-    public static String formatConnectedOutput(double produced, double demanded, boolean isFluid, boolean isDeficit) {
+    public static @Nonnull String formatConnectedOutput(double produced, double demanded, boolean isFluid, boolean isDeficit) {
         RateTimeUnit timeUnit = getActiveTimeUnit();
         FluidUnitMode fluidMode = getActiveFluidUnitMode();
         double scaledProd = produced * timeUnit.getFactor();
@@ -343,14 +345,14 @@ public final class FormatUtil {
         }
     }
 
-    public static String formatRecipeBatchAmount(double rawAmount, IngredientStack stack) {
+    public static @Nonnull String formatRecipeBatchAmount(double rawAmount, IngredientStack stack) {
         if (stack != null && stack.isStressUnit()) {
             return formatCompactNumber(rawAmount) + " SU";
         }
         return formatRecipeBatchAmount(rawAmount, stack != null && stack.isFluid());
     }
 
-    public static String formatRecipeBatchAmount(double rawAmount, boolean isFluid) {
+    public static @Nonnull String formatRecipeBatchAmount(double rawAmount, boolean isFluid) {
         FluidUnitMode fluidMode = getActiveFluidUnitMode();
         if (rawAmount == 0.0) {
             if (isFluid) {
@@ -365,7 +367,7 @@ public final class FormatUtil {
         return formatItemBatch(rawAmount, abs);
     }
 
-    private static String formatFluidBatch(double rawAmount, double abs) {
+    private static @Nonnull String formatFluidBatch(double rawAmount, double abs) {
         FluidUnitMode fluidMode = getActiveFluidUnitMode();
         if (fluidMode == FluidUnitMode.ALWAYS_MB) {
             if (abs >= 10_000.0) {
@@ -401,7 +403,7 @@ public final class FormatUtil {
         return 4;
     }
 
-    private static String formatItemBatch(double rawAmount, double abs) {
+    private static @Nonnull String formatItemBatch(double rawAmount, double abs) {
         if (abs >= 10_000.0) {
             return formatCompactNumber(rawAmount);
         }
@@ -411,11 +413,11 @@ public final class FormatUtil {
         return formatWithTrimmedZeros(rawAmount, selectBatchDecimals(abs), "", "");
     }
 
-    public static String formatBatchConnectedInput(double suppliedBatch, double reqBatch, IngredientStack stack, boolean isDeficit) {
+    public static @Nonnull String formatBatchConnectedInput(double suppliedBatch, double reqBatch, IngredientStack stack, boolean isDeficit) {
         return formatBatchConnectedInput(suppliedBatch, reqBatch, stack, isDeficit, false);
     }
 
-    public static String formatBatchConnectedInput(double suppliedBatch, double reqBatch, IngredientStack stack, boolean isDeficit, boolean isSteadyRecirculating) {
+    public static @Nonnull String formatBatchConnectedInput(double suppliedBatch, double reqBatch, IngredientStack stack, boolean isDeficit, boolean isSteadyRecirculating) {
         String supStr = formatRecipeBatchAmount(suppliedBatch, stack);
         String reqStr = formatRecipeBatchAmount(reqBatch, stack);
         if (isSteadyRecirculating) {
@@ -426,7 +428,7 @@ public final class FormatUtil {
         return "§b+" + supStr + " §7-" + reqStr + " §b+";
     }
 
-    public static String formatBatchConnectedOutput(double prodBatch, double demBatch, IngredientStack stack, boolean isDeficit) {
+    public static @Nonnull String formatBatchConnectedOutput(double prodBatch, double demBatch, IngredientStack stack, boolean isDeficit) {
         String prodStr = formatRecipeBatchAmount(prodBatch, stack);
         String demStr = formatRecipeBatchAmount(demBatch, stack);
         if (isDeficit) {
@@ -438,7 +440,7 @@ public final class FormatUtil {
     /**
      * Formats connected fraction rates e.g. "+1.5M -2.0M B/s +" or "+100 -200/s ⚠".
      */
-    public static String formatConnectedFraction(double connected, double required, boolean isFluid, String symbol) {
+    public static @Nonnull String formatConnectedFraction(double connected, double required, boolean isFluid, String symbol) {
         boolean isDeficit = "⚠".equals(symbol) || connected < required - 0.0001;
         return formatConnectedInput(connected, required, isFluid, isDeficit);
     }
@@ -446,25 +448,25 @@ public final class FormatUtil {
     /**
      * Formats EU/t power values cleanly with SI prefixes (k, M, G, T, P, E, Z, Y).
      */
-    public static String formatEUt(double eut) {
+    public static @Nonnull String formatEUt(double eut) {
         return NumberFormatUtil.formatEUt(eut);
     }
 
     /**
      * Formats Amperes cleanly with SI prefixes for large currents or E-notation for small currents.
      */
-    public static String formatAmps(double amps, GTVoltageTier tier) {
+    public static @Nonnull String formatAmps(double amps, GTVoltageTier tier) {
         return NumberFormatUtil.formatAmps(amps, tier);
     }
 
-    public static String formatExactRate(double rate, IngredientStack stack) {
+    public static @Nonnull String formatExactRate(double rate, IngredientStack stack) {
         if (stack != null && stack.isStressUnit()) {
             return formatExactStress(rate);
         }
         return formatExactRate(rate, stack != null && stack.isFluid());
     }
 
-    public static String formatExactStress(double rate) {
+    public static @Nonnull String formatExactStress(double rate) {
         if (Math.abs(rate - Math.round(rate)) < 0.0001) {
             return String.format(Locale.ROOT, "%,.0f SU", rate);
         }
@@ -474,7 +476,7 @@ public final class FormatUtil {
     /**
      * Formats an exact raw rate with thousand separators (e.g. "1,080,000.00 B/s" or "3,200,000/s").
      */
-    public static String formatExactRate(double rate, boolean isFluid) {
+    public static @Nonnull String formatExactRate(double rate, boolean isFluid) {
         RateTimeUnit timeUnit = getActiveTimeUnit();
         if (timeUnit.isRecipeBatchMode()) {
             return formatExactBatchAmount(rate, isFluid);
@@ -502,7 +504,7 @@ public final class FormatUtil {
         }
     }
 
-    public static String formatExactBatchAmount(double rawAmount, boolean isFluid) {
+    public static @Nonnull String formatExactBatchAmount(double rawAmount, boolean isFluid) {
         FluidUnitMode fluidMode = getActiveFluidUnitMode();
         if (rawAmount == 0.0) {
             if (isFluid) {
@@ -517,7 +519,7 @@ public final class FormatUtil {
         return formatExactItemBatch(rawAmount, abs);
     }
 
-    private static String formatExactFluidBatch(double rawAmount, double abs) {
+    private static @Nonnull String formatExactFluidBatch(double rawAmount, double abs) {
         FluidUnitMode fluidMode = getActiveFluidUnitMode();
         if (fluidMode == FluidUnitMode.ALWAYS_MB) {
             if (Math.abs(rawAmount - Math.round(rawAmount)) < 0.0001) {
@@ -545,7 +547,7 @@ public final class FormatUtil {
         return formatWithTrimmedZeros(rawAmount, 4, " mB", "");
     }
 
-    private static String formatExactItemBatch(double rawAmount, double abs) {
+    private static @Nonnull String formatExactItemBatch(double rawAmount, double abs) {
         if (Math.abs(rawAmount - Math.round(rawAmount)) < 0.0001) {
             return String.format(Locale.ROOT, "%,.0f", rawAmount);
         }
@@ -555,7 +557,7 @@ public final class FormatUtil {
     /**
      * Formats an exact raw number with thousand separators (e.g. "18,186,905,076,480.00").
      */
-    public static String formatExactNumber(double val) {
+    public static @Nonnull String formatExactNumber(double val) {
         if (val == (long) val) {
             return String.format(Locale.ROOT, "%,d", (long) val);
         } else {
@@ -566,7 +568,7 @@ public final class FormatUtil {
     /**
      * Formats estimated time / duration in seconds to human-readable strings (e.g. "< 1s", "24.5s", "24m 52s", "1h 30m", "2d 14h", "∞").
      */
-    public static String formatETA(double seconds) {
+    public static @Nonnull String formatETA(double seconds) {
         if (Double.isNaN(seconds) || Double.isInfinite(seconds) || seconds <= 0.0) {
             return "∞";
         }
@@ -606,7 +608,7 @@ public final class FormatUtil {
     /**
      * Formats a target batch goal amount for display on cards (e.g. "100x", "1k x", "10 B", "500 mB").
      */
-    public static String formatBatchAmount(double amount, boolean isFluid) {
+    public static @Nonnull String formatBatchAmount(double amount, boolean isFluid) {
         if (amount <= 0.0) return "0";
         FluidUnitMode fluidMode = getActiveFluidUnitMode();
         if (isFluid) {
@@ -705,7 +707,7 @@ public final class FormatUtil {
     /**
      * Formats an amount into an editable string representation for input fields.
      */
-    public static String formatEditAmount(double amount, boolean isFluid) {
+    public static @Nonnull String formatEditAmount(double amount, boolean isFluid) {
         FluidUnitMode fluidMode = getActiveFluidUnitMode();
         if (amount <= 0.0) {
             if (isFluid) {
@@ -731,7 +733,7 @@ public final class FormatUtil {
     /**
      * Formats a clean floating point or integer string without unnecessary trailing zeros.
      */
-    public static String formatCleanNumber(double val) {
+    public static @Nonnull String formatCleanNumber(double val) {
         if (val == (long) val) {
             return String.valueOf((long) val);
         }

@@ -118,7 +118,7 @@ public class SelectionFloatingToolbarWidget {
         return BAR_HEIGHT;
     }
 
-    public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, @Nonnull Font font, int mouseX, int mouseY) {
         if (!updateStateAndLayout(font)) {
             this.visible = false;
             return;

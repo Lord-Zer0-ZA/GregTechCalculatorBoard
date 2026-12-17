@@ -29,3 +29,21 @@ valueOf
 valueOf
  (C)Ljava/lang/String;
  (C)L1java/lang/String;
+replace
+ (CC)Ljava/lang/String;
+ (CC)L1java/lang/String;
+replace
+ (Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+ (Ljava/lang/CharSequence;Ljava/lang/CharSequence;)L1java/lang/String;
+replaceAll
+ (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+ (Ljava/lang/String;Ljava/lang/String;)L1java/lang/String;
+trim
+ ()Ljava/lang/String;
+ ()L1java/lang/String;
+toLowerCase
+ (Ljava/util/Locale;)Ljava/lang/String;
+ (Ljava/util/Locale;)L1java/lang/String;
+toUpperCase
+ (Ljava/util/Locale;)Ljava/lang/String;
+ (Ljava/util/Locale;)L1java/lang/String;

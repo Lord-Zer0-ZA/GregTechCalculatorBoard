@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SoundInstance;
 
+import javax.annotation.Nonnull;
+
 /**
  * Centralized defensive helpers for client-side Minecraft resources,
  * ensuring safe execution across window resizing, focus shifts, and headless environments.
@@ -51,7 +53,7 @@ public final class ClientSafetyHelper {
         mc.getSoundManager().play(sound);
     }
 
-    public static EditBox createEditBox(int x, int y, int width, int height, Component label) {
+    public static EditBox createEditBox(int x, int y, int width, int height, @Nonnull Component label) {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null) return new EditBox(mc.font, x, y, width, height, label);
 

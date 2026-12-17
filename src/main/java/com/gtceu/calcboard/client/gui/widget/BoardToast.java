@@ -5,6 +5,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 /**
  * Global on-screen toast notification renderer for calculator board actions.
  * Renders brightly and clearly on top of all UI layers with smooth fade animation.
@@ -32,7 +34,7 @@ public final class BoardToast {
         }
     }
 
-    public static void show(String translationKey, Object... args) {
+    public static void show(@Nonnull String translationKey, Object... args) {
         show(Component.translatable(translationKey, args));
     }
 

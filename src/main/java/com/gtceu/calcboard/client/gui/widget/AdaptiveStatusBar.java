@@ -67,7 +67,7 @@ public class AdaptiveStatusBar {
         graphics.drawString(font, hint, hintX, y + 6, 0xFF64748B, false);
     }
 
-    private void renderRightChips(GuiGraphics graphics, Font font, int width, int y, int mouseX, int mouseY) {
+    private void renderRightChips(GuiGraphics graphics, @Nonnull Font font, int width, int y, int mouseX, int mouseY) {
         renderPauseChip(graphics, font, y, width - 8, mouseX, mouseY);
     }
 
