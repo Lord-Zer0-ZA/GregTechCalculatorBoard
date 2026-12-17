@@ -391,7 +391,6 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
                 f.setAccessible(true);
                 recipeLayoutsWithButtonsField = f;
             }
-            @SuppressWarnings("unchecked")
             List<?> layoutsWithButtons = (List<?>) recipeLayoutsWithButtonsField.get(recipeGuiLayouts);
             if (layoutsWithButtons == null || layoutsWithButtons.isEmpty()) return false;
 

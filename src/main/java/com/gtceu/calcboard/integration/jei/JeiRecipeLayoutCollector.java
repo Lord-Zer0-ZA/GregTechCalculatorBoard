@@ -152,7 +152,6 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        @SuppressWarnings("unchecked")
         public <I> IRecipeSlotBuilder addIngredients(IIngredientType<I> ingredientType, List<@Nullable I> ingredients) {
             if (ingredients == null) return this;
             if (ingredientType == VanillaTypes.ITEM_STACK) {

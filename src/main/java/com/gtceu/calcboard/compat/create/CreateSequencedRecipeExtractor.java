@@ -32,7 +32,6 @@ public final class CreateSequencedRecipeExtractor {
         }
     }
 
-    @SuppressWarnings("unchecked")
     public static CompoundRecipeBuilder.CompoundCluster buildCompoundCluster(
             Object backingRecipe,
             String defaultMachineName,

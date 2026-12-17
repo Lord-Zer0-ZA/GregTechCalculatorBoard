@@ -166,7 +166,6 @@ public class NodePropertyStore {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private <T> void readAndPutKey(CompoundTag tag, NodePropertyKey<T> key) {
         T val = key.readFromNBT(tag);
         if (val != null && !Objects.equals(val, key.getDefaultValue())) {

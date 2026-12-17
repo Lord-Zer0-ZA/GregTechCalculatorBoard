@@ -58,7 +58,6 @@ public class JeiRecipeConverter {
         return convert(category, recipe, null);
     }
 
-    @SuppressWarnings("unchecked")
     public static <T> RecipeNode convert(IRecipeCategory<T> category, T recipe, ResourceLocation preferredWorkstation) {
         if (recipe == null) return null;
         if (recipe instanceof RecipeNode rn) {
