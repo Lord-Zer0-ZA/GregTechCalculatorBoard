@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.compat.gtceu.helper;
 
+import com.gtceu.calcboard.compat.gtceu.GTTurbineHelper;
+import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTThreadingHelix;
 
@@ -144,7 +146,10 @@ public final class GTCEuBOMHelper {
         reqFluidIn = adjustedReqs[2];
         reqItemIn = adjustedReqs[3];
 
-        MultiblockStructureDef def = MultiblockStructureCatalog.getMatchingStructure(machineId, reqFluidOut, reqItemOut, reqFluidIn, reqItemIn);
+        GTVoltageTier compoundTier = TurbineCatalog.getCompoundGeneratorTier(machineId);
+        int requiredEnergyHatches = compoundTier == null ? 0 : GTTurbineHelper.getCompoundGeneratorSlices(node, compoundTier);
+        MultiblockStructureDef def = MultiblockStructureCatalog.getMatchingStructure(
+                machineId, reqFluidOut, reqItemOut, reqFluidIn, reqItemIn, requiredEnergyHatches);
         if (def == null) {
             def = findMatchingStructureFromWorkstations(node.getAvailableWorkstations(), reqFluidOut, reqItemOut, reqFluidIn, reqItemIn);
         }
@@ -301,6 +306,7 @@ public final class GTCEuBOMHelper {
             }
         }
 
+        boolean isCompoundGenerator = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null;
         boolean handledEnergyHatch = false;
         boolean handledItemIn = false;
         boolean handledItemOut = false;
@@ -443,7 +449,9 @@ public final class GTCEuBOMHelper {
                 }
             } else if ((path.contains("energy") && path.contains("hatch")) || (path.contains("power") && path.contains("hatch")) || path.contains("laser_target") || path.contains("laser_source")) {
                 handledEnergyHatch = true;
-                if (isSteam) {
+                if (isCompoundGenerator) {
+                    list.add(part);
+                } else if (isSteam) {
                     ensureSteamInputHatch(list);
                 } else if (!equippedEnergyHatches.isEmpty()) {
                     appendEquippedEnergyHatches(list, equippedEnergyHatches);

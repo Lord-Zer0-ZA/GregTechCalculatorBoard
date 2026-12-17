@@ -1016,6 +1016,8 @@
   "gui.gtcalcboard.boost_both_active": "Разгон смазкой и хладагентом активен",
   "gui.gtcalcboard.config.turbine_holder_tier": "Держатель: %s",
   "gui.gtcalcboard.config.turbine_dynamo_tier": "Динамо: %s",
+  "gui.gtcalcboard.config.compound_generator_status": "%s  |  Секции: %s / %s",
+  "gui.gtcalcboard.config.compound_generator_hint": "Добавьте по одному динамо-люку на секцию в разделе «Энергетические люки».",
   "gui.gtcalcboard.config.turbine_dynamo_amps": "Амперы: %dA",
   "gui.gtcalcboard.config.turbine_boost_off": "Разгон: Выкл",
   "gui.gtcalcboard.config.turbine_boost_lub": "Смазка (+25%)",

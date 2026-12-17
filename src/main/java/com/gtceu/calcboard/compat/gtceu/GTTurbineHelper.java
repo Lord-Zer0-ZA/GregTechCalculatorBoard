@@ -204,15 +204,19 @@ public final class GTTurbineHelper {
 
     public static final int MAX_COMPOUND_GENERATOR_SLICES = 8;
 
+    public static int getCompoundGeneratorSlices(RecipeNode node, GTVoltageTier controllerTier) {
+        long slices = node.getAddons().stream()
+                .filter(addon -> addon instanceof GTEnergyHatchAddon hatch
+                        && hatch.isDynamo() && hatch.getTier() == controllerTier && hatch.getAmperage() == 2)
+                .count();
+        return (int) Math.max(1, Math.min(slices, MAX_COMPOUND_GENERATOR_SLICES));
+    }
+
     public static int getDynamoAmperage(RecipeNode node) {
         if (node == null) return 16;
         GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
         if (controllerTier != null) {
-            long slices = node.getAddons().stream()
-                    .filter(addon -> addon instanceof GTEnergyHatchAddon hatch
-                            && hatch.isDynamo() && hatch.getTier() == controllerTier && hatch.getAmperage() == 2)
-                    .count();
-            return 2 * (int) Math.max(1, Math.min(slices, MAX_COMPOUND_GENERATOR_SLICES));
+            return 2 * getCompoundGeneratorSlices(node, controllerTier);
         }
         if (node.getProperties().has(GTCEuProperties.DYNAMO_AMPERAGE)) {
             return clampDynamoAmperage(node, node.getProperties().get(GTCEuProperties.DYNAMO_AMPERAGE));

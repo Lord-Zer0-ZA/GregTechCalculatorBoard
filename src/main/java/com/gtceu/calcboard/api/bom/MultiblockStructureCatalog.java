@@ -183,6 +183,11 @@ public class MultiblockStructureCatalog {
      * Finds the best-fitting multiblock shape variant that satisfies the required port counts.
      */
     public static MultiblockStructureDef getMatchingStructure(ResourceLocation id, int requiredFluidOut, int requiredItemOut, int requiredFluidIn, int requiredItemIn) {
+        return getMatchingStructure(id, requiredFluidOut, requiredItemOut, requiredFluidIn, requiredItemIn, 0);
+    }
+
+    public static MultiblockStructureDef getMatchingStructure(ResourceLocation id, int requiredFluidOut, int requiredItemOut,
+                                                                  int requiredFluidIn, int requiredItemIn, int requiredEnergyHatches) {
         if (!initialized && !initializing) {
             initializeAsync();
         }
@@ -208,7 +213,8 @@ public class MultiblockStructureCatalog {
             if (def.outputHatchSlotCount() >= requiredFluidOut
                     && def.outputBusSlotCount() >= requiredItemOut
                     && def.inputHatchSlotCount() >= requiredFluidIn
-                    && def.inputBusSlotCount() >= requiredItemIn) {
+                    && def.inputBusSlotCount() >= requiredItemIn
+                    && def.energyHatchSlotCount() >= requiredEnergyHatches) {
                 bestFit = def;
                 break;
             }

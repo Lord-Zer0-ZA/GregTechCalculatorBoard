@@ -1010,6 +1010,8 @@
   "gui.gtcalcboard.boost_both_active": "Lubricant & Coolant Boosting Active",
   "gui.gtcalcboard.config.turbine_holder_tier": "Holder: %s",
   "gui.gtcalcboard.config.turbine_dynamo_tier": "Dynamo: %s",
+  "gui.gtcalcboard.config.compound_generator_status": "%s  |  Slices: %s / %s",
+  "gui.gtcalcboard.config.compound_generator_hint": "Add one Dynamo Hatch per slice under Energy Hatches.",
   "gui.gtcalcboard.config.turbine_dynamo_amps": "Amps: %dA",
   "gui.gtcalcboard.config.turbine_boost_off": "Boost: Off",
   "gui.gtcalcboard.config.turbine_boost_lub": "Lubricant (+25%)",

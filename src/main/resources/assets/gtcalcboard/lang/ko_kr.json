@@ -1016,6 +1016,8 @@
   "gui.gtcalcboard.boost_both_active": "윤활유 및 냉각제 동시 부스팅 가동 중",
   "gui.gtcalcboard.config.turbine_holder_tier": "홀더: %s",
   "gui.gtcalcboard.config.turbine_dynamo_tier": "다이나모: %s",
+  "gui.gtcalcboard.config.compound_generator_status": "%s  |  슬라이스: %s / %s",
+  "gui.gtcalcboard.config.compound_generator_hint": "전력 해치에서 슬라이스마다 발전 해치를 하나씩 추가하세요.",
   "gui.gtcalcboard.config.turbine_dynamo_amps": "전류: %dA",
   "gui.gtcalcboard.config.turbine_boost_off": "부스트: 꺼짐",
   "gui.gtcalcboard.config.turbine_boost_lub": "윤활유 (+25%)",

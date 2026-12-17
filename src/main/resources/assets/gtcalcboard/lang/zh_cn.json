@@ -1016,6 +1016,8 @@
   "gui.gtcalcboard.boost_both_active": "润滑油和冷却剂增压运行中",
   "gui.gtcalcboard.config.turbine_holder_tier": "支架: %s",
   "gui.gtcalcboard.config.turbine_dynamo_tier": "动力舱: %s",
+  "gui.gtcalcboard.config.compound_generator_status": "%s  |  节数：%s / %s",
+  "gui.gtcalcboard.config.compound_generator_hint": "在“能源仓”中为每节添加一个动力仓。",
   "gui.gtcalcboard.config.turbine_dynamo_amps": "电流: %dA",
   "gui.gtcalcboard.config.turbine_boost_off": "增压: 关闭",
   "gui.gtcalcboard.config.turbine_boost_lub": "润滑油 (+25%)",

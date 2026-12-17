@@ -1,12 +1,19 @@
 package com.gtceu.calcboard.compat.gtceu;
 
+import com.gtceu.calcboard.api.bom.MultiblockStructureCatalog;
+import com.gtceu.calcboard.api.bom.MultiblockStructureDef;
+import com.gtceu.calcboard.api.bom.MultiblockStructurePart;
+import com.gtceu.calcboard.api.bom.PartCategory;
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
+import com.gtceu.calcboard.client.gui.compat.gtceu.GTCEuMachineDialogHeaderHandler;
+import com.gtceu.calcboard.client.gui.compat.gtceu.GTCEuMachineDialogState;
 import com.gtceu.calcboard.compat.gtceu.addon.GTEnergyHatchAddon;
+import com.gtceu.calcboard.compat.gtceu.helper.GTCEuBOMHelper;
 import com.gtceu.calcboard.compat.gtceu.handler.GTEnergyHatchCalculator;
 import com.gtceu.calcboard.compat.gtceu.handler.GTAddonLifecycleHandler;
 import com.gtceu.calcboard.compat.gtceu.handler.GTAddonCompatibilityHandler;
@@ -64,7 +71,7 @@ public class GTTurbineDetectionTest {
         assertEquals(64.0, node.getGeneratorMaxEUt());
         assertEquals(64.0, node.asMachine().getSingleMachinePower());
 
-        var hatchId = ResourceLocation.parse("gtceu:lv_dynamo_hatch");
+        var hatchId = ResourceLocation.parse("gtceu:lv_energy_output_hatch");
         var hatch = new GTEnergyHatchAddon(hatchId.toString(), "LV Dynamo Hatch", "", hatchId,
                 GTVoltageTier.LV, 2, false, false, false, true);
         assertTrue(GTAddonCompatibilityHandler.getApplicableAddonCategories(node).contains(AddonCategory.ENERGY_HATCH));
@@ -77,6 +84,63 @@ public class GTTurbineDetectionTest {
             assertEquals(slices * 64.0, node.asMachine().getSingleMachinePower());
             assertEquals(slices * 2, node.getTotalParallel());
         }
+
+        node.getAddons().add(hatch.copy());
+        var imported = RecipeNode.deserializeNBT(node.serializeNBT());
+        assertEquals(9L, imported.getAddons().stream().filter(GTEnergyHatchAddon.class::isInstance).count());
+        assertEquals(512.0, imported.getGeneratorMaxEUt());
+        assertEquals(512.0, imported.getSingleMachineEUt());
+    }
+
+    @Test
+    void compoundGeneratorBillOfMaterialsFollowsSliceCount() {
+        var controller = ResourceLocation.parse("gtceu:lv_compound_generator");
+        var casing = ResourceLocation.parse("gtceu:steam_machine_casing");
+        var dynamo = ResourceLocation.parse("gtceu:lv_energy_output_hatch");
+        var steam = ResourceLocation.parse("gtceu:steam_turbine");
+        var node = RecipeNode.create(steam, "Steam", 20, 32, GTVoltageTier.LV);
+        node.setRecipeCategoryId(steam);
+        node.setGenerator(true);
+        node.setMachineIcon(controller);
+
+        MultiblockStructureCatalog.clearStructure(controller);
+        try {
+            for (int slices : List.of(1, 8)) {
+                MultiblockStructureCatalog.registerManualStructure(new MultiblockStructureDef(controller, "BCG", List.of(
+                        new MultiblockStructurePart(controller, "BCG", 1, PartCategory.CONTROLLER),
+                        new MultiblockStructurePart(casing, "Casing", slices * 4, PartCategory.CASING),
+                        new MultiblockStructurePart(dynamo, "LV Dynamo Hatch", slices, PartCategory.HATCH_BUS)
+                ), 0, slices, 0, 0, 1, 1, 0));
+            }
+
+            for (int slices : List.of(1, 8)) {
+                node.getAddons().clear();
+                if (slices > 1) {
+                    for (int i = 0; i < slices; i++) {
+                        node.getAddons().add(new GTEnergyHatchAddon(dynamo.toString(), "LV Dynamo Hatch", "", dynamo,
+                                GTVoltageTier.LV, 2, false, false, false, true));
+                    }
+                }
+                var parts = GTCEuBOMHelper.resolveGTMultiblockParts(node, true);
+                assertEquals(slices * 4, parts.stream().filter(p -> casing.equals(p.itemId())).mapToInt(MultiblockStructurePart::amount).sum());
+                assertEquals(slices, parts.stream().filter(p -> dynamo.equals(p.itemId())).mapToInt(MultiblockStructurePart::amount).sum());
+            }
+        } finally {
+            MultiblockStructureCatalog.clearStructure(controller);
+        }
+    }
+
+    @Test
+    void compoundGeneratorHeaderDoesNotHandleTurbineControls() {
+        var steam = ResourceLocation.parse("gtceu:steam_turbine");
+        var node = RecipeNode.create(steam, "Steam", 20, 32, GTVoltageTier.LV);
+        node.setRecipeCategoryId(steam);
+        node.setGenerator(true);
+        node.setMachineIcon(ResourceLocation.parse("gtceu:lv_compound_generator"));
+        assertTrue(node.isTurbine());
+        var handler = new GTCEuMachineDialogHeaderHandler(new GTCEuMachineDialogState());
+        assertFalse(handler.handleDialogHeaderClick(null, node, 0, 0, 360, 225, 50, 0, null, null));
+        assertFalse(handler.handleDialogHeaderScroll(null, node, 0, 0, 360, 225, 50, 1));
     }
 
     @Test
