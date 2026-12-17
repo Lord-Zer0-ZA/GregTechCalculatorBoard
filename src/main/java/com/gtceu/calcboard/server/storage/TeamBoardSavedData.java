@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nonnull;
+
 /**
  * World SavedData for storing all team workspaces persistently in the Minecraft world directory.
  */
@@ -35,7 +37,7 @@ public class TeamBoardSavedData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(@Nonnull CompoundTag tag) {
         ListTag list = new ListTag();
         for (TeamWorkspaceData ws : workspaces.values()) {
             list.add(ws.toNBT());

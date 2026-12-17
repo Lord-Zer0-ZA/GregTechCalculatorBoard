@@ -123,13 +123,10 @@ public class JunctionFixedDrainTest {
         graph.addConnection(pump.getId(), 0, junction.getId(), 0);
 
         BalanceSummary summary = FlowSummaryAggregator.computeSummary(graph);
-        ResourceLocation waterId = ResourceLocation.tryParse("minecraft:water");
+        IngredientStack water = IngredientStack.fluid(ResourceLocation.parse("minecraft:water"), "Water", 1.0);
 
-        Double netOutputWater = summary.netOutputs().get(waterId);
-        Double rawInputWater = summary.rawInputs().get(waterId);
-
-        Assertions.assertTrue(netOutputWater == null || netOutputWater <= 0.001);
-        Assertions.assertTrue(rawInputWater == null || rawInputWater <= 0.001);
+        Assertions.assertEquals(0.0, summary.netOutputs().getOrDefault(water, 0.0), 0.001);
+        Assertions.assertEquals(0.0, summary.rawInputs().getOrDefault(water, 0.0), 0.001);
     }
 
     @Test

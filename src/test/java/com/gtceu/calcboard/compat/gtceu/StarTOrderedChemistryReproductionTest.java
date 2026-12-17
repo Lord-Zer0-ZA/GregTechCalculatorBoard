@@ -29,6 +29,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 @ExtendWith(MinecraftBootstrapExtension.class)
 public class StarTOrderedChemistryReproductionTest {
 
@@ -201,7 +203,7 @@ public class StarTOrderedChemistryReproductionTest {
         NodeWidget widget = new NodeWidget(layerNode, null);
         Font mockFont = new Font(loc -> null, false) {
             @Override
-            public int width(String text) {
+            public int width(@Nonnull String text) {
                 return text != null ? Math.min(36, text.length() * 5) : 0;
             }
         };

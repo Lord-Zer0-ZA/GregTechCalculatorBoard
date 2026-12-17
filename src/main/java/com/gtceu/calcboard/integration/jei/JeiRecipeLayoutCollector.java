@@ -29,6 +29,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
+import javax.annotation.Nonnull;
+
 /**
  * Capture builder for JEI recipes implementing {@link IRecipeLayoutBuilder}.
  * Collects all inputs, outputs, catalysts, item stacks, fluid stacks, and ingredients.
@@ -49,17 +51,17 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public Stream<IFocus<?>> getFocuses(RecipeIngredientRole role) {
+        public Stream<IFocus<?>> getFocuses(@Nonnull RecipeIngredientRole role) {
             return Stream.empty();
         }
 
         @Override
-        public <T> Stream<IFocus<T>> getFocuses(IIngredientType<T> ingredientType) {
+        public <T> Stream<IFocus<T>> getFocuses(@Nonnull IIngredientType<T> ingredientType) {
             return Stream.empty();
         }
 
         @Override
-        public <T> Stream<IFocus<T>> getFocuses(IIngredientType<T> ingredientType, RecipeIngredientRole role) {
+        public <T> Stream<IFocus<T>> getFocuses(@Nonnull IIngredientType<T> ingredientType, @Nonnull RecipeIngredientRole role) {
             return Stream.empty();
         }
     }
@@ -95,7 +97,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public IRecipeSlotBuilder addItemStack(ItemStack stack) {
+        public IRecipeSlotBuilder addItemStack(@Nonnull ItemStack stack) {
             if (stack != null && !stack.isEmpty()) {
                 this.itemStacks.add(stack);
             }
@@ -103,7 +105,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public IRecipeSlotBuilder addItemStacks(List<ItemStack> itemStacks) {
+        public IRecipeSlotBuilder addItemStacks(@Nonnull List<ItemStack> itemStacks) {
             if (itemStacks != null) {
                 for (ItemStack is : itemStacks) {
                     if (is != null && !is.isEmpty()) {
@@ -115,7 +117,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public IRecipeSlotBuilder addFluidStack(Fluid fluid, long amount) {
+        public IRecipeSlotBuilder addFluidStack(@Nonnull Fluid fluid, long amount) {
             if (fluid != null && fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
                 this.fluidStacks.add(new FluidStack(fluid, (int) Math.max(1, amount)));
             }
@@ -123,7 +125,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public IRecipeSlotBuilder addFluidStack(Fluid fluid, long amount, @Nullable CompoundTag tag) {
+        public IRecipeSlotBuilder addFluidStack(@Nonnull Fluid fluid, long amount, @javax.annotation.Nullable CompoundTag tag) {
             if (fluid != null && fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
                 FluidStack fs = new FluidStack(fluid, (int) Math.max(1, amount));
                 if (tag != null) {
@@ -135,7 +137,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public IRecipeSlotBuilder addIngredients(Ingredient ingredient) {
+        public IRecipeSlotBuilder addIngredients(@Nonnull Ingredient ingredient) {
             if (ingredient == null || ingredient.isEmpty()) return this;
             ItemStack[] items = ingredient.getItems();
             if (items == null) return this;
@@ -152,7 +154,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public <I> IRecipeSlotBuilder addIngredients(IIngredientType<I> ingredientType, List<@Nullable I> ingredients) {
+        public <I> IRecipeSlotBuilder addIngredients(@Nonnull IIngredientType<I> ingredientType, @Nonnull List<@Nullable I> ingredients) {
             if (ingredients == null) return this;
             if (ingredientType == VanillaTypes.ITEM_STACK) {
                 for (Object ing : ingredients) {
@@ -177,7 +179,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public <I> IRecipeSlotBuilder addIngredient(IIngredientType<I> ingredientType, I ingredient) {
+        public <I> IRecipeSlotBuilder addIngredient(@Nonnull IIngredientType<I> ingredientType, @Nonnull I ingredient) {
             if (ingredient == null) return this;
             if (ingredient instanceof ItemStack is && !is.isEmpty()) {
                 this.itemStacks.add(is);
@@ -195,7 +197,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public IRecipeSlotBuilder addIngredientsUnsafe(List<?> ingredients) {
+        public IRecipeSlotBuilder addIngredientsUnsafe(@Nonnull List<?> ingredients) {
             if (ingredients == null) return this;
             for (Object ing : ingredients) {
                 addSingleIngredientUnsafe(ing);
@@ -231,12 +233,12 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public IRecipeSlotBuilder setBackground(IDrawable background, int xOffset, int yOffset) {
+        public IRecipeSlotBuilder setBackground(@Nonnull IDrawable background, int xOffset, int yOffset) {
             return this;
         }
 
         @Override
-        public IRecipeSlotBuilder setOverlay(IDrawable overlay, int xOffset, int yOffset) {
+        public IRecipeSlotBuilder setOverlay(@Nonnull IDrawable overlay, int xOffset, int yOffset) {
             return this;
         }
 
@@ -246,17 +248,17 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         }
 
         @Override
-        public <I> IRecipeSlotBuilder setCustomRenderer(IIngredientType<I> ingredientType, IIngredientRenderer<I> ingredientRenderer) {
+        public <I> IRecipeSlotBuilder setCustomRenderer(@Nonnull IIngredientType<I> ingredientType, @Nonnull IIngredientRenderer<I> ingredientRenderer) {
             return this;
         }
 
         @Override
-        public IRecipeSlotBuilder addTooltipCallback(IRecipeSlotTooltipCallback tooltipCallback) {
+        public IRecipeSlotBuilder addTooltipCallback(@Nonnull IRecipeSlotTooltipCallback tooltipCallback) {
             return this;
         }
 
         @Override
-        public IRecipeSlotBuilder setSlotName(String slotName) {
+        public IRecipeSlotBuilder setSlotName(@Nonnull String slotName) {
             this.slotName = slotName != null ? slotName : "";
             return this;
         }
@@ -274,14 +276,14 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
     }
 
     @Override
-    public IRecipeSlotBuilder addSlot(RecipeIngredientRole role, int x, int y) {
+    public IRecipeSlotBuilder addSlot(@Nonnull RecipeIngredientRole role, int x, int y) {
         CollectedSlot slot = new CollectedSlot(role, x, y);
         this.slots.add(slot);
         return slot;
     }
 
     @Override
-    public IIngredientAcceptor<?> addInvisibleIngredients(RecipeIngredientRole role) {
+    public IIngredientAcceptor<?> addInvisibleIngredients(@Nonnull RecipeIngredientRole role) {
         return addSlot(role, 0, 0);
     }
 
@@ -299,7 +301,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
     }
 
     @Override
-    public void createFocusLink(IIngredientAcceptor<?>... acceptors) {}
+    public void createFocusLink(@Nonnull IIngredientAcceptor<?>... acceptors) {}
 
     /**
      * Converts collected slots into resolved IngredientStack inputs.

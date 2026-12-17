@@ -5,6 +5,8 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.ResourceLocation;
 
+import javax.annotation.Nonnull;
+
 @JeiPlugin
 public class CalcBoardJeiPlugin implements IModPlugin {
 
@@ -16,7 +18,7 @@ public class CalcBoardJeiPlugin implements IModPlugin {
     }
 
     @Override
-    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+    public void onRuntimeAvailable(@Nonnull IJeiRuntime jeiRuntime) {
         JeiRecipeViewerAdapter.setJeiRuntime(jeiRuntime);
         com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix.getInstance().bake(jeiRuntime);
     }

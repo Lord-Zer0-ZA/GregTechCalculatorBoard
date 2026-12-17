@@ -75,9 +75,9 @@ public class JunctionExternalSupplyTest {
 
         // 3) Balance Summary: Net raw input deficit for water should be 0.0
         BalanceSummary summary = FlowSummaryAggregator.computeSummary(graph);
-        ResourceLocation waterId = ResourceLocation.tryParse("minecraft:water");
-        Double rawWaterDeficit = summary.rawInputs().get(waterId);
-        Assertions.assertTrue(rawWaterDeficit == null || rawWaterDeficit <= 0.001, "Infinite supply must offset raw water deficit completely!");
+        IngredientStack water = IngredientStack.fluid(ResourceLocation.parse("minecraft:water"), "Water", 1.0);
+        double rawWaterDeficit = summary.rawInputs().getOrDefault(water, 0.0);
+        Assertions.assertEquals(0.0, rawWaterDeficit, 0.001, "Infinite supply must offset the raw water deficit");
     }
 
     @Test

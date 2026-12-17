@@ -1,6 +1,6 @@
 package com.gtceu.calcboard.compat.gtceu.helper;
 
-import com.gregtechceu.gtceu.api.GTCEuAPI;
+import com.gregtechceu.gtceu.common.block.CoilBlock;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
@@ -345,7 +345,7 @@ public final class GTCEuPatternScanner {
             ctx.candidateBlocks.add(id);
         }
 
-        if (GTCEuAPI.HEATING_COILS.containsKey(b)) {
+        if (b instanceof CoilBlock) {
             ctx.coilBlocks.add(b);
         }
 

@@ -394,29 +394,31 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
             List<?> layoutsWithButtons = (List<?>) recipeLayoutsWithButtonsField.get(recipeGuiLayouts);
             if (layoutsWithButtons == null || layoutsWithButtons.isEmpty()) return false;
 
-            mezz.jei.api.gui.IRecipeLayoutDrawable targetLayout = resolveHoveredOrFirstLayout(layoutsWithButtons, mouseX, mouseY);
+            mezz.jei.api.gui.IRecipeLayoutDrawable<?> targetLayout = resolveHoveredOrFirstLayout(layoutsWithButtons, mouseX, mouseY);
             if (targetLayout != null) {
-                var category = targetLayout.getRecipeCategory();
-                var recipeObj = targetLayout.getRecipe();
-                if (category != null && recipeObj != null) {
-                    @SuppressWarnings({"rawtypes", "unchecked"})
-                    JeiRecipeWrapper<?> wrapper = new JeiRecipeWrapper(category, recipeObj);
-                    RecipeNode node = JeiRecipeConverter.convert(wrapper);
-                    if (node != null) {
-                        applyConvertedNodeToBoard(node, category.getTitle().getString());
-                        return true;
-                    }
-                }
+                return importLayout(targetLayout);
             }
         } catch (Throwable ignored) {}
         return false;
     }
 
-    private mezz.jei.api.gui.IRecipeLayoutDrawable resolveHoveredOrFirstLayout(List<?> layoutsWithButtons, double mouseX, double mouseY) {
-        mezz.jei.api.gui.IRecipeLayoutDrawable targetLayout = null;
+    private <T> boolean importLayout(mezz.jei.api.gui.IRecipeLayoutDrawable<T> layout) {
+        var category = layout.getRecipeCategory();
+        T recipe = layout.getRecipe();
+        if (category == null || recipe == null) return false;
+
+        RecipeNode node = JeiRecipeConverter.convert(new JeiRecipeWrapper<>(category, recipe));
+        if (node == null) return false;
+
+        applyConvertedNodeToBoard(node, category.getTitle().getString());
+        return true;
+    }
+
+    private mezz.jei.api.gui.IRecipeLayoutDrawable<?> resolveHoveredOrFirstLayout(List<?> layoutsWithButtons, double mouseX, double mouseY) {
+        mezz.jei.api.gui.IRecipeLayoutDrawable<?> targetLayout = null;
         for (Object lwb : layoutsWithButtons) {
             if (lwb == null) continue;
-            mezz.jei.api.gui.IRecipeLayoutDrawable layoutDrawable = extractLayoutDrawable(lwb);
+            mezz.jei.api.gui.IRecipeLayoutDrawable<?> layoutDrawable = extractLayoutDrawable(lwb);
             if (layoutDrawable != null && layoutDrawable.isMouseOver(mouseX, mouseY)) {
                 return layoutDrawable;
             }
@@ -427,13 +429,13 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
         return targetLayout;
     }
 
-    private mezz.jei.api.gui.IRecipeLayoutDrawable extractLayoutDrawable(Object lwb) {
+    private mezz.jei.api.gui.IRecipeLayoutDrawable<?> extractLayoutDrawable(Object lwb) {
         try {
             if (recipeLayoutMethod == null) {
                 recipeLayoutMethod = lwb.getClass().getMethod("recipeLayout");
             }
             Object res = recipeLayoutMethod.invoke(lwb);
-            return res instanceof mezz.jei.api.gui.IRecipeLayoutDrawable layout ? layout : null;
+            return res instanceof mezz.jei.api.gui.IRecipeLayoutDrawable<?> layout ? layout : null;
         } catch (Throwable ignored) {
             return null;
         }

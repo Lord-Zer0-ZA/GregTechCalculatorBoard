@@ -6,6 +6,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 public class BoardMultiLineEditBox extends MultiLineEditBox {
 
     public BoardMultiLineEditBox(Font font, int x, int y, int width, int height, Component placeholder, Component narration) {
@@ -13,7 +15,7 @@ public class BoardMultiLineEditBox extends MultiLineEditBox {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderWidget(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         if (!this.visible) return;
 
         this.renderBackground(graphics);

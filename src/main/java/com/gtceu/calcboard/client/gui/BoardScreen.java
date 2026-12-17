@@ -46,6 +46,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Main GUI Screen for GregTech Calculator Board.
  * Acts as the master orchestrator coordinating canvas rendering, dialog management, and editor actions.
@@ -180,10 +182,10 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {}
+    protected void renderBg(@Nonnull GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {}
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {}
+    protected void renderLabels(@Nonnull GuiGraphics guiGraphics, int mouseX, int mouseY) {}
 
     public FlowGraph getGraph() {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
@@ -333,7 +335,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         boolean showDebug = BoardManager.getInstance().isShowDebugInfo();
         com.gtceu.calcboard.client.gui.util.RenderProfiler profiler = com.gtceu.calcboard.client.gui.util.RenderProfiler.getInstance();
         if (showDebug) {

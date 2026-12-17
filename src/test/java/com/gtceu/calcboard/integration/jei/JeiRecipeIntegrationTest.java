@@ -37,6 +37,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 @ExtendWith(MinecraftBootstrapExtension.class)
 public class JeiRecipeIntegrationTest {
 
@@ -80,7 +82,7 @@ public class JeiRecipeIntegrationTest {
         }
 
         @Override
-        public void setRecipe(IRecipeLayoutBuilder builder, T recipe, IFocusGroup focuses) {
+        public void setRecipe(@Nonnull IRecipeLayoutBuilder builder, @Nonnull T recipe, @Nonnull IFocusGroup focuses) {
             if (recipe instanceof MockCraftingRecipe cr) {
                 for (ItemStack in : cr.inputs) {
                     builder.addSlot(RecipeIngredientRole.INPUT, 0, 0).addItemStack(in);
@@ -105,7 +107,7 @@ public class JeiRecipeIntegrationTest {
 
         @Nullable
         @Override
-        public ResourceLocation getRegistryName(T recipe) {
+        public ResourceLocation getRegistryName(@Nonnull T recipe) {
             if (recipe instanceof MockCraftingRecipe mcr) {
                 return mcr.id;
             }
