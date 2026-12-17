@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.widget;
 
+import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.EnergyType;
@@ -20,6 +21,7 @@ public final class NodeTierChangeHandler {
 
     public static boolean changeTier(NodeWidget widget, RecipeNode node, IBoardScreenContext parent, int direction) {
         if (parent != null && !parent.ensureEditPermission()) return false;
+        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return false;
         if (com.gtceu.calcboard.compat.gtceu.handler.GTAddonCompatibilityHandler.hasEnergyHatch(node)) {
             return false;
         }

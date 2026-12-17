@@ -153,6 +153,8 @@ public final class GTTurbineHelper {
 
     public static GTVoltageTier getRotorHolderTier(RecipeNode node) {
         if (node == null) return GTVoltageTier.HV;
+        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        if (controllerTier != null) return controllerTier;
         GTVoltageTier baseTier = getTurbineBaseTier(node);
         GTVoltageTier targetTier = node.getTargetTier();
         GTVoltageTier customTier = node.getProperties().get(GTCEuProperties.ROTOR_HOLDER_TIER);
@@ -178,6 +180,8 @@ public final class GTTurbineHelper {
 
     public static GTVoltageTier getDynamoTier(RecipeNode node) {
         if (node == null) return GTVoltageTier.HV;
+        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        if (controllerTier != null) return controllerTier;
         GTVoltageTier customTier = node.getProperties().get(GTCEuProperties.DYNAMO_HATCH_TIER);
         if (customTier != null) {
             return clampToMinimumDynamoTier(customTier);

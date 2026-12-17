@@ -26,6 +26,30 @@ public class GTTurbineDetectionTest {
     }
 
     @Test
+    void compoundGeneratorUsesControllerTierForSteamRecipes() {
+        var steam = ResourceLocation.parse("gtceu:steam_turbine");
+        var node = RecipeNode.create(steam, "Steam", 20, 1024, GTVoltageTier.HV);
+        node.setRecipeCategoryId(steam);
+        node.setGenerator(true);
+
+        var tiers = List.of(GTVoltageTier.LV, GTVoltageTier.MV, GTVoltageTier.HV);
+        var controllers = List.of("lv_compound_generator", "mv_compound_generator", "hv_compound_generator");
+        for (int i = 0; i < tiers.size(); i++) {
+            var tier = tiers.get(i);
+            var controller = ResourceLocation.parse("gtceu:" + controllers.get(i));
+            node.setMachineIcon(controller);
+            node.setTargetTier(GTVoltageTier.HV);
+            assertTrue(node.isMultiblock());
+            assertEquals(controller, node.getMachineIcon());
+            assertEquals(tier, node.getTargetTier());
+            assertEquals(tier, GTTurbineHelper.getTurbineBaseTier(node));
+            assertEquals(tier, GTTurbineHelper.getRotorHolderTier(node));
+            assertEquals(tier, GTTurbineHelper.getDynamoTier(node));
+            assertEquals(tier.getVoltage() * 2.0, GTTurbineHelper.getTurbineBaseProduction(node));
+        }
+    }
+
+    @Test
     @DisplayName("Verify that EBF node with plasma recipe name is not classified as turbine")
     void testEbfNodeWithPlasmaInNameIsNotTurbine() {
         ResourceLocation ebfId = ResourceLocation.tryParse("gtceu:electric_blast_furnace");

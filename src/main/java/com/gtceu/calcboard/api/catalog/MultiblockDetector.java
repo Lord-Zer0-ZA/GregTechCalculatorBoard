@@ -579,6 +579,7 @@ public class MultiblockDetector {
 
     public static boolean isMultiblock(ResourceLocation workstationId) {
         if (workstationId == null) return false;
+        if (TurbineCatalog.getCompoundGeneratorTier(workstationId) != null) return true;
         if (!initialized && !initializing) {
             initialize();
         }

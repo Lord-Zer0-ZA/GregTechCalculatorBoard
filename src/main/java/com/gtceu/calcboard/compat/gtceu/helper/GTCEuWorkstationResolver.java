@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.compat.gtceu.helper;
 
+import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.catalog.CategoryCapability;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
@@ -367,6 +368,8 @@ public final class GTCEuWorkstationResolver {
     }
 
     public static GTVoltageTier sanitizeTargetTier(RecipeNode node, GTVoltageTier requestedTier) {
+        GTVoltageTier controllerTier = node == null ? null : TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        if (controllerTier != null) return controllerTier;
         if (node != null && com.gtceu.calcboard.compat.gtceu.handler.GTAddonCompatibilityHandler.hasEnergyHatch(node)) {
             GTVoltageTier hatchTier = com.gtceu.calcboard.compat.gtceu.handler.GTAddonCompatibilityHandler.getPrimaryEnergyHatchTier(node);
             if (hatchTier != null) {

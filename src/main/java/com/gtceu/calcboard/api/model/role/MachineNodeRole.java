@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.api.model.role;
 
+import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.catalog.CategoryCapability;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
@@ -206,7 +207,8 @@ public class MachineNodeRole implements INodeRole {
     }
 
     public GTVoltageTier getTargetTier() {
-        return targetTier;
+        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(machineIcon);
+        return controllerTier != null ? controllerTier : targetTier;
     }
 
     public void setTargetTier(GTVoltageTier targetTier) {
