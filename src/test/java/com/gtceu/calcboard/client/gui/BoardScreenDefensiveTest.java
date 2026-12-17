@@ -1,7 +1,9 @@
 package com.gtceu.calcboard.client.gui;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,7 +23,8 @@ public class BoardScreenDefensiveTest {
     @Test
     @DisplayName("RFC-058: children() returns a defensive copy preventing external mutations")
     public void testChildrenReturnsDefensiveCopy() {
-        BoardScreen screen = new BoardScreen();
+        ScreenWithListeners screen = new ScreenWithListeners();
+        screen.addListener();
         List<? extends GuiEventListener> c1 = screen.children();
         List<? extends GuiEventListener> c2 = screen.children();
 
@@ -36,13 +39,25 @@ public class BoardScreenDefensiveTest {
     }
 
     @Test
-    @DisplayName("RFC-058: Iterating screen.children() does not throw ConcurrentModificationException when widgets are rebuilt")
+    @DisplayName("RFC-058: Iterating a children snapshot tolerates removal from the screen")
     public void testConcurrentModificationPreventionOnChildrenIteration() {
-        BoardScreen screen = new BoardScreen();
-        Assertions.assertDoesNotThrow(() -> {
-            for (GuiEventListener child : screen.children()) {
-                screen.rebuildWidgets();
-            }
-        });
+        ScreenWithListeners screen = new ScreenWithListeners();
+        screen.addListener();
+        screen.addListener();
+        var snapshot = screen.children();
+
+        Assertions.assertDoesNotThrow(() -> snapshot.forEach(screen::removeListener));
+        Assertions.assertEquals(2, snapshot.size());
+        Assertions.assertTrue(screen.children().isEmpty());
+    }
+
+    private static class ScreenWithListeners extends BoardScreen {
+        void addListener() {
+            addWidget(Button.builder(Component.empty(), button -> {}).build());
+        }
+
+        void removeListener(GuiEventListener listener) {
+            removeWidget(listener);
+        }
     }
 }

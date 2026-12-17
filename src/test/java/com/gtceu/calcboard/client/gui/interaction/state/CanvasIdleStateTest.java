@@ -22,7 +22,6 @@ class CanvasIdleStateTest {
 
     private BoardScreen screen;
     private CanvasInteractionContext context;
-    private CanvasStateMachine stateMachine;
     private CanvasIdleState idleState;
 
     @BeforeEach
@@ -53,8 +52,7 @@ class CanvasIdleStateTest {
                 wireHandler,
                 contextMenuManager
         );
-        stateMachine = new CanvasStateMachine(context);
-        idleState = new CanvasIdleState();
+        idleState = (CanvasIdleState) new CanvasStateMachine(context).getCurrentState();
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.api.model;
 
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
 import com.gtceu.calcboard.client.gui.widget.HiddenPortsPopup;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.testutil.MinecraftBootstrapExtension;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.lang.reflect.Proxy;
 import java.util.List;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -99,11 +101,16 @@ public class PortHidingTest {
         graph.addConnection(producer.getId(), 0, node.getId(), 1);
         Assertions.assertEquals(1, graph.getConnections().size());
 
-        // Create mock widget and trigger hidePortAndDisconnectWires
-        NodeWidget widget = new NodeWidget(node);
-        // Direct method call via node + manual disconnect check
-        node.hideInputPort(1);
-        graph.removeConnectionIf(e -> e.toNodeId().equals(node.getId()) && e.inputIndex() == 1);
+        IBoardScreenContext context = (IBoardScreenContext) Proxy.newProxyInstance(
+                IBoardScreenContext.class.getClassLoader(),
+                new Class<?>[]{IBoardScreenContext.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getGraph" -> graph;
+                    case "ensureEditPermission" -> true;
+                    case "markSummaryDirty" -> null;
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+        new NodeWidget(node, context).hidePortAndDisconnectWires(true, 1);
 
         Assertions.assertEquals(0, graph.getConnections().size());
         Assertions.assertTrue(node.isInputPortHidden(1));

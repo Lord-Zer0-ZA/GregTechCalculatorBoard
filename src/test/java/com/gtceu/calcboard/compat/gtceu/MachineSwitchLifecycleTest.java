@@ -18,13 +18,10 @@ import org.junit.jupiter.api.Test;
 
 public class MachineSwitchLifecycleTest {
 
-    private GTCEuModAdapter adapter;
-
     @BeforeEach
     public void setup() {
         MultiblockDetector.reinitialize();
         com.gtceu.calcboard.testutil.TestMultiblockFixtures.initTestEnvironmentDefaults();
-        adapter = new GTCEuModAdapter();
     }
 
     @Test

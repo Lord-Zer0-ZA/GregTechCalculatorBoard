@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.client.gui.widget;
 
 import com.gtceu.calcboard.api.type.GTBoilerTier;
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
 import com.gtceu.calcboard.client.gui.editor.NodeCountEditor;
 import com.gtceu.calcboard.client.gui.editor.NodeNameEditor;
@@ -342,24 +343,17 @@ public class NodeWidget {
             disconnectPortWires(parent.getGraph(), isInput, portIndex);
         }
 
-        if (node.isBoundaryPin() || node.isReroute()) {
-            invalidateCache();
-            if (parent != null) parent.markSummaryDirty();
-            Minecraft.getInstance().getSoundManager().play(
-                net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 0.9F)
-            );
-            return;
-        }
-
-        if (isInput) {
-            node.hideInputPort(portIndex);
-        } else {
-            node.hideOutputPort(portIndex);
+        if (!node.isBoundaryPin() && !node.isReroute()) {
+            if (isInput) {
+                node.hideInputPort(portIndex);
+            } else {
+                node.hideOutputPort(portIndex);
+            }
         }
         invalidateCache();
         if (parent != null) parent.markSummaryDirty();
-        Minecraft.getInstance().getSoundManager().play(
-            net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 0.9F)
+        ClientSafetyHelper.playSoundSafely(
+                net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 0.9F)
         );
     }
 

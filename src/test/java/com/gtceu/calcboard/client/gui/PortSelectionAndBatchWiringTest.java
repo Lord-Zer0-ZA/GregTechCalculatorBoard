@@ -254,6 +254,11 @@ public class PortSelectionAndBatchWiringTest {
         // Verify Graph State
         Assertions.assertEquals(4, graph.getNodes().size()); // filtrator + 3 cutters
         Assertions.assertEquals(3, graph.getConnections().size());
+        Set<PortRef> connectedPorts = graph.getConnections().stream()
+                .filter(edge -> filtrator.getId().equals(edge.fromNodeId()))
+                .map(edge -> PortRef.of(edge.fromNodeId(), false, edge.outputIndex()))
+                .collect(java.util.stream.Collectors.toSet());
+        Assertions.assertEquals(selectedPorts, connectedPorts);
         Assertions.assertEquals(4, cutter2.getParallel()); // Hardware synced
         Assertions.assertEquals(GTVoltageTier.HV, cutter2.getTargetTier());
 
