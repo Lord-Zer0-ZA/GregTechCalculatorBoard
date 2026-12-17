@@ -5,6 +5,8 @@ import com.gtceu.calcboard.api.util.NumberFormatUtil;
 
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 /**
  * Display mode for power (EU/t vs Amperes).
  */
@@ -14,9 +16,9 @@ public enum PowerDisplayMode {
     BOTH("Both (EU/t + A)", "gui.gtcalcboard.power_mode.both");
 
     private final String label;
-    private final String translatableKey;
+    private final @Nonnull String translatableKey;
 
-    PowerDisplayMode(String label, String translatableKey) {
+    PowerDisplayMode(String label, @Nonnull String translatableKey) {
         this.label = label;
         this.translatableKey = translatableKey;
     }
@@ -25,7 +27,7 @@ public enum PowerDisplayMode {
         return label;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return Component.translatable(translatableKey).getString();
     }
 

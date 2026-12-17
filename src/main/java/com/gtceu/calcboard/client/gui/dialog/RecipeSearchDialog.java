@@ -43,6 +43,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
+import javax.annotation.Nonnull;
+
 public class RecipeSearchDialog implements IBoardModal {
     private final BoardScreen parent;
     private final EditBox searchBox;
@@ -113,9 +115,9 @@ public class RecipeSearchDialog implements IBoardModal {
     }
 
     public record PrefixGuideItem(
-            String prefix,
-            String labelKey,
-            String descKey,
+            @Nonnull String prefix,
+            @Nonnull String labelKey,
+            @Nonnull String descKey,
             int color,
             int hoverBg
     ) {}

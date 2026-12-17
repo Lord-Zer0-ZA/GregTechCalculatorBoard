@@ -136,7 +136,7 @@ public class HotkeyHudWidget {
         }
     }
 
-    private void renderKeyLine(GuiGraphics graphics, @Nonnull Font font, int x, int y, String key, String langKey) {
+    private void renderKeyLine(GuiGraphics graphics, @Nonnull Font font, int x, int y, String key, @Nonnull String langKey) {
         graphics.drawString(font, key, x, y, 0xFFE2E8F0, false);
         String desc = Component.translatable(langKey).getString();
         int descW = font.width(desc);

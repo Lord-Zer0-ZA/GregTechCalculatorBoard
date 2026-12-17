@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 /**
  * Display mode for fluid rates and amounts.
  * Supports AUTO (adaptive mB/B scaling), ALWAYS_MB (forced mB), and ALWAYS_B (forced Buckets).
@@ -10,9 +12,9 @@ public enum FluidUnitMode {
     ALWAYS_B("B", "gui.gtcalcboard.config.fluid_unit.always_b");
 
     private final String label;
-    private final String translationKey;
+    private final @Nonnull String translationKey;
 
-    FluidUnitMode(String label, String translationKey) {
+    FluidUnitMode(String label, @Nonnull String translationKey) {
         this.label = label;
         this.translationKey = translationKey;
     }
@@ -21,7 +23,7 @@ public enum FluidUnitMode {
         return label;
     }
 
-    public String getTranslationKey() {
+    public @Nonnull String getTranslationKey() {
         return translationKey;
     }
 

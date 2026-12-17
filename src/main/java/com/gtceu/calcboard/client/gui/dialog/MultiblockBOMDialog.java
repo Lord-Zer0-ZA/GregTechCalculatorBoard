@@ -66,15 +66,15 @@ public class MultiblockBOMDialog implements IBoardModal {
     private record BOMPageEntry(
             String key,
             String pageId,
-            String displayName,
+            @Nonnull String displayName,
             boolean isTeam,
             boolean isHeader
     ) {
-        static BOMPageEntry page(String key, String pageId, String displayName, boolean isTeam) {
+        static BOMPageEntry page(String key, String pageId, @Nonnull String displayName, boolean isTeam) {
             return new BOMPageEntry(key, pageId, displayName, isTeam, false);
         }
 
-        static BOMPageEntry header(String title, boolean isTeam) {
+        static BOMPageEntry header(@Nonnull String title, boolean isTeam) {
             return new BOMPageEntry(null, null, title, isTeam, true);
         }
     }
@@ -198,7 +198,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         }
     }
 
-    private String getPageDisplayName(String rawName) {
+    private @Nonnull String getPageDisplayName(String rawName) {
         return (rawName != null && !rawName.isBlank()) ? rawName : "Page";
     }
 
@@ -1155,7 +1155,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         };
     }
 
-    private String getHatchTierModeDescriptionKey(BOMHatchTierMode mode) {
+    private @Nonnull String getHatchTierModeDescriptionKey(BOMHatchTierMode mode) {
         if (mode == null) mode = BOMHatchTierMode.MATCH_MACHINE;
         return switch (mode) {
             case MATCH_MACHINE -> "gui.gtcalcboard.bom.hatch_tier.desc.match_machine";

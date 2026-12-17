@@ -156,7 +156,7 @@ public class LeftActivityBarWidget {
         graphics.pose().popPose();
     }
 
-    private void renderPopupRow(GuiGraphics graphics, @Nonnull Font font, int px, int rowY, String icon, String textKey, int mouseX, int mouseY) {
+    private void renderPopupRow(GuiGraphics graphics, @Nonnull Font font, int px, int rowY, String icon, @Nonnull String textKey, int mouseX, int mouseY) {
         boolean hovered = isHovered(mouseX, mouseY, px + 2, rowY, POPUP_W - 4, POPUP_ITEM_H);
         if (hovered) {
             graphics.fill(px + 2, rowY, px + POPUP_W - 2, rowY + POPUP_ITEM_H, 0xFF1E293B);
@@ -181,7 +181,7 @@ public class LeftActivityBarWidget {
         graphics.renderOutline(dotX, dotY, 4, 4, 0xFF064E3B);
     }
 
-    private void renderButton(GuiGraphics graphics, Font font, int x, int y, String icon, boolean active, int mouseX, int mouseY, int iconColor) {
+    private void renderButton(GuiGraphics graphics, Font font, int x, int y, @Nonnull String icon, boolean active, int mouseX, int mouseY, int iconColor) {
         boolean hovered = isHovered(mouseX, mouseY, x, y);
 
         int bgColor = active ? 0xEE0C4A6E : (hovered ? 0xFF1E293B : 0xFF0F172A);

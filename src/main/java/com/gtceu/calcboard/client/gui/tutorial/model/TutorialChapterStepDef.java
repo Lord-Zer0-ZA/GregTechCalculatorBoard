@@ -5,17 +5,19 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.Consumer;
 
+import javax.annotation.Nonnull;
+
 /**
  * Defines execution metadata and setup hook for a single step in a tutorial track or chapter.
  */
 public record TutorialChapterStepDef(
     int stepNumber,
-    String titleKey,
-    String descKey,
+    @Nonnull String titleKey,
+    @Nonnull String descKey,
     String resultDescKey,
     Consumer<BoardPage> setupAction
 ) {
-    public TutorialChapterStepDef(int stepNumber, String titleKey, String descKey, Consumer<BoardPage> setupAction) {
+    public TutorialChapterStepDef(int stepNumber, @Nonnull String titleKey, @Nonnull String descKey, Consumer<BoardPage> setupAction) {
         this(stepNumber, titleKey, descKey, descKey, setupAction);
     }
 

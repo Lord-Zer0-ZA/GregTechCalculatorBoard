@@ -192,7 +192,7 @@ public class CreateBoilerConfigView {
         renderButton(graphics, font, text, bx, by, bw, bh, mx, my, active, true);
     }
 
-    private void renderButton(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, boolean active, boolean enabled) {
+    private void renderButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int mx, int my, boolean active, boolean enabled) {
         boolean hover = enabled && mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int bg = !enabled ? 0xFF1A1C24 : (active ? 0xFF5D3E1A : (hover ? 0xFF3D4558 : 0xFF282D3B));
         int border = !enabled ? 0xFF2A2D3A : (active ? 0xFFFFAA00 : (hover ? 0xFF65728F : 0xFF3F4658));

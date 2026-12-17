@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
+import javax.annotation.Nonnull;
+
 /** Off-screen full-page export. The live screen is never panned, resized, or deselected. */
 public final class FlowPngExporter {
     // Accessed only on the Minecraft thread; also prevents queued captures retaining large images.
@@ -198,7 +200,7 @@ public final class FlowPngExporter {
         }
     }
 
-    private static void toast(String key, Object... args) {
+    private static void toast(@Nonnull String key, Object... args) {
         BoardToast.show(Component.translatable(key, args));
     }
     private static void notifyResult(String key, Object... args) {

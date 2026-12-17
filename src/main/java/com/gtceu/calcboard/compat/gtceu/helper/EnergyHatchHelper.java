@@ -22,6 +22,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nonnull;
+
 public class EnergyHatchHelper {
 
     private static final Map<ResourceLocation, EnergyHatchStats> STATS_CACHE = new ConcurrentHashMap<>();
@@ -210,7 +212,7 @@ public class EnergyHatchHelper {
         return Map.copyOf(map);
     }
 
-    private static void putSpec(Map<ResourceLocation, EnergyHatchStats> map, String idStr, EnergyHatchStats stats) {
+    private static void putSpec(Map<ResourceLocation, EnergyHatchStats> map, @Nonnull String idStr, EnergyHatchStats stats) {
         ResourceLocation id = ResourceLocation.tryParse(idStr);
         if (id != null) {
             map.put(id, stats);

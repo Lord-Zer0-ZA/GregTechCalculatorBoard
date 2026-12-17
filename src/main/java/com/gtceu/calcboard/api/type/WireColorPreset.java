@@ -2,6 +2,8 @@ package com.gtceu.calcboard.api.type;
 
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 /**
  * Color preset palette for customizable canvas wires and connection themes.
  * Provides ARGB color codes and localization keys.
@@ -18,9 +20,9 @@ public enum WireColorPreset {
 
     private final String id;
     private final int argb;
-    private final String translationKey;
+    private final @Nonnull String translationKey;
 
-    WireColorPreset(String id, int argb, String translationKey) {
+    WireColorPreset(String id, int argb, @Nonnull String translationKey) {
         this.id = id;
         this.argb = argb;
         this.translationKey = translationKey;
@@ -34,7 +36,7 @@ public enum WireColorPreset {
         return argb;
     }
 
-    public String getTranslationKey() {
+    public @Nonnull String getTranslationKey() {
         return translationKey;
     }
 

@@ -2,6 +2,8 @@ package com.gtceu.calcboard.compat.create;
 
 import net.minecraft.resources.ResourceLocation;
 
+import javax.annotation.Nonnull;
+
 /**
  * Defines the four rotational kinetic machine and energy converter categories (RFC-036 / ADR-036).
  */
@@ -12,11 +14,11 @@ public enum KineticCategory {
     ALTERNATOR("kinetic_alternator", "category.gtcalcboard.kinetic_alternator", ResourceLocation.tryParse("createaddition:alternator"));
 
     private final String id;
-    private final String langKey;
+    private final @Nonnull String langKey;
     private final ResourceLocation defaultIcon;
     private final ResourceLocation categoryId;
 
-    KineticCategory(String id, String langKey, ResourceLocation defaultIcon) {
+    KineticCategory(String id, @Nonnull String langKey, ResourceLocation defaultIcon) {
         this.id = id;
         this.langKey = langKey;
         this.defaultIcon = defaultIcon;
@@ -27,7 +29,7 @@ public enum KineticCategory {
         return id;
     }
 
-    public String getLangKey() {
+    public @Nonnull String getLangKey() {
         return langKey;
     }
 

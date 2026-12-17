@@ -170,7 +170,7 @@ public class TutorialLauncherDialog implements IBoardModal {
         drawButton(graphics, font, hudText, hudBtnX, hudBtnY, hudBtnW, hudBtnH, mx, my, 0xFFCBD5E1, 0xFF2A3649);
     }
 
-    private void drawButton(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bgHover) {
+    private void drawButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bgHover) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         graphics.fill(bx, by, bx + bw, by + bh, hover ? bgHover : 0xFF1C2432);
         graphics.renderOutline(bx, by, bw, bh, hover ? textCol : 0xFF3D4B66);

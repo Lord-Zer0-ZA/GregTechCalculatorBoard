@@ -25,6 +25,8 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 
+import javax.annotation.Nonnull;
+
 public class DynamicAddonCrawler {
 
     private static final Field RECIPE_TYPES_FIELD;
@@ -277,7 +279,7 @@ public class DynamicAddonCrawler {
 
     private static volatile TagKey<Item>[] HIDDEN_TAGS = null;
 
-    private static TagKey<Item> hiddenTag(String name) {
+    private static TagKey<Item> hiddenTag(@Nonnull String name) {
         ResourceLocation id = ResourceLocation.tryParse(name);
         if (id == null) throw new IllegalArgumentException("Invalid hidden item tag " + name);
         return TagKey.create(Registries.ITEM, id);

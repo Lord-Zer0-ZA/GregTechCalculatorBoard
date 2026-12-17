@@ -31,20 +31,20 @@ public final class TestFixtures {
         return RecipeNode.create(name, durationSeconds * 20.0, eut, tier);
     }
 
-    public static IngredientStack item(String id, String label, double amount) {
-        return IngredientStack.item(ResourceLocation.tryParse(id), label, amount, 1.0);
+    public static IngredientStack item(@Nonnull String id, String label, double amount) {
+        return IngredientStack.item(ResourceLocation.parse(id), label, amount, 1.0);
     }
 
-    public static IngredientStack item(String id, String label, double amount, double chance) {
-        return IngredientStack.item(ResourceLocation.tryParse(id), label, amount, chance);
+    public static IngredientStack item(@Nonnull String id, String label, double amount, double chance) {
+        return IngredientStack.item(ResourceLocation.parse(id), label, amount, chance);
     }
 
-    public static IngredientStack fluid(String id, String label, double amount) {
-        return IngredientStack.fluid(ResourceLocation.tryParse(id), label, amount, 1.0);
+    public static IngredientStack fluid(@Nonnull String id, String label, double amount) {
+        return IngredientStack.fluid(ResourceLocation.parse(id), label, amount, 1.0);
     }
 
-    public static IngredientStack fluid(String id, String label, double amount, double chance) {
-        return IngredientStack.fluid(ResourceLocation.tryParse(id), label, amount, chance);
+    public static IngredientStack fluid(@Nonnull String id, String label, double amount, double chance) {
+        return IngredientStack.fluid(ResourceLocation.parse(id), label, amount, chance);
     }
 
     public static MachineAddon createParallelHatch(String id, String name, int multiplier, boolean powerConstant) {

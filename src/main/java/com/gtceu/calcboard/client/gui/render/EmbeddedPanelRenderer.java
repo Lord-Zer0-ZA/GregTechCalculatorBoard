@@ -257,7 +257,7 @@ public final class EmbeddedPanelRenderer {
         renderBadgeBox(graphics, font, badge.text(), bx, by, bw, bh, badge.outlineColor(), badge.bgColor());
     }
 
-    private static void renderBadgeBox(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int outlineCol, int bgCol) {
+    private static void renderBadgeBox(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int outlineCol, int bgCol) {
         graphics.fill(bx, by, bx + bw, by + bh, bgCol);
         graphics.renderOutline(bx, by, bw, bh, outlineCol);
         int tw = font.width(text);
@@ -345,7 +345,7 @@ public final class EmbeddedPanelRenderer {
             GuiGraphics graphics,
             @Nonnull Font font,
             IngredientStack stack,
-            String rateStr,
+            @Nonnull String rateStr,
             SubCardLayoutBounds.SubCardPortBounds portB,
             boolean onRight,
             int pinFill,
@@ -424,7 +424,7 @@ public final class EmbeddedPanelRenderer {
         return mx >= x && mx <= x + w && my >= y && my <= y + h;
     }
 
-    private static void drawIconButton(GuiGraphics graphics, Font font, String icon, int bx, int by, int bw, int bh, boolean hover, int textCol, int hoverBg) {
+    private static void drawIconButton(GuiGraphics graphics, Font font, @Nonnull String icon, int bx, int by, int bw, int bh, boolean hover, int textCol, int hoverBg) {
         int bg = hover ? (hoverBg != 0 ? hoverBg : 0x66FFFFFF) : 0x33000000;
         int border = hover ? 0xFFFFFFFF : 0x55FFFFFF;
         graphics.fill(bx, by, bx + bw, by + bh, bg);
@@ -440,7 +440,7 @@ public final class EmbeddedPanelRenderer {
         graphics.renderOutline(bx, by, bw, bh, border);
     }
 
-    private static void drawBtn(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, double mouseX, double mouseY, int textCol) {
+    private static void drawBtn(GuiGraphics graphics, Font font, @Nonnull String text, int bx, int by, int bw, int bh, double mouseX, double mouseY, int textCol) {
         boolean hover = isMouseOver(mouseX, mouseY, bx, by, bw, bh);
         int bg = hover ? 0x66FFFFFF : 0x22000000;
         int border = hover ? 0xFFFFFFFF : 0x44FFFFFF;

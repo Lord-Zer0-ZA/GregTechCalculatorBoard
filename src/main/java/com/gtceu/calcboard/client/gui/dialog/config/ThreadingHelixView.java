@@ -215,7 +215,7 @@ public class ThreadingHelixView {
         renderMiniBtn(graphics, font, "+10", btnX + 50, ry + 2, 20, mouseX, mouseY);
     }
 
-    private void renderMiniBtn(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
+    private void renderMiniBtn(GuiGraphics graphics, @Nonnull Font font, @Nonnull String label, int bx, int by, int bw, int mouseX, int mouseY) {
         boolean h = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 14;
         graphics.fill(bx, by, bx + bw, by + 14, h ? 0xFF3F4658 : 0xFF2B313E);
         graphics.renderOutline(bx, by, bw, 14, 0xFF454E62);

@@ -38,6 +38,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Unified Machine Configuration & Addon Modal Dialog.
  * Coordinates modular sub-views:
@@ -322,9 +324,9 @@ public class MachineConfigDialog implements IBoardModal {
 
         private final float scale;
         private final String label;
-        private final String translationKey;
+        private final @Nonnull String translationKey;
 
-        FontScale(float scale, String label, String translationKey) {
+        FontScale(float scale, String label, @Nonnull String translationKey) {
             this.scale = scale;
             this.label = label;
             this.translationKey = translationKey;
@@ -338,7 +340,7 @@ public class MachineConfigDialog implements IBoardModal {
             return label;
         }
 
-        public String getTranslationKey() {
+        public @Nonnull String getTranslationKey() {
             return translationKey;
         }
 

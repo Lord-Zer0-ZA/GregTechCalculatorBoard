@@ -358,7 +358,7 @@ public class RecipeOverrideView {
         }
     }
 
-    private void renderMiniButton(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
+    private void renderMiniButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String label, int bx, int by, int bw, int mouseX, int mouseY) {
         boolean h = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 14;
         graphics.fill(bx, by, bx + bw, by + 14, h ? 0xFF3F4E6B : 0xFF283142);
         graphics.renderOutline(bx, by, bw, 14, h ? 0xFF58D3FF : 0xFF3E4B63);

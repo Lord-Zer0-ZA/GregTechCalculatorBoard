@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 /**
  * Flexible rate time units for scaling and rendering ingredient flow rates.
  * Supports /t (tick), /s (second), /min (minute), /h (hour), /d (day), 1x (per craft).
@@ -14,9 +16,9 @@ public enum RateTimeUnit {
 
     private final String suffix;
     private final double factor;
-    private final String translationKey;
+    private final @Nonnull String translationKey;
 
-    RateTimeUnit(String suffix, double factor, String translationKey) {
+    RateTimeUnit(String suffix, double factor, @Nonnull String translationKey) {
         this.suffix = suffix;
         this.factor = factor;
         this.translationKey = translationKey;
@@ -30,7 +32,7 @@ public enum RateTimeUnit {
         return factor;
     }
 
-    public String getTranslationKey() {
+    public @Nonnull String getTranslationKey() {
         return translationKey;
     }
 

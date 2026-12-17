@@ -251,7 +251,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         renderTab(graphics, font, tab2X, tabY, tabW, tabH, "⬆ " + Component.translatable("gui.gtcalcboard.dialog.batch_run.tab_output").getString(), !isInputMode, tab2Hover);
     }
 
-    private void renderTab(GuiGraphics graphics, @Nonnull Font font, int tx, int ty, int tw, int th, String text, boolean active, boolean hover) {
+    private void renderTab(GuiGraphics graphics, @Nonnull Font font, int tx, int ty, int tw, int th, @Nonnull String text, boolean active, boolean hover) {
         int bg = active ? 0xFF1E3A8A : (hover ? 0xFF334155 : 0xFF1E293B);
         int border = active ? 0xFF38BDF8 : (hover ? 0xFF94A3B8 : 0xFF334155);
         int textColor = active ? 0xFFFFFFFF : 0xFF94A3B8;
@@ -300,7 +300,7 @@ public class BatchRunCalculatorDialog implements IBoardModal {
         }
     }
 
-    private void renderNavButton(GuiGraphics graphics, @Nonnull Font font, int bx, int by, String symbol, boolean enabled, int mouseX, int mouseY) {
+    private void renderNavButton(GuiGraphics graphics, @Nonnull Font font, int bx, int by, @Nonnull String symbol, boolean enabled, int mouseX, int mouseY) {
         int bw = 12;
         int bh = 30;
         boolean hover = enabled && mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;

@@ -81,7 +81,7 @@ public class MCFConfigView {
         }
     }
 
-    private void renderCoolantOption(GuiGraphics graphics, Font font, String typeId, String transKey, String currentCoolant, int ox, int oy, int ow, int oh, int mouseX, int mouseY) {
+    private void renderCoolantOption(GuiGraphics graphics, Font font, String typeId, @Nonnull String transKey, String currentCoolant, int ox, int oy, int ow, int oh, int mouseX, int mouseY) {
         boolean selected = typeId.equalsIgnoreCase(currentCoolant);
         boolean hover = mouseX >= ox && mouseX <= ox + ow && mouseY >= oy && mouseY <= oy + oh;
         graphics.fill(ox, oy, ox + ow, oy + oh, hover ? 0xFF252D3D : (selected ? 0xFF1C273A : 0xFF1B202B));
@@ -157,14 +157,14 @@ public class MCFConfigView {
         BoardScissorHelper.disableScissor(graphics);
     }
 
-    private void renderSlotBtn(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int bh, int mouseX, int mouseY, boolean active, int textColor) {
+    private void renderSlotBtn(GuiGraphics graphics, @Nonnull Font font, @Nonnull String label, int bx, int by, int bw, int bh, int mouseX, int mouseY, boolean active, int textColor) {
         boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
         graphics.fill(bx, by, bx + bw, by + bh, hover ? 0xFF35445C : (active ? 0xFF232B3A : 0xFF1A1E29));
         graphics.renderOutline(bx, by, bw, bh, hover ? 0xFF58D3FF : (active ? 0xFF3D4C63 : 0xFF2A303F));
         graphics.drawCenteredString(font, font.plainSubstrByWidth(label, bw - 2), bx + bw / 2, by + 2, active ? textColor : 0xFF666666);
     }
 
-    private void renderMiniBtn(GuiGraphics graphics, @Nonnull Font font, String label, int bx, int by, int bw, int mouseX, int mouseY) {
+    private void renderMiniBtn(GuiGraphics graphics, @Nonnull Font font, @Nonnull String label, int bx, int by, int bw, int mouseX, int mouseY) {
         boolean hover = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + 13;
         graphics.fill(bx, by, bx + bw, by + 13, hover ? 0xFF35445C : 0xFF232B3A);
         graphics.renderOutline(bx, by, bw, 13, hover ? 0xFF58D3FF : 0xFF3D4C63);

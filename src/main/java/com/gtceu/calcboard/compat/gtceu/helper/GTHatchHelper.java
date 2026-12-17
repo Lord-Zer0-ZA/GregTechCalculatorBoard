@@ -13,6 +13,8 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nonnull;
+
 public class GTHatchHelper {
 
     private static final Map<ResourceLocation, GTHatchStats> STATS_CACHE = new ConcurrentHashMap<>();
@@ -363,7 +365,7 @@ public class GTHatchHelper {
         registerDefaultHatch(collector, "gtceu:me_pattern_provider_hatch", "ME Pattern Provider Hatch", "AE2 Direct Pattern Automation Interface", HatchType.ME_PATTERN_PROVIDER, GTVoltageTier.IV, 36, 10000000L, true, Set.of("IMPORT_ITEMS", "IMPORT_FLUIDS"));
     }
 
-    private static void registerDefaultHatch(List<MachineAddon> collector, String idStr, String name, String desc,
+    private static void registerDefaultHatch(List<MachineAddon> collector, @Nonnull String idStr, String name, String desc,
                                             HatchType hatchType, GTVoltageTier tier, int slotCapacity, long tankCapacityMB,
                                             boolean isME, Set<String> abilities) {
         ResourceLocation id = ResourceLocation.tryParse(idStr);

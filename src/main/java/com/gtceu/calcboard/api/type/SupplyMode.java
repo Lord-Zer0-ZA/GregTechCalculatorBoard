@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 /**
  * Defines the external supply behavior of a Junction/Reroute node.
  */
@@ -11,21 +13,21 @@ public enum SupplyMode {
     FIXED_DRAIN("gui.gtcalcboard.junction.supply_mode.fixed_drain", false, true),
     LINKED_JUNCTION("gui.gtcalcboard.junction.supply_mode.linked_junction", true, false);
 
-    private final String translationKey;
+    private final @Nonnull String translationKey;
     private final boolean isExternal;
     private final boolean isSink;
 
-    SupplyMode(String translationKey, boolean isExternal) {
+    SupplyMode(@Nonnull String translationKey, boolean isExternal) {
         this(translationKey, isExternal, false);
     }
 
-    SupplyMode(String translationKey, boolean isExternal, boolean isSink) {
+    SupplyMode(@Nonnull String translationKey, boolean isExternal, boolean isSink) {
         this.translationKey = translationKey;
         this.isExternal = isExternal;
         this.isSink = isSink;
     }
 
-    public String getTranslationKey() {
+    public @Nonnull String getTranslationKey() {
         return translationKey;
     }
 

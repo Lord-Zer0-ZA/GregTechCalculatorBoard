@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.type;
 
+import javax.annotation.Nonnull;
+
 /**
  * Dedicated GUI Scale override options for the Calculator Board screen.
  * Allows decoupling the Board Screen resolution from Minecraft's global game GUI scale.
@@ -12,9 +14,9 @@ public enum BoardGuiScale {
     SCALE_4X(4, "gui.gtcalcboard.scale.4x");
 
     private final int scaleFactor;
-    private final String translationKey;
+    private final @Nonnull String translationKey;
 
-    BoardGuiScale(int scaleFactor, String translationKey) {
+    BoardGuiScale(int scaleFactor, @Nonnull String translationKey) {
         this.scaleFactor = scaleFactor;
         this.translationKey = translationKey;
     }
@@ -23,11 +25,11 @@ public enum BoardGuiScale {
         return scaleFactor;
     }
 
-    public String getTranslationKey() {
+    public @Nonnull String getTranslationKey() {
         return translationKey;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return net.minecraft.network.chat.Component.translatable(translationKey).getString();
     }
 

@@ -205,14 +205,14 @@ public class BacteriaStatsConfigView {
         return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
     }
 
-    private static void renderStepperButton(GuiGraphics graphics, @Nonnull Font font, String text, int x, int y, int w, int h, int mouseX, int mouseY) {
+    private static void renderStepperButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int x, int y, int w, int h, int mouseX, int mouseY) {
         boolean hov = isMouseOver(mouseX, mouseY, x, y, w, h);
         graphics.fill(x, y, x + w, y + h, hov ? 0xFF35445E : 0xFF1C273A);
         graphics.renderOutline(x, y, w, h, hov ? 0xFF5890FF : 0xFF2A3448);
         graphics.drawCenteredString(font, text, x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
     }
 
-    private static void renderButton(GuiGraphics graphics, @Nonnull Font font, String transKey, int x, int y, int w, int h, int bg, int hoverBg, int mouseX, int mouseY) {
+    private static void renderButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String transKey, int x, int y, int w, int h, int bg, int hoverBg, int mouseX, int mouseY) {
         boolean hov = isMouseOver(mouseX, mouseY, x, y, w, h);
         graphics.fill(x, y, x + w, y + h, hov ? hoverBg : bg);
         graphics.renderOutline(x, y, w, h, hov ? 0xFF88BBFF : 0xFF3D4C63);

@@ -137,7 +137,7 @@ public class BoardHudRenderer {
         renderButton(graphics, font, (int)(qx + 25), (int)(qy - 10), noteHovered, "▪", 0xEEF59E0B, 0xBBB45309, 0xFFFDE68A, 0xCCD97706);
     }
 
-    private static void renderButton(GuiGraphics graphics, @Nonnull Font font, int bx, int by, boolean hover, String icon, int hoverBg, int baseBg, int hoverBorder, int baseBorder) {
+    private static void renderButton(GuiGraphics graphics, @Nonnull Font font, int bx, int by, boolean hover, @Nonnull String icon, int hoverBg, int baseBg, int hoverBorder, int baseBorder) {
         int bg = hover ? hoverBg : baseBg;
         int border = hover ? hoverBorder : baseBorder;
         graphics.fill(bx, by, bx + 20, by + 20, bg);
@@ -244,7 +244,7 @@ public class BoardHudRenderer {
         if (RecipeSearchDialog.isCaching()) {
             var prog = RecipeSearchDialog.getCachingProgress();
             int pct = (prog != null && prog.totalPhases() > 0) ? (int) (prog.currentPhase() * 100.0 / prog.totalPhases()) : 0;
-            String sub = (prog != null && prog.phaseKey() != null) ? Component.translatable(prog.phaseKey()).getString() : "";
+            String sub = (prog != null) ? Component.translatable(prog.phaseKey()).getString() : "";
             tasks.add(new BackgroundLoadingTask(
                     Component.translatable("gui.gtcalcboard.status.task_recipes").getString(),
                     pct,

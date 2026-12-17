@@ -271,7 +271,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         renderSingleTab(graphics, font, x + 14 + tabW, tabY, tabW, 1, "gui.gtcalcboard.junction.tab_flow_allocation", mouseX, mouseY);
     }
 
-    private void renderSingleTab(GuiGraphics graphics, @Nonnull Font font, int tx, int ty, int tw, int tabIdx, String key, int mouseX, int mouseY) {
+    private void renderSingleTab(GuiGraphics graphics, @Nonnull Font font, int tx, int ty, int tw, int tabIdx, @Nonnull String key, int mouseX, int mouseY) {
         boolean selected = (activeTab == tabIdx);
         boolean hover = mouseX >= tx && mouseX <= tx + tw && mouseY >= ty && mouseY <= ty + 16;
         int bg = selected ? 0xFF283548 : (hover ? 0xFF202634 : 0xFF181C26);
@@ -487,14 +487,14 @@ public class JunctionSupplyDialog implements IBoardModal {
         graphics.renderComponentTooltip(font, tipLines, mouseX, mouseY);
     }
 
-    private static void renderNavArrow(GuiGraphics graphics, @Nonnull Font font, int ax, int ay, String arrow, int mouseX, int mouseY) {
+    private static void renderNavArrow(GuiGraphics graphics, @Nonnull Font font, int ax, int ay, @Nonnull String arrow, int mouseX, int mouseY) {
         boolean hover = mouseX >= ax && mouseX <= ax + 14 && mouseY >= ay && mouseY <= ay + 14;
         graphics.fill(ax, ay, ax + 14, ay + 14, hover ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(ax, ay, 14, 14, hover ? 0xFF64748B : 0xFF475569);
         graphics.drawCenteredString(font, arrow, ax + 7, ay + 3, hover ? 0xFFFFFFFF : 0xFF94A3B8);
     }
 
-    private static void renderSelectorBox(GuiGraphics graphics, @Nonnull Font font, int bx, int by, int bw, String text) {
+    private static void renderSelectorBox(GuiGraphics graphics, @Nonnull Font font, int bx, int by, int bw, @Nonnull String text) {
         graphics.fill(bx, by, bx + bw, by + 14, 0xFF0F172A);
         graphics.renderOutline(bx, by, bw, 14, 0xFF334155);
         String trimmed = font.plainSubstrByWidth(text, bw - 8);
@@ -736,8 +736,8 @@ public class JunctionSupplyDialog implements IBoardModal {
             int btnY,
             int btnW,
             FlowSplitMode mode,
-            String textKey,
-            String tipKey,
+            @Nonnull String textKey,
+            @Nonnull String tipKey,
             int mouseX,
             int mouseY
     ) {
@@ -817,7 +817,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderWeightedEdgeControls(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, String portLabel, EditBox ebPri, EditBox ebWeight, EditBox ebLimit, int mouseX, int mouseY) {
+    private void renderWeightedEdgeControls(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, @Nonnull String portLabel, EditBox ebPri, EditBox ebWeight, EditBox ebLimit, int mouseX, int mouseY) {
         graphics.drawString(font, font.plainSubstrByWidth(portLabel, 85), x + 14, rowY + 3, 0xFFE2E8F0, false);
         graphics.drawString(font, "P:", x + 103, rowY + 3, 0xFF94A3B8, false);
         if (ebPri != null) {
@@ -842,7 +842,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private void renderStandardEdgeControls(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, String portLabel, EditBox ebPri, EditBox ebLimit, int mouseX, int mouseY) {
+    private void renderStandardEdgeControls(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, @Nonnull String portLabel, EditBox ebPri, EditBox ebLimit, int mouseX, int mouseY) {
         graphics.drawString(font, font.plainSubstrByWidth(portLabel, 135), x + 14, rowY + 3, 0xFFE2E8F0, false);
         graphics.drawString(font, "P:", x + 155, rowY + 3, 0xFF94A3B8, false);
         if (ebPri != null) {

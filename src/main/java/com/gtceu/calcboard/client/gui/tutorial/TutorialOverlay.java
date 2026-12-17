@@ -220,7 +220,7 @@ public class TutorialOverlay {
         int prevBtnH
     ) {}
 
-    private static void drawTutorialBtn(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textColor, boolean highlighted) {
+    private static void drawTutorialBtn(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int mx, int my, int textColor, boolean highlighted) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int bg = hover ? 0xFF2A3649 : (highlighted ? 0xFF1B382B : 0xFF1C2432);
         int border = hover ? 0xFF00FFFF : (highlighted ? 0xFF00FFCC : 0xFF3D4B66);

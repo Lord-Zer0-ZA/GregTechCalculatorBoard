@@ -508,7 +508,7 @@ public class CanvasGroupFrameRenderer {
         drawIconButton(graphics, font, icon, bx, by, bw, bh, hover, textCol, hoverBg, false);
     }
 
-    private static void drawIconButton(GuiGraphics graphics, Font font, String icon, int bx, int by, int bw, int bh, boolean hover, int textCol, int hoverBg, boolean isGlowing) {
+    private static void drawIconButton(GuiGraphics graphics, Font font, @Nonnull String icon, int bx, int by, int bw, int bh, boolean hover, int textCol, int hoverBg, boolean isGlowing) {
         int bg = isGlowing ? com.gtceu.calcboard.client.gui.tutorial.TutorialManager.getGlowBgColor(0x33000000) : (hover ? (hoverBg != 0 ? hoverBg : 0x66FFFFFF) : 0x33000000);
         int border = isGlowing ? com.gtceu.calcboard.client.gui.tutorial.TutorialManager.getGlowBorderColor(0x55FFFFFF) : (hover ? 0xFFFFFFFF : 0x55FFFFFF);
         graphics.fill(bx, by, bx + bw, by + bh, bg);
@@ -997,7 +997,7 @@ public class CanvasGroupFrameRenderer {
         return null;
     }
 
-    private static void drawBtn(GuiGraphics graphics, Font font, String text, int bx, int by, int bw, int bh, double mouseX, double mouseY, int textCol) {
+    private static void drawBtn(GuiGraphics graphics, Font font, @Nonnull String text, int bx, int by, int bw, int bh, double mouseX, double mouseY, int textCol) {
         boolean hover = isMouseOver(mouseX, mouseY, bx, by, bw, bh);
         int bg = hover ? 0x66FFFFFF : 0x22000000;
         int border = hover ? 0xFFFFFFFF : 0x44FFFFFF;

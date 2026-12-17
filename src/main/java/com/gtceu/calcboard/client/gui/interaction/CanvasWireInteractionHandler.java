@@ -18,6 +18,8 @@ import net.minecraftforge.common.MinecraftForge;
 import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 
+import javax.annotation.Nonnull;
+
 public class CanvasWireInteractionHandler {
 
     private NodeWidget wireStartNode = null;
@@ -255,7 +257,7 @@ public class CanvasWireInteractionHandler {
         return true;
     }
 
-    private void notifyDisconnect(String translatableKey, BoardScreen screen) {
+    private void notifyDisconnect(@Nonnull String translatableKey, BoardScreen screen) {
         screen.markSummaryDirty();
         BoardToast.show(Component.literal("§c✕ ").append(Component.translatable(translatableKey)));
         Minecraft mc = Minecraft.getInstance();

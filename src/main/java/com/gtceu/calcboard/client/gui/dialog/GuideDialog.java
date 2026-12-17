@@ -15,6 +15,8 @@ import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Interactive In-Game Manual & Tutorial Guidebook Modal Dialog.
  * Provides clear, categorized visual instructions with keycap highlights.
@@ -39,25 +41,25 @@ public class GuideDialog implements IBoardModal {
         PAGES("gui.gtcalcboard.guide.cat_pages", "gui.gtcalcboard.guide.pages_title", "gui.gtcalcboard.guide.pages_desc"),
         SHORTCUTS("gui.gtcalcboard.guide.cat_shortcuts", "gui.gtcalcboard.guide.shortcuts_title", "gui.gtcalcboard.guide.shortcuts_desc");
 
-        private final String tabKey;
-        private final String titleKey;
-        private final String descKey;
+        private final @Nonnull String tabKey;
+        private final @Nonnull String titleKey;
+        private final @Nonnull String descKey;
 
-        GuideCategory(String tabKey, String titleKey, String descKey) {
+        GuideCategory(@Nonnull String tabKey, @Nonnull String titleKey, @Nonnull String descKey) {
             this.tabKey = tabKey;
             this.titleKey = titleKey;
             this.descKey = descKey;
         }
 
-        public String getTabName() {
+        public @Nonnull String getTabName() {
             return Component.translatable(tabKey).getString();
         }
 
-        public String getTitle() {
+        public @Nonnull String getTitle() {
             return Component.translatable(titleKey).getString();
         }
 
-        public String getDesc() {
+        public @Nonnull String getDesc() {
             return Component.translatable(descKey).getString();
         }
     }

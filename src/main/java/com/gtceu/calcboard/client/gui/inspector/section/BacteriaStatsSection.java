@@ -89,7 +89,7 @@ public class BacteriaStatsSection implements IInspectorSection {
         renderPresetChip(graphics, font, "1/5", x + (btnW + gap) * 2, y, btnW, 14, mouseX, mouseY);
     }
 
-    private void renderPresetChip(GuiGraphics graphics, @Nonnull Font font, String label,
+    private void renderPresetChip(GuiGraphics graphics, @Nonnull Font font, @Nonnull String label,
                                   int bx, int by, int bw, int bh, int mouseX, int mouseY) {
         boolean hov = isMouseOver(mouseX, mouseY, bx, by, bw, bh);
         graphics.fill(bx, by, bx + bw, by + bh, hov ? 0xFF35445E : 0xFF1C273A);
@@ -97,7 +97,7 @@ public class BacteriaStatsSection implements IInspectorSection {
         graphics.drawCenteredString(font, label, bx + bw / 2, by + (bh - 8) / 2, 0xFFE2E8F0);
     }
 
-    private void renderMiniButton(GuiGraphics graphics, @Nonnull Font font, String text,
+    private void renderMiniButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text,
                                   int bx, int by, int bw, int bh, int mouseX, int mouseY) {
         boolean hov = isMouseOver(mouseX, mouseY, bx, by, bw, bh);
         graphics.fill(bx, by, bx + bw, by + bh, hov ? 0xFF35445E : 0xFF1E293B);

@@ -430,7 +430,7 @@ public class AutoConnectFilterDialog implements IBoardModal {
         drawBtn(graphics, font, text, bx, by, bw, bh, mx, my, textCol, bg, bg + 0x00151515, border);
     }
 
-    private void drawBtn(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int hoverBg, int border) {
+    private void drawBtn(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int hoverBg, int border) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int activeBg = hover ? hoverBg : bg;
         int activeBorder = hover ? 0xFFFFFFFF : border;
@@ -439,7 +439,7 @@ public class AutoConnectFilterDialog implements IBoardModal {
         graphics.drawCenteredString(font, text, bx + bw / 2, by + (bh - 8) / 2, hover ? 0xFFFFFFFF : textCol);
     }
 
-    private void drawSmallBtn(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int border) {
+    private void drawSmallBtn(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int mx, int my, int textCol, int bg, int border) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         int activeBg = hover ? (bg + 0x00151515) : bg;
         int activeBorder = hover ? 0xFFFFFFFF : border;

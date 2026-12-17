@@ -133,7 +133,7 @@ public class CanvasStickyNoteRenderer {
         }
     }
 
-    private static void drawIconButton(GuiGraphics graphics, Font font, String icon, int bx, int by, int bw, int bh, boolean hover, int textCol, int hoverBg) {
+    private static void drawIconButton(GuiGraphics graphics, Font font, @Nonnull String icon, int bx, int by, int bw, int bh, boolean hover, int textCol, int hoverBg) {
         int bg = hover ? (hoverBg != 0 ? hoverBg : 0x66FFFFFF) : 0x33000000;
         int border = hover ? 0xFFFFFFFF : 0x55FFFFFF;
         graphics.fill(bx, by, bx + bw, by + bh, bg);

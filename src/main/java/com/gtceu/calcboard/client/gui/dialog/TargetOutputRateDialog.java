@@ -173,7 +173,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         drawButton(graphics, font, Component.translatable("gui.gtcalcboard.cancel_btn").getString(), cancelX, btnY, 48, 18, cancelHover, 0xFF4A2B2B, 0xFFFF7777);
     }
 
-    private void drawButton(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, boolean hover, int bg, int border) {
+    private void drawButton(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, boolean hover, int bg, int border) {
         graphics.fill(bx, by, bx + bw, by + bh, hover ? 0xFF3A475C : bg);
         graphics.renderOutline(bx, by, bw, bh, hover ? 0xFFFFFFFF : border);
         graphics.drawCenteredString(font, text, bx + bw / 2, by + 5, hover ? 0xFFFFFFFF : 0xFFDDDDDD);

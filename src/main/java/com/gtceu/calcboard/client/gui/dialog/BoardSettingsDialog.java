@@ -41,13 +41,13 @@ public class BoardSettingsDialog implements IBoardModal {
         PRESETS("gui.gtcalcboard.settings.tab_presets"),
         UPDATES("gui.gtcalcboard.settings.tab_updates");
 
-        private final String nameKey;
+        private final @Nonnull String nameKey;
 
-        SettingsTab(String nameKey) {
+        SettingsTab(@Nonnull String nameKey) {
             this.nameKey = nameKey;
         }
 
-        public String getDisplayName() {
+        public @Nonnull String getDisplayName() {
             return Component.translatable(nameKey).getString();
         }
     }

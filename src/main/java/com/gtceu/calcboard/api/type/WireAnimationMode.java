@@ -2,6 +2,8 @@ package com.gtceu.calcboard.api.type;
 
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nonnull;
+
 /**
  * Visual mode for canvas wire pulse flow animations.
  */
@@ -10,17 +12,17 @@ public enum WireAnimationMode {
     UNIFORM_LEGACY("gui.gtcalcboard.wire_anim.uniform"),
     DISABLED("gui.gtcalcboard.wire_anim.disabled");
 
-    private final String translationKey;
+    private final @Nonnull String translationKey;
 
-    WireAnimationMode(String translationKey) {
+    WireAnimationMode(@Nonnull String translationKey) {
         this.translationKey = translationKey;
     }
 
-    public String getTranslationKey() {
+    public @Nonnull String getTranslationKey() {
         return translationKey;
     }
 
-    public String getDisplayName() {
+    public @Nonnull String getDisplayName() {
         return Component.translatable(translationKey).getString();
     }
 

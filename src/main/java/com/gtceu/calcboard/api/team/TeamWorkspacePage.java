@@ -12,10 +12,10 @@ public class TeamWorkspacePage {
 
     private String pageId;
     private String title;
-    private String folderPath = "";
+    private @Nonnull String folderPath = "";
     private com.gtceu.calcboard.api.storage.PageType pageType = com.gtceu.calcboard.api.storage.PageType.STANDARD;
-    private String parentPageId = "";
-    private String parentModuleNodeId = "";
+    private @Nonnull String parentPageId = "";
+    private @Nonnull String parentModuleNodeId = "";
     private int pageRevision;
     private UUID lockHolderUUID;
     private String lockHolderName = "";

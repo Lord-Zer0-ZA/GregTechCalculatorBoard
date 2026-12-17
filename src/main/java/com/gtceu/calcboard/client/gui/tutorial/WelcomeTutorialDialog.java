@@ -145,7 +145,7 @@ public class WelcomeTutorialDialog implements IBoardModal {
         return true; // Modal blocks underlying clicks
     }
 
-    private void drawBtn(GuiGraphics graphics, @Nonnull Font font, String text, int bx, int by, int bw, int bh, int mx, int my, int textColor, int bgHover) {
+    private void drawBtn(GuiGraphics graphics, @Nonnull Font font, @Nonnull String text, int bx, int by, int bw, int bh, int mx, int my, int textColor, int bgHover) {
         boolean hover = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
         graphics.fill(bx, by, bx + bw, by + bh, hover ? bgHover : 0xFF222834);
         graphics.renderOutline(bx, by, bw, bh, hover ? 0xFF00E676 : 0xFF3D4B66);

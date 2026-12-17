@@ -11,6 +11,8 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nonnull;
+
 /**
  * Deterministic runtime reflection helper for GTCEu Modern coil-based recipe modifiers.
  * Replaces heuristic name/path matching with direct Java class hierarchy inspection,
@@ -238,7 +240,7 @@ public final class GTCEuCoilModifierHelper {
         return null;
     }
 
-    private static void putCoilKind(Map<ResourceLocation, CoilMachineKind> map, String idStr, CoilMachineKind kind) {
+    private static void putCoilKind(Map<ResourceLocation, CoilMachineKind> map, @Nonnull String idStr, CoilMachineKind kind) {
         ResourceLocation id = ResourceLocation.tryParse(idStr);
         if (id != null) {
             map.put(id, kind);

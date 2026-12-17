@@ -238,7 +238,7 @@ public class RecipeFilterDialog {
         graphics.pose().popPose();
     }
 
-    private void renderSmallButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, String text, int mouseX, int mouseY) {
+    private void renderSmallButton(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, @Nonnull String text, int mouseX, int mouseY) {
         boolean hov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
         graphics.fill(x, y, x + w, y + h, hov ? 0xFF334155 : 0xFF1E293B);
         graphics.renderOutline(x, y, w, h, 0xFF475569);

@@ -10,13 +10,15 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.*;
 import java.util.concurrent.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Manages the static global recipe cache, background indexing lifecycles,
  * and recipe favorite tracking.
  */
 public final class RecipeSearchCacheManager {
 
-    public record RecipeLoadingProgress(int currentPhase, int totalPhases, String phaseKey, String detail) {}
+    public record RecipeLoadingProgress(int currentPhase, int totalPhases, @Nonnull String phaseKey, String detail) {}
 
     private static final ExecutorService INDEX_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "GTCalcBoard-RecipeIndexer");

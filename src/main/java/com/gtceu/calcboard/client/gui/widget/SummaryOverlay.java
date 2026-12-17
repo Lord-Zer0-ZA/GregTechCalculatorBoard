@@ -333,7 +333,7 @@ public class SummaryOverlay {
         }
     }
 
-    private int renderPowerLine(GuiGraphics graphics, @Nonnull Font font, int x, int curY, int effectiveW, String label, String valStr) {
+    private int renderPowerLine(GuiGraphics graphics, @Nonnull Font font, int x, int curY, int effectiveW, @Nonnull String label, @Nonnull String valStr) {
         int labelW = font.width(label) + 6;
         int valW = font.width(valStr);
         if (labelW + valW <= effectiveW - 16) {
