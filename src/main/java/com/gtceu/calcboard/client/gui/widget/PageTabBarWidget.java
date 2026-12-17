@@ -98,7 +98,7 @@ public class PageTabBarWidget {
         graphics.pose().translate((float) -scrollX, 0, 0);
 
         int curX = renderTabList(graphics, font, pageTitles, activeIdx, isTeam, leftMargin, tabY, mouseX, mouseY, partialTicks);
-        renderAddTabButton(graphics, font, curX, tabY, mouseX);
+        renderAddTabButton(graphics, font, curX, tabY, mouseX, mouseY);
 
         graphics.pose().popPose();
         BoardScissorHelper.disableScissor(graphics);
@@ -171,10 +171,11 @@ public class PageTabBarWidget {
         return curX;
     }
 
-    private void renderAddTabButton(GuiGraphics graphics, @Nonnull Font font, int curX, int tabY, int mouseX) {
+    private void renderAddTabButton(GuiGraphics graphics, @Nonnull Font font, int curX, int tabY, int mouseX, int mouseY) {
         int addW = 18;
         double virtualMouseX = mouseX + scrollX;
-        boolean addHover = virtualMouseX >= curX && virtualMouseX <= curX + addW;
+        boolean addHover = virtualMouseX >= curX && virtualMouseX <= curX + addW
+                && mouseY >= tabY && mouseY <= tabY + TAB_HEIGHT;
         graphics.fill(curX, tabY, curX + addW, tabY + TAB_HEIGHT, addHover ? 0xFF2A623A : 0xFF222630);
         graphics.renderOutline(curX, tabY, addW, TAB_HEIGHT, addHover ? 0xFF55FF88 : 0xFF3D4455);
         graphics.drawCenteredString(font, "§a+", curX + addW / 2, tabY + 5, 0xFFFFFFFF);
