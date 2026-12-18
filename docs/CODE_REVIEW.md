@@ -194,22 +194,27 @@ Deserialization calls `addNode` for every node. Each addition marks every node a
 
 ## Recipe and calculation follow-up
 
-Reviewed against `cb3a565` using the project's Star Technology GTCEu 1.7.0b and Create 6.0.8 jars. The GTCEu findings were reproduced with headless fixtures. The Create finding was confirmed from the bundled recipe and implementation. This follow-up did not include in-game testing.
+Reviewed against `cb3a565` using the project's Star Technology GTCEu 1.7.0b and Create 6.0.8 jars. The original GTCEu findings were reproduced with headless fixtures. The Create finding was confirmed from the bundled recipe and implementation.
 
 ### 19. Normalize GTCEu chances using the recipe's chance scale
 
+**Status: Fixed and verified in EMI, JEI, and unit tests.** The shared GTCEu importer and EMI fallback divide integer chance and tier boost by `maxChance`, using 10,000 for legacy integer content without a maximum. Board saves preserve near-guaranteed chances and small boosts.
+
+**Verification.** In-game Electrolyzer imports through EMI and JEI both projected one Copper Ingot at LV and two at MV for a batch of 10,000 Echo Shards. Both tiers projected 2,000 Gold Ingots (20%) and 10,000 Amethyst Shards (100%). `GTCEuChanceImportTest` covers the shared importer, the EMI fallback, expected quantities after a tier boost, and a save/load round trip. Four regression cases failed before the fix. All six new tests and all 1,580 Gradle tests passed. Re-import affected recipes to refresh probabilities stored on existing nodes.
+
+The temporary Electrolyzer test datapack was removed from the development world after verification.
+
 **Reproduced** · `compat/gtceu/GTCEuIngredientParser.java:313–346`, `integration/emi/EmiSlotChanceExtractor.java:156–198`
 
-GTCEu exposes integer `chance`, `maxChance`, and `tierChanceBoost` fields. The board divides values with a magnitude greater than 1 by 10,000 and ignores `maxChance`. The shared GTCEu parser and EMI slot-chance fallback both use this heuristic.
+GTCEu exposes integer `chance`, `maxChance`, and `tierChanceBoost` fields. Before the fix, the shared GTCEu parser and EMI fallback divided values with a magnitude greater than 1 by 10,000 and ignored `maxChance`.
 
-| Fixture | Expected | Board |
+| Fixture | Expected | Before fix |
 | --- | ---: | ---: |
 | Chance `1`, maximum `10000` | 0.01% | 100% |
 | Chance `20`, maximum `100` | 20% | 0.2% |
 | Tier boost `1`, maximum `10000` | +0.01 percentage points | +100 percentage points |
 
 - **Fix** Share a chance decoder between both paths. Read integer chance together with its maximum and use the scale GTCEu applies to the exposed boost field.
-- **Check** Compare expected output rates in EMI and JEI for rare and guaranteed outputs, a custom maximum, and a one-point tier boost.
 
 ### 20. Preserve per-tick ingredients through overclocking
 
@@ -233,4 +238,4 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 Local save protection (1), team rename and move protection (2), and batch ingredient scaling (11) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
-For recipe and calculation work, start with GTCEu chance normalization (19), then address per-tick ingredient rates (20) and Create's weighted result pool (21).
+GTCEu chance normalization (19) is complete. For recipe and calculation work, address per-tick ingredient rates (20) next, then Create's weighted result pool (21).

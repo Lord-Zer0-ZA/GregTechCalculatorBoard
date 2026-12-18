@@ -250,10 +250,10 @@ public class IngredientStack {
             tag.putString("name", name);
         }
         tag.putDouble("amount", amount);
-        if (Math.abs(chance - 1.0) > 0.0001) {
+        if (chance != 1.0) {
             tag.putDouble("chance", chance);
         }
-        if (Math.abs(tierChanceBoost) > 0.00001) {
+        if (tierChanceBoost != 0.0) {
             tag.putDouble("tierChanceBoost", tierChanceBoost);
         }
         if (!alternatives.isEmpty()) {

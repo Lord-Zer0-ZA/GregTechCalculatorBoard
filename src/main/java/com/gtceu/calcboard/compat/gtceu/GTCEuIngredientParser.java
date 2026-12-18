@@ -25,11 +25,17 @@ public final class GTCEuIngredientParser {
 
     private GTCEuIngredientParser() {}
 
+    private static final double DEFAULT_MAX_CHANCE = 10_000.0;
+
+    public record ContentChance(double chance, double tierChanceBoost) {}
+
     private record ContentAccessors(
             Method innerMethod,
             Field innerField,
             Method chanceMethod,
             Field chanceField,
+            Method maxChanceMethod,
+            Field maxChanceField,
             Method boostMethod,
             Field boostField
     ) {}
@@ -52,9 +58,11 @@ public final class GTCEuIngredientParser {
             Field innerF = (innerM == null) ? findFirstField(type, INNER_FIELD_NAMES) : null;
             Method chanceM = findFirstMethod(type, CHANCE_METHOD_NAMES);
             Field chanceF = findFirstField(type, CHANCE_FIELD_NAMES);
+            Method maxChanceM = findFirstMethod(type, new String[]{"maxChance", "getMaxChance"});
+            Field maxChanceF = findFirstField(type, new String[]{"maxChance"});
             Method boostM = findFirstMethod(type, BOOST_METHOD_NAMES);
             Field boostF = findFirstField(type, BOOST_FIELD_NAMES);
-            return new ContentAccessors(innerM, innerF, chanceM, chanceF, boostM, boostF);
+            return new ContentAccessors(innerM, innerF, chanceM, chanceF, maxChanceM, maxChanceF, boostM, boostF);
         }
     };
 
@@ -285,12 +293,11 @@ public final class GTCEuIngredientParser {
         try {
             ContentAccessors accessors = ACCESSOR_CACHE.get(contentObj.getClass());
             Object inner = resolveInner(contentObj, accessors);
-            double chance = resolveChance(contentObj, accessors);
-            double tierChanceBoost = resolveTierChanceBoost(contentObj, accessors);
+            ContentChance chance = readContentChance(contentObj);
 
-            IngredientStack is = convertToIngredientStack(inner, chance);
-            if (is != null && Math.abs(tierChanceBoost) > 0.00001) {
-                is.setTierChanceBoost(tierChanceBoost);
+            IngredientStack is = convertToIngredientStack(inner, chance.chance());
+            if (is != null && chance.tierChanceBoost() != 0.0) {
+                is.setTierChanceBoost(chance.tierChanceBoost());
             }
             return is;
         } catch (ReflectiveOperationException ignored) {
@@ -310,52 +317,43 @@ public final class GTCEuIngredientParser {
         return contentObj;
     }
 
-    private static double resolveChance(Object contentObj, ContentAccessors accessors) {
-        double chance = 1.0;
-        try {
-            if (accessors.chanceField() != null) {
-                Object val = accessors.chanceField().get(contentObj);
-                if (val instanceof Number n) chance = n.doubleValue();
-            } else if (accessors.chanceMethod() != null) {
-                Object val = accessors.chanceMethod().invoke(contentObj);
-                if (val instanceof Number n) chance = n.doubleValue();
-            }
-        } catch (ReflectiveOperationException ignored) {}
-
-        if (chance > 1.0) {
-            chance = chance / 10000.0;
-        }
-        return Math.max(0.0, Math.min(1.0, chance));
+    public static ContentChance readContentChance(Object contentObj) {
+        ContentAccessors accessors = ACCESSOR_CACHE.get(contentObj.getClass());
+        Number maximum = readNumber(contentObj, accessors.maxChanceField(), accessors.maxChanceMethod());
+        double scale = maximum != null && maximum.doubleValue() > 0.0 ? maximum.doubleValue() : 0.0;
+        Number chance = readNumber(contentObj, accessors.chanceField(), accessors.chanceMethod());
+        Number boost = readNumber(contentObj, accessors.boostField(), accessors.boostMethod());
+        double probability = Math.max(0.0, Math.min(1.0, normalizeChance(chance, scale, 1.0)));
+        // GTCEu stores the exposed boost in the same units as the recipe's chance.
+        return new ContentChance(probability, normalizeChance(boost, scale, 0.0));
     }
 
-    private static double resolveTierChanceBoost(Object contentObj, ContentAccessors accessors) {
-        double boost = 0.0;
+    private static Number readNumber(Object contentObj, Field field, Method method) {
         try {
-            if (accessors.boostField() != null) {
-                Object val = accessors.boostField().get(contentObj);
-                if (val instanceof Number n) boost = n.doubleValue();
-            } else if (accessors.boostMethod() != null) {
-                Object val = accessors.boostMethod().invoke(contentObj);
-                if (val instanceof Number n) boost = n.doubleValue();
-            }
+            Object value = field != null ? field.get(contentObj) : method != null ? method.invoke(contentObj) : null;
+            if (value instanceof Number number && Double.isFinite(number.doubleValue())) return number;
         } catch (ReflectiveOperationException ignored) {}
+        return null;
+    }
 
-        if (Math.abs(boost) > 1.0) {
-            boost = boost / 10000.0;
-        }
-        return boost;
+    private static double normalizeChance(Number number, double scale, double defaultValue) {
+        if (number == null) return defaultValue;
+        double value = number.doubleValue();
+        if (scale > 0.0) return value / scale;
+        if ((number instanceof Float || number instanceof Double) && Math.abs(value) <= 1.0) return value;
+        return value / DEFAULT_MAX_CHANCE;
     }
 
     private static IngredientStack convertToIngredientStack(Object inner, double chance) {
         if (inner instanceof ItemStack stack) {
             if (stack.isEmpty()) return null;
             ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-            return IngredientStack.item(id, stack.getHoverName().getString(), stack.getCount(), (float) chance);
+            return IngredientStack.item(id, stack.getHoverName().getString(), stack.getCount(), chance);
         }
         if (inner instanceof FluidStack fStack) {
             if (fStack.isEmpty()) return null;
             ResourceLocation id = ForgeRegistries.FLUIDS.getKey(fStack.getFluid());
-            return IngredientStack.fluid(id, fStack.getDisplayName().getString(), fStack.getAmount(), (float) chance);
+            return IngredientStack.fluid(id, fStack.getDisplayName().getString(), fStack.getAmount(), chance);
         }
         if (inner instanceof net.minecraft.world.item.crafting.Ingredient ing) {
             return convertCraftingIngredient(inner, ing, chance);
@@ -365,7 +363,7 @@ public final class GTCEuIngredientParser {
         }
         if (inner instanceof IngredientStack existing) {
             IngredientStack copied = existing.copy();
-            copied.setChance((float) chance);
+            copied.setChance(chance);
             return copied;
         }
         return null;
@@ -385,7 +383,7 @@ public final class GTCEuIngredientParser {
             } catch (ReflectiveOperationException ignored) {}
         }
 
-        IngredientStack is = IngredientStack.item(id, first.getHoverName().getString(), amount, (float) chance);
+        IngredientStack is = IngredientStack.item(id, first.getHoverName().getString(), amount, chance);
         for (int i = 1; i < items.length; i++) {
             ItemStack alt = items[i];
             if (alt != null && !alt.isEmpty()) {
@@ -424,7 +422,7 @@ public final class GTCEuIngredientParser {
         if ((name == null || name.isEmpty()) && id != null) {
             name = formatFallbackName(id);
         }
-        IngredientStack is = IngredientStack.fluid(id, name, first.getAmount(), (float) chance);
+        IngredientStack is = IngredientStack.fluid(id, name, first.getAmount(), chance);
         for (int i = 1; i < fArray.length; i++) {
             FluidStack alt = fArray[i];
             if (alt != null && !alt.isEmpty()) {
@@ -464,7 +462,7 @@ public final class GTCEuIngredientParser {
                 name = formatFallbackName(id);
             }
 
-            IngredientStack is = IngredientStack.fluid(id, name, amount, (float) chance);
+            IngredientStack is = IngredientStack.fluid(id, name, amount, chance);
             for (int i = 1; i < ldArray.length; i++) {
                 Object alt = ldArray[i];
                 if (alt == null) continue;

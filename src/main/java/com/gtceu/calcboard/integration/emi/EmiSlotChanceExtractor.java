@@ -2,6 +2,7 @@ package com.gtceu.calcboard.integration.emi;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
+import com.gtceu.calcboard.compat.gtceu.GTCEuIngredientParser;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
@@ -116,7 +117,7 @@ public final class EmiSlotChanceExtractor {
         return null;
     }
 
-    private static List<SlotChance> extractGTFallbackSlotChances(Object backing, String key) {
+    static List<SlotChance> extractGTFallbackSlotChances(Object backing, String key) {
         List<SlotChance> list = new ArrayList<>();
         try {
             Field slotsField = getGTField(backing, key);
@@ -155,58 +156,10 @@ public final class EmiSlotChanceExtractor {
 
     private static SlotChance parseGTContentSlot(Object contentObj) {
         if (contentObj == null) return null;
-        double chance = extractGTContentChance(contentObj);
-        double boost = extractGTContentBoost(contentObj);
         ResourceLocation resId = extractContentResourceId(contentObj);
-        return resId != null ? new SlotChance(resId, chance, boost) : null;
-    }
-
-    private static double extractGTContentChance(Object contentObj) {
-        double chance = 1.0;
-        try {
-            Field f = contentObj.getClass().getField("chance");
-            Object v = f.get(contentObj);
-            if (v instanceof Number n) chance = n.doubleValue();
-        } catch (Throwable ignored) {
-            chance = invokeChanceMethod(contentObj);
-        }
-        if (chance > 1.0) chance = chance / 10000.0;
-        return Math.max(0.0, Math.min(1.0, chance));
-    }
-
-    private static double invokeChanceMethod(Object contentObj) {
-        for (String mName : new String[]{"chance", "getChance"}) {
-            try {
-                Method m = contentObj.getClass().getMethod(mName);
-                Object v = m.invoke(contentObj);
-                if (v instanceof Number n) return n.doubleValue();
-            } catch (Throwable ignored) {}
-        }
-        return 1.0;
-    }
-
-    private static double extractGTContentBoost(Object contentObj) {
-        double boost = 0.0;
-        try {
-            Field f = contentObj.getClass().getField("tierChanceBoost");
-            Object v = f.get(contentObj);
-            if (v instanceof Number n) boost = n.doubleValue();
-        } catch (Throwable ignored) {
-            boost = invokeBoostMethod(contentObj);
-        }
-        if (Math.abs(boost) > 1.0) boost = boost / 10000.0;
-        return boost;
-    }
-
-    private static double invokeBoostMethod(Object contentObj) {
-        for (String mName : new String[]{"tierChanceBoost", "getTierChanceBoost"}) {
-            try {
-                Method m = contentObj.getClass().getMethod(mName);
-                Object v = m.invoke(contentObj);
-                if (v instanceof Number n) return n.doubleValue();
-            } catch (Throwable ignored) {}
-        }
-        return 0.0;
+        if (resId == null) return null;
+        GTCEuIngredientParser.ContentChance chance = GTCEuIngredientParser.readContentChance(contentObj);
+        return new SlotChance(resId, chance.chance(), chance.tierChanceBoost());
     }
 
     private static ResourceLocation extractContentResourceId(Object contentObj) {
