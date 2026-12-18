@@ -132,6 +132,7 @@ public final class EmiFavoritesDockRenderer {
             List<FormattedCharSequence> lines = font.split(syncComp, EXPANDED_WIDTH - 16);
             int sy = listY + 20;
             for (FormattedCharSequence line : lines) {
+                if (line == null) continue;
                 int lw = font.width(line);
                 graphics.drawString(font, line, dockX + (EXPANDED_WIDTH - lw) / 2, sy, 0xFFFDE047, false);
                 sy += 11;
@@ -143,6 +144,7 @@ public final class EmiFavoritesDockRenderer {
             List<FormattedCharSequence> lines = font.split(hintComp, EXPANDED_WIDTH - 16);
             int hy = listY + 30;
             for (FormattedCharSequence line : lines) {
+                if (line == null) continue;
                 int lw = font.width(line);
                 graphics.drawString(font, line, dockX + (EXPANDED_WIDTH - lw) / 2, hy, 0xFF64748B, false);
                 hy += 11;

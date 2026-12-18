@@ -4,6 +4,8 @@ import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import net.minecraft.resources.ResourceLocation;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Test mock fixtures and helpers for registering multiblock capabilities
  * in headless JUnit test environments without a live Minecraft/GTCEu runtime.
@@ -223,7 +225,7 @@ public final class TestMultiblockFixtures {
         MultiblockDetector.registerThreadingMultiblock(ResourceLocation.tryParse("start:threading_processing_plant"), 8);
         MultiblockDetector.registerThreadingMultiblock(ResourceLocation.tryParse("start_core:threading_processing_plant"), 8);
 
-        for (String idStr : new @org.jetbrains.annotations.NotNull String[]{
+        for (String idStr : new @NotNull String[]{
                 "gtceu:fermenting_arboreal_rejuvenation_monstrosity",
                 "gtceu:multithreaded_component_synthesis_forge",
                 "gtceu:aqueous_transformation_processing_center",

@@ -52,7 +52,7 @@ public class RecipeNode {
     private transient List<ProjectedPort> projectedInputs = Collections.emptyList();
     private transient List<ProjectedPort> projectedOutputs = Collections.emptyList();
 
-    public record PortOrigin(String internalNodeId, int internalPortIndex) {
+    public record PortOrigin(@Nonnull String internalNodeId, int internalPortIndex) {
         public CompoundTag serializeNBT() {
             CompoundTag tag = new CompoundTag();
             tag.putString("nodeId", internalNodeId);
@@ -749,7 +749,7 @@ public class RecipeNode {
         }
     }
 
-    public @javax.annotation.Nonnull String getSubPageId() {
+    public @Nonnull String getSubPageId() {
         return isModule() ? asModule().getSubPageId() : "";
     }
 

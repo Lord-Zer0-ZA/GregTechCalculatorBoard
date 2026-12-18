@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import javax.annotation.Nonnull;
+
 /**
  * Pseudo-random hardware transition fuzzer verifying recipe spec immutability and round-trip reversibility.
  */
@@ -138,7 +140,7 @@ public class NodeHardwareTransitionFuzzer {
         Assertions.assertEquals(originalSpec.baseOutputs().size(), node.getOutputs().size(), "Output port count mismatch");
     }
 
-    private RecipeNode createBaselineNode(@javax.annotation.Nonnull String id) {
+    private RecipeNode createBaselineNode(@Nonnull String id) {
         ResourceLocation icon = SAMPLE_WORKSTATIONS.get(0);
         RecipeNode node = RecipeNode.create(icon, "Blast Furnace", 240.0, 120.0, GTVoltageTier.MV);
         node.setId(id);

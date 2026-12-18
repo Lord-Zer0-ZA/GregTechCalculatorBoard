@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.api.storage.BlueprintFileManager;
 import com.gtceu.calcboard.api.storage.BlueprintFileManager.SavedBlueprintEntry;
@@ -193,7 +195,7 @@ public class DiskBlueprintsDialog implements IBoardModal {
                 String dateStr = DATE_FORMAT.format(new Date(entry.lastModified()));
 
                 // Title + Date
-                graphics.drawString(font, "§f" + font.plainSubstrByWidth(title, 170), x + 16, itemY + 4, 0xFFFFFFFF, false);
+                graphics.drawString(font, "§f" + font.plainSubstrByWidth(requireNonNull(title), 170), x + 16, itemY + 4, 0xFFFFFFFF, false);
                 graphics.drawString(font, "§8" + dateStr, x + 16, itemY + 16, 0xFF888888, false);
 
                 // Stats preview

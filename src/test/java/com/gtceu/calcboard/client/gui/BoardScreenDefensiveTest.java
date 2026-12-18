@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class BoardScreenDefensiveTest {
 
     @BeforeEach
@@ -59,7 +61,7 @@ public class BoardScreenDefensiveTest {
             addWidget(Button.builder(Component.empty(), button -> {}).build());
         }
 
-        void removeListener(@javax.annotation.Nonnull GuiEventListener listener) {
+        void removeListener(@Nonnull GuiEventListener listener) {
             removeWidget(listener);
         }
     }

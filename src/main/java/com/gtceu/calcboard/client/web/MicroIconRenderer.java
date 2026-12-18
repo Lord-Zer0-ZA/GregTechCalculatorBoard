@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.web;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.render.IngredientRenderer;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -163,7 +165,7 @@ public final class MicroIconRenderer {
             modelView.setIdentity();
             modelView.translate(0, 0, -11000);
             RenderSystem.applyModelViewMatrix();
-            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 32, 32, 0, 1000, 21000), VertexSorting.ORTHOGRAPHIC_Z);
+            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 32, 32, 0, 1000, 21000), requireNonNull(VertexSorting.ORTHOGRAPHIC_Z));
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.depthMask(true);
             RenderSystem.enableDepthTest();
@@ -190,7 +192,7 @@ public final class MicroIconRenderer {
                 RenderSystem.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
                 modelView.popPose();
                 RenderSystem.applyModelViewMatrix();
-                RenderSystem.setProjectionMatrix(projection, sorting);
+                RenderSystem.setProjectionMatrix(requireNonNull(projection), requireNonNull(sorting));
                 RenderSystem.setShaderColor(shaderColor[0], shaderColor[1], shaderColor[2], shaderColor[3]);
                 RenderSystem.depthFunc(depthFunction);
                 RenderSystem.depthMask(depthWrite);
@@ -256,7 +258,7 @@ public final class MicroIconRenderer {
             modelView.setIdentity();
             modelView.translate(0, 0, -11000);
             RenderSystem.applyModelViewMatrix();
-            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 32, 32, 0, 1000, 21000), VertexSorting.ORTHOGRAPHIC_Z);
+            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 32, 32, 0, 1000, 21000), requireNonNull(VertexSorting.ORTHOGRAPHIC_Z));
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.depthMask(true);
             RenderSystem.enableDepthTest();
@@ -285,7 +287,7 @@ public final class MicroIconRenderer {
                 RenderSystem.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
                 modelView.popPose();
                 RenderSystem.applyModelViewMatrix();
-                RenderSystem.setProjectionMatrix(projection, sorting);
+                RenderSystem.setProjectionMatrix(requireNonNull(projection), requireNonNull(sorting));
                 RenderSystem.setShaderColor(shaderColor[0], shaderColor[1], shaderColor[2], shaderColor[3]);
                 RenderSystem.depthFunc(depthFunction);
                 RenderSystem.depthMask(depthWrite);

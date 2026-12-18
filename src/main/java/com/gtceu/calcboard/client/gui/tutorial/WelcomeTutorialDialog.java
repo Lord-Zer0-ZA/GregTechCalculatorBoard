@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.tutorial;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.modal.IBoardModal;
 import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
@@ -77,7 +79,7 @@ public class WelcomeTutorialDialog implements IBoardModal {
         var titleLines = font.split(Component.literal(title), modalW - 24);
         int curY = modalY + 12;
         for (var tl : titleLines) {
-            graphics.drawString(font, tl, modalX + 12, curY, 0xFFFFFFFF, false);
+            graphics.drawString(font, requireNonNull(tl), modalX + 12, curY, 0xFFFFFFFF, false);
             curY += 11;
         }
         curY += 2;
@@ -86,7 +88,7 @@ public class WelcomeTutorialDialog implements IBoardModal {
         String desc = Component.translatable("gui.gtcalcboard.welcome.desc").getString();
         List<net.minecraft.util.FormattedCharSequence> lines = font.split(Component.literal("§7" + desc), modalW - 24);
         for (int i = 0; i < Math.min(5, lines.size()); i++) {
-            graphics.drawString(font, lines.get(i), modalX + 12, curY + i * 11, 0xFFDDDDDD, false);
+            graphics.drawString(font, requireNonNull(lines.get(i)), modalX + 12, curY + i * 11, 0xFFDDDDDD, false);
         }
 
         int btnW = (modalW - 32) / 2;

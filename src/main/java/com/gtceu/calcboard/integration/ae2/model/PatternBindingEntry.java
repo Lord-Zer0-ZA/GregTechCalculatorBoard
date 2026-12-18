@@ -1,15 +1,19 @@
 package com.gtceu.calcboard.integration.ae2.model;
 
+import static java.util.Objects.requireNonNull;
+
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.Objects;
+
+import javax.annotation.Nonnull;
 
 /**
  * Metadata entry capturing the binding relationship between an AE2 pattern and a calculator board page.
  */
 public record PatternBindingEntry(
         PatternId patternId,
-        @javax.annotation.Nonnull String pageId,
+        @Nonnull String pageId,
         String pageName,
         long boundTimestamp
 ) {
@@ -19,7 +23,7 @@ public record PatternBindingEntry(
         pageName = pageName != null ? pageName : "Page";
     }
 
-    public static PatternBindingEntry of(PatternId patternId, @javax.annotation.Nonnull String pageId, String pageName) {
+    public static PatternBindingEntry of(PatternId patternId, @Nonnull String pageId, String pageName) {
         return new PatternBindingEntry(patternId, pageId, pageName, System.currentTimeMillis());
     }
 
@@ -27,7 +31,7 @@ public record PatternBindingEntry(
         CompoundTag tag = new CompoundTag();
         tag.put("patternId", patternId.serializeNBT());
         tag.putString("pageId", pageId);
-        tag.putString("pageName", pageName);
+        tag.putString("pageName", requireNonNull(pageName));
         tag.putLong("timestamp", boundTimestamp);
         return tag;
     }

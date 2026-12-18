@@ -22,6 +22,8 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nullable;
+
 /**
  * Recipe and specification deduction handler for Create: Diesel Generators.
  * Provides deterministic engine metrics extraction via dynamic registries and reflection caching.
@@ -58,7 +60,7 @@ public class CDGRecipeHandler {
     private static final Method PROP_SPEED_METHOD;
     private static final Method PROP_STRENGTH_METHOD;
     private static final Method PROP_BURN_METHOD;
-    private static final @javax.annotation.Nullable ResourceKey<? extends Registry<?>> FUEL_TYPE_REGISTRY_KEY;
+    private static final @Nullable ResourceKey<? extends Registry<?>> FUEL_TYPE_REGISTRY_KEY;
 
     static {
         Method durationMethod = null;

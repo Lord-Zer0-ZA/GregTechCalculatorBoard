@@ -171,6 +171,7 @@ public final class NodeControlsTooltipRenderer {
             tooltipLines.add(Component.literal("§c⚠ " + Component.translatable("gui.gtcalcboard.node_warning.inactive").getString()));
             List<Component> warnings = n.getOperationalWarnings(graph);
             for (Component w : warnings) {
+                if (w == null) continue;
                 tooltipLines.add(Component.literal("§c❌ ").append(w));
             }
         }

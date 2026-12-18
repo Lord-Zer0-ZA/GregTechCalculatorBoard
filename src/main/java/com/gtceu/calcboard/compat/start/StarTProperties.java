@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.compat.start;
 
+import static java.util.Objects.requireNonNull;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.gtceu.calcboard.api.property.NodeProperties;
@@ -23,7 +25,7 @@ public final class StarTProperties {
                     null,
                     (tag, cfg) -> {
                         if (cfg != null && cfg.isActive()) {
-                            tag.putString("threading_config", cfg.toJson().toString());
+                            tag.putString("threading_config", requireNonNull(cfg.toJson().toString()));
                         }
                     },
                     tag -> {

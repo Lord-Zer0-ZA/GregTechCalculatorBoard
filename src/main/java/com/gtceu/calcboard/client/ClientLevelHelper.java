@@ -10,6 +10,8 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import java.util.List;
 import java.util.function.Consumer;
 
+import javax.annotation.Nonnull;
+
 /**
  * Client-only helper for accessing client level, recipe manager, and language manager safely.
  */
@@ -39,7 +41,7 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
         }
     }
 
-    private void collectRecipeOutputs(Recipe<?> r, @javax.annotation.Nonnull RegistryAccess access, Consumer<ItemStack> collector) {
+    private void collectRecipeOutputs(Recipe<?> r, @Nonnull RegistryAccess access, Consumer<ItemStack> collector) {
         try {
             List<ItemStack> temp = new java.util.ArrayList<>();
             com.gtceu.calcboard.api.catalog.DynamicAddonCrawler.extractRecipeOutputs(r, temp);
@@ -52,7 +54,7 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
         } catch (Throwable ignored) {}
     }
 
-    private void addFallbackRecipeResult(Recipe<?> r, @javax.annotation.Nonnull RegistryAccess access, List<ItemStack> temp) {
+    private void addFallbackRecipeResult(Recipe<?> r, @Nonnull RegistryAccess access, List<ItemStack> temp) {
         ItemStack res = r.getResultItem(access);
         if (res != null && !res.isEmpty()) {
             temp.add(res);

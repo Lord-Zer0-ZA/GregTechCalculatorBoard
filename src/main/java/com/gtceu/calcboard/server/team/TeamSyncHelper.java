@@ -58,6 +58,7 @@ public final class TeamSyncHelper {
         }
         Set<UUID> memberUuids = TeamProviderRegistry.getInstance().getTeamMembers(teamId);
         for (UUID memberUuid : memberUuids) {
+            if (memberUuid == null) continue;
             ServerPlayer member = level.getServer().getPlayerList().getPlayer(memberUuid);
             if (member != null) {
                 syncPlayer(member);

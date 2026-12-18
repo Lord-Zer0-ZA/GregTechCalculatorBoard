@@ -207,7 +207,7 @@ public class TeamWorkspacePage {
 
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.putString("PageId", pageId);
+        tag.putString("PageId", java.util.Objects.requireNonNull(pageId));
         tag.putString("PageTitle", title != null ? title : "Page");
         if (folderPath != null && !folderPath.isEmpty()) {
             tag.putString("FolderPath", folderPath);

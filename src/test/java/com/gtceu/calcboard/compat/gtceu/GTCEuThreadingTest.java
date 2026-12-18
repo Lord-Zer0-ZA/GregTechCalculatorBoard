@@ -12,6 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import org.jetbrains.annotations.NotNull;
+
 public class GTCEuThreadingTest {
 
     @Test
@@ -381,7 +383,7 @@ public class GTCEuThreadingTest {
 
     @Test
     public void testAllStarTThreadedMultiblocksRecognition() {
-        @org.jetbrains.annotations.NotNull String[] starTMultis = new @org.jetbrains.annotations.NotNull String[]{
+        @NotNull String[] starTMultis = new @NotNull String[]{
                 "gtceu:fermenting_arboreal_rejuvenation_monstrosity",
                 "gtceu:multithreaded_component_synthesis_forge",
                 "gtceu:aqueous_transformation_processing_center",

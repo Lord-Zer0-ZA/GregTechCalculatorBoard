@@ -67,6 +67,8 @@ public class GTRecipeTickFluidExtractionTest {
         recipe.tickOutputs.put("gtceu:fluid", List.of(new MockTickContent(water, 5000, 0)));
 
         var emi = new BasicEmiRecipe(null, ResourceLocation.tryParse("gtceu:tick_fixture"), 0, 0) {
+            // Accessed reflectively during recipe extraction.
+            @SuppressWarnings("unused")
             private final Object gtRecipe = recipe;
 
             @Override

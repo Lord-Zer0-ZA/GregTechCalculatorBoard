@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.render;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -208,7 +210,7 @@ public class NodeCardTextCache {
         } else {
             powerStr = adapter.formatEnergyStats(node, BoardManager.getInstance().getPowerDisplayMode());
         }
-        this.fittedPowerStr = font.plainSubstrByWidth(powerStr, maxPowerW);
+        this.fittedPowerStr = font.plainSubstrByWidth(requireNonNull(powerStr), maxPowerW);
     }
 
     private String formatUnoperationalPower(RecipeNode node) {

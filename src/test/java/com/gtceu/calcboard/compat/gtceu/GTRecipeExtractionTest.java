@@ -12,6 +12,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+
 public class GTRecipeExtractionTest {
 
     public static class StructuralGTRecipeFixture {
@@ -336,10 +338,10 @@ public class GTRecipeExtractionTest {
         public Map<String, List<Object>> inputs = new HashMap<>();
 
         public static class SizedTagIngredient extends net.minecraft.world.item.crafting.Ingredient {
-            @javax.annotation.Nonnull private final net.minecraft.world.item.ItemStack[] stacks;
+            @Nonnull private final net.minecraft.world.item.ItemStack[] stacks;
             private final long amount;
 
-            public SizedTagIngredient(long amount, @javax.annotation.Nonnull net.minecraft.world.item.ItemStack... stacks) {
+            public SizedTagIngredient(long amount, @Nonnull net.minecraft.world.item.ItemStack... stacks) {
                 super(java.util.stream.Stream.empty());
                 this.stacks = stacks;
                 this.amount = amount;

@@ -33,6 +33,8 @@ import java.util.*;
 
 import javax.annotation.Nonnull;
 
+import org.jetbrains.annotations.NotNull;
+
 public class MultiblockBOMDialog implements IBoardModal {
     private final BoardScreen parent;
     private boolean visible = false;
@@ -447,7 +449,7 @@ public class MultiblockBOMDialog implements IBoardModal {
     private void renderMainContent(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
         // Row 1: Category Filter Tabs (Left) + Dual Hatch Toggle (Right)
         int row1Y = y + 1;
-        @org.jetbrains.annotations.NotNull String[] catLabels = {
+        @NotNull String[] catLabels = {
             Component.translatable("gui.gtcalcboard.bom.filter.all").getString(),
             Component.translatable("gui.gtcalcboard.bom.filter.casings").getString(),
             Component.translatable("gui.gtcalcboard.bom.filter.coils").getString(),
@@ -784,7 +786,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         int mainW = dialogW - (mainX - dialogX) - 8;
         int row1Y = mainY + 1;
 
-        @org.jetbrains.annotations.NotNull String[] catLabels = {
+        @NotNull String[] catLabels = {
             Component.translatable("gui.gtcalcboard.bom.filter.all").getString(),
             Component.translatable("gui.gtcalcboard.bom.filter.casings").getString(),
             Component.translatable("gui.gtcalcboard.bom.filter.coils").getString(),

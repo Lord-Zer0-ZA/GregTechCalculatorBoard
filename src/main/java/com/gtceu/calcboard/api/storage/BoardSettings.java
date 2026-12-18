@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.storage;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.type.BoardGuiScale;
 import com.gtceu.calcboard.api.type.FluidUnitMode;
 import com.gtceu.calcboard.api.type.PowerDisplayMode;
@@ -116,7 +118,7 @@ public class BoardSettings {
         if (!collapsedFolders.isEmpty()) {
             ListTag collapsedList = new ListTag();
             for (String folder : collapsedFolders) {
-                collapsedList.add(StringTag.valueOf(folder));
+                collapsedList.add(StringTag.valueOf(requireNonNull(folder)));
             }
             tag.put("collapsedFolders", collapsedList);
         }

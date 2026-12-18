@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.render;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.type.WireAnimationMode;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -36,7 +38,7 @@ public class ConnectionRenderer {
 
         Tesselator tesselator = Tesselator.getInstance();
         ACTIVE_BATCH_BUFFER = tesselator.getBuilder();
-        ACTIVE_BATCH_BUFFER.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        ACTIVE_BATCH_BUFFER.begin(VertexFormat.Mode.QUADS, requireNonNull(DefaultVertexFormat.POSITION_COLOR));
     }
 
     public static void computeControlPoints(float x1, float y1, float x2, float y2, float dir1X, float dir2X, float[] out4) {
@@ -134,7 +136,7 @@ public class ConnectionRenderer {
     public static void renderPulseDotsBatch(GuiGraphics graphics, it.unimi.dsi.fastutil.floats.FloatList wires, WireAnimationMode mode) {
         if (wires == null || wires.isEmpty() || mode == WireAnimationMode.DISABLED) return;
 
-        Matrix4f pose = graphics.pose().last().pose();
+        Matrix4f pose = requireNonNull(graphics.pose().last().pose());
         graphics.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -144,7 +146,7 @@ public class ConnectionRenderer {
 
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder buffer = tesselator.getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        buffer.begin(VertexFormat.Mode.QUADS, requireNonNull(DefaultVertexFormat.POSITION_COLOR));
 
         long now = System.currentTimeMillis();
         int stride = (wires.size() % 9 == 0) ? 9 : ((wires.size() % 7 == 0) ? 7 : 6);
@@ -213,7 +215,7 @@ public class ConnectionRenderer {
     public static void renderPulseDotsBatch(GuiGraphics graphics, java.util.List<float[]> wires, WireAnimationMode mode) {
         if (wires == null || wires.isEmpty() || mode == WireAnimationMode.DISABLED) return;
 
-        Matrix4f pose = graphics.pose().last().pose();
+        Matrix4f pose = requireNonNull(graphics.pose().last().pose());
         graphics.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -223,7 +225,7 @@ public class ConnectionRenderer {
 
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder buffer = tesselator.getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        buffer.begin(VertexFormat.Mode.QUADS, requireNonNull(DefaultVertexFormat.POSITION_COLOR));
 
         long now = System.currentTimeMillis();
         int count = Math.min(wires.size(), 80);

@@ -22,6 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nonnull;
 
+import org.jetbrains.annotations.NotNull;
+
 public class CoilHelper {
 
     private static final Map<String, CoilStats> STATS_CACHE = new ConcurrentHashMap<>();
@@ -333,7 +335,7 @@ public class CoilHelper {
         return cp;
     }
 
-    public static final List<@org.jetbrains.annotations.NotNull String> STANDARD_COIL_IDS = List.of(
+    public static final List<@NotNull String> STANDARD_COIL_IDS = List.of(
             "gtceu:cupronickel_coil_block",
             "gtceu:kanthal_coil_block",
             "gtceu:nichrome_coil_block",

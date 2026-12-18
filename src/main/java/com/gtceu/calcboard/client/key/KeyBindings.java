@@ -6,10 +6,12 @@ import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.client.settings.KeyModifier;
 import org.lwjgl.glfw.GLFW;
 
+import javax.annotation.Nonnull;
+
 public class KeyBindings {
     public static final String CATEGORY = "key.categories.gtcalcboard";
 
-    public static final @javax.annotation.Nonnull KeyMapping OPEN_BOARD = new KeyMapping(
+    public static final @Nonnull KeyMapping OPEN_BOARD = new KeyMapping(
         "key.gtcalcboard.open_board",
         KeyConflictContext.UNIVERSAL,
         InputConstants.Type.KEYSYM,
@@ -17,7 +19,7 @@ public class KeyBindings {
         CATEGORY
     );
 
-    public static final @javax.annotation.Nonnull KeyMapping ADD_RECIPE_TO_BOARD = new KeyMapping(
+    public static final @Nonnull KeyMapping ADD_RECIPE_TO_BOARD = new KeyMapping(
         "key.gtcalcboard.add_recipe_to_board",
         KeyConflictContext.GUI,
         KeyModifier.SHIFT,

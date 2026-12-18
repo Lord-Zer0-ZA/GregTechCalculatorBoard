@@ -140,13 +140,10 @@ public final class IngredientRenderer {
             if (model == null || model.isGui3d() || model.isCustomRenderer()) {
                 return new CachedItem(stack, null, 1.0f, 1.0f, 1.0f, 1.0f, false);
             }
-            var sprite = model.getParticleIcon(net.minecraftforge.client.model.data.ModelData.EMPTY);
-            if (sprite == null) {
-                return new CachedItem(stack, null, 1.0f, 1.0f, 1.0f, 1.0f, false);
-            }
+            var modelData = java.util.Objects.requireNonNull(net.minecraftforge.client.model.data.ModelData.EMPTY);
+            var sprite = model.getParticleIcon(modelData);
             // Forge IForgeBakedModel permits null state, face and render type for unculled item quads.
-            @SuppressWarnings("null")
-            var quads = model.getQuads(null, null, net.minecraft.util.RandomSource.create(42), net.minecraftforge.client.model.data.ModelData.EMPTY, null);
+            var quads = model.getQuads(null, null, net.minecraft.util.RandomSource.create(42), modelData, null);
             if (hasMultipleTintLayers(quads)) {
                 return new CachedItem(stack, null, 1.0f, 1.0f, 1.0f, 1.0f, false);
             }
@@ -180,7 +177,8 @@ public final class IngredientRenderer {
     public static boolean renderFluid(GuiGraphics graphics, ResourceLocation id, int x, int y) {
         if (id == null) return false;
         CachedFluid cached = FLUID_RENDER_CACHE.computeIfAbsent(id, IngredientRenderer::computeFluid);
-        var sprite = cached == null ? null : cached.sprite();
+        if (cached == null) return false;
+        var sprite = cached.sprite();
         if (sprite != null) {
             graphics.blit(x, y, 0, 16, 16, sprite, cached.r(), cached.g(), cached.b(), cached.a());
             return true;

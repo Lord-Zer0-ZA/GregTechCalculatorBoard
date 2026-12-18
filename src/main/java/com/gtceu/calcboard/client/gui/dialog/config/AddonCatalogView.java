@@ -90,7 +90,7 @@ public class AddonCatalogView {
         return this.cachedFilterCategories;
     }
 
-    public @javax.annotation.Nonnull String getCategoryLabel(AddonCategory cat) { return AddonCategoryChipRenderer.getCategoryLabel(cat); }
+    public @Nonnull String getCategoryLabel(AddonCategory cat) { return AddonCategoryChipRenderer.getCategoryLabel(cat); }
 
     public void renderCategoryFilterChips(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int dialogW, int mouseX, int mouseY) {
         List<AddonCategory> allCats = getAllCategoriesForFilter(node);

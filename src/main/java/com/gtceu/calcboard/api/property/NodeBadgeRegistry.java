@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Registry of declarative {@link INodeBadgeProvider}s for assembling node badges.
  */
@@ -220,7 +222,7 @@ public final class NodeBadgeRegistry {
         }
     }
 
-    private static net.minecraft.network.chat.Component resolveHint2(RecipeNode node, @javax.annotation.Nonnull String defaultKey) {
+    private static net.minecraft.network.chat.Component resolveHint2(RecipeNode node, @Nonnull String defaultKey) {
         if (node != null && node.isBaseNode()) {
             return net.minecraft.network.chat.Component.literal("§e💡 " + net.minecraft.network.chat.Component.translatable("gui.gtcalcboard.node_badge.divergence_warning_hint_2_anchored").getString());
         }

@@ -25,6 +25,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 public class EmiRecipeConverter {
 
     public static RecipeNode convert(EmiRecipe recipe) {
@@ -497,7 +499,7 @@ public class EmiRecipeConverter {
         }
     }
 
-    private static ResourceLocation findFirstFluidInTag(ResourceLocation tagId) {
+    private static ResourceLocation findFirstFluidInTag(@Nonnull ResourceLocation tagId) {
         try {
             var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID, tagId);
             var tags = ForgeRegistries.FLUIDS.tags();
@@ -565,9 +567,10 @@ public class EmiRecipeConverter {
     }
 
     private static void collectFluidTagAlternatives(IngredientStack primaryStack, List<ResourceLocation> altIds) {
-        if (!primaryStack.isFluid() || primaryStack.getId() == null) return;
+        var tagId = primaryStack.getId();
+        if (!primaryStack.isFluid() || tagId == null) return;
         try {
-            var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID, primaryStack.getId());
+            var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID, tagId);
             var tags = ForgeRegistries.FLUIDS.tags();
             if (tags == null || !tags.isKnownTagName(tagKey)) return;
             for (Fluid fluid : tags.getTag(tagKey)) {

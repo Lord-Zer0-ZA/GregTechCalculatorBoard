@@ -63,7 +63,7 @@ public final class AddonCatalogCardRenderer {
         String subtitleText = "";
 
         if (isListView) {
-            listName = font.plainSubstrByWidth(addon.getName(), cardW - 100);
+            listName = font.plainSubstrByWidth(java.util.Objects.requireNonNull(addon.getName()), cardW - 100);
         } else {
             gridName = formatGridCardName(font, addon.getName(), cardW);
             String sub = MachineConfigDialog.getAddonSubtitle(addon, node);

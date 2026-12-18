@@ -9,6 +9,10 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Deterministic seed-based random flow graph generator for property-based fuzz testing.
  * Supports DAGs, closed recirculation loops, junction networks, stoichiometric cycles, and pathological topologies.
@@ -20,7 +24,7 @@ public final class RandomFlowGraphGenerator {
             "Sulfur Dust", "Carbon Dust", "Silicon Dust", "Polyethylene Plate"
     };
 
-    private static final @org.jetbrains.annotations.NotNull String[] ITEM_IDS = {
+    private static final @NotNull String[] ITEM_IDS = {
             "minecraft:iron_ingot", "gtceu:copper_ingot", "minecraft:gold_ingot", "gtceu:steel_ingot",
             "gtceu:sulfur_dust", "gtceu:carbon_dust", "gtceu:silicon_dust", "gtceu:polyethylene_plate"
     };
@@ -30,7 +34,7 @@ public final class RandomFlowGraphGenerator {
             "Sulfur Dioxide", "Sulfuric Acid", "Benzene", "Methane"
     };
 
-    private static final @org.jetbrains.annotations.NotNull String[] FLUID_IDS = {
+    private static final @NotNull String[] FLUID_IDS = {
             "minecraft:water", "gtceu:steam", "gtceu:oxygen", "gtceu:hydrogen",
             "gtceu:sulfur_dioxide", "gtceu:sulfuric_acid", "gtceu:benzene", "gtceu:methane"
     };
@@ -410,7 +414,7 @@ public final class RandomFlowGraphGenerator {
         return list;
     }
 
-    private static RecipeNode createMachine(@javax.annotation.Nonnull String name, double durationTicks, double baseEUt) {
+    private static RecipeNode createMachine(@Nonnull String name, double durationTicks, double baseEUt) {
         RecipeNode node = RecipeNode.create(name, durationTicks, baseEUt, GTVoltageTier.LV);
         node.setId(name);
         return node;

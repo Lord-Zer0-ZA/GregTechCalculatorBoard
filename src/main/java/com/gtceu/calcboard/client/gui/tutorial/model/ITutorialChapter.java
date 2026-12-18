@@ -7,15 +7,17 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Definition contract for modular topic-based academy chapters.
  */
 public interface ITutorialChapter {
     String getChapterId();
 
-    @javax.annotation.Nonnull Component getTitle();
+    @Nonnull Component getTitle();
 
-    @javax.annotation.Nonnull Component getDescription();
+    @Nonnull Component getDescription();
 
     ResourceLocation getIconTexture();
 

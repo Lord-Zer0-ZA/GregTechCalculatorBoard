@@ -87,6 +87,7 @@ public final class BoardHotkeyHandler {
         }
 
         InputConstants.Key inputKey = InputConstants.getKey(keyCode, scanCode);
+        if (inputKey == null) return false;
         if (KeyBindings.OPEN_BOARD.isActiveAndMatches(inputKey)) {
             if (screen.getActiveFocusedWidget() == null) {
                 screen.onClose();

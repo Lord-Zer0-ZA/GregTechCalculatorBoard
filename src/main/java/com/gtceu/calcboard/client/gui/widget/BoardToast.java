@@ -34,7 +34,7 @@ public final class BoardToast {
         }
     }
 
-    public static void show(@Nonnull String translationKey, Object @org.jetbrains.annotations.NotNull ... args) {
+    public static void show(@Nonnull String translationKey, @Nonnull Object... args) {
         show(Component.translatable(translationKey, args));
     }
 

@@ -56,6 +56,8 @@ public class GTCEuLayeredRecipeExtractorTest {
         secondStep.duration = 200;
         secondStep.tickOutputs.put("gtceu:fluid", List.of(new MockStepContent(water)));
         var parent = new MockLayeredGTRecipe() {
+            // Accessed reflectively during recipe extraction.
+            @SuppressWarnings("unused")
             public List<MockLayeredGTRecipe> getLayeredSteps() {
                 return List.of(firstStep, secondStep);
             }

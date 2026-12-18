@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.network.packet.s2c;
 
+import static java.util.Objects.requireNonNull;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -66,10 +68,10 @@ public class S2CBroadcastPresencePacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(teamId);
+        buf.writeUUID(requireNonNull(teamId));
         buf.writeVarInt(activeMembers.size());
         for (MemberPresence m : activeMembers) {
-            buf.writeUUID(m.getPlayerUUID());
+            buf.writeUUID(requireNonNull(m.getPlayerUUID()));
             buf.writeUtf(m.getPlayerName());
             buf.writeUtf(m.getActivePageId());
             buf.writeBoolean(m.isEditing());

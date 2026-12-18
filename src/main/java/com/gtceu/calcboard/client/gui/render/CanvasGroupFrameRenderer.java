@@ -374,6 +374,7 @@ public class CanvasGroupFrameRenderer {
             List<Component> subLines = new ArrayList<>();
             subLines.add(Component.literal("§c⚠ ").append(Component.translatable("gui.gtcalcboard.node_warning.inactive")));
             for (Component warn : sub.getOperationalWarnings(graph)) {
+                if (warn == null) continue;
                 subLines.add(Component.literal("§c❌ ").append(warn));
             }
             BoardTooltipRenderer.renderComponentTooltip(graphics, font, subLines, mouseX, mouseY);
@@ -474,6 +475,7 @@ public class CanvasGroupFrameRenderer {
         if (!warnings.isEmpty()) {
             tooltipLines.add(Component.literal("§c⚠ ").append(Component.translatable("gui.gtcalcboard.node_warning.inactive")));
             for (Component w : warnings) {
+                if (w == null) continue;
                 tooltipLines.add(Component.literal("§c❌ ").append(w));
             }
             tooltipLines.add(Component.literal("§e⚡ ").append(Component.translatable("gui.gtcalcboard.tooltip.multiblock_energy_hatch_hint")));
@@ -1131,6 +1133,7 @@ public class CanvasGroupFrameRenderer {
         if (frame == null || graph == null || !frame.hasOperationalWarnings(graph)) return;
         tooltipLines.add(Component.literal("§c⚠ ").append(Component.translatable("gui.gtcalcboard.node_warning.inactive")));
         for (Component w : frame.getOperationalWarnings(graph)) {
+            if (w == null) continue;
             tooltipLines.add(Component.literal("§c❌ ").append(w));
         }
         tooltipLines.add(Component.literal("§e⚡ ").append(Component.translatable("gui.gtcalcboard.tooltip.multiblock_energy_hatch_hint")));

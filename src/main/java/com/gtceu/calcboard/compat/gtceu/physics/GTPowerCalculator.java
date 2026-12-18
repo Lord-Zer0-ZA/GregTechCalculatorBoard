@@ -822,6 +822,7 @@ public final class GTPowerCalculator {
             if (!warnings.isEmpty()) {
                 tooltipLines.add(Component.literal("§c⚠ " + Component.translatable("gui.gtcalcboard.node_warning.inactive").getString()));
                 for (Component warning : warnings) {
+                    if (warning == null) continue;
                     tooltipLines.add(Component.literal("§c❌ ").append(warning));
                 }
             }

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.widget;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
@@ -656,7 +658,7 @@ public class PageTabBarWidget {
         }
         this.editingPageIndex = index;
         this.renameBox = ClientSafetyHelper.createEditBox(x, y, Math.max(width, 70), 16, Component.literal(""));
-        this.renameBox.setValue(currentName);
+        this.renameBox.setValue(requireNonNull(currentName));
         this.renameBox.setFocused(true);
     }
 

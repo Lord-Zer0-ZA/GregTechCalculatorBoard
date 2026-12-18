@@ -10,6 +10,8 @@ import com.gtceu.calcboard.api.type.SupplyMode;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Multi-page flow coordinator managing inter-page dependency DAGs,
  * Tarjan SCC circular dependency detection, and cross-page flow distribution.
@@ -21,7 +23,7 @@ public final class WorkspaceFlowCoordinator {
     public record InterPageLink(
             String sourcePageId,
             String sourceNodeId,
-            String targetPageId,
+            @Nonnull String targetPageId,
             String targetNodeId,
             int priority,
             double fixedLimit

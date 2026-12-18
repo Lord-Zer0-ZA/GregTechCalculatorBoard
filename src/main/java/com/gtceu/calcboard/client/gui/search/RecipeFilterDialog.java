@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.search;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -188,7 +190,7 @@ public class RecipeFilterDialog {
                 // Category Display Name
                 String nameStr = entry.displayName();
                 int maxNameW = listW - 70;
-                graphics.drawString(font, font.plainSubstrByWidth(nameStr, maxNameW), listX + 26, rowY + 5, included ? 0xFFFFFFFF : 0xFF64748B, false);
+                graphics.drawString(font, font.plainSubstrByWidth(requireNonNull(nameStr), maxNameW), listX + 26, rowY + 5, included ? 0xFFFFFFFF : 0xFF64748B, false);
 
                 // Recipe Count
                 String countStr = "§8(" + entry.count() + ")";

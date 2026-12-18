@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.compat.ae2;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
@@ -316,7 +318,7 @@ public class ClientAe2CraftConfirmHook {
     private static void renderBottleneckButton(GuiGraphics graphics, Font font, int panelX, int btnY, int panelW, int mouseX, int mouseY, Ae2PlanEvaluationResult eta) {
         String bName = eta.bottleneckName().isEmpty() ? "Standard" : eta.bottleneckName();
         int maxNameWidth = panelW - 35;
-        String displayBName = font.plainSubstrByWidth(bName, maxNameWidth);
+        String displayBName = font.plainSubstrByWidth(requireNonNull(bName), maxNameWidth);
         if (!displayBName.equals(bName) && displayBName.length() > 3) {
             displayBName = displayBName.substring(0, displayBName.length() - 3) + "...";
         }
@@ -341,7 +343,7 @@ public class ClientAe2CraftConfirmHook {
                         Component.literal("§b⚡ " + pageName),
                         Component.literal("§7" + Component.translatable("gui.gtcalcboard.ae2.eta.bottleneck.click").getString())
                 );
-                graphics.renderComponentTooltip(font, tip, mouseX, mouseY);
+                graphics.renderComponentTooltip(font, requireNonNull(tip), mouseX, mouseY);
             }
 
             graphics.drawString(font, fullStr, btnX + 3, btnY, 0xFFFFFFFF, false);

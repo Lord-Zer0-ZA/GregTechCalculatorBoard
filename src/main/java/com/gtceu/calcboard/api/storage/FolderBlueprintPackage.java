@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.storage;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.model.FlowGraph;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -23,7 +25,7 @@ public class FolderBlueprintPackage {
     private final List<String> subFolders = new ArrayList<>();
 
     public record FolderPageEntry(
-            String name,
+            @Nonnull String name,
             String relativeFolderPath,
             ItemStack icon,
             double panX,
@@ -118,7 +120,7 @@ public class FolderBlueprintPackage {
         ListTag subsList = new ListTag();
         for (String sub : subFolders) {
             CompoundTag sTag = new CompoundTag();
-            sTag.putString("path", sub);
+            sTag.putString("path", requireNonNull(sub));
             subsList.add(sTag);
         }
         tag.put("subFolders", subsList);

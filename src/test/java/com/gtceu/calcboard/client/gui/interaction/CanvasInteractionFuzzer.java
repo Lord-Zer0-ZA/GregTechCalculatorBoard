@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import javax.annotation.Nonnull;
+
 /**
  * Pseudo-random UI event stream fuzzer verifying return-to-idle, buffer cleanliness, and exception immunity.
  */
@@ -83,7 +85,7 @@ public class CanvasInteractionFuzzer {
         harness.getContext().rebuildWidgets();
     }
 
-    private RecipeNode createNode(@javax.annotation.Nonnull String id, double x, double y) {
+    private RecipeNode createNode(@Nonnull String id, double x, double y) {
         RecipeNode node = RecipeNode.create("Fuzz Node " + id, 100.0, 30.0, GTVoltageTier.LV);
         node.setId(id);
         node.setPosX(x);

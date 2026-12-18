@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.integration.jei;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
@@ -88,14 +90,14 @@ public class JeiRecipeIntegrationTest {
         public void setRecipe(@Nonnull IRecipeLayoutBuilder builder, @Nonnull T recipe, @Nonnull IFocusGroup focuses) {
             if (recipe instanceof MockCraftingRecipe cr) {
                 for (ItemStack in : cr.inputs) {
-                    builder.addSlot(RecipeIngredientRole.INPUT, 0, 0).addItemStack(in);
+                    builder.addSlot(RecipeIngredientRole.INPUT, 0, 0).addItemStack(requireNonNull(in));
                 }
                 for (ItemStack out : cr.outputs) {
-                    builder.addSlot(RecipeIngredientRole.OUTPUT, 0, 0).addItemStack(out);
+                    builder.addSlot(RecipeIngredientRole.OUTPUT, 0, 0).addItemStack(requireNonNull(out));
                 }
             } else if (recipe instanceof net.minecraft.world.item.crafting.SmeltingRecipe sr) {
                 for (ItemStack in : sr.getIngredients().get(0).getItems()) {
-                    builder.addSlot(RecipeIngredientRole.INPUT, 0, 0).addItemStack(in);
+                    builder.addSlot(RecipeIngredientRole.INPUT, 0, 0).addItemStack(requireNonNull(in));
                 }
                 builder.addSlot(RecipeIngredientRole.OUTPUT, 0, 0).addItemStack(sr.getResultItem(net.minecraft.core.RegistryAccess.EMPTY));
             } else if (recipe instanceof GTRecipeExtractionTest.GTRecipeWrapperFixture) {

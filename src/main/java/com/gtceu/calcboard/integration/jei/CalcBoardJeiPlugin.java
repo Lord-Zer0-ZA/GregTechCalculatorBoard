@@ -10,7 +10,7 @@ import javax.annotation.Nonnull;
 @JeiPlugin
 public class CalcBoardJeiPlugin implements IModPlugin {
 
-    public static final @javax.annotation.Nonnull ResourceLocation PLUGIN_UID = ResourceLocation.parse("gtcalcboard:jei_plugin");
+    public static final @Nonnull ResourceLocation PLUGIN_UID = ResourceLocation.parse("gtcalcboard:jei_plugin");
 
     @Override
     public ResourceLocation getPluginUid() {

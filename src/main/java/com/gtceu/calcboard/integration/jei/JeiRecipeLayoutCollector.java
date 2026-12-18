@@ -38,7 +38,7 @@ import javax.annotation.Nonnull;
 public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
     public static class EmptyFocusGroup implements IFocusGroup {
-        public static final @javax.annotation.Nonnull EmptyFocusGroup INSTANCE = new EmptyFocusGroup();
+        public static final @Nonnull EmptyFocusGroup INSTANCE = new EmptyFocusGroup();
 
         @Override
         public boolean isEmpty() {

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.integration.ae2.model;
 
+import static java.util.Objects.requireNonNull;
+
 import net.minecraft.network.FriendlyByteBuf;
 
 /**
@@ -18,7 +20,7 @@ public record Ae2PlanStep(
 ) {
     public void writeBuffer(FriendlyByteBuf buf) {
         buf.writeUtf(patternId.getKey());
-        buf.writeUtf(stepName);
+        buf.writeUtf(requireNonNull(stepName));
         buf.writeVarLong(totalCount);
         buf.writeVarInt(batches);
         buf.writeDouble(unitDurationTicks);

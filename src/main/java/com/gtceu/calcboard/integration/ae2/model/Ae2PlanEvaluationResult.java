@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.integration.ae2.model;
 
+import static java.util.Objects.requireNonNull;
+
 import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
@@ -42,9 +44,9 @@ public record Ae2PlanEvaluationResult(
     public void writeBuffer(FriendlyByteBuf buf) {
         buf.writeVarLong(totalDurationTicks);
         buf.writeDouble(totalDurationSeconds);
-        buf.writeUtf(formattedEta);
-        buf.writeUtf(bottleneckName);
-        buf.writeUtf(bottleneckPageId);
+        buf.writeUtf(requireNonNull(formattedEta));
+        buf.writeUtf(requireNonNull(bottleneckName));
+        buf.writeUtf(requireNonNull(bottleneckPageId));
         buf.writeVarInt(coProcessors);
         buf.writeVarInt(steps.size());
         for (Ae2PlanStep step : steps) {

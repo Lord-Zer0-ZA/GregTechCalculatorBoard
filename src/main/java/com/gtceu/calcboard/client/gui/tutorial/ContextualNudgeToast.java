@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.tutorial;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.tutorial.model.ContextualNudge;
 import net.minecraft.client.gui.Font;
@@ -45,7 +47,7 @@ public class ContextualNudgeToast {
 
         List<net.minecraft.util.FormattedCharSequence> lines = font.split(nudge.message(), TOAST_WIDTH - 16);
         for (int i = 0; i < Math.min(2, lines.size()); i++) {
-            graphics.drawString(font, lines.get(i), x + 8, y + 20 + i * 11, 0xFFDDDDDD, false);
+            graphics.drawString(font, requireNonNull(lines.get(i)), x + 8, y + 20 + i * 11, 0xFFDDDDDD, false);
         }
     }
 

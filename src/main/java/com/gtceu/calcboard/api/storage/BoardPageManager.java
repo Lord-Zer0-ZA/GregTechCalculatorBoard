@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.storage;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.model.FlowGraph;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -569,7 +571,7 @@ public class BoardPageManager {
         ListTag openTabsList = new ListTag();
         for (String id : getOpenPageIds()) {
             CompoundTag tabTag = new CompoundTag();
-            tabTag.putString("id", id);
+            tabTag.putString("id", requireNonNull(id));
             openTabsList.add(tabTag);
         }
         rootTag.put("openTabs", openTabsList);

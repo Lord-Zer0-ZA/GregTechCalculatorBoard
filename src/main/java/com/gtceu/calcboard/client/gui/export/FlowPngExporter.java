@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.export;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.solver.FlowGraphTopologyAnalyzer;
 import com.gtceu.calcboard.client.gui.BoardScreen;
@@ -126,7 +128,7 @@ public final class FlowPngExporter {
             modelView.setIdentity();
             modelView.translate(0, 0, -11000);
             RenderSystem.applyModelViewMatrix();
-            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, plan.width(), plan.height(), 0, 1000, 21000), VertexSorting.ORTHOGRAPHIC_Z);
+            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, plan.width(), plan.height(), 0, 1000, 21000), requireNonNull(VertexSorting.ORTHOGRAPHIC_Z));
             graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.depthMask(true);
@@ -164,7 +166,7 @@ public final class FlowPngExporter {
                 RenderSystem.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
                 modelView.popPose();
                 RenderSystem.applyModelViewMatrix();
-                RenderSystem.setProjectionMatrix(projection, sorting);
+                RenderSystem.setProjectionMatrix(requireNonNull(projection), requireNonNull(sorting));
                 RenderSystem.setShaderColor(shaderColor[0], shaderColor[1], shaderColor[2], shaderColor[3]);
                 RenderSystem.depthFunc(depthFunction);
                 RenderSystem.depthMask(depthWrite);
@@ -200,10 +202,10 @@ public final class FlowPngExporter {
         }
     }
 
-    private static void toast(@Nonnull String key, Object @org.jetbrains.annotations.NotNull ... args) {
+    private static void toast(@Nonnull String key, @Nonnull Object... args) {
         BoardToast.show(Component.translatable(key, args));
     }
-    private static void notifyResult(@Nonnull String key, Object @org.jetbrains.annotations.NotNull ... args) {
+    private static void notifyResult(@Nonnull String key, @Nonnull Object... args) {
         Minecraft.getInstance().execute(() -> toast(key, args));
     }
 }

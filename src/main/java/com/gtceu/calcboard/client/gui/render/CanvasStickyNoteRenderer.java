@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.render;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.model.CanvasStickyNote;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import net.minecraft.client.Minecraft;
@@ -95,7 +97,7 @@ public class CanvasStickyNoteRenderer {
             int textY = y + headerH + 5;
             for (FormattedCharSequence line : lines) {
                 if (textY + 9 > y + h - 4) break; // Clip if overflowing height
-                graphics.drawString(font, line, x + 6, textY, 0xFFE2E8F0, false);
+                graphics.drawString(font, requireNonNull(line), x + 6, textY, 0xFFE2E8F0, false);
                 textY += 10;
             }
         }

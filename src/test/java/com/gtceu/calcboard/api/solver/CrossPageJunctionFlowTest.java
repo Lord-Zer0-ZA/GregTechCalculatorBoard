@@ -19,9 +19,11 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 public class CrossPageJunctionFlowTest {
 
-    private RecipeNode createJunction(@javax.annotation.Nonnull String id, String name) {
+    private RecipeNode createJunction(@Nonnull String id, String name) {
         RecipeNode node = RecipeNode.create(ResourceLocation.tryParse("gtceu:junction"), name, 20, 0, GTVoltageTier.LV);
         node.setId(id);
         node.setReroute(true);
@@ -29,7 +31,7 @@ public class CrossPageJunctionFlowTest {
         return node;
     }
 
-    private RecipeNode createConsumer(@javax.annotation.Nonnull String id, String name, double requiredRate) {
+    private RecipeNode createConsumer(@Nonnull String id, String name, double requiredRate) {
         RecipeNode node = RecipeNode.create(ResourceLocation.tryParse("gtceu:consumer"), name, 20, 30, GTVoltageTier.LV);
         node.setId(id);
         node.getInputs().add(IngredientStack.item(ResourceLocation.tryParse("minecraft:oak_log"), "Oak Log", requiredRate));

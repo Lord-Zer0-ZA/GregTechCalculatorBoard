@@ -12,13 +12,15 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
+import javax.annotation.Nonnull;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-public record C2SUpdateWorkspaceMetadataPacket(UUID teamId, Operation operation, String target, String value) {
+public record C2SUpdateWorkspaceMetadataPacket(
+        @Nonnull UUID teamId, @Nonnull Operation operation, @Nonnull String target, @Nonnull String value) {
 
     public enum Operation {
         RENAME_PAGE, MOVE_PAGE, MOVE_FOLDER, UNFILE_FOLDER

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.integration.jei;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.bom.MultiblockBOMSummary;
 import com.gtceu.calcboard.api.bom.PartCategory;
@@ -74,7 +76,7 @@ public class JeiUnofficialHelper {
                 ItemStack countStack = stack.copy();
                 countStack.setCount(item.totalAmount());
 
-                Optional<ITypedIngredient<ItemStack>> typedOpt = ingredientManager.createTypedIngredient(VanillaTypes.ITEM_STACK, countStack);
+                Optional<ITypedIngredient<ItemStack>> typedOpt = ingredientManager.createTypedIngredient(requireNonNull(VanillaTypes.ITEM_STACK), countStack);
                 if (typedOpt.isEmpty()) continue;
 
                 Object bookmarkObj = createPreservingAmountMethod.invoke(null, typedOpt.get(), ingredientManager);

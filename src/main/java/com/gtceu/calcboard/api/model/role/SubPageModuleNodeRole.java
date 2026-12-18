@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.model.role;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.NodePortOriginManager;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -110,7 +112,7 @@ public class SubPageModuleNodeRole implements INodeRole {
         return false;
     }
 
-    public @javax.annotation.Nonnull String getSubPageId() {
+    public @Nonnull String getSubPageId() {
         return subPageId;
     }
 
@@ -233,14 +235,14 @@ public class SubPageModuleNodeRole implements INodeRole {
         if (!inputPinNodeIds.isEmpty()) {
             ListTag inPins = new ListTag();
             for (String pid : inputPinNodeIds) {
-                inPins.add(net.minecraft.nbt.StringTag.valueOf(pid));
+                inPins.add(net.minecraft.nbt.StringTag.valueOf(requireNonNull(pid)));
             }
             tag.put("inputPinNodeIds", inPins);
         }
         if (!outputPinNodeIds.isEmpty()) {
             ListTag outPins = new ListTag();
             for (String pid : outputPinNodeIds) {
-                outPins.add(net.minecraft.nbt.StringTag.valueOf(pid));
+                outPins.add(net.minecraft.nbt.StringTag.valueOf(requireNonNull(pid)));
             }
             tag.put("outputPinNodeIds", outPins);
         }

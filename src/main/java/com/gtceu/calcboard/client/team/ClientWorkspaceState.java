@@ -17,6 +17,8 @@ import net.minecraft.nbt.CompoundTag;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nonnull;
+
 /**
  * Client-side singleton maintaining the current team workspace state, remote page caches, active locks, and presence.
  */
@@ -99,7 +101,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
     }
 
-    public UUID resolvePacketTeamId() {
+    public @Nonnull UUID resolvePacketTeamId() {
         UUID teamId = getCurrentTeamId();
         if (teamId != null) return teamId;
         var mc = net.minecraft.client.Minecraft.getInstance();
@@ -108,7 +110,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     }
 
     public void updateWorkspaceMetadata(C2SUpdateWorkspaceMetadataPacket.Operation operation, String target, String value) {
-        if (target.length() > 256 || value.length() > 256) {
+        if (operation == null || target == null || value == null || target.length() > 256 || value.length() > 256) {
             BoardToast.show("gui.gtcalcboard.toast.error", net.minecraft.network.chat.Component.translatable("gui.gtcalcboard.error.generic").getString());
             return;
         }

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.canvas;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.gui.dialog.RecipeSearchDialog;
 import com.gtceu.calcboard.client.gui.widget.FavoritesDockWidget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -47,7 +49,7 @@ public class BoardHudRenderer {
         long startY = (long) Math.floor(minCanvasY / visualStep) * visualStep;
         long endY = (long) Math.ceil(maxCanvasY / visualStep) * visualStep;
 
-        Matrix4f pose = graphics.pose().last().pose();
+        Matrix4f pose = requireNonNull(graphics.pose().last().pose());
         graphics.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -57,7 +59,7 @@ public class BoardHudRenderer {
 
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder buffer = tesselator.getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        buffer.begin(VertexFormat.Mode.QUADS, requireNonNull(DefaultVertexFormat.POSITION_COLOR));
 
         float a = 0x2E / 255.0f;
         float r = 0.85f, g = 0.90f, b = 1.0f;

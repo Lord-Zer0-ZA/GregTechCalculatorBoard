@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.integration.jei;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.gui.search.RecipeSearchEngine;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -182,7 +184,7 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
         return showJeiFocus(ingredient, RecipeIngredientRole.INPUT);
     }
 
-    private boolean showJeiFocus(IngredientStack ingredient, RecipeIngredientRole role) {
+    private boolean showJeiFocus(IngredientStack ingredient, @Nonnull RecipeIngredientRole role) {
         try {
             var focusFactory = jeiRuntime.getJeiHelpers().getFocusFactory();
             var recipesGui = jeiRuntime.getRecipesGui();
@@ -191,16 +193,16 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
                 var fluid = ForgeRegistries.FLUIDS.getValue(ingredient.getId());
                 if (fluid != null && fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
                     FluidStack fs = new FluidStack(fluid, (int) Math.max(1, ingredient.getAmount()));
-                    var focus = focusFactory.createFocus(role, ForgeTypes.FLUID_STACK, fs);
-                    recipesGui.show(List.of(focus));
+                    var focus = focusFactory.createFocus(role, requireNonNull(ForgeTypes.FLUID_STACK), fs);
+                    recipesGui.show(focus);
                     return true;
                 }
             } else {
                 var item = ForgeRegistries.ITEMS.getValue(ingredient.getId());
                 if (item != null && item != Items.AIR) {
                     ItemStack is = new ItemStack(item, (int) Math.max(1, Math.round(ingredient.getAmount())));
-                    var focus = focusFactory.createFocus(role, VanillaTypes.ITEM_STACK, is);
-                    recipesGui.show(List.of(focus));
+                    var focus = focusFactory.createFocus(role, requireNonNull(VanillaTypes.ITEM_STACK), is);
+                    recipesGui.show(focus);
                     return true;
                 }
             }

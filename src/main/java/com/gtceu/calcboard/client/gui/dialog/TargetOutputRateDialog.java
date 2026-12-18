@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -90,7 +92,7 @@ public class TargetOutputRateDialog implements IBoardModal {
 
     @Override
     public void renderModal(ModalRenderContext context) {
-        render(context.graphics(), context.mouseX(), context.mouseY());
+        render(requireNonNull(context.graphics()), context.mouseX(), context.mouseY());
     }
 
     public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY) {

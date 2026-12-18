@@ -540,7 +540,7 @@ public class MachineAddon {
 
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.putString("id", id);
+        tag.putString("id", java.util.Objects.requireNonNull(id));
         String savedName = name;
         if (savedName != null && !savedName.isEmpty()) {
             tag.putString("name", savedName);
@@ -612,7 +612,7 @@ public class MachineAddon {
             tag.putString("discoverySource", savedDiscoverySource);
         }
         if (itemStackSample != null && !itemStackSample.isEmpty()) {
-            tag.put("itemStackSample", itemStackSample.serializeNBT());
+            tag.put("itemStackSample", java.util.Objects.requireNonNull(itemStackSample.serializeNBT()));
         }
         return tag;
     }

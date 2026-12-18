@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.client.gui.BoardScreen;
@@ -99,7 +101,7 @@ public class TutorialExitConfirmDialog implements IBoardModal {
             allLines.addAll(font.split(Component.literal("§7" + paragraph), modalW - 24));
         }
         for (int i = 0; i < Math.min(4, allLines.size()); i++) {
-            graphics.drawString(font, allLines.get(i), modalX + 12, modalY + 28 + i * 11, 0xFFDDDDDD, false);
+            graphics.drawString(font, requireNonNull(allLines.get(i)), modalX + 12, modalY + 28 + i * 11, 0xFFDDDDDD, false);
         }
 
         int btnW = (modalW - 32) / 2;

@@ -24,6 +24,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.Nonnull;
+
 /**
  * Exhaustive regression test verifying that multiblock traits, throughput boostings,
  * and hardware addons never irreversibly mutate recipe specs, input/output ports, or power metrics.
@@ -321,7 +323,7 @@ class ExhaustiveTraitReversibilityTest {
         harness.assertReversible("cycle-node", baseline);
     }
 
-    private RecipeNode createStandardNode(@javax.annotation.Nonnull String id, ResourceLocation machineIcon) {
+    private RecipeNode createStandardNode(@Nonnull String id, ResourceLocation machineIcon) {
         RecipeNode node = RecipeNode.create(machineIcon, "Test Multiblock Machine", 200.0, 120.0, GTVoltageTier.EV);
         node.setId(id);
         node.setTargetTier(GTVoltageTier.EV);

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.network.packet.s2c;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.api.team.CommitLogEntry;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
@@ -93,13 +95,13 @@ public class S2CSyncWorkspacePacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(teamId);
+        buf.writeUUID(requireNonNull(teamId));
         buf.writeUtf(teamName != null ? teamName : "Team Workspace");
         buf.writeVarInt(globalRevision);
 
         buf.writeVarInt(pages.size());
         for (TeamWorkspacePage p : pages) {
-            buf.writeUtf(p.getPageId());
+            buf.writeUtf(requireNonNull(p.getPageId()));
             String title = p.getTitle();
             buf.writeUtf(title != null ? title : "Page");
             buf.writeVarInt(p.getPageRevision());

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.widget;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
@@ -260,9 +262,10 @@ public class PageBrowserDrawer {
                 contextMenuOpen = false;
             }));
         } else if (contextFolder != null && !contextFolder.isEmpty()) {
+            String folder = requireNonNull(contextFolder);
             items.add(new ContextMenuItem("§e≡ " + Component.translatable("gui.gtcalcboard.browser.new_subfolder").getString(), () -> {
                 promptMode = PromptMode.NEW_SUBFOLDER;
-                promptTargetFolder = contextFolder;
+                promptTargetFolder = folder;
                 promptBox = ClientSafetyHelper.createEditBox(0, 0, 160, 16, Component.literal(""));
                 promptBox.setValue("New Subfolder");
                 promptBox.setFocused(true);
@@ -270,22 +273,22 @@ public class PageBrowserDrawer {
             }));
             if (!isTeam) {
                 items.add(new ContextMenuItem("§6» " + Component.translatable("gui.gtcalcboard.browser.export_folder").getString(), () -> {
-                    screen.openExportFolderDialog(contextFolder);
+                    screen.openExportFolderDialog(folder);
                     contextMenuOpen = false;
                     setOpen(false);
                 }));
             }
             items.add(new ContextMenuItem("§f✎ " + Component.translatable("gui.gtcalcboard.browser.rename_folder").getString(), () -> {
                 promptMode = PromptMode.RENAME_FOLDER;
-                promptTargetFolder = contextFolder;
+                promptTargetFolder = folder;
                 promptBox = ClientSafetyHelper.createEditBox(0, 0, 160, 16, Component.literal(""));
-                promptBox.setValue(contextFolder);
+                promptBox.setValue(folder);
                 promptBox.setFocused(true);
                 contextMenuOpen = false;
             }));
             items.add(new ContextMenuItem("§c✕ " + Component.translatable("gui.gtcalcboard.browser.delete_folder").getString(), () -> {
-                deleteFolder(contextFolder);
-                selectedFolderPaths.remove(contextFolder);
+                deleteFolder(folder);
+                selectedFolderPaths.remove(folder);
                 contextMenuOpen = false;
             }));
         }

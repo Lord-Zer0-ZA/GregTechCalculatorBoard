@@ -538,6 +538,7 @@ public class MachineConfigDialog implements IBoardModal {
                 tt.add(Component.literal("§c⚠ " + Component.translatable("gui.gtcalcboard.node_warning.inactive").getString()));
                 List<Component> warnings = node.getOperationalWarnings(graph);
                 for (Component w : warnings) {
+                    if (w == null) continue;
                     tt.add(Component.literal("§c❌ ").append(w));
                 }
             }
@@ -635,7 +636,7 @@ public class MachineConfigDialog implements IBoardModal {
         return !res.isEmpty() ? res : "§7" + Component.translatable("gui.gtcalcboard.addon.subtitle.default").getString();
     }
 
-    public static @javax.annotation.Nonnull String getAddonSubtitle(MachineAddon addon, RecipeNode node) {
+    public static @Nonnull String getAddonSubtitle(MachineAddon addon, RecipeNode node) {
         if (addon == null) return "";
         IModAdapter adapter = ModAdapterRegistry.getAdapterForNode(node);
         String sub = adapter.formatAddonSubtitle(node, addon);

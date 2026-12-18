@@ -22,6 +22,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.UUID;
 
+import javax.annotation.Nonnull;
+
 public final class EmiFavoritesNodeSpawner {
 
     private EmiFavoritesNodeSpawner() {}
@@ -141,7 +143,7 @@ public final class EmiFavoritesNodeSpawner {
         return fallback;
     }
 
-    public static @javax.annotation.Nonnull String extractFavoriteName(EmiFavorite fav) {
+    public static @Nonnull String extractFavoriteName(EmiFavorite fav) {
         if (fav.getRecipe() != null) {
             return extractRecipeDisplayName(fav.getRecipe());
         }
@@ -151,7 +153,7 @@ public final class EmiFavoritesNodeSpawner {
         return "Favorite";
     }
 
-    public static @javax.annotation.Nonnull String extractRecipeDisplayName(EmiRecipe recipe) {
+    public static @Nonnull String extractRecipeDisplayName(EmiRecipe recipe) {
         if (!recipe.getOutputs().isEmpty()) {
             var stacks = recipe.getOutputs().get(0).getEmiStacks();
             if (!stacks.isEmpty()) return stacks.get(0).getName().getString();

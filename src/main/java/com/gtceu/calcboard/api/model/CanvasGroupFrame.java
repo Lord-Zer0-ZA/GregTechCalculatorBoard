@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.model;
 
+import static java.util.Objects.requireNonNull;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -346,7 +348,7 @@ public class CanvasGroupFrame {
 
         ListTag nodesTag = new ListTag();
         for (String nid : containedNodeIds) {
-            nodesTag.add(StringTag.valueOf(nid));
+            nodesTag.add(StringTag.valueOf(requireNonNull(nid)));
         }
         tag.put("nodes", nodesTag);
         return tag;

@@ -93,9 +93,9 @@ public class FlowGraph {
     }
 
     public record ConnectionEdge(
-        String fromNodeId,
+        @Nonnull String fromNodeId,
         int outputIndex,
-        String toNodeId,
+        @Nonnull String toNodeId,
         int inputIndex,
         double fixedFlowLimit,
         int priority,

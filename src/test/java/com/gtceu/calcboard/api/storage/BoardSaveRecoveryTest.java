@@ -11,6 +11,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import javax.annotation.Nonnull;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -22,26 +24,27 @@ class BoardSaveRecoveryTest {
     @Test
     void protectsTruncatedSaveUntilSuccessfulRetry() throws Exception {
         Path original = directory.resolve("board.nbt");
-        NbtIo.writeCompressed(board(false), original.toFile());
+        var file = java.util.Objects.requireNonNull(original.toFile());
+        NbtIo.writeCompressed(board(false), file);
         byte[] truncated = java.util.Arrays.copyOf(Files.readAllBytes(original), 12);
         Files.write(original, truncated);
-        BoardManager.setCustomSaveDirectoryProvider(dir -> original.toFile());
+        BoardManager.setCustomSaveDirectoryProvider(dir -> file);
         BoardManager manager = BoardManager.getInstance();
         try {
             manager.reloadForCurrentContext();
-            assertTrue(manager.hasFailedLoad(original.toFile()));
-            assertFalse(manager.saveToFile(original.toFile(), 12, 34, 2));
+            assertTrue(manager.hasFailedLoad(file));
+            assertFalse(manager.saveToFile(file, 12, 34, 2));
             manager.saveForCurrentContext();
             assertArrayEquals(truncated, Files.readAllBytes(original));
 
             Path recovery = directory.resolve("recovery.nbt");
             assertTrue(manager.saveToFile(recovery.toFile()));
 
-            NbtIo.writeCompressed(board(false), original.toFile());
-            assertTrue(manager.loadFromFile(original.toFile()));
-            assertFalse(manager.hasFailedLoad(original.toFile()));
+            NbtIo.writeCompressed(board(false), file);
+            assertTrue(manager.loadFromFile(file));
+            assertFalse(manager.hasFailedLoad(file));
             assertEquals("Second", manager.getActivePage().getName());
-            assertTrue(manager.saveToFile(original.toFile()));
+            assertTrue(manager.saveToFile(file));
         } finally {
             BoardManager.setCustomSaveDirectoryProvider(null);
             manager.resetToDefault();
@@ -51,20 +54,21 @@ class BoardSaveRecoveryTest {
     @Test
     void failedSecondPageDoesNotReplaceLivePagesOrOriginalFile() throws Exception {
         Path original = directory.resolve("board.nbt");
-        NbtIo.writeCompressed(board(true), original.toFile());
+        var file = java.util.Objects.requireNonNull(original.toFile());
+        NbtIo.writeCompressed(board(true), file);
         byte[] originalBytes = Files.readAllBytes(original);
         BoardManager manager = BoardManager.getInstance();
         manager.resetToDefault();
         BoardPage active = manager.getActivePage();
-        assertFalse(manager.loadFromFile(original.toFile()));
+        assertFalse(manager.loadFromFile(file));
         assertSame(active, manager.getActivePage());
         assertEquals(1, manager.getPages().size());
-        assertFalse(manager.saveToFile(original.toFile()));
+        assertFalse(manager.saveToFile(file));
         assertArrayEquals(originalBytes, Files.readAllBytes(original));
 
-        NbtIo.writeCompressed(board(false), original.toFile());
+        NbtIo.writeCompressed(board(false), file);
         try {
-            assertTrue(manager.loadFromFile(original.toFile()));
+            assertTrue(manager.loadFromFile(file));
         } finally {
             manager.resetToDefault();
         }
@@ -73,11 +77,12 @@ class BoardSaveRecoveryTest {
     @Test
     void firstLaunchCanCreateMissingSave() {
         Path original = directory.resolve("board.nbt");
-        BoardManager.setCustomSaveDirectoryProvider(dir -> original.toFile());
+        var file = java.util.Objects.requireNonNull(original.toFile());
+        BoardManager.setCustomSaveDirectoryProvider(dir -> file);
         BoardManager manager = BoardManager.getInstance();
         try {
             manager.reloadForCurrentContext();
-            assertFalse(manager.hasFailedLoad(original.toFile()));
+            assertFalse(manager.hasFailedLoad(file));
             assertEquals(1, manager.getPages().size());
             manager.saveForCurrentContext();
             assertTrue(Files.isRegularFile(original));
@@ -87,7 +92,7 @@ class BoardSaveRecoveryTest {
         }
     }
 
-    private static @javax.annotation.Nonnull CompoundTag board(boolean malformedSecondPage) {
+    private static @Nonnull CompoundTag board(boolean malformedSecondPage) {
         CompoundTag root = new CompoundTag();
         ListTag pages = new ListTag();
         pages.add(BoardPage.createDefault("First").serializeNBT());

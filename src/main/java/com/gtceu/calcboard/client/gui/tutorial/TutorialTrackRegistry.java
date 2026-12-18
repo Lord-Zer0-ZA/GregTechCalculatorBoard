@@ -14,6 +14,8 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Registry and coordinator for modular academy chapters and fast-track onboarding steps.
  */
@@ -540,8 +542,8 @@ public class TutorialTrackRegistry {
 
     private record SimpleChapter(
             String id,
-            @javax.annotation.Nonnull Component title,
-            @javax.annotation.Nonnull Component description,
+            @Nonnull Component title,
+            @Nonnull Component description,
             ResourceLocation icon,
             List<TutorialStep> steps,
             java.util.function.Consumer<BoardPage> enterAction

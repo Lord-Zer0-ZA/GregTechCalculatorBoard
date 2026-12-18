@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.modal.IBoardModal;
 import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
@@ -102,7 +104,7 @@ public class TutorialLauncherDialog implements IBoardModal {
         String desc = Component.translatable("gui.gtcalcboard.tutorial.fast_track.desc").getString();
         List<net.minecraft.util.FormattedCharSequence> lines = font.split(Component.literal("§7" + desc), w - 110);
         for (int i = 0; i < Math.min(2, lines.size()); i++) {
-            graphics.drawString(font, lines.get(i), x + 8, y + 24 + i * 11, 0xFFCCCCCC, false);
+            graphics.drawString(font, requireNonNull(lines.get(i)), x + 8, y + 24 + i * 11, 0xFFCCCCCC, false);
         }
 
         int btnW = 86;
@@ -138,7 +140,7 @@ public class TutorialLauncherDialog implements IBoardModal {
 
         List<net.minecraft.util.FormattedCharSequence> lines = font.split(ch.getDescription(), cw - 12);
         for (int l = 0; l < Math.min(2, lines.size()); l++) {
-            graphics.drawString(font, lines.get(l), cx + 6, cy + 19 + l * 10, 0xFF94A3B8, false);
+            graphics.drawString(font, requireNonNull(lines.get(l)), cx + 6, cy + 19 + l * 10, 0xFF94A3B8, false);
         }
 
         int btnW = 68;

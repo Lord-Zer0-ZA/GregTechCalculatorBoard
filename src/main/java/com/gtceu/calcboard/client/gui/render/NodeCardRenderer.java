@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.render;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.editor.NodeCountEditor;
 import com.gtceu.calcboard.client.gui.editor.NodeNameEditor;
@@ -679,7 +681,7 @@ public class NodeCardRenderer {
         int border = isGlowing ? com.gtceu.calcboard.client.gui.tutorial.TutorialManager.getGlowBorderColor(defaultBorder) : (hover ? hoverBorder : defaultBorder);
         graphics.fill(bx, by, bx + bw, by + bh, bg);
         graphics.renderOutline(bx, by, bw, bh, border);
-        int actualW = textW >= 0 ? textW : font.width(text);
+        int actualW = textW >= 0 ? textW : font.width(requireNonNull(text));
         graphics.drawString(font, text, bx + (bw - actualW) / 2, by + (bh - 8) / 2, finalTextColor, false);
     }
 

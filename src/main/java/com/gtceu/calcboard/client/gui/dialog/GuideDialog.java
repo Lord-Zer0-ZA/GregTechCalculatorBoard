@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.util.BoardScissorHelper;
 
@@ -217,7 +219,7 @@ public class GuideDialog implements IBoardModal {
 
                 int ty = renderY + 4;
                 for (var tl : tipLines) {
-                    graphics.drawString(font, tl, contentX + 8, ty, 0xFF99FFB3, false);
+                    graphics.drawString(font, requireNonNull(tl), contentX + 8, ty, 0xFF99FFB3, false);
                     ty += 10;
                 }
                 renderY += boxH + 6;
@@ -225,7 +227,7 @@ public class GuideDialog implements IBoardModal {
                 // Normal Bullet or text
                 var wrapped = font.split(Component.literal(trimmed), contentW - 10);
                 for (var cl : wrapped) {
-                    graphics.drawString(font, cl, contentX, renderY, 0xFFDDDDDD, false);
+                    graphics.drawString(font, requireNonNull(cl), contentX, renderY, 0xFFDDDDDD, false);
                     renderY += 11;
                 }
             }

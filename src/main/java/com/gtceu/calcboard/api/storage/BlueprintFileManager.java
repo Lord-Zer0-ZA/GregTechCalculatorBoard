@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 /**
  * Storage manager for saving, loading, listing, and organizing blueprint files (*.gtcb) on disk.
  */
@@ -26,7 +28,7 @@ public class BlueprintFileManager {
             BlueprintMetadata metadata
     ) {}
 
-    public static @javax.annotation.Nonnull File getBlueprintsDirectory() {
+    public static @Nonnull File getBlueprintsDirectory() {
         File baseDir = BoardManager.getInstance().getSaveDirectory();
         File bpDir = new File(baseDir, "blueprints");
         if (!bpDir.exists()) {

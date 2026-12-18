@@ -6,6 +6,8 @@ import com.gtceu.calcboard.api.type.GTVoltageTier;
 
 import java.util.*;
 
+import javax.annotation.Nonnull;
+
 /**
  * Data transfer record representing the aggregated net balance and power statistics across multiple board pages.
  */
@@ -29,7 +31,7 @@ public record GlobalBalanceSummary(
      */
     public record PageContribution(
         String pageId,
-        @javax.annotation.Nonnull String pageName,
+        @Nonnull String pageName,
         double producedRate,
         double consumedRate
     ) {

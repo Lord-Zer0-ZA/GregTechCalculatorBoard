@@ -208,7 +208,9 @@ public class ClientForgeEvents {
         }
 
         // Allow adding hovered recipe directly from external recipe viewers (EMI, JEI) via hotkey (Shift + A)
-        boolean matchesAddRecipe = KeyBindings.ADD_RECIPE_TO_BOARD.isActiveAndMatches(com.mojang.blaze3d.platform.InputConstants.getKey(event.getKeyCode(), event.getScanCode()))
+        var inputKey = com.mojang.blaze3d.platform.InputConstants.getKey(event.getKeyCode(), event.getScanCode());
+        if (inputKey == null) return;
+        boolean matchesAddRecipe = KeyBindings.ADD_RECIPE_TO_BOARD.isActiveAndMatches(inputKey)
                 || (net.minecraft.client.gui.screens.Screen.hasShiftDown() && event.getKeyCode() == org.lwjgl.glfw.GLFW.GLFW_KEY_A);
         if (matchesAddRecipe) {
             double mouseX = mc.mouseHandler.xpos() * (double) mc.getWindow().getGuiScaledWidth() / (double) Math.max(1, mc.getWindow().getScreenWidth());
@@ -224,7 +226,7 @@ public class ClientForgeEvents {
         }
 
         // Allow opening Calculator Board directly from inventory, chests, crafting tables, etc.
-        if (KeyBindings.OPEN_BOARD.isActiveAndMatches(com.mojang.blaze3d.platform.InputConstants.getKey(event.getKeyCode(), event.getScanCode()))) {
+        if (KeyBindings.OPEN_BOARD.isActiveAndMatches(inputKey)) {
             welcomeMessageDelayTicks = -1;
             ClientPreferenceManager.getInstance().markWelcomeMessageSeen();
             BoardScreen.openScreen(screen);

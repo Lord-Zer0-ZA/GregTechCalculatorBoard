@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.tutorial;
 
+import static java.util.Objects.requireNonNull;
+
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -33,7 +35,7 @@ public class TutorialOverlay {
         graphics.drawString(font, layout.title, layout.bannerX + 10, layout.bannerY + 8, 0xFFFFFFFF, false);
 
         for (int l = 0; l < layout.lines.size(); l++) {
-            graphics.drawString(font, layout.lines.get(l), layout.bannerX + 10, layout.bannerY + 22 + l * 11, 0xFFCCCCCC, false);
+            graphics.drawString(font, requireNonNull(layout.lines.get(l)), layout.bannerX + 10, layout.bannerY + 22 + l * 11, 0xFFCCCCCC, false);
         }
 
         if (step != TutorialStep.COMPLETED) {
