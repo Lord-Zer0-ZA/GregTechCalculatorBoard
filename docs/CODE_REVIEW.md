@@ -114,6 +114,10 @@ A copied wire with limit 2, priority 4 and weight 3 came back with weight 1. The
 
 ### 11. Scale the same ingredient that determined batch duration
 
+**Status: Fixed and verified.** The batch calculator resolves a single reference for both duration and quantity, preferring the exact ingredient and falling back to a compatible alternative.
+
+**Verification.** All 1,574 Gradle tests passed. `BatchRunSolverTest` covers input and output targets that appear after a compatible entry and a target resolved through an alias. In the Forge dev client, an imported test blueprint used compatible input and output pairs at 5 and 10 ingots per second. A target of 100 copper took 20 seconds and required 200 iron, while 100 iron took 10 seconds and required 50 copper. A target of 100 gold took 20 seconds and projected 200 netherite alongside the 100 gold.
+
 **Reproduced** · `api/solver/BatchRunSolver.java:77–129`, `client/gui/dialog/BatchRunCalculatorDialog.java:148`
 
 Using two alternative inputs in insertion order A then B, A consumes 10/s and B consumes 5/s. Selecting 100 B correctly gives 20 seconds. The result returned **100 A and 100 B**. The required amounts are **200 A and 100 B**. Rate lookup prefers exact B, but scaling assigns the requested amount to the first compatible entry, A.
@@ -190,4 +194,4 @@ Deserialization calls `addNode` for every node. Each addition marks every node a
 
 ## Recommended order
 
-Local save protection (1) and team rename and move protection (2) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). The batch fix (11) is independent and has a small existing test fixture. Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team rename and move protection (2), and batch ingredient scaling (11) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.

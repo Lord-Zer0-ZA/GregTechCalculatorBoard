@@ -29,8 +29,10 @@ public final class BatchRunSolver {
             return createZeroResult(summary, refStack, amount, isInputRef);
         }
 
-        double refRate = findReferenceRate(summary, refStack, isInputRef);
-        if (refRate <= EPSILON || Double.isNaN(refRate) || Double.isInfinite(refRate)) {
+        Map<IngredientStack, Double> pool = isInputRef ? summary.rawInputs() : summary.netOutputs();
+        IngredientStack referenceKey = findReferenceKey(pool, refStack);
+        Double refRate = referenceKey != null ? pool.get(referenceKey) : null;
+        if (refRate == null || refRate <= EPSILON || !Double.isFinite(refRate)) {
             return createInfiniteResult(summary, refStack, amount, isInputRef);
         }
 
@@ -38,10 +40,10 @@ public final class BatchRunSolver {
         long durationTicks = Math.round(durationSeconds * TICKS_PER_SECOND);
 
         Map<IngredientStack, Double> requiredInputs = scaleRates(
-                summary.rawInputs(), durationSeconds, isInputRef ? refStack : null, amount
+                summary.rawInputs(), durationSeconds, isInputRef ? referenceKey : null, amount
         );
         Map<IngredientStack, Double> producedOutputs = scaleRates(
-                summary.netOutputs(), durationSeconds, !isInputRef ? refStack : null, amount
+                summary.netOutputs(), durationSeconds, !isInputRef ? referenceKey : null, amount
         );
         Map<IngredientStack, Double> voidedOutputs = scaleRates(
                 summary.voidedOutputs(), durationSeconds, null, 0.0
@@ -77,29 +79,25 @@ public final class BatchRunSolver {
             return 0.0;
         }
         Map<IngredientStack, Double> pool = isInputRef ? summary.rawInputs() : summary.netOutputs();
-        if (pool == null || pool.isEmpty()) {
-            return 0.0;
-        }
-
-        Double exact = pool.get(refStack);
-        if (exact != null) {
-            return exact;
-        }
-
-        for (Map.Entry<IngredientStack, Double> entry : pool.entrySet()) {
-            IngredientStack candidate = entry.getKey();
-            if (candidate != null && matches(candidate, refStack)) {
-                return entry.getValue();
-            }
-        }
-        return 0.0;
+        IngredientStack referenceKey = findReferenceKey(pool, refStack);
+        Double refRate = referenceKey != null ? pool.get(referenceKey) : null;
+        return refRate != null ? refRate : 0.0;
     }
 
-    private static boolean matches(IngredientStack a, IngredientStack b) {
-        if (a == null || b == null) {
-            return false;
+    private static IngredientStack findReferenceKey(Map<IngredientStack, Double> pool, IngredientStack refStack) {
+        if (pool == null) {
+            return null;
         }
-        return a.equals(b) || a.matchesOrAlternative(b) || b.matchesOrAlternative(a);
+        if (pool.get(refStack) != null) {
+            return refStack;
+        }
+
+        for (IngredientStack candidate : pool.keySet()) {
+            if (candidate != null && (candidate.matchesOrAlternative(refStack) || refStack.matchesOrAlternative(candidate))) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private static Map<IngredientStack, Double> scaleRates(
@@ -113,15 +111,13 @@ public final class BatchRunSolver {
         }
 
         Map<IngredientStack, Double> result = new LinkedHashMap<>(source.size());
-        boolean replacedExact = false;
         for (Map.Entry<IngredientStack, Double> entry : source.entrySet()) {
             IngredientStack stack = entry.getKey();
             if (stack == null) {
                 continue;
             }
-            if (!replacedExact && exactRefStack != null && matches(stack, exactRefStack)) {
+            if (stack.equals(exactRefStack)) {
                 result.put(stack, exactAmount);
-                replacedExact = true;
             } else {
                 result.put(stack, entry.getValue() * durationSeconds);
             }

@@ -136,6 +136,7 @@ public class BatchRunSolverTest {
         BatchRunResult result = BatchRunSolver.calculate(sampleSummary, aliasedMethanol, 32_000.0, true);
         Assertions.assertEquals(100.0, result.durationSeconds(), 1e-6);
         Assertions.assertEquals(2_000L, result.durationTicks());
+        Assertions.assertEquals(32_000.0, result.requiredInputs().get(methanol), 1e-6);
     }
 
     @Test
@@ -224,6 +225,9 @@ public class BatchRunSolverTest {
         Map<IngredientStack, Double> rawInputs = new LinkedHashMap<>();
         rawInputs.put(ironA, 10.0);
         rawInputs.put(ironB, 5.0);
+        Map<IngredientStack, Double> netOutputs = new LinkedHashMap<>();
+        netOutputs.put(ironB, 5.0);
+        netOutputs.put(ironA, 10.0);
 
         BalanceSummary multiSummary = new BalanceSummary(
                 128.0,
@@ -233,7 +237,7 @@ public class BatchRunSolverTest {
                 1,
                 Map.of("Compressor", 1),
                 rawInputs,
-                Map.of(),
+                netOutputs,
                 Map.of(),
                 Map.of(),
                 Map.of()
@@ -243,6 +247,16 @@ public class BatchRunSolverTest {
         Assertions.assertEquals(10.0, result.durationSeconds(), 1e-6);
         Assertions.assertEquals(100.0, result.requiredInputs().get(ironA), 1e-6);
         Assertions.assertEquals(50.0, result.requiredInputs().get(ironB), 1e-6);
+
+        BatchRunResult inputTarget = BatchRunSolver.calculate(multiSummary, ironB, 100.0, true);
+        Assertions.assertEquals(20.0, inputTarget.durationSeconds(), 1e-6);
+        Assertions.assertEquals(200.0, inputTarget.requiredInputs().get(ironA), 1e-6);
+        Assertions.assertEquals(100.0, inputTarget.requiredInputs().get(ironB), 1e-6);
+
+        BatchRunResult outputTarget = BatchRunSolver.calculate(multiSummary, ironA, 100.0, false);
+        Assertions.assertEquals(10.0, outputTarget.durationSeconds(), 1e-6);
+        Assertions.assertEquals(50.0, outputTarget.producedOutputs().get(ironB), 1e-6);
+        Assertions.assertEquals(100.0, outputTarget.producedOutputs().get(ironA), 1e-6);
     }
 
     @Test
