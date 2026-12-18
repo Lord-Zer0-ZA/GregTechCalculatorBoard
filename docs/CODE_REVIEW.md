@@ -192,6 +192,45 @@ Deserialization calls `addNode` for every node. Each addition marks every node a
 - **Fix** Profile a large page load first. If invalidation is significant, defer it until reconstruction finishes. Preserve parent pointers, the node index and compound recalculation. Keep interactive edits unchanged.
 - **Check** Compare first-solve summaries, node lookups, folded ports and compound timing after normal construction and a save/load round trip. Measure 100, 500 and 1,000 nodes using the same graph shape.
 
+## Recipe and calculation follow-up
+
+Reviewed against `cb3a565` using the project's Star Technology GTCEu 1.7.0b and Create 6.0.8 jars. The GTCEu findings were reproduced with headless fixtures. The Create finding was confirmed from the bundled recipe and implementation. This follow-up did not include in-game testing.
+
+### 19. Normalize GTCEu chances using the recipe's chance scale
+
+**Reproduced** · `compat/gtceu/GTCEuIngredientParser.java:313–346`, `integration/emi/EmiSlotChanceExtractor.java:156–198`
+
+GTCEu exposes integer `chance`, `maxChance`, and `tierChanceBoost` fields. The board divides values with a magnitude greater than 1 by 10,000 and ignores `maxChance`. The shared GTCEu parser and EMI slot-chance fallback both use this heuristic.
+
+| Fixture | Expected | Board |
+| --- | ---: | ---: |
+| Chance `1`, maximum `10000` | 0.01% | 100% |
+| Chance `20`, maximum `100` | 20% | 0.2% |
+| Tier boost `1`, maximum `10000` | +0.01 percentage points | +100 percentage points |
+
+- **Fix** Share a chance decoder between both paths. Read integer chance together with its maximum and use the scale GTCEu applies to the exposed boost field.
+- **Check** Compare expected output rates in EMI and JEI for rare and guaranteed outputs, a custom maximum, and a one-point tier boost.
+
+### 20. Preserve per-tick ingredients through overclocking
+
+**Reproduced** · `compat/gtceu/GTCEuIngredientParser.java:259–270`, `api/model/NodeRateCalculator.java:51–65,86–100`. **Source review** · `compat/gtceu/GTCEuLayeredRecipeExtractor.java:224–238`
+
+EMI and JEI convert per-tick ingredients to per-cycle amounts using the base duration. The rate calculator then multiplies by the overclocked cycle rate. At parallel one, a fixture consuming 2 mB/t over 100 ticks correctly reports 40 mB/s. After an overclock shortens the cycle to 50 ticks, the board still uses 200 mB per cycle and reports 80 mB/s. At 2 mB per active tick, the shorter cycle consumes 100 mB and the continuous rate stays at 40 mB/s. The layered extractor reads only `inputs` and `outputs`, omitting per-tick material ports entirely.
+
+- **Fix** Preserve the distinction between per-tick and per-cycle ingredients through import, saves, and rate calculation. Include per-tick ports when importing layers.
+- **Check** Compare base, overclocked, and parallel rates. Cover per-cycle and per-tick ports for the same fluid, a layered recipe, and a save/load round trip.
+
+### 21. Import the full Create Sequenced Assembly result pool
+
+**Source review and bundled recipe** · `compat/create/CreateSequencedRecipeExtractor.java:37–43,83–92,141–144`, Create 6.0.8 `data/create/recipes/sequenced_assembly/precision_mechanism.json`
+
+The extractor reads `getResultItem`, which returns the first entry, and imports it at 100%. Create rolls one outcome from the weighted pool. Precision Mechanism has weight 120 out of 150, so 100 completed assemblies yield 80 mechanisms and 20 other results on average. The board projects 100 mechanisms and omits the other outcomes.
+
+- **Fix** Import all results with each probability normalized against the total weight.
+- **Check** Verify 0.8 expected mechanisms per cycle and the other weighted outcomes on the final layer. Check a single-result recipe for a guaranteed output.
+
 ## Recommended order
 
 Local save protection (1), team rename and move protection (2), and batch ingredient scaling (11) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+
+For recipe and calculation work, start with GTCEu chance normalization (19), then address per-tick ingredient rates (20) and Create's weighted result pool (21).
