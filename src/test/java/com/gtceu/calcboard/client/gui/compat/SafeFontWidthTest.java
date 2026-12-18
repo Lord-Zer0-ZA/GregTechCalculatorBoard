@@ -1,18 +1,18 @@
 package com.gtceu.calcboard.client.gui.compat;
 
-import com.gtceu.calcboard.client.gui.compat.greate.GreateModGuiHandler;
-import com.gtceu.calcboard.client.gui.compat.gtceu.GTCEuNodeCardGuiHandler;
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class SafeFontWidthTest {
     @Test
-    void nullTextUsesFallbackWithoutAccessingTheFont() throws Exception {
-        for (Class<?> handler : new Class<?>[]{GenericModGuiHandler.class, GreateModGuiHandler.class, GTCEuNodeCardGuiHandler.class}) {
-            var method = handler.getDeclaredMethod("safeFontWidth", String.class, int.class);
-            method.setAccessible(true);
-            assertEquals(37, method.invoke(null, null, 37), handler.getSimpleName());
-        }
+    void nullTextUsesFallbackWithoutAccessingTheFont() {
+        assertEquals(37, ClientSafetyHelper.safeFontWidth(null, 37));
+    }
+
+    @Test
+    void missingFontUsesCallerWidth() {
+        assertEquals(42, ClientSafetyHelper.safeFontWidth("HV", 42));
     }
 }

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.compat.greate;
 
+import static com.gtceu.calcboard.client.util.ClientSafetyHelper.safeFontWidth;
+
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.compat.IModGuiHandler;
@@ -137,17 +139,6 @@ public class GreateModGuiHandler implements IModGuiHandler {
         }
 
         return false;
-    }
-
-    private static int safeFontWidth(String text, int defaultWidth) {
-        if (text == null) return defaultWidth;
-        try {
-            var mc = Minecraft.getInstance();
-            if (mc != null && mc.font != null) {
-                return mc.font.width(text);
-            }
-        } catch (Throwable ignored) {}
-        return defaultWidth;
     }
 
     private static void playClickSound(float pitch) {

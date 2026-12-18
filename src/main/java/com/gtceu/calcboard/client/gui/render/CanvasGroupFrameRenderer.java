@@ -473,12 +473,7 @@ public class CanvasGroupFrameRenderer {
 
         List<Component> warnings = frame.getOperationalWarnings(graph);
         if (!warnings.isEmpty()) {
-            tooltipLines.add(Component.literal("§c⚠ ").append(Component.translatable("gui.gtcalcboard.node_warning.inactive")));
-            for (Component w : warnings) {
-                if (w == null) continue;
-                tooltipLines.add(Component.literal("§c❌ ").append(w));
-            }
-            tooltipLines.add(Component.literal("§e⚡ ").append(Component.translatable("gui.gtcalcboard.tooltip.multiblock_energy_hatch_hint")));
+            appendFrameOperationalWarnings(tooltipLines, warnings);
         }
 
         tooltipLines.add(Component.translatable("gui.gtcalcboard.frame.total_duty_tooltip",
@@ -1129,10 +1124,9 @@ public class CanvasGroupFrameRenderer {
         }
     }
 
-    private static void appendFrameOperationalWarnings(List<Component> tooltipLines, CanvasGroupFrame frame, FlowGraph graph) {
-        if (frame == null || graph == null || !frame.hasOperationalWarnings(graph)) return;
+    private static void appendFrameOperationalWarnings(List<Component> tooltipLines, List<Component> warnings) {
         tooltipLines.add(Component.literal("§c⚠ ").append(Component.translatable("gui.gtcalcboard.node_warning.inactive")));
-        for (Component w : frame.getOperationalWarnings(graph)) {
+        for (Component w : warnings) {
             if (w == null) continue;
             tooltipLines.add(Component.literal("§c❌ ").append(w));
         }
@@ -1141,7 +1135,9 @@ public class CanvasGroupFrameRenderer {
 
     private static void renderSharedConfigButtonTooltip(GuiGraphics graphics, @Nonnull Font font, CanvasGroupFrame frame, FlowGraph graph, int mouseX, int mouseY) {
         List<Component> cfgLines = new ArrayList<>();
-        appendFrameOperationalWarnings(cfgLines, frame, graph);
+        if (frame != null && graph != null && frame.hasOperationalWarnings(graph)) {
+            appendFrameOperationalWarnings(cfgLines, frame.getOperationalWarnings(graph));
+        }
         cfgLines.add(Component.literal("§e⚙ ").append(Component.translatable("gui.gtcalcboard.frame.tooltip_config")));
         BoardTooltipRenderer.renderComponentTooltip(graphics, font, cfgLines, mouseX, mouseY);
     }

@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.compat.gtceu;
 
+import static com.gtceu.calcboard.client.util.ClientSafetyHelper.safeFontWidth;
+
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.FlowGraph;
@@ -512,16 +514,5 @@ public class GTCEuNodeCardGuiHandler {
             return MultiblockDetector.isSteamMultiblock(node);
         }
         return node.getSteamMode() != null && node.getSteamMode().isSteam();
-    }
-
-    protected static int safeFontWidth(String text, int defaultWidth) {
-        if (text == null) return defaultWidth;
-        try {
-            if (Minecraft.getInstance() != null && Minecraft.getInstance().font != null) {
-                return Minecraft.getInstance().font.width(text);
-            }
-        } catch (Throwable ignored) {
-        }
-        return defaultWidth;
     }
 }

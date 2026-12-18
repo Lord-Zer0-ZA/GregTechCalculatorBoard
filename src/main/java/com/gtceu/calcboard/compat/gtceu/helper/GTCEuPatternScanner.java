@@ -414,7 +414,9 @@ public final class GTCEuPatternScanner {
     }
 
     private static void enrichIoAbilities(MultiblockMachineDefinition multiDef, Set<String> abilities) {
-        if (multiDef.getRecipeTypes().length == 0) return;
+        // GTCEu leaves this array unset until recipe types are assigned.
+        var recipeTypes = multiDef.getRecipeTypes();
+        if (Objects.isNull(recipeTypes) || recipeTypes.length == 0) return;
 
         abilities.add("IMPORT_ITEMS");
         abilities.add("EXPORT_ITEMS");

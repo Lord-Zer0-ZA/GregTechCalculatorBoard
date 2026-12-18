@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.client.gui.compat;
 
+import static com.gtceu.calcboard.client.util.ClientSafetyHelper.safeFontWidth;
+
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
@@ -449,16 +451,5 @@ public class GenericModGuiHandler implements IModGuiHandler {
             }
         }
         return false;
-    }
-
-    protected static int safeFontWidth(String text, int defaultWidth) {
-        if (text == null) return defaultWidth;
-        try {
-            var mc = Minecraft.getInstance();
-            if (mc != null && mc.font != null) {
-                return mc.font.width(text);
-            }
-        } catch (Throwable ignored) {}
-        return defaultWidth;
     }
 }

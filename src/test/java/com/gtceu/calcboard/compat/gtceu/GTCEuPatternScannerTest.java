@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.compat.gtceu;
 
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gtceu.calcboard.api.bom.MultiblockStructureDef;
 import com.gtceu.calcboard.compat.gtceu.helper.GTCEuPatternScanner;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +18,12 @@ public class GTCEuPatternScannerTest {
         Assertions.assertNotNull(res);
         Assertions.assertTrue(res.allowedAbilities().isEmpty());
         Assertions.assertTrue(res.candidateBlocks().isEmpty());
+    }
+
+    @Test
+    void handlesMachineWithoutRecipeTypes() {
+        var def = new MultiblockMachineDefinition(ResourceLocation.parse("test:empty_machine"));
+        Assertions.assertTrue(GTCEuPatternScanner.scanPattern(def).allowedAbilities().isEmpty());
     }
 
     @Test

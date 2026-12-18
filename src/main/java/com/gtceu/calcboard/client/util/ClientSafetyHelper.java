@@ -74,6 +74,16 @@ public final class ClientSafetyHelper {
         return headless;
     }
 
+    public static int safeFontWidth(@Nullable String text, int defaultWidth) {
+        if (text == null) return defaultWidth;
+        try {
+            Font font = getFontIfAvailable();
+            return font != null ? font.width(text) : defaultWidth;
+        } catch (Throwable ignored) {
+            return defaultWidth;
+        }
+    }
+
     public static int getStringWidth(Font font, String text) {
         if (text == null || text.isEmpty()) return 0;
         if (font != null) {
