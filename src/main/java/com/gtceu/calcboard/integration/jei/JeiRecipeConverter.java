@@ -100,14 +100,10 @@ public class JeiRecipeConverter {
         }
 
         if (isGT) {
-            List<IngredientStack> gtIns = GTCEuRecipeHandler.extractGTRecipeContents(recipe, "inputs");
-            List<IngredientStack> gtOuts = GTCEuRecipeHandler.extractGTRecipeContents(recipe, "outputs");
-            List<IngredientStack> gtTickIns = GTCEuRecipeHandler.extractTickIngredients(recipe, "tickInputs", details.durationTicks);
-            List<IngredientStack> gtTickOuts = GTCEuRecipeHandler.extractTickIngredients(recipe, "tickOutputs", details.durationTicks);
-            if (gtIns != null && !gtIns.isEmpty()) inputs.addAll(gtIns);
-            if (gtTickIns != null && !gtTickIns.isEmpty()) inputs.addAll(gtTickIns);
-            if (gtOuts != null && !gtOuts.isEmpty()) outputs.addAll(gtOuts);
-            if (gtTickOuts != null && !gtTickOuts.isEmpty()) outputs.addAll(gtTickOuts);
+            inputs.addAll(GTCEuRecipeHandler.extractGTRecipeContents(recipe, "inputs"));
+            inputs.addAll(GTCEuRecipeHandler.extractTickIngredients(recipe, "tickInputs", details.durationTicks));
+            outputs.addAll(GTCEuRecipeHandler.extractGTRecipeContents(recipe, "outputs"));
+            outputs.addAll(GTCEuRecipeHandler.extractTickIngredients(recipe, "tickOutputs", details.durationTicks));
         }
 
         if (inputs.isEmpty()) {
@@ -115,14 +111,6 @@ public class JeiRecipeConverter {
         }
         if (outputs.isEmpty()) {
             outputs.addAll(collector.extractOutputs());
-        }
-
-        if (isGT && !inputs.isEmpty()) {
-            syncSlotChances(inputs, GTCEuRecipeHandler.extractGTRecipeContents(recipe, "inputs"));
-        }
-
-        if (isGT && !outputs.isEmpty()) {
-            syncSlotChances(outputs, GTCEuRecipeHandler.extractGTRecipeContents(recipe, "outputs"));
         }
 
         // Vanilla Recipe Fallback extraction (Smelting, Crafting, Blasting, Stonecutting, etc.)
@@ -472,32 +460,6 @@ public class JeiRecipeConverter {
             sb.append(" ");
         }
         return sb.toString().trim();
-    }
-
-    private static void syncSlotChances(List<IngredientStack> targetList, List<IngredientStack> gtList) {
-        if (targetList == null || gtList == null || gtList.isEmpty()) return;
-        boolean[] used = new boolean[gtList.size()];
-        for (int i = 0; i < targetList.size(); i++) {
-            matchAndApplyChance(targetList.get(i), i, gtList, used);
-        }
-    }
-
-    private static void matchAndApplyChance(IngredientStack stack, int index, List<IngredientStack> gtList, boolean[] used) {
-        if (stack == null || stack.getId() == null) return;
-        ResourceLocation id = stack.getId();
-        if (index < gtList.size() && !used[index] && gtList.get(index) != null && id.equals(gtList.get(index).getId())) {
-            stack.setChance(gtList.get(index).getChance());
-            stack.setTierChanceBoost(gtList.get(index).getTierChanceBoost());
-            used[index] = true;
-            return;
-        }
-        for (int j = 0; j < gtList.size(); j++) {
-            if (used[j] || gtList.get(j) == null || !id.equals(gtList.get(j).getId())) continue;
-            stack.setChance(gtList.get(j).getChance());
-            stack.setTierChanceBoost(gtList.get(j).getTierChanceBoost());
-            used[j] = true;
-            return;
-        }
     }
 
     private static ResourceLocation findPreferredWorkstation(List<ResourceLocation> workstations) {

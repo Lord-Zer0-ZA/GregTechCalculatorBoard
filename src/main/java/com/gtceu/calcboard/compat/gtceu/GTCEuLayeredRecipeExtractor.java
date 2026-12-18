@@ -233,6 +233,8 @@ public final class GTCEuLayeredRecipeExtractor {
 
             List<IngredientStack> stepInputs = GTCEuRecipeHandler.extractGTRecipeContents(stepObj, "inputs");
             List<IngredientStack> stepOutputs = GTCEuRecipeHandler.extractGTRecipeContents(stepObj, "outputs");
+            stepInputs.addAll(GTCEuRecipeHandler.extractTickIngredients(stepObj, "tickInputs", stepDuration));
+            stepOutputs.addAll(GTCEuRecipeHandler.extractTickIngredients(stepObj, "tickOutputs", stepDuration));
 
             String roman = CompoundRecipeBuilder.formatRoman(stepIndex);
             layers.add(new CompoundRecipeBuilder.LayerSpec("Layer " + roman, stepDuration, stepEUt, stepInputs, stepOutputs));

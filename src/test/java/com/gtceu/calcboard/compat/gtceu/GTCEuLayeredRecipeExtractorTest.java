@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.compat.gtceu;
 
 import com.gtceu.calcboard.api.model.CompoundRecipeBuilder;
+import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
@@ -43,6 +44,40 @@ public class GTCEuLayeredRecipeExtractorTest {
         public long getOutputEUt() {
             return 0L;
         }
+    }
+
+    @Test
+    void importsTickPortsUsingEachLayersActiveDuration() {
+        var water = IngredientStack.fluid(ResourceLocation.tryParse("minecraft:water"), "Water", 2);
+        var firstStep = new MockLayeredGTRecipe();
+        firstStep.duration = 100;
+        firstStep.tickInputs.put("gtceu:fluid", List.of(new MockStepContent(water)));
+        var secondStep = new MockLayeredGTRecipe();
+        secondStep.duration = 200;
+        secondStep.tickOutputs.put("gtceu:fluid", List.of(new MockStepContent(water)));
+        var parent = new MockLayeredGTRecipe() {
+            public List<MockLayeredGTRecipe> getLayeredSteps() {
+                return List.of(firstStep, secondStep);
+            }
+        };
+        parent.data.putBoolean("is_layer", true);
+
+        var cluster = GTCEuLayeredRecipeExtractor.buildCompoundCluster(parent, "Layered Test",
+                null, GTVoltageTier.UV, 0, 0);
+        Assertions.assertNotNull(cluster);
+        var graph = new FlowGraph();
+        cluster.nodes().forEach(graph::addNode);
+        var first = cluster.nodes().get(0);
+        var second = cluster.nodes().get(1);
+        Assertions.assertEquals(40.0 / 3.0, first.getInputSlotRate(0, false), 1e-6);
+        Assertions.assertEquals(80.0 / 3.0, second.getOutputSlotRate(0, false), 1e-6);
+
+        first.setTargetTier(GTVoltageTier.UHV);
+        second.setTargetTier(GTVoltageTier.UHV);
+        Assertions.assertEquals(100, first.getIngredientCycleAmount(first.getInputs().get(0)), 1e-6);
+        Assertions.assertEquals(200, second.getSingleOutputExpectedAmount(0), 1e-6);
+        Assertions.assertEquals(40.0 / 3.0, first.getInputSlotRate(0, false), 1e-6);
+        Assertions.assertEquals(80.0 / 3.0, second.getOutputSlotRate(0, false), 1e-6);
     }
 
     @Test

@@ -690,7 +690,7 @@ public final class FlowSummaryAggregator {
             if (!producer.isReroute()) {
                 if (outputIndex >= producer.getOutputs().size()) return 0.0;
                 IngredientStack s = producer.getOutputs().get(outputIndex);
-                return s.getAmount() * s.getChance();
+                return producer.getIngredientCycleAmount(s) * s.getChance();
             }
 
             boolean hasIncoming = false;
@@ -732,7 +732,7 @@ public final class FlowSummaryAggregator {
         try {
             if (!consumer.isReroute()) {
                 if (inputIndex >= consumer.getInputs().size()) return 0.0;
-                return consumer.getInputs().get(inputIndex).getAmount();
+                return consumer.getIngredientCycleAmount(consumer.getInputs().get(inputIndex));
             }
             if (consumer.isVoidSink()) {
                 return calculateTotalBatchPortSupply(graph, consumer, inputIndex);
