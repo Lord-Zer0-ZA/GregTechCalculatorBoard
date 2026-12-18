@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
 import com.gtceu.calcboard.testutil.TestFixtures;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Assertions;

@@ -4,7 +4,6 @@ import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.compat.gtceu.addon.GTCoilAddon;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -16,7 +15,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -301,7 +299,6 @@ public class CoilHelper {
 
         for (Map.Entry<net.minecraft.resources.ResourceKey<Block>, Block> entry : ForgeRegistries.BLOCKS.getEntries()) {
             ResourceLocation id = entry.getKey().location();
-            if (id == null) continue;
             String path = id.getPath().toLowerCase(Locale.ROOT);
             if (!path.contains("coil")) continue;
 
@@ -336,7 +333,7 @@ public class CoilHelper {
         return cp;
     }
 
-    public static final List<String> STANDARD_COIL_IDS = List.of(
+    public static final List<@org.jetbrains.annotations.NotNull String> STANDARD_COIL_IDS = List.of(
             "gtceu:cupronickel_coil_block",
             "gtceu:kanthal_coil_block",
             "gtceu:nichrome_coil_block",

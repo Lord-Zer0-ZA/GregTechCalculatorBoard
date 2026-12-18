@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.compat.createnewage;
 
-import com.gtceu.calcboard.api.bom.MultiblockBOMCalculator;
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.model.FlowGraph;
@@ -11,9 +10,6 @@ import com.gtceu.calcboard.api.type.GTVoltageTier;
 
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
-import com.gtceu.calcboard.compat.createnewage.CreateNewAgeAddonCrawler;
-import com.gtceu.calcboard.compat.createnewage.CreateNewAgeModAdapter;
-import com.gtceu.calcboard.compat.createnewage.CreateNewAgeRecipeHandler;
 import com.gtceu.calcboard.compat.createnewage.addon.CreateMagnetAddon;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +17,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 

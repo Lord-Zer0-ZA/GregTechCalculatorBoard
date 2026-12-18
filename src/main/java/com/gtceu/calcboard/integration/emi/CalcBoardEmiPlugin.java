@@ -1,7 +1,5 @@
 package com.gtceu.calcboard.integration.emi;
 
-import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;
-import com.gtceu.calcboard.client.gui.dialog.RecipeSearchDialog;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -11,13 +9,10 @@ import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
-import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
-import java.util.List;
 
 @EmiEntrypoint
 public class CalcBoardEmiPlugin implements EmiPlugin {

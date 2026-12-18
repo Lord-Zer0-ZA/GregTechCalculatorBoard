@@ -6,7 +6,6 @@ import com.gtceu.calcboard.client.gui.dialog.BoardSettingsDialog;
 import com.gtceu.calcboard.client.storage.ClientPreferenceManager;
 import com.gtceu.calcboard.client.update.ClientUpdateNotifier;
 import com.gtceu.calcboard.config.CalcBoardClientConfig;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

@@ -1,10 +1,8 @@
 package com.gtceu.calcboard.client.gui.tutorial;
 
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
-import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.solver.FlowGraphModuleHandler;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.storage.PageType;
@@ -542,8 +540,8 @@ public class TutorialTrackRegistry {
 
     private record SimpleChapter(
             String id,
-            Component title,
-            Component description,
+            @javax.annotation.Nonnull Component title,
+            @javax.annotation.Nonnull Component description,
             ResourceLocation icon,
             List<TutorialStep> steps,
             java.util.function.Consumer<BoardPage> enterAction

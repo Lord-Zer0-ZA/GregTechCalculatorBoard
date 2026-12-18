@@ -4,7 +4,6 @@ import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.history.HistoryManager;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
-import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;

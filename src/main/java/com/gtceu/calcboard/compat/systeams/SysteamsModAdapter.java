@@ -13,7 +13,6 @@ import com.gtceu.calcboard.api.type.PowerDisplayMode;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.extension.ICompoundRecipeProvider;
 import com.gtceu.calcboard.api.spi.extension.IEnergySimulationProvider;
-import com.gtceu.calcboard.api.spi.extension.IHardwareAddonProvider;
 import com.gtceu.calcboard.api.spi.extension.IModExtension;
 import com.gtceu.calcboard.compat.thermal.helper.ThermalAugmentHelper;
 import com.gtceu.calcboard.api.model.RecipeDetails;

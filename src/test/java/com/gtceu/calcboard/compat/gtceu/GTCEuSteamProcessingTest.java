@@ -1,8 +1,6 @@
 package com.gtceu.calcboard.compat.gtceu;
 
-import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
-import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -12,10 +10,8 @@ import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTBoilerTier;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.type.SteamMode;
-import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 
-import com.gtceu.calcboard.compat.gtceu.GTTurbineHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeEach;
@@ -514,7 +510,7 @@ public class GTCEuSteamProcessingTest {
         var rates = NodeRateCalculator.calculateEffectiveOutputRates(macerator);
         double totalBioChaffRate = rates.entrySet().stream()
                 .filter(e -> e.getKey().getDisplayName().equals("Bio Chaff"))
-                .mapToDouble(java.util.Map.Entry::getValue)
+                .mapToDouble(element -> element.getValue())
                 .sum();
         assertTrue(totalBioChaffRate > 0.0);
     }

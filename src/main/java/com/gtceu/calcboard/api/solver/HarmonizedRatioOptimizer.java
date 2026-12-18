@@ -261,7 +261,7 @@ public final class HarmonizedRatioOptimizer {
         double target = Math.max(0.01, targetMachines);
         double scale = target / currentDuty;
 
-        List<String> poolNodeIds = poolNodes.stream().map(RecipeNode::getId).toList();
+        List<String> poolNodeIds = poolNodes.stream().map(element -> element.getId()).toList();
         Set<String> connectedIds = FlowGraphTopologyAnalyzer.findConnectedComponent(graph, poolNodeIds);
         if (connectedIds.isEmpty()) return 0;
 

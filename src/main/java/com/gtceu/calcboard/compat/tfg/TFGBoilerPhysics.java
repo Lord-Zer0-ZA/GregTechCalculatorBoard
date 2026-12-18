@@ -4,7 +4,6 @@ import javax.annotation.Nonnull;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.compat.gtceu.GTCEuProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;

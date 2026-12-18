@@ -201,7 +201,7 @@ public class ContextualNudgeManager {
 
     private void checkModuleSubpageTrigger(FlowGraph graph) {
         if (seenNudges.contains("nudge_module_subpage")) return;
-        boolean hasModule = graph.getNodes().stream().anyMatch(RecipeNode::isModule);
+        boolean hasModule = graph.getNodes().stream().anyMatch(element -> element.isModule());
         if (hasModule) {
             triggerNudge("nudge_module_subpage");
         }

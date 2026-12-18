@@ -1,7 +1,5 @@
 package com.gtceu.calcboard.client.gui;
 
-import com.gtceu.calcboard.api.model.CanvasGroupFrame;
-import com.gtceu.calcboard.api.model.RecipeNode;
 
 import com.gtceu.calcboard.api.model.CanvasStickyNote;
 import com.gtceu.calcboard.api.model.FlowGraph;

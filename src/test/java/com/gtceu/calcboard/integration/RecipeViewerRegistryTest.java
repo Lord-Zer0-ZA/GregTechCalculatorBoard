@@ -4,11 +4,9 @@ import com.gtceu.calcboard.api.bom.MultiblockBOMSummary;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
-import com.gtceu.calcboard.client.gui.search.RecipeSearchEngine;
 
 import com.gtceu.calcboard.integration.spi.IRecipeViewerAdapter;
 import com.gtceu.calcboard.integration.spi.RecipeViewerRegistry;
-import com.gtceu.calcboard.integration.vanilla.VanillaRecipeViewerAdapter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

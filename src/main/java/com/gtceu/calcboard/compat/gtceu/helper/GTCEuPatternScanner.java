@@ -414,7 +414,7 @@ public final class GTCEuPatternScanner {
     }
 
     private static void enrichIoAbilities(MultiblockMachineDefinition multiDef, Set<String> abilities) {
-        if (multiDef.getRecipeTypes() == null || multiDef.getRecipeTypes().length == 0) return;
+        if (multiDef.getRecipeTypes().length == 0) return;
 
         abilities.add("IMPORT_ITEMS");
         abilities.add("EXPORT_ITEMS");

@@ -9,7 +9,6 @@ import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.type.PowerDisplayMode;
 import com.gtceu.calcboard.api.type.RateTimeUnit;
-import com.gtceu.calcboard.client.gui.util.FormatUtil;
 
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.compat.thermal.helper.ThermalAugmentHelper;
@@ -57,7 +56,7 @@ public class SysteamsBoilerTest {
         Map<IngredientStack, Double> baseInRates = boiler.calculateInputRates();
         double waterRate = baseInRates.entrySet().stream()
                 .filter(e -> e.getKey().getDisplayName().contains("Water"))
-                .map(Map.Entry::getValue).findFirst().orElse(0.0);
+                .map(element -> element.getValue()).findFirst().orElse(0.0);
         Assertions.assertEquals(750.0, waterRate, 0.001);
 
         // 1. Install HV Upgrade Kit (24x scale)
@@ -129,7 +128,7 @@ public class SysteamsBoilerTest {
         Map<IngredientStack, Double> evInRates = evBoiler.calculateInputRates();
         double evWaterRate = evInRates.entrySet().stream()
                 .filter(e -> e.getKey().getDisplayName().contains("Water"))
-                .map(Map.Entry::getValue).findFirst().orElse(0.0);
+                .map(element -> element.getValue()).findFirst().orElse(0.0);
         Assertions.assertEquals(144000.0, evWaterRate, 0.001); // 7,200 mB/t = 144,000 mB/s = 144 B/s
 
         // 3. Verify Per-Slot Output/Input Rates & Per-Tick Formatting (Image 1 & Image 2 Verification)
@@ -159,7 +158,7 @@ public class SysteamsBoilerTest {
         Assertions.assertTrue(formattedStats.contains("B/s") || formattedStats.contains("mB/s"), "Header must include fluid unit: " + formattedStats);
 
         List<net.minecraft.network.chat.Component> tooltip = adapter.buildEnergyTooltip(evBoiler);
-        String tooltipFullText = tooltip.stream().map(net.minecraft.network.chat.Component::getString).reduce("", (a, b) -> a + "\n" + b);
+        String tooltipFullText = tooltip.stream().map(element -> element.getString()).reduce("", (a, b) -> a + "\n" + b);
         Assertions.assertTrue(tooltipFullText.contains("28,800.00 mB/t"), "Tooltip should contain exact 28,800.00 mB/t: " + tooltipFullText);
         Assertions.assertTrue(tooltipFullText.contains("576,000.00 mB/s"), "Tooltip should contain exact 576,000.00 mB/s: " + tooltipFullText);
         Assertions.assertTrue(tooltipFullText.contains("0.5333s") || tooltipFullText.contains("1.8750 cycles/s"), "Tooltip should contain exact duration & CPS: " + tooltipFullText);
@@ -290,7 +289,7 @@ public class SysteamsBoilerTest {
         IngredientStack steamOut = dynamo.getOutputs().get(0);
         Assertions.assertEquals(150000.0, steamOut.getAmount(), 0.001);
 
-        IngredientStack waterIn = dynamo.getInputs().stream().filter(IngredientStack::isFluid).findFirst().orElse(null);
+        IngredientStack waterIn = dynamo.getInputs().stream().filter(element -> element.isFluid()).findFirst().orElse(null);
         Assertions.assertNotNull(waterIn);
         Assertions.assertEquals(37500.0, waterIn.getAmount(), 0.001);
         Assertions.assertTrue(waterIn.hasAlternatives());
@@ -357,7 +356,7 @@ public class SysteamsBoilerTest {
 
         com.gtceu.calcboard.compat.systeams.SysteamsRecipeHandler.updateBoilerFluidRecipe(boiler, ResourceLocation.tryParse("gtceu:steam"));
 
-        IngredientStack currentFluidIn = boiler.getInputs().stream().filter(IngredientStack::isFluid).findFirst().orElse(null);
+        IngredientStack currentFluidIn = boiler.getInputs().stream().filter(element -> element.isFluid()).findFirst().orElse(null);
         Assertions.assertNotNull(currentFluidIn);
         Assertions.assertEquals(ResourceLocation.tryParse("gtceu:steam"), currentFluidIn.getId());
 

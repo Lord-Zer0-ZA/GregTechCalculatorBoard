@@ -16,7 +16,7 @@ public class NodeParallelEditor {
 
     public NodeParallelEditor(NodeWidget widget) {
         this.widget = widget;
-        this.editor = new InlineTextEditor(8, Character::isDigit);
+        this.editor = new InlineTextEditor(8, element -> Character.isDigit(element));
     }
 
     public boolean isEditing() {

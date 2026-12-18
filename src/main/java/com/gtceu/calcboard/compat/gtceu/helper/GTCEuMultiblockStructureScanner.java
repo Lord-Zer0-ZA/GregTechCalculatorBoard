@@ -319,7 +319,7 @@ public class GTCEuMultiblockStructureScanner {
     ) {
         if (rawVariants == null || rawVariants.isEmpty()) return null;
 
-        rawVariants.sort(Comparator.comparingInt(d -> d.parts().stream().mapToInt(MultiblockStructurePart::amount).sum()));
+        rawVariants.sort(Comparator.comparingInt(d -> d.parts().stream().mapToInt(part -> part.amount()).sum()));
         MultiblockStructureDef largest = rawVariants.get(rawVariants.size() - 1);
 
         GTCEuPatternScanner.PatternScanResult patternRes = GTCEuPatternScanner.scanPattern(def);

@@ -196,14 +196,9 @@ public final class CreateStressHelper {
             return cachedGenerators;
         }
         List<DiscoveredGenerator> list = new ArrayList<>();
-        if (BuiltInRegistries.BLOCK == null) {
-            cachedGenerators = Collections.emptyList();
-            return cachedGenerators;
-        }
         for (Block block : BuiltInRegistries.BLOCK) {
             if (block.asItem() == net.minecraft.world.item.Items.AIR) continue;
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
-            if (id == null) continue;
 
             boolean isSteam = isSteamEngine(block);
             int tier = getGreateTier(block);

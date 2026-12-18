@@ -13,12 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 public class TutorialStepTest {
@@ -214,7 +208,7 @@ public class TutorialStepTest {
         // Step 11 -> Step 12 (Junction Supply)
         mgr.nextStep();
         Assertions.assertEquals(TutorialStep.STEP_12_JUNCTION_SUPPLY, mgr.getCurrentStep());
-        Assertions.assertTrue(advPage.getGraph().getNodes().stream().anyMatch(com.gtceu.calcboard.api.model.RecipeNode::isReroute), "Step 12 should introduce a reroute junction node");
+        Assertions.assertTrue(advPage.getGraph().getNodes().stream().anyMatch(element -> element.isReroute()), "Step 12 should introduce a reroute junction node");
 
         // Step 12 -> Step 13 (Folder Browser)
         mgr.nextStep();
@@ -286,7 +280,7 @@ public class TutorialStepTest {
         Assertions.assertNotNull(tutPage);
 
         com.gtceu.calcboard.api.model.RecipeNode junction = tutPage.getGraph().getNodes().stream()
-                .filter(com.gtceu.calcboard.api.model.RecipeNode::isReroute)
+                .filter(element -> element.isReroute())
                 .findFirst()
                 .orElse(null);
         Assertions.assertNotNull(junction);
@@ -345,7 +339,7 @@ public class TutorialStepTest {
 
         // Verify wire is now cut and ports glow
         com.gtceu.calcboard.api.model.RecipeNode junction = tutPage.getGraph().getNodes().stream()
-                .filter(com.gtceu.calcboard.api.model.RecipeNode::isReroute)
+                .filter(element -> element.isReroute())
                 .findFirst()
                 .orElse(null);
         Assertions.assertNotNull(junction);
@@ -415,7 +409,7 @@ public class TutorialStepTest {
         Assertions.assertNotNull(tutPage);
 
         RecipeNode junction = tutPage.getGraph().getNodes().stream()
-                .filter(RecipeNode::isReroute)
+                .filter(element -> element.isReroute())
                 .findFirst()
                 .orElse(null);
         Assertions.assertNotNull(junction);
@@ -445,7 +439,7 @@ public class TutorialStepTest {
         Assertions.assertNotNull(tutPage);
 
         RecipeNode junction = tutPage.getGraph().getNodes().stream()
-                .filter(RecipeNode::isReroute)
+                .filter(element -> element.isReroute())
                 .findFirst()
                 .orElse(null);
         Assertions.assertNotNull(junction);

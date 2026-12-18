@@ -515,6 +515,7 @@ public class GTCEuNodeCardGuiHandler {
     }
 
     protected static int safeFontWidth(String text, int defaultWidth) {
+        if (text == null) return defaultWidth;
         try {
             if (Minecraft.getInstance() != null && Minecraft.getInstance().font != null) {
                 return Minecraft.getInstance().font.width(text);

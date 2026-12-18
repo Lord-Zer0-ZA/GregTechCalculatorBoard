@@ -41,7 +41,7 @@ public class Ae2ItemTooltipRegressionTest {
         ClientAe2CraftConfirmHook.onItemTooltip(event);
 
         boolean hasAe2LinkedTooltip = tooltipLines.stream()
-                .map(Component::getString)
+                .map(element -> element.getString())
                 .anyMatch(line -> line.contains("⚡") || line.contains("연동됨") || line.contains("Linked"));
 
         Assertions.assertFalse(hasAe2LinkedTooltip, "Regular item should never display AE2 linked page tooltip even if board produces it");

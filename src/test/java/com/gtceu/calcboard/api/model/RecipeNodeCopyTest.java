@@ -1,9 +1,6 @@
 package com.gtceu.calcboard.api.model;
 
-import com.gtceu.calcboard.api.model.role.BoundaryPinNodeRole;
 import com.gtceu.calcboard.api.model.role.JunctionNodeRole;
-import com.gtceu.calcboard.api.model.role.MachineNodeRole;
-import com.gtceu.calcboard.api.model.role.NodeRoleType;
 import com.gtceu.calcboard.api.model.role.SubPageModuleNodeRole;
 import com.gtceu.calcboard.api.property.NodeProperties;
 import com.gtceu.calcboard.api.property.NodePropertyKey;

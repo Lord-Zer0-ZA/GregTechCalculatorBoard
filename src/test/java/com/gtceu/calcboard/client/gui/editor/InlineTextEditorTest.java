@@ -153,7 +153,7 @@ public class InlineTextEditorTest {
 
     @Test
     public void testCharFilterAndMaxLength() {
-        InlineTextEditor numEditor = new InlineTextEditor(5, Character::isDigit);
+        InlineTextEditor numEditor = new InlineTextEditor(5, element -> Character.isDigit(element));
         numEditor.startEditing("12");
 
         numEditor.charTyped('a', 0); // Ignored due to non-digit

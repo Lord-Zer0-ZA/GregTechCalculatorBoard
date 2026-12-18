@@ -47,7 +47,7 @@ public final class RecipeQuerySpecificationBuilder {
         }
 
         List<RecipeSpecification> sorted = new ArrayList<>(specifications);
-        sorted.sort(Comparator.comparingInt(RecipeSpecification::getCost));
+        sorted.sort(Comparator.comparingInt((RecipeSpecification specification) -> specification.getCost()));
         return new AndSpecification(sorted);
     }
 

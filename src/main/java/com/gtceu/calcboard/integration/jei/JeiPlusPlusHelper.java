@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.integration.jei;
 
-import com.gtceu.calcboard.api.bom.PartCategory;
 
 import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.bom.MultiblockBOMSummary;
@@ -8,8 +7,6 @@ import com.gtceu.calcboard.api.util.ModCompatHelper;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraftforge.fml.ModList;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;

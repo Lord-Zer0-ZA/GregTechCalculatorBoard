@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.integration.jei;
 
-import com.gtceu.calcboard.client.gui.render.IngredientRenderer;
 import com.gtceu.calcboard.client.gui.search.RecipeSearchEngine;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -13,7 +12,6 @@ import com.gtceu.calcboard.client.gui.search.RecipeHoverPreviewRenderer;
 import com.gtceu.calcboard.integration.spi.IRecipeViewerAdapter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
-import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
@@ -29,7 +27,6 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -123,7 +120,7 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
         try {
             var recipeManager = jeiRuntime.getRecipeManager();
             var categoryLookup = recipeManager.createRecipeCategoryLookup();
-            if (categoryLookup == null) return RecipeFingerprint.EMPTY;
+
 
             int totalCount = 0;
             long hash = 1125899906842597L;
@@ -484,7 +481,7 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
         if (category == null || category.getRecipeType() == null) return;
         try {
             var recipeLookup = recipeManager.createRecipeLookup(category.getRecipeType());
-            if (recipeLookup == null) return;
+
             for (var recipe : recipeLookup.get().toList()) {
                 indexSingleRecipe(category, recipe, jeiRuntime, list);
             }

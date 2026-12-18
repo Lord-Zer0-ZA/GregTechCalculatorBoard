@@ -4,7 +4,6 @@ import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.server.storage.WorkspaceLockManager;
 import com.gtceu.calcboard.server.team.TeamProviderRegistry;
-import com.gtceu.calcboard.server.team.TeamSyncHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;

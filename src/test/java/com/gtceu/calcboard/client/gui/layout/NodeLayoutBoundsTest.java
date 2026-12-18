@@ -13,7 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 
 public class NodeLayoutBoundsTest {
 

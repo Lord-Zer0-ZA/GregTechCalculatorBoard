@@ -2,7 +2,6 @@ package com.gtceu.calcboard.network.packet.c2s;
 
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.s2c.S2CLockResultPacket;
-import com.gtceu.calcboard.network.packet.s2c.S2CSyncWorkspacePacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceErrorPacket;
 import com.gtceu.calcboard.api.team.CommitLogEntry;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;

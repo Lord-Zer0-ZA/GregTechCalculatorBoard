@@ -137,7 +137,7 @@ public class ScreenRenderingLagBenchmarkTest {
                 sampleAddons.size(), addonRuns, (tAddonFilter / (double) addonRuns) / 1_000_000.0);
     }
 
-    private RecipeNode createLcr(String id, double count, String inFluid, String fluidName, double amount) {
+    private RecipeNode createLcr(String id, double count, @javax.annotation.Nonnull String inFluid, String fluidName, double amount) {
         RecipeNode lcr = RecipeNode.create(ResourceLocation.tryParse("gtceu:large_chemical_reactor"), "Large Chemical Reactor", 30.0, 8.0, GTVoltageTier.LV);
         lcr.addInput(IngredientStack.fluid(ResourceLocation.tryParse(inFluid), fluidName, amount));
         lcr.addInput(IngredientStack.fluid(ResourceLocation.tryParse("gtceu:oxygen"), "Oxygen", amount * 0.1));

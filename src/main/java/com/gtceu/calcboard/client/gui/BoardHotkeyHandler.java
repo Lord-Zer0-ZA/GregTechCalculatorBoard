@@ -1,9 +1,6 @@
 package com.gtceu.calcboard.client.gui;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
-import com.gtceu.calcboard.api.type.FluidUnitMode;
-import com.gtceu.calcboard.api.type.RateTimeUnit;
-import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.client.gui.util.FormatUtil;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;

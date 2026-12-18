@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.api.catalog;
 
-import com.gtceu.calcboard.api.event.CatalogLifecycleEvent;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;

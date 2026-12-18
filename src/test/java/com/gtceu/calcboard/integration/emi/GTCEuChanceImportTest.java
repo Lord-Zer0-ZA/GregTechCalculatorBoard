@@ -25,6 +25,8 @@ public class GTCEuChanceImportTest {
     public record FractionalContent(ItemStack content, double chance, double tierChanceBoost) {}
 
     private static final class RecipeFixture {
+        // GTCEuIngredientParser reads this fixture field through reflection.
+        @SuppressWarnings("unused")
         public final Map<String, List<Object>> outputs;
 
         private RecipeFixture(Object content) {

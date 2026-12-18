@@ -9,7 +9,7 @@ import org.lwjgl.glfw.GLFW;
 public class KeyBindings {
     public static final String CATEGORY = "key.categories.gtcalcboard";
 
-    public static final KeyMapping OPEN_BOARD = new KeyMapping(
+    public static final @javax.annotation.Nonnull KeyMapping OPEN_BOARD = new KeyMapping(
         "key.gtcalcboard.open_board",
         KeyConflictContext.UNIVERSAL,
         InputConstants.Type.KEYSYM,
@@ -17,7 +17,7 @@ public class KeyBindings {
         CATEGORY
     );
 
-    public static final KeyMapping ADD_RECIPE_TO_BOARD = new KeyMapping(
+    public static final @javax.annotation.Nonnull KeyMapping ADD_RECIPE_TO_BOARD = new KeyMapping(
         "key.gtcalcboard.add_recipe_to_board",
         KeyConflictContext.GUI,
         KeyModifier.SHIFT,

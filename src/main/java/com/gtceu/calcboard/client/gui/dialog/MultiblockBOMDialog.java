@@ -3,12 +3,10 @@ package com.gtceu.calcboard.client.gui.dialog;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.util.BoardScissorHelper;
-import com.gtceu.calcboard.integration.spi.RecipeViewerRegistry;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.client.gui.render.BoardTooltipRenderer;
 import com.gtceu.calcboard.api.storage.BoardPage;
-import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.bom.BOMHatchTierMode;
 import com.gtceu.calcboard.api.bom.MultiblockBOMCalculator;
 import com.gtceu.calcboard.api.bom.MultiblockBOMSummary;
@@ -228,7 +226,7 @@ public class MultiblockBOMDialog implements IBoardModal {
             return teamState.getTeamGraph(entry.pageId());
         }
         return BoardManager.getInstance().getPage(entry.pageId())
-                .map(BoardPage::getGraph)
+                .map(element -> element.getGraph())
                 .orElse(null);
     }
 
@@ -449,7 +447,7 @@ public class MultiblockBOMDialog implements IBoardModal {
     private void renderMainContent(GuiGraphics graphics, @Nonnull Font font, int x, int y, int w, int h, int mouseX, int mouseY) {
         // Row 1: Category Filter Tabs (Left) + Dual Hatch Toggle (Right)
         int row1Y = y + 1;
-        @Nonnull String[] catLabels = {
+        @org.jetbrains.annotations.NotNull String[] catLabels = {
             Component.translatable("gui.gtcalcboard.bom.filter.all").getString(),
             Component.translatable("gui.gtcalcboard.bom.filter.casings").getString(),
             Component.translatable("gui.gtcalcboard.bom.filter.coils").getString(),
@@ -786,7 +784,7 @@ public class MultiblockBOMDialog implements IBoardModal {
         int mainW = dialogW - (mainX - dialogX) - 8;
         int row1Y = mainY + 1;
 
-        @Nonnull String[] catLabels = {
+        @org.jetbrains.annotations.NotNull String[] catLabels = {
             Component.translatable("gui.gtcalcboard.bom.filter.all").getString(),
             Component.translatable("gui.gtcalcboard.bom.filter.casings").getString(),
             Component.translatable("gui.gtcalcboard.bom.filter.coils").getString(),

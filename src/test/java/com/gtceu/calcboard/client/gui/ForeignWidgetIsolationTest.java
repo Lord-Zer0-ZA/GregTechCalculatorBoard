@@ -14,7 +14,7 @@ import java.lang.reflect.Method;
 public class ForeignWidgetIsolationTest {
 
     private static class TestBoardScreen extends BoardScreen {
-        public <T extends net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable & net.minecraft.client.gui.narration.NarratableEntry> void injectWidget(T widget) {
+        public <T extends net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable & net.minecraft.client.gui.narration.NarratableEntry> void injectWidget(@javax.annotation.Nonnull T widget) {
             this.addRenderableWidget(widget);
         }
     }

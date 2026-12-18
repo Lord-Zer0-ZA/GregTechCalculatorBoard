@@ -523,7 +523,6 @@ public final class GTCEuRecipeDetailExtractor {
 
     private static int extractCircuitFromIngredient(net.minecraft.world.item.crafting.Ingredient ing) {
         ItemStack[] items = ing.getItems();
-        if (items == null) return -1;
         for (ItemStack item : items) {
             int circuit = extractCircuitFromItemStack(item);
             if (circuit >= 0) return circuit;

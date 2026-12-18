@@ -29,7 +29,7 @@ public record GlobalBalanceSummary(
      */
     public record PageContribution(
         String pageId,
-        String pageName,
+        @javax.annotation.Nonnull String pageName,
         double producedRate,
         double consumedRate
     ) {

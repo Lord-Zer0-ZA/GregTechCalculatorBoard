@@ -17,7 +17,6 @@ import com.gtceu.calcboard.integration.emi.EmiStepRecipeDetector;
 import com.gtceu.calcboard.integration.jei.JeiRecipeConverter;
 import com.gtceu.calcboard.integration.jei.JeiRecipeWrapper;
 import com.gtceu.calcboard.integration.spi.RecipeViewerRegistry;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;

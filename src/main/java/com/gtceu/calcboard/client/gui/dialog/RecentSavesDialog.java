@@ -1,7 +1,5 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
-import com.gtceu.calcboard.api.model.FlowGraph;
-import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
 

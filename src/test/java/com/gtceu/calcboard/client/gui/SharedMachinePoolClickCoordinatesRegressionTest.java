@@ -6,7 +6,6 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.PoolViewMode;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
-import com.gtceu.calcboard.client.gui.interaction.EmbeddedPanelInteractionHandler;
 import com.gtceu.calcboard.client.gui.layout.SubCardLayoutBounds;
 import com.gtceu.calcboard.client.gui.layout.SubCardLayoutCalculator;
 import com.gtceu.calcboard.client.gui.render.EmbeddedPanelRenderer;

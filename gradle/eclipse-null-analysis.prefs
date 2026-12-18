@@ -6,3 +6,6 @@ org.eclipse.jdt.core.compiler.annotation.nonnull.secondary=org.jetbrains.annotat
 org.eclipse.jdt.core.compiler.annotation.inheritNullAnnotations=enabled
 # Discover external nullability metadata on the Java project classpath.
 org.eclipse.jdt.core.builder.annotationPath.allLocations=enabled
+
+# Recognize immediate field null checks before use.
+org.eclipse.jdt.core.compiler.problem.syntacticNullAnalysisForFields=enabled

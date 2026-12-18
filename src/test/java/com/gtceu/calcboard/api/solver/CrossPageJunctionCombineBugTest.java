@@ -15,7 +15,7 @@ import java.util.List;
 
 public class CrossPageJunctionCombineBugTest {
 
-    private RecipeNode createJunction(String id, String name) {
+    private RecipeNode createJunction(@javax.annotation.Nonnull String id, String name) {
         RecipeNode node = RecipeNode.create(ResourceLocation.tryParse("gtceu:junction"), name, 20, 0, GTVoltageTier.LV);
         node.setId(id);
         node.setReroute(true);
@@ -23,14 +23,14 @@ public class CrossPageJunctionCombineBugTest {
         return node;
     }
 
-    private RecipeNode createProducer(String id, String name, double rate) {
+    private RecipeNode createProducer(@javax.annotation.Nonnull String id, String name, double rate) {
         RecipeNode node = RecipeNode.create(ResourceLocation.tryParse("gtceu:producer"), name, 20, 30, GTVoltageTier.LV);
         node.setId(id);
         node.getOutputs().add(IngredientStack.fluid(ResourceLocation.tryParse("gtceu:oxygen"), "Oxygen Gas", rate));
         return node;
     }
 
-    private RecipeNode createConsumer(String id, String name, double requiredRate) {
+    private RecipeNode createConsumer(@javax.annotation.Nonnull String id, String name, double requiredRate) {
         RecipeNode node = RecipeNode.create(ResourceLocation.tryParse("gtceu:consumer"), name, 20, 30, GTVoltageTier.LV);
         node.setId(id);
         node.getInputs().add(IngredientStack.fluid(ResourceLocation.tryParse("gtceu:other"), "Other Fluid", 100.0));

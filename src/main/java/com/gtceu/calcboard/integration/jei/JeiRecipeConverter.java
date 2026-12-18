@@ -11,10 +11,8 @@ import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.compat.create.CreateRecipeHandler;
 import com.gtceu.calcboard.compat.createnewage.CreateNewAgeRecipeHandler;
-import com.gtceu.calcboard.compat.gtceu.GTCEuLayeredRecipeExtractor;
 import com.gtceu.calcboard.compat.gtceu.GTCEuModAdapter;
 import com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler;
-import com.gtceu.calcboard.compat.systeams.SysteamsRecipeHandler;
 import com.gtceu.calcboard.compat.thermal.ThermalRecipeHandler;
 import com.gtceu.calcboard.api.model.RecipeDetails;
 import com.gtceu.calcboard.api.util.RecipeConversionHelper;
@@ -84,7 +82,9 @@ public class JeiRecipeConverter {
         if (category != null) {
             try {
                 mezz.jei.api.gui.builder.IRecipeLayoutBuilder builder = JeiRecipeLayoutCollector.createProxyBuilder(collector);
-                category.setRecipe(builder, recipe, JeiRecipeLayoutCollector.EmptyFocusGroup.INSTANCE);
+                if (builder != null) {
+                    category.setRecipe(builder, recipe, JeiRecipeLayoutCollector.EmptyFocusGroup.INSTANCE);
+                }
             } catch (Throwable ignored) {}
         }
 
@@ -433,7 +433,7 @@ public class JeiRecipeConverter {
     private static void populateCatalystWorkstations(IJeiRuntime runtime, IRecipeCategory<?> category, RecipeNode node) {
         try {
             var catalystLookup = runtime.getRecipeManager().createRecipeCatalystLookup(category.getRecipeType());
-            if (catalystLookup == null) return;
+
             for (var cat : catalystLookup.get().toList()) {
                 addCatalystWorkstation(node, cat);
             }

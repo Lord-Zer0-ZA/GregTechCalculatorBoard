@@ -340,7 +340,7 @@ public class MCFComplexIntegrationTest {
 
         int totalUcmControllers = summary.aggregatedItems().stream()
                 .filter(i -> GTCombustionHelper.START_T1_COMBUSTION.equals(i.itemId()))
-                .mapToInt(MultiblockBOMSummary.BOMItemEntry::totalAmount)
+                .mapToInt(element -> element.totalAmount())
                 .sum();
         assertEquals(8, totalUcmControllers, "BOM must contain exactly 8 UCM controllers without duplication");
     }

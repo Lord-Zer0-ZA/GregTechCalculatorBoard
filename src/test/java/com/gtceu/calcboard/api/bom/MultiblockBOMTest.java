@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.api.bom;
 
-import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
 
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.type.EnergyType;
@@ -977,7 +976,7 @@ public class MultiblockBOMTest {
         Assertions.assertEquals(64, casing1.totalAmount(), "Watertight casing must be restored from 63 to 64");
 
         // Total blocks must equal exactly 78
-        int totalBlocks1 = summary1.aggregatedItems().stream().mapToInt(MultiblockBOMSummary.BOMItemEntry::totalAmount).sum();
+        int totalBlocks1 = summary1.aggregatedItems().stream().mapToInt(element -> element.totalAmount()).sum();
         Assertions.assertEquals(78, totalBlocks1, "Total structure block count must be perfectly preserved");
 
         // Case 2: Fluid-only recipe WITH Advanced Parallel Hatch equipped
@@ -1013,7 +1012,7 @@ public class MultiblockBOMTest {
         Assertions.assertEquals(63, casing2.totalAmount());
 
         // Total blocks must still equal 78
-        int totalBlocks2 = summary2.aggregatedItems().stream().mapToInt(MultiblockBOMSummary.BOMItemEntry::totalAmount).sum();
+        int totalBlocks2 = summary2.aggregatedItems().stream().mapToInt(element -> element.totalAmount()).sum();
         Assertions.assertEquals(78, totalBlocks2, "Total structure block count must be perfectly preserved");
     }
 

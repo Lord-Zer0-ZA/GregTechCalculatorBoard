@@ -42,7 +42,7 @@ public class SelectionFloatingToolbarWidget {
     private boolean visible = false;
 
     public record ToolbarAction(@Nonnull String icon, Component label, Component tooltip, Runnable action, boolean isDanger, BooleanSupplier available) {
-        public ToolbarAction(String icon, Component label, Component tooltip, Runnable action, boolean isDanger) {
+        public ToolbarAction(@Nonnull String icon, Component label, Component tooltip, Runnable action, boolean isDanger) {
             this(icon, label, tooltip, action, isDanger, () -> true);
         }
     }

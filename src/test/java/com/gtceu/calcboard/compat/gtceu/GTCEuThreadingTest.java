@@ -1,14 +1,5 @@
 package com.gtceu.calcboard.compat.gtceu;
 
-import com.gtceu.calcboard.api.bom.MultiblockBOMCalculator;
-import com.gtceu.calcboard.api.bom.MultiblockStructureCatalog;
-import com.gtceu.calcboard.api.bom.PartCategory;
-import com.gtceu.calcboard.api.catalog.AddonCategory;
-import com.gtceu.calcboard.api.catalog.CategoryCapability;
-import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
-import com.gtceu.calcboard.api.catalog.MachineAddon;
-import com.gtceu.calcboard.api.catalog.MultiblockDetector;
-import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 
 import com.gtceu.calcboard.api.type.GTThreadingHelix;
@@ -390,7 +381,7 @@ public class GTCEuThreadingTest {
 
     @Test
     public void testAllStarTThreadedMultiblocksRecognition() {
-        String[] starTMultis = new String[]{
+        @org.jetbrains.annotations.NotNull String[] starTMultis = new @org.jetbrains.annotations.NotNull String[]{
                 "gtceu:fermenting_arboreal_rejuvenation_monstrosity",
                 "gtceu:multithreaded_component_synthesis_forge",
                 "gtceu:aqueous_transformation_processing_center",

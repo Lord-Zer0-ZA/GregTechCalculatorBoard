@@ -749,7 +749,7 @@ public class RecipeNode {
         }
     }
 
-    public String getSubPageId() {
+    public @javax.annotation.Nonnull String getSubPageId() {
         return isModule() ? asModule().getSubPageId() : "";
     }
 

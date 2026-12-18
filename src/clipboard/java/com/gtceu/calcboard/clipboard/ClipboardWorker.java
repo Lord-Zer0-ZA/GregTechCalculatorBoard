@@ -23,7 +23,7 @@ public final class ClipboardWorker {
         System.out.flush();
         // X11 serves clipboard data lazily: exiting immediately would lose the image.
         while (!lostOwnership.await(2, TimeUnit.SECONDS)) {
-            if (ProcessHandle.of(parentPid).map(ProcessHandle::isAlive).orElse(false)) continue;
+            if (ProcessHandle.of(parentPid).map(element -> element.isAlive()).orElse(false)) continue;
             break;
         }
         System.exit(0);

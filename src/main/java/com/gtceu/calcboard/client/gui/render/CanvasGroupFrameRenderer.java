@@ -6,7 +6,6 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.PoolViewMode;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.solver.FlowGraphTopologyAnalyzer;
-import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import com.gtceu.calcboard.client.gui.util.FormatUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -504,7 +503,7 @@ public class CanvasGroupFrameRenderer {
         BoardTooltipRenderer.renderComponentTooltip(graphics, font, tooltipLines, mouseX, mouseY);
     }
 
-    private static void drawIconButton(GuiGraphics graphics, Font font, String icon, int bx, int by, int bw, int bh, boolean hover, int textCol, int hoverBg) {
+    private static void drawIconButton(GuiGraphics graphics, Font font, @Nonnull String icon, int bx, int by, int bw, int bh, boolean hover, int textCol, int hoverBg) {
         drawIconButton(graphics, font, icon, bx, by, bw, bh, hover, textCol, hoverBg, false);
     }
 

@@ -1,15 +1,12 @@
 package com.gtceu.calcboard.client.gui.tutorial;
 
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
-import com.gtceu.calcboard.api.storage.BoardManager;
-import com.gtceu.calcboard.api.type.EnergyType;
 
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
 import com.gtceu.calcboard.client.gui.tutorial.model.ITutorialChapter;
-import com.gtceu.calcboard.client.gui.tutorial.model.TutorialChapterStepDef;
 import com.gtceu.calcboard.client.gui.tutorial.model.TutorialTrackType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -457,7 +454,7 @@ public class TutorialManager {
         }
 
         RecipeNode junction = tutPage.getGraph().getNodes().stream()
-                .filter(RecipeNode::isReroute)
+                .filter(element -> element.isReroute())
                 .findFirst()
                 .orElse(null);
 
@@ -479,7 +476,7 @@ public class TutorialManager {
         ensureBoilerAndTurbineExist(tutPage);
 
         RecipeNode junction = tutPage.getGraph().getNodes().stream()
-                .filter(RecipeNode::isReroute)
+                .filter(element -> element.isReroute())
                 .findFirst()
                 .orElse(null);
 
@@ -621,7 +618,7 @@ public class TutorialManager {
 
     private void setupStep11Exercise(com.gtceu.calcboard.api.storage.BoardPage tutPage) {
         if (tutPage == null) return;
-        boolean hasSharedFrame = tutPage.getGraph().getFrames().stream().anyMatch(CanvasGroupFrame::isSharedMachineFrame);
+        boolean hasSharedFrame = tutPage.getGraph().getFrames().stream().anyMatch(element -> element.isSharedMachineFrame());
         if (!hasSharedFrame && tutPage.getGraph().getNodes().size() >= 2) {
             CanvasGroupFrame frame = CanvasGroupFrame.createFromNodes("Shared LV Cutter", tutPage.getGraph().getNodes(), CanvasGroupFrame.COLOR_EMERALD);
             frame.setSharedMachineFrame(true);
@@ -641,7 +638,7 @@ public class TutorialManager {
         if (sourceNode == null) return;
 
         RecipeNode junction = tutPage.getGraph().getNodes().stream()
-                .filter(RecipeNode::isReroute)
+                .filter(element -> element.isReroute())
                 .findFirst()
                 .orElse(null);
 
@@ -1150,7 +1147,7 @@ public class TutorialManager {
         if (currentStep == TutorialStep.STEP_12_JUNCTION_SUPPLY) {
             com.gtceu.calcboard.api.storage.BoardPage tutPage = getTutorialPage();
             if (tutPage != null) {
-                RecipeNode junc = tutPage.getGraph().getNodes().stream().filter(RecipeNode::isReroute).findFirst().orElse(null);
+                RecipeNode junc = tutPage.getGraph().getNodes().stream().filter(element -> element.isReroute()).findFirst().orElse(null);
                 return junc != null && junc.getId().equals(nodeId);
             }
         }
@@ -1245,7 +1242,7 @@ public class TutorialManager {
     private boolean isLegacyStep4PortGlowing(String nodeId, boolean isInput, int portIdx) {
         if (currentStep != TutorialStep.STEP_4_SHIFT_WIRING) return false;
         com.gtceu.calcboard.api.storage.BoardPage tutPage = getTutorialPage();
-        RecipeNode junction = tutPage != null ? tutPage.getGraph().getNodes().stream().filter(RecipeNode::isReroute).findFirst().orElse(null) : null;
+        RecipeNode junction = tutPage != null ? tutPage.getGraph().getNodes().stream().filter(element -> element.isReroute()).findFirst().orElse(null) : null;
         String sourceId = junction != null ? junction.getId() : boilerNodeId;
         if (!isInput && portIdx == 0 && nodeId.equals(sourceId)) return true;
         return isInput && portIdx == 0 && nodeId.equals(turbineNodeId);

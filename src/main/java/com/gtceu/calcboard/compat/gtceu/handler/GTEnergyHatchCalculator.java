@@ -124,7 +124,7 @@ public final class GTEnergyHatchCalculator {
             if (!hatches.isEmpty()) {
                 GTEnergyHatchAddon primary = hatches.get(0);
                 com.gtceu.calcboard.compat.gtceu.GTTurbineHelper.setDynamoTier(node, primary.getTier());
-                int totalAmps = hatches.stream().mapToInt(GTEnergyHatchAddon::getAmperage).sum();
+                int totalAmps = hatches.stream().mapToInt(element -> element.getAmperage()).sum();
                 com.gtceu.calcboard.compat.gtceu.GTTurbineHelper.setDynamoAmperage(node, totalAmps);
             }
         }

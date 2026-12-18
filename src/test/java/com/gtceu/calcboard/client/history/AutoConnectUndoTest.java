@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.client.history;
 
-import com.gtceu.calcboard.client.gui.widget.ToolbarWidget;
 
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.type.GTVoltageTier;

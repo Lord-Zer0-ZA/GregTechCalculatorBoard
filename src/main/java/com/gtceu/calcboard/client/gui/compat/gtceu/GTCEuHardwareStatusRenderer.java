@@ -10,7 +10,6 @@ import com.gtceu.calcboard.api.type.SteamMode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
 import com.gtceu.calcboard.client.gui.render.BoardTooltipRenderer;
-import com.gtceu.calcboard.client.gui.util.FormatUtil;
 import com.gtceu.calcboard.compat.gtceu.GTCEuProperties;
 import com.gtceu.calcboard.compat.gtceu.helper.GTCombustionHelper;
 import net.minecraft.client.gui.Font;

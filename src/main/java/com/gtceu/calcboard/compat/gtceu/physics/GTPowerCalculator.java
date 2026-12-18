@@ -77,7 +77,7 @@ public final class GTPowerCalculator {
                 double turbineBoost = GTTurbineHelper.getTurbineBoostMultiplier(node);
                 double genericAddonMult = node.getAddons().stream()
                         .filter(a -> a.getCategory() != MachineAddon.Category.MULTIBLOCK_TRAIT)
-                        .mapToDouble(MachineAddon::getEutMultiplier)
+                        .mapToDouble(element -> element.getEutMultiplier())
                         .reduce(1.0, (a, b) -> a * b);
                 double boost = genericAddonMult * turbineBoost;
                 if (GTTurbineHelper.hasRotorAddon(node)) {

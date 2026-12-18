@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
  * Dedicated resolver for recipe node workstations (singleblock and multiblock)

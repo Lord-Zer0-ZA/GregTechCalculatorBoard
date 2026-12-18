@@ -87,7 +87,7 @@ class BoardSaveRecoveryTest {
         }
     }
 
-    private static CompoundTag board(boolean malformedSecondPage) {
+    private static @javax.annotation.Nonnull CompoundTag board(boolean malformedSecondPage) {
         CompoundTag root = new CompoundTag();
         ListTag pages = new ListTag();
         pages.add(BoardPage.createDefault("First").serializeNBT());

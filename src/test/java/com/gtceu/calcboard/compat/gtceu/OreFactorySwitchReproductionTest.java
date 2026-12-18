@@ -8,7 +8,6 @@ import com.gtceu.calcboard.api.model.NodeHardwareReconciler;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.testutil.MinecraftBootstrapExtension;
-import com.gtceu.calcboard.testutil.TestFixtures;
 import com.gtceu.calcboard.testutil.TestMultiblockFixtures;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
@@ -136,7 +135,7 @@ public class OreFactorySwitchReproductionTest {
         System.out.printf("[%s]%n", phase);
         System.out.printf("  TargetTier: %s (RecipeTier: %s)%n", targetTier, recipeTier);
         System.out.printf("  BaseParallel: %d, CustomParallel: %d, TotalParallel: %d%n", basePar, customPar, totPar);
-        System.out.printf("  Addons: %s%n", node.getAddons().stream().map(MachineAddon::getId).toList());
+        System.out.printf("  Addons: %s%n", node.getAddons().stream().map(element -> element.getId()).toList());
         System.out.printf("  EffectiveDuration: %.2fs (%.1f ticks)%n", durSec, durSec * 20.0);
         System.out.printf("  OutputRate: %.4f/s (%.2f/min)%n", outRatePerSec, outRatePerMin);
         System.out.println();

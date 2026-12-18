@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.api.property;
 
-import com.gtceu.calcboard.api.model.RecipeNode;
 
 import net.minecraft.nbt.CompoundTag;
 

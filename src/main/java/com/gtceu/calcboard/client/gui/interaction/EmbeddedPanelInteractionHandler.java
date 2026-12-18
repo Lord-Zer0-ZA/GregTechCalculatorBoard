@@ -5,7 +5,6 @@ import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
-import com.gtceu.calcboard.client.gui.dialog.RecipeSearchDialog;
 import com.gtceu.calcboard.client.gui.layout.SubCardLayoutBounds;
 import com.gtceu.calcboard.client.gui.layout.SubCardLayoutCalculator;
 import net.minecraft.client.Minecraft;

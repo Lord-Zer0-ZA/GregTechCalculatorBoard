@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.client.gui.layout;
 
 import com.gtceu.calcboard.api.model.BoundaryPinNode;
-import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.client.gui.layout.NodeLayoutBounds.PortBounds;

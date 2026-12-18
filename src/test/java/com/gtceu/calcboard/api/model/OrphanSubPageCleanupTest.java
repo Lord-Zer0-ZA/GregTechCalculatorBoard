@@ -64,7 +64,7 @@ public class OrphanSubPageCleanupTest {
         BoardManager.getInstance().cleanupOrphanSubpages();
 
         Assertions.assertTrue(BoardManager.getInstance().getPage(brokenSub.getId()).isEmpty());
-        Assertions.assertFalse(BoardManager.getInstance().getPages().stream().anyMatch(BoardPage::isModuleSubPage));
+        Assertions.assertFalse(BoardManager.getInstance().getPages().stream().anyMatch(element -> element.isModuleSubPage()));
     }
 
     @Test

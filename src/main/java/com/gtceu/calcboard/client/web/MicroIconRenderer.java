@@ -34,9 +34,6 @@ public final class MicroIconRenderer {
             if (mc.level == null) {
                 return false;
             }
-            if (mc.getItemRenderer() == null) {
-                return false;
-            }
             return true;
         } catch (Throwable t) {
             return false;

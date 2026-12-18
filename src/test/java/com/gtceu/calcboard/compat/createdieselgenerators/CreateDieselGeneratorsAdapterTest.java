@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.compat.createdieselgenerators;
 
-import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
@@ -77,7 +76,7 @@ public class CreateDieselGeneratorsAdapterTest {
         assertTrue(normal.isGenerator());
         assertEquals(EnergyType.KINETIC_SU, normal.getEnergyType());
 
-        boolean hasSuOutput = normal.getOutputs().stream().anyMatch(IngredientStack::isStressUnit);
+        boolean hasSuOutput = normal.getOutputs().stream().anyMatch(element -> element.isStressUnit());
         assertTrue(hasSuOutput);
         boolean hasFuelInput = normal.getInputs().stream().anyMatch(i -> i.isFluid() && CDGRecipeHandler.FLUID_DIESEL.equals(i.getId()));
         assertTrue(hasFuelInput);

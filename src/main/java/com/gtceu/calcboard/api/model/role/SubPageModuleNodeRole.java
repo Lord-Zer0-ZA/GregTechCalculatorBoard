@@ -110,7 +110,7 @@ public class SubPageModuleNodeRole implements INodeRole {
         return false;
     }
 
-    public String getSubPageId() {
+    public @javax.annotation.Nonnull String getSubPageId() {
         return subPageId;
     }
 

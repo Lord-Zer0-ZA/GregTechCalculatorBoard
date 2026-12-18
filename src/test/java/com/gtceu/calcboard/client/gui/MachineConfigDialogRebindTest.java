@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.client.gui;
 
 import com.gtceu.calcboard.api.catalog.AddonCategory;
-import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.NodeHardwareReconciler;
 import com.gtceu.calcboard.api.model.RecipeNode;

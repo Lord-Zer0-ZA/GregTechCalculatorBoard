@@ -12,8 +12,6 @@ import org.lwjgl.glfw.GLFW;
 import com.gtceu.calcboard.client.gui.dialog.modal.IBoardModal;
 import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.annotation.Nonnull;
 

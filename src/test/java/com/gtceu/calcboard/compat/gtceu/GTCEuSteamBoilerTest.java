@@ -1,7 +1,5 @@
 package com.gtceu.calcboard.compat.gtceu;
 
-import com.gtceu.calcboard.api.catalog.AddonCategory;
-import com.gtceu.calcboard.api.catalog.MachineAddon;
 
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
@@ -9,9 +7,6 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
-import com.gtceu.calcboard.compat.gtceu.GTCEuModAdapter;
-import com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler;
-import com.gtceu.calcboard.compat.systeams.SysteamsModAdapter;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

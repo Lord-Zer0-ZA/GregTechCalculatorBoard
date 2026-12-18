@@ -1,10 +1,8 @@
 package com.gtceu.calcboard.compat.gtceu;
 
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.compat.gtceu.physics.GTPowerCalculator;
-import com.gtceu.calcboard.compat.gtceu.physics.GTTurbinePhysics;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;

@@ -163,13 +163,13 @@ public class JunctionNodeInspector implements INodeSubInspector {
         }
     }
 
-    private String computeJunctionDepletionBadge(FlowGraph graph, RecipeNode node, double targetAmount) {
+    private @javax.annotation.Nonnull String computeJunctionDepletionBadge(FlowGraph graph, RecipeNode node, double targetAmount) {
         double drainRate = ProductionETACalculator.calculateNetOutflowRate(graph, node);
         double dtSec = ProductionETACalculator.calculateDepletionTime(graph, node, targetAmount, drainRate);
         return "DT: " + FormatUtil.formatETA(dtSec);
     }
 
-    private String computeJunctionEtaBadge(FlowGraph graph, RecipeNode node, double targetAmount) {
+    private @javax.annotation.Nonnull String computeJunctionEtaBadge(FlowGraph graph, RecipeNode node, double targetAmount) {
         double netRate = ProductionETACalculator.calculateNetInflowRate(graph, node, 0);
         double etaSec = ProductionETACalculator.calculateETA(graph, node, targetAmount, netRate);
         return "ET: " + FormatUtil.formatETA(etaSec);

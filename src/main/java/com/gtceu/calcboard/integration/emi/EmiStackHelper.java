@@ -3,7 +3,6 @@ package com.gtceu.calcboard.integration.emi;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 

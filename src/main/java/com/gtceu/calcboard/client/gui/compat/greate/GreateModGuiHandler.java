@@ -140,6 +140,7 @@ public class GreateModGuiHandler implements IModGuiHandler {
     }
 
     private static int safeFontWidth(String text, int defaultWidth) {
+        if (text == null) return defaultWidth;
         try {
             var mc = Minecraft.getInstance();
             if (mc != null && mc.font != null) {

@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.client.gui.interaction;
 
 import com.gtceu.calcboard.api.model.FlowGraph;
-import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;

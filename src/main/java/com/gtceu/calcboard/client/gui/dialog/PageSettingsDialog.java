@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
-import com.gtceu.calcboard.api.history.command.BatchChangeTierCommand;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;

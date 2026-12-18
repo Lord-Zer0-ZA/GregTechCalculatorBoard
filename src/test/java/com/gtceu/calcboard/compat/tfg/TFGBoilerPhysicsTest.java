@@ -264,7 +264,7 @@ public class TFGBoilerPhysicsTest {
         TFGBoilerPhysics.buildBoosterTooltip(node, tooltip);
 
         Assertions.assertFalse(tooltip.isEmpty());
-        String fullText = String.join("\n", tooltip.stream().map(net.minecraft.network.chat.Component::getString).toList());
+        String fullText = String.join("\n", tooltip.stream().map(element -> element.getString()).toList());
         Assertions.assertTrue(fullText.contains("Thermodynamic Simulation"));
         Assertions.assertTrue(fullText.contains("6,280PU"));
         Assertions.assertTrue(fullText.contains("Rocket Fuel"));

@@ -635,7 +635,7 @@ public class MachineConfigDialog implements IBoardModal {
         return !res.isEmpty() ? res : "§7" + Component.translatable("gui.gtcalcboard.addon.subtitle.default").getString();
     }
 
-    public static String getAddonSubtitle(MachineAddon addon, RecipeNode node) {
+    public static @javax.annotation.Nonnull String getAddonSubtitle(MachineAddon addon, RecipeNode node) {
         if (addon == null) return "";
         IModAdapter adapter = ModAdapterRegistry.getAdapterForNode(node);
         String sub = adapter.formatAddonSubtitle(node, addon);

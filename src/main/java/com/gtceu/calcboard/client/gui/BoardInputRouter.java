@@ -2,7 +2,6 @@ package com.gtceu.calcboard.client.gui;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.client.gui.tutorial.TutorialOverlay;
-import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 
 /**
  * Handles cascading mouse event dispatching for BoardScreen widgets, dialogs, and canvas interactions.

@@ -520,7 +520,7 @@ public class CanvasGroupFrameTest {
         Assertions.assertNotNull(subGraph);
 
         List<FlowGraph.ConnectionEdge> junctionEdges = subGraph.getConnections().stream()
-                .filter(FlowGraph.ConnectionEdge::hasFixedLimit)
+                .filter(element -> element.hasFixedLimit())
                 .toList();
         Assertions.assertEquals(2, junctionEdges.size());
         for (FlowGraph.ConnectionEdge edge : junctionEdges) {

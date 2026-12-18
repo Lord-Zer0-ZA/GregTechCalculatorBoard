@@ -1,32 +1,19 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
-import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
-import com.gtceu.calcboard.api.event.CatalogLifecycleEvent;
-import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.client.gui.BoardScreen;
-import com.gtceu.calcboard.client.gui.render.BoardTooltipRenderer;
-import com.gtceu.calcboard.client.gui.widget.BoardToast;
-import com.gtceu.calcboard.client.gui.widget.FavoritesDockWidget;
-import com.gtceu.calcboard.integration.spi.RecipeViewerRegistry;
 
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.FlowGraph;
-import com.gtceu.calcboard.api.solver.FlowGraphSolver;
-import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.model.IngredientStack;
-import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.history.BoardCommand;
-import com.gtceu.calcboard.client.gui.search.RecipeFilterConfig;
 import com.gtceu.calcboard.client.gui.search.RecipeFilterDialog;
 import com.gtceu.calcboard.client.gui.search.RecipeHoverPreviewRenderer;
 import com.gtceu.calcboard.client.gui.search.RecipeSearchCacheManager;
 import com.gtceu.calcboard.client.gui.search.RecipeSearchEngine;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
-import com.gtceu.calcboard.client.gui.search.RecipeSearchEngine.ParsedQuery;
 import com.gtceu.calcboard.client.gui.search.RecipeSearchQueryEngine;
-import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -42,7 +29,6 @@ import com.gtceu.calcboard.client.gui.dialog.modal.IBoardModal;
 import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.Nonnull;
 

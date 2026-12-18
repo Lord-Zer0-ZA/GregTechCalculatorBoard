@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.client.gui.compat.ae2;
 
 import appeng.menu.me.items.PatternEncodingTermMenu;
-import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
@@ -18,7 +17,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 import java.util.Optional;
 
 /**

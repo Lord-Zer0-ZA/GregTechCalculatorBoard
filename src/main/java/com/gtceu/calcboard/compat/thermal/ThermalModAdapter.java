@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.compat.thermal;
 
 import com.gtceu.calcboard.api.catalog.AddonCategory;
-import com.gtceu.calcboard.api.catalog.AddonFactoryRegistry;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.model.IngredientStack;

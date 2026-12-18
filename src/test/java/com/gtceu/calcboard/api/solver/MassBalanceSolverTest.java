@@ -3,16 +3,11 @@ package com.gtceu.calcboard.api.solver;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.solver.CycleDetector;
-import com.gtceu.calcboard.api.solver.FlowGraphSolver;
-import com.gtceu.calcboard.api.solver.MassBalanceSolver;
-import com.gtceu.calcboard.api.solver.ProductionETACalculator;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
 
 /**
  * Verifies RFC-005: Closed-Loop Mass-Conservative Linear Solver, Cycle Detection, and Multi-port ETA.

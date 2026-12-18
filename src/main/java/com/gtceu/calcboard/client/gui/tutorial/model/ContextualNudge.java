@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 public record ContextualNudge(
     String nudgeId,
     NudgeTriggerType triggerType,
-    Component message,
+    @javax.annotation.Nonnull Component message,
     String targetShortcutKey,
     String relatedChapterId
 ) {}

@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.client.gui.compat.ae2;
 
-import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
@@ -22,7 +21,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -338,7 +336,7 @@ public class ClientAe2CraftConfirmHook {
                 graphics.renderOutline(btnX, btnY - 1, btnW, btnH + 1, 0xFF38BDF8);
 
                 Optional<BoardPage> pageOpt = BoardManager.getInstance().getPage(eta.bottleneckPageId());
-                String pageName = pageOpt.map(BoardPage::getName).orElse(displayBName);
+                String pageName = pageOpt.map(element -> element.getName()).orElse(displayBName);
                 List<Component> tip = List.of(
                         Component.literal("§b⚡ " + pageName),
                         Component.literal("§7" + Component.translatable("gui.gtcalcboard.ae2.eta.bottleneck.click").getString())

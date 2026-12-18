@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.compat.extension;
 
-import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.api.spi.extension.IBoosterProvider;
 import com.gtceu.calcboard.api.spi.extension.ICapabilityMatrixProvider;

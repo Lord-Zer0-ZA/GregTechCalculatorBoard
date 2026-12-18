@@ -13,7 +13,6 @@ import com.gtceu.calcboard.api.model.NodeRateCalculator;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.solver.FlowBalanceMatrixSolver;
 import com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator;
-import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 
@@ -347,7 +346,7 @@ public final class BoardJsonSerializer {
             return edge.fixedFlowLimit() > 0 ? Math.min(baseRate, edge.fixedFlowLimit()) : baseRate;
         }
 
-        double totalWeight = sameOutEdges.stream().mapToDouble(FlowGraph.ConnectionEdge::weight).sum();
+        double totalWeight = sameOutEdges.stream().mapToDouble(element -> element.weight()).sum();
         double weightFrac = totalWeight > 0.0001 ? (edge.weight() / totalWeight) : (1.0 / sameOutEdges.size());
         double splitRate = baseRate * weightFrac;
 

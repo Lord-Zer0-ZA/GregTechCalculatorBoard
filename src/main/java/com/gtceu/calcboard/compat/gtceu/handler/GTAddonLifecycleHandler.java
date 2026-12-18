@@ -130,7 +130,7 @@ public final class GTAddonLifecycleHandler {
                         .toList();
                 if (!remaining.isEmpty()) {
                     GTTurbineHelper.setDynamoTier(node, remaining.get(0).getTier());
-                    int totalAmps = remaining.stream().mapToInt(GTEnergyHatchAddon::getAmperage).sum();
+                    int totalAmps = remaining.stream().mapToInt(element -> element.getAmperage()).sum();
                     GTTurbineHelper.setDynamoAmperage(node, totalAmps);
                 } else {
                     GTTurbineHelper.setDynamoTier(node, node.getTargetTier() != null ? node.getTargetTier() : GTVoltageTier.EV);

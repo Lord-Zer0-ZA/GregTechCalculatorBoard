@@ -225,7 +225,7 @@ public final class RecipeSearchQueryEngine {
 
         return resolvedMatches.stream()
                 .limit(150)
-                .map(ScoredRecipe::recipe)
+                .map(element -> element.recipe())
                 .toList();
     }
 

@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.client.gui.canvas;
 
-import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.RecipeSearchDialog;
 import com.gtceu.calcboard.client.gui.widget.FavoritesDockWidget;
 import com.mojang.blaze3d.systems.RenderSystem;

@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.api.storage;
 
-import com.gtceu.calcboard.api.history.HistoryManager;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.model.IngredientStack;

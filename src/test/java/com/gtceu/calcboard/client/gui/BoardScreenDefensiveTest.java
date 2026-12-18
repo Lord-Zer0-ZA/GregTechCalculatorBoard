@@ -59,7 +59,7 @@ public class BoardScreenDefensiveTest {
             addWidget(Button.builder(Component.empty(), button -> {}).build());
         }
 
-        void removeListener(GuiEventListener listener) {
+        void removeListener(@javax.annotation.Nonnull GuiEventListener listener) {
             removeWidget(listener);
         }
     }

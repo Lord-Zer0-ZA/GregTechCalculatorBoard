@@ -3,7 +3,6 @@ package com.gtceu.calcboard.compat.gtceu;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
-import com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler;
 import com.gtceu.calcboard.api.model.RecipeDetails;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Assertions;
@@ -337,10 +336,10 @@ public class GTRecipeExtractionTest {
         public Map<String, List<Object>> inputs = new HashMap<>();
 
         public static class SizedTagIngredient extends net.minecraft.world.item.crafting.Ingredient {
-            private final net.minecraft.world.item.ItemStack[] stacks;
+            @javax.annotation.Nonnull private final net.minecraft.world.item.ItemStack[] stacks;
             private final long amount;
 
-            public SizedTagIngredient(long amount, net.minecraft.world.item.ItemStack... stacks) {
+            public SizedTagIngredient(long amount, @javax.annotation.Nonnull net.minecraft.world.item.ItemStack... stacks) {
                 super(java.util.stream.Stream.empty());
                 this.stacks = stacks;
                 this.amount = amount;

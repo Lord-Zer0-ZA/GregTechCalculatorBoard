@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.api.solver;
 
-import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -678,7 +676,7 @@ public class CalculationTest {
 
         double fireShardProduced = summary.netOutputs().entrySet().stream()
             .filter(e -> e.getKey().getDisplayName().contains("Fire Infused Shard"))
-            .mapToDouble(Map.Entry::getValue).sum();
+            .mapToDouble(element -> element.getValue()).sum();
         Assertions.assertTrue(fireShardProduced > 0.05, "Fire Infused Shard must be in net outputs!");
     }
 

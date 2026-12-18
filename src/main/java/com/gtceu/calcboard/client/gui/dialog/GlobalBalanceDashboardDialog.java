@@ -318,7 +318,7 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
         // Filter Tabs & Search Box
         int tabY = y + 3;
         int tabH = 14;
-        String[] tabs = {
+        @org.jetbrains.annotations.NotNull String[] tabs = {
             Component.translatable("gui.gtcalcboard.addon_cat.all").getString() + " (" + countAllStacks() + ")",
             "§c" + Component.translatable("gui.gtcalcboard.global_balance.tab_deficits").getString() + " (" + cachedSummary.rawInputs().size() + ")",
             "§a" + Component.translatable("gui.gtcalcboard.global_balance.tab_surplus").getString() + " (" + cachedSummary.netOutputs().size() + ")",
@@ -647,7 +647,7 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
         int tabY = sidebarY + 3;
         int tabH = 14;
 
-        String[] tabs = {
+        @org.jetbrains.annotations.NotNull String[] tabs = {
             Component.translatable("gui.gtcalcboard.addon_cat.all").getString() + " (" + countAllStacks() + ")",
             "§c" + Component.translatable("gui.gtcalcboard.global_balance.tab_deficits").getString() + " (" + cachedSummary.rawInputs().size() + ")",
             "§a" + Component.translatable("gui.gtcalcboard.global_balance.tab_surplus").getString() + " (" + cachedSummary.netOutputs().size() + ")",

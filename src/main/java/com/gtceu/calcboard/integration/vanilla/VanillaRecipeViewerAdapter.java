@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.integration.vanilla;
 
-import com.gtceu.calcboard.client.gui.render.IngredientRenderer;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeFingerprint;

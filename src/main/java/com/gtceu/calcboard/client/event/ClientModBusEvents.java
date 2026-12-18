@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.client.event;
 
 import com.gtceu.calcboard.api.util.ModCompatHelper;
-import com.gtceu.calcboard.client.gui.dialog.RecipeSearchDialog;
 
 import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;

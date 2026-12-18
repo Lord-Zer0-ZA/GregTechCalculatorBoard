@@ -58,9 +58,9 @@ public final class ClientSafetyHelper {
         }
     }
 
-    public static void playSoundSafely(SoundInstance sound) {
+    public static void playSoundSafely(@Nullable SoundInstance sound) {
         Minecraft mc = getMinecraftIfAvailable();
-        if (mc == null || mc.getSoundManager() == null || sound == null) return;
+        if (mc == null || sound == null) return;
         mc.getSoundManager().play(sound);
     }
 

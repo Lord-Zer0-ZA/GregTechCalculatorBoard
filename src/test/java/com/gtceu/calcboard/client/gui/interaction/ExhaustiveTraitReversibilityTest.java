@@ -321,7 +321,7 @@ class ExhaustiveTraitReversibilityTest {
         harness.assertReversible("cycle-node", baseline);
     }
 
-    private RecipeNode createStandardNode(String id, ResourceLocation machineIcon) {
+    private RecipeNode createStandardNode(@javax.annotation.Nonnull String id, ResourceLocation machineIcon) {
         RecipeNode node = RecipeNode.create(machineIcon, "Test Multiblock Machine", 200.0, 120.0, GTVoltageTier.EV);
         node.setId(id);
         node.setTargetTier(GTVoltageTier.EV);

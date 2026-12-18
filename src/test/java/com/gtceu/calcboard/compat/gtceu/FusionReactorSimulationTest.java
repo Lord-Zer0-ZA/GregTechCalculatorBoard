@@ -8,7 +8,6 @@ import com.gtceu.calcboard.api.type.GTVoltageTier;
 
 import com.gtceu.calcboard.api.property.NodeBadge;
 import com.gtceu.calcboard.api.property.NodeBadgeRegistry;
-import com.gtceu.calcboard.api.property.NodeProperties;
 import com.gtceu.calcboard.api.property.RecipePropertyExtractorPipeline;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -257,7 +256,7 @@ public class FusionReactorSimulationTest {
         assertNotNull(badgesUninstalled);
         assertTrue(badgesUninstalled.stream().anyMatch(b -> b.text().contains("Mk1")));
         assertTrue(badgesUninstalled.stream().anyMatch(b -> b.text().contains("160M")));
-        assertTrue(badgesUninstalled.stream().anyMatch(NodeBadge::isWarning));
+        assertTrue(badgesUninstalled.stream().anyMatch(element -> element.isWarning()));
 
         // Verify Badges when reflector T1 installed
         node.getAddons().add(new com.gtceu.calcboard.compat.gtceu.addon.GTReflectorAddon("gtceu:iridium_reflector", "Iridium Reflector", "", null, 1));

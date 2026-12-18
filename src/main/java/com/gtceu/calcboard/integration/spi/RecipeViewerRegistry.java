@@ -44,7 +44,7 @@ public final class RecipeViewerRegistry {
         }
 
         register(FALLBACK_ADAPTER);
-        ADAPTERS.sort(Comparator.comparingInt(IRecipeViewerAdapter::getPriority).reversed());
+        ADAPTERS.sort(Comparator.comparingInt((IRecipeViewerAdapter candidate) -> candidate.getPriority()).reversed());
         initialized = true;
     }
 
@@ -52,7 +52,7 @@ public final class RecipeViewerRegistry {
         if (adapter == null) return;
         ADAPTERS.removeIf(a -> a.getViewerId().equals(adapter.getViewerId()));
         ADAPTERS.add(adapter);
-        ADAPTERS.sort(Comparator.comparingInt(IRecipeViewerAdapter::getPriority).reversed());
+        ADAPTERS.sort(Comparator.comparingInt((IRecipeViewerAdapter candidate) -> candidate.getPriority()).reversed());
     }
 
     public static synchronized void unregister(String viewerId) {

@@ -1,15 +1,11 @@
 package com.gtceu.calcboard.client.gui.widget;
 
 import com.gtceu.calcboard.GregTechCalcBoard;
-import com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
 import com.gtceu.calcboard.client.gui.render.BoardTooltipRenderer;
 import com.gtceu.calcboard.client.gui.util.ConfirmLinkHelper;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.client.update.ClientUpdateNotifier;
-import com.gtceu.calcboard.network.NetworkHandler;
-import com.gtceu.calcboard.network.packet.c2s.C2SPingPresencePacket;
-import com.gtceu.calcboard.network.packet.c2s.C2SRequestWorkspacePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,7 +14,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
-import java.util.UUID;
 
 import javax.annotation.Nonnull;
 

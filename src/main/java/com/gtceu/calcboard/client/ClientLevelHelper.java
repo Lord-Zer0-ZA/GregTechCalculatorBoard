@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.client;
 
-import com.gtceu.calcboard.integration.spi.RecipeViewerRegistry;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
@@ -33,7 +32,6 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
         var level = mc == null ? null : mc.level;
         if (level == null) return;
         RecipeManager recipeManager = level.getRecipeManager();
-        if (recipeManager == null) return;
 
         RegistryAccess access = level.registryAccess();
         for (Recipe<?> r : recipeManager.getRecipes()) {
@@ -41,7 +39,7 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
         }
     }
 
-    private void collectRecipeOutputs(Recipe<?> r, RegistryAccess access, Consumer<ItemStack> collector) {
+    private void collectRecipeOutputs(Recipe<?> r, @javax.annotation.Nonnull RegistryAccess access, Consumer<ItemStack> collector) {
         try {
             List<ItemStack> temp = new java.util.ArrayList<>();
             com.gtceu.calcboard.api.catalog.DynamicAddonCrawler.extractRecipeOutputs(r, temp);
@@ -54,7 +52,7 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
         } catch (Throwable ignored) {}
     }
 
-    private void addFallbackRecipeResult(Recipe<?> r, RegistryAccess access, List<ItemStack> temp) {
+    private void addFallbackRecipeResult(Recipe<?> r, @javax.annotation.Nonnull RegistryAccess access, List<ItemStack> temp) {
         ItemStack res = r.getResultItem(access);
         if (res != null && !res.isEmpty()) {
             temp.add(res);

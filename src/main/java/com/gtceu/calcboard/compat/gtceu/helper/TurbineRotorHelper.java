@@ -429,7 +429,6 @@ public class TurbineRotorHelper {
     private static void discoverRotorsFromCreativeTabs(List<MachineAddon> list) {
         for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
             Collection<ItemStack> items = tab.getDisplayItems();
-            if (items == null) continue;
             for (ItemStack s : items) {
                 tryRegisterCreativeTabRotor(s, list);
             }

@@ -2,11 +2,8 @@ package com.gtceu.calcboard.integration.jei;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
-import com.gtceu.calcboard.client.gui.search.RecipeSearchEngine;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
-import com.gtceu.calcboard.compat.gtceu.GTCEuLayeredRecipeExtractor;
 import com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler;
-import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.network.chat.Component;
@@ -75,7 +72,9 @@ public final class JeiRecipeSearchIndexer {
         JeiRecipeLayoutCollector collector = new JeiRecipeLayoutCollector();
         try {
             mezz.jei.api.gui.builder.IRecipeLayoutBuilder builder = JeiRecipeLayoutCollector.createProxyBuilder(collector);
-            category.setRecipe(builder, recipe, JeiRecipeLayoutCollector.EmptyFocusGroup.INSTANCE);
+            if (builder != null) {
+                category.setRecipe(builder, recipe, JeiRecipeLayoutCollector.EmptyFocusGroup.INSTANCE);
+            }
         } catch (Throwable ignored) {}
 
         List<IngredientStack> inputs = new ArrayList<>();
@@ -184,7 +183,7 @@ public final class JeiRecipeSearchIndexer {
     private static void appendCatalystSearchText(IRecipeCategory<?> category, IJeiRuntime jeiRuntime, StringBuilder sb) {
         try {
             var catalystLookup = jeiRuntime.getRecipeManager().createRecipeCatalystLookup(category.getRecipeType());
-            if (catalystLookup == null) return;
+
             for (var cat : catalystLookup.get().toList()) {
                 indexSingleCatalyst(cat, sb);
             }

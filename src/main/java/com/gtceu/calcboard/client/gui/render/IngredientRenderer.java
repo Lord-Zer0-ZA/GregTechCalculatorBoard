@@ -2,7 +2,6 @@ package com.gtceu.calcboard.client.gui.render;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -181,8 +180,9 @@ public final class IngredientRenderer {
     public static boolean renderFluid(GuiGraphics graphics, ResourceLocation id, int x, int y) {
         if (id == null) return false;
         CachedFluid cached = FLUID_RENDER_CACHE.computeIfAbsent(id, IngredientRenderer::computeFluid);
-        if (cached != null && cached.sprite() != null) {
-            graphics.blit(x, y, 0, 16, 16, cached.sprite(), cached.r(), cached.g(), cached.b(), cached.a());
+        var sprite = cached == null ? null : cached.sprite();
+        if (sprite != null) {
+            graphics.blit(x, y, 0, 16, 16, sprite, cached.r(), cached.g(), cached.b(), cached.a());
             return true;
         }
         return false;

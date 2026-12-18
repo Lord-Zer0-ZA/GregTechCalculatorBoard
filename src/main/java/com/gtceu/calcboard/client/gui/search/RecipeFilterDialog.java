@@ -71,7 +71,7 @@ public class RecipeFilterDialog {
             for (Map.Entry<String, RecipeSearchEngine.CategoryInfo> entry : discovered.entrySet()) {
                 allCategories.add(new CategoryEntry(entry.getKey(), entry.getValue().displayName(), entry.getValue().count()));
             }
-            allCategories.sort(Comparator.comparing(CategoryEntry::displayName, String.CASE_INSENSITIVE_ORDER));
+            allCategories.sort(Comparator.comparing((CategoryEntry category) -> category.displayName(), String.CASE_INSENSITIVE_ORDER));
         }
         applyFilter(searchBox.getValue());
     }
@@ -285,7 +285,7 @@ public class RecipeFilterDialog {
             if (!searchBox.getValue().trim().isEmpty()) {
                 filteredCategories.forEach(c -> RecipeFilterConfig.getInstance().setCategoryExcluded(c.id(), true));
             } else {
-                List<String> allIds = allCategories.stream().map(CategoryEntry::id).toList();
+                List<String> allIds = allCategories.stream().map(element -> element.id()).toList();
                 RecipeFilterConfig.getInstance().deselectAll(allIds);
             }
             if (onFilterChanged != null) onFilterChanged.run();

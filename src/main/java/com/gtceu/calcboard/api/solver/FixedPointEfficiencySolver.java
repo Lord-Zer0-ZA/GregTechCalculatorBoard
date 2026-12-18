@@ -3,7 +3,6 @@ package com.gtceu.calcboard.api.solver;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.property.NodeProperties;
 
 import java.util.*;
 

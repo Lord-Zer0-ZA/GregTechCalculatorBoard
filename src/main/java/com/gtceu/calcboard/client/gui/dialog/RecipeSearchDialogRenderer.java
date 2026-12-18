@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
-import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.client.gui.render.BoardTooltipRenderer;

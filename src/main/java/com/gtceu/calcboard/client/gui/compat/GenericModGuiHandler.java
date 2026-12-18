@@ -10,7 +10,6 @@ import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.type.OverclockMode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
-import com.gtceu.calcboard.client.gui.render.NodeCardRenderer;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import net.minecraft.client.Minecraft;
@@ -453,6 +452,7 @@ public class GenericModGuiHandler implements IModGuiHandler {
     }
 
     protected static int safeFontWidth(String text, int defaultWidth) {
+        if (text == null) return defaultWidth;
         try {
             var mc = Minecraft.getInstance();
             if (mc != null && mc.font != null) {

@@ -3,13 +3,10 @@ package com.gtceu.calcboard.client.gui.dialog.config;
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;
-import com.gtceu.calcboard.api.catalog.MultiblockDetector;
-import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
-import com.gtceu.calcboard.client.gui.util.BoardScissorHelper;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.compat.gtceu.addon.GTHatchAddon;
@@ -17,15 +14,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import javax.annotation.Nonnull;
 
@@ -96,7 +90,7 @@ public class AddonCatalogView {
         return this.cachedFilterCategories;
     }
 
-    public String getCategoryLabel(AddonCategory cat) { return AddonCategoryChipRenderer.getCategoryLabel(cat); }
+    public @javax.annotation.Nonnull String getCategoryLabel(AddonCategory cat) { return AddonCategoryChipRenderer.getCategoryLabel(cat); }
 
     public void renderCategoryFilterChips(GuiGraphics graphics, @Nonnull Font font, RecipeNode node, int startX, int startY, int dialogW, int mouseX, int mouseY) {
         List<AddonCategory> allCats = getAllCategoriesForFilter(node);

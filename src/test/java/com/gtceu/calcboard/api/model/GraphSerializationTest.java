@@ -1,8 +1,5 @@
 package com.gtceu.calcboard.api.model;
 
-import com.gtceu.calcboard.api.model.FlowGraph;
-import com.gtceu.calcboard.api.model.IngredientStack;
-import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.solver.BalanceSummary;
 import com.gtceu.calcboard.api.solver.GlobalBalanceAggregator;
 import com.gtceu.calcboard.api.solver.GlobalBalanceSummary;

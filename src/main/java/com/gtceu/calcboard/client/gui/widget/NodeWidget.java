@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.client.gui.widget;
 
-import com.gtceu.calcboard.api.type.GTBoilerTier;
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
 import com.gtceu.calcboard.client.gui.editor.NodeCountEditor;
@@ -9,20 +8,12 @@ import com.gtceu.calcboard.client.gui.editor.NodeParallelEditor;
 import com.gtceu.calcboard.client.gui.editor.NodeTargetBatchEditor;
 import com.gtceu.calcboard.client.gui.render.NodeCardRenderer;
 import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
-import com.gtceu.calcboard.api.spi.IModAdapter;
-import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 
-import com.gtceu.calcboard.api.model.FlowGraph;
-import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.model.IngredientStack;
-import com.gtceu.calcboard.api.type.OverclockMode;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.type.SteamMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.*;
 

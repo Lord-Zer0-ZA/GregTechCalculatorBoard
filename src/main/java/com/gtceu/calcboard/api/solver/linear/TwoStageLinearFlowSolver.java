@@ -4,10 +4,7 @@ import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.solver.AutoRatioEngine;
-import com.gtceu.calcboard.api.solver.AutoRatioResult;
 import com.gtceu.calcboard.api.solver.FlowBalanceMatrixSolver;
-import com.gtceu.calcboard.api.solver.FlowEdgeAllocator;
 
 import java.util.*;
 

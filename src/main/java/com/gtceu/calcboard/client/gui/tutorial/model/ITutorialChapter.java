@@ -13,9 +13,9 @@ import java.util.List;
 public interface ITutorialChapter {
     String getChapterId();
 
-    Component getTitle();
+    @javax.annotation.Nonnull Component getTitle();
 
-    Component getDescription();
+    @javax.annotation.Nonnull Component getDescription();
 
     ResourceLocation getIconTexture();
 

@@ -5,8 +5,6 @@ import com.gtceu.calcboard.client.gui.widget.BoardToast;
 
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
-import com.gtceu.calcboard.network.NetworkHandler;
-import com.gtceu.calcboard.network.packet.c2s.C2SCommitWorkspacePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

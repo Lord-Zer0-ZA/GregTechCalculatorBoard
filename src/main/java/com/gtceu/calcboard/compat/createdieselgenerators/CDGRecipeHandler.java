@@ -19,8 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -60,7 +58,7 @@ public class CDGRecipeHandler {
     private static final Method PROP_SPEED_METHOD;
     private static final Method PROP_STRENGTH_METHOD;
     private static final Method PROP_BURN_METHOD;
-    private static final ResourceKey<? extends Registry<?>> FUEL_TYPE_REGISTRY_KEY;
+    private static final @javax.annotation.Nullable ResourceKey<? extends Registry<?>> FUEL_TYPE_REGISTRY_KEY;
 
     static {
         Method durationMethod = null;
@@ -269,11 +267,12 @@ public class CDGRecipeHandler {
     }
 
     public static EngineSpec deduceEngineSpec(RegistryAccess regAccess, ResourceLocation itemId, ResourceLocation fuelId, int fallbackRpm, double fallbackSu, double fallbackBurnMbPerSec) {
-        if (itemId == null || regAccess == null || FUEL_TYPE_REGISTRY_KEY == null || FUEL_NORMAL_METHOD == null || PROP_SPEED_METHOD == null) {
+        var fuelTypeRegistryKey = FUEL_TYPE_REGISTRY_KEY;
+        if (itemId == null || regAccess == null || fuelTypeRegistryKey == null || FUEL_NORMAL_METHOD == null || PROP_SPEED_METHOD == null) {
             return new EngineSpec(fallbackRpm, fallbackSu, fallbackBurnMbPerSec);
         }
         try {
-            var opt = regAccess.registry(FUEL_TYPE_REGISTRY_KEY);
+            var opt = regAccess.registry(fuelTypeRegistryKey);
             if (opt.isEmpty()) {
                 return new EngineSpec(fallbackRpm, fallbackSu, fallbackBurnMbPerSec);
             }

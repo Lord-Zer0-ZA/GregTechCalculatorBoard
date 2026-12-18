@@ -9,7 +9,7 @@ import java.util.Objects;
  */
 public record PatternBindingEntry(
         PatternId patternId,
-        String pageId,
+        @javax.annotation.Nonnull String pageId,
         String pageName,
         long boundTimestamp
 ) {
@@ -19,7 +19,7 @@ public record PatternBindingEntry(
         pageName = pageName != null ? pageName : "Page";
     }
 
-    public static PatternBindingEntry of(PatternId patternId, String pageId, String pageName) {
+    public static PatternBindingEntry of(PatternId patternId, @javax.annotation.Nonnull String pageId, String pageName) {
         return new PatternBindingEntry(patternId, pageId, pageName, System.currentTimeMillis());
     }
 

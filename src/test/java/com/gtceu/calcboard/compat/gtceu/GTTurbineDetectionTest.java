@@ -150,8 +150,8 @@ public class GTTurbineDetectionTest {
                     }
                 }
                 var parts = GTCEuBOMHelper.resolveGTMultiblockParts(node, true);
-                assertEquals(slices * 4, parts.stream().filter(p -> casing.equals(p.itemId())).mapToInt(MultiblockStructurePart::amount).sum());
-                assertEquals(slices, parts.stream().filter(p -> dynamo.equals(p.itemId())).mapToInt(MultiblockStructurePart::amount).sum());
+                assertEquals(slices * 4, parts.stream().filter(p -> casing.equals(p.itemId())).mapToInt(element -> element.amount()).sum());
+                assertEquals(slices, parts.stream().filter(p -> dynamo.equals(p.itemId())).mapToInt(element -> element.amount()).sum());
             }
         } finally {
             MultiblockStructureCatalog.clearStructure(controller);

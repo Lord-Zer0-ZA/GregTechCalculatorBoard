@@ -38,7 +38,7 @@ import javax.annotation.Nonnull;
 public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
     public static class EmptyFocusGroup implements IFocusGroup {
-        public static final EmptyFocusGroup INSTANCE = new EmptyFocusGroup();
+        public static final @javax.annotation.Nonnull EmptyFocusGroup INSTANCE = new EmptyFocusGroup();
 
         @Override
         public boolean isEmpty() {
@@ -136,7 +136,6 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         public IRecipeSlotBuilder addIngredients(@Nonnull Ingredient ingredient) {
             if (ingredient == null || ingredient.isEmpty()) return this;
             ItemStack[] items = ingredient.getItems();
-            if (items == null) return this;
             for (ItemStack is : items) {
                 addItemStackIfValid(is);
             }
@@ -325,7 +324,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
         return list;
     }
 
-    public static IRecipeLayoutBuilder createProxyBuilder(JeiRecipeLayoutCollector collector) {
+    public static @javax.annotation.Nullable IRecipeLayoutBuilder createProxyBuilder(@javax.annotation.Nullable JeiRecipeLayoutCollector collector) {
         if (collector == null) return null;
         try {
             return (IRecipeLayoutBuilder) java.lang.reflect.Proxy.newProxyInstance(

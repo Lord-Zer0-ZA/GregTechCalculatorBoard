@@ -163,7 +163,6 @@ public final class EmiRecipeDetailsExtractor {
             var level = mc == null ? null : mc.level;
             if (level == null) return null;
             RecipeManager rm = level.getRecipeManager();
-            if (rm == null) return null;
 
             var direct = rm.byKey(id);
             if (direct.isPresent()) {

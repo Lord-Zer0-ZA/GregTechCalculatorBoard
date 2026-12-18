@@ -82,7 +82,7 @@ public class RockFiltratorBOMRegressionTest {
         Assertions.assertNotNull(casingEntry, "Solid Machine Casing must be present in BOM");
         Assertions.assertEquals(13, casingEntry.totalAmount(), "1 reduced output bus should restore 1 casing (12 + 1 = 13)");
 
-        int totalBlocks = summary.aggregatedItems().stream().mapToInt(MultiblockBOMSummary.BOMItemEntry::totalAmount).sum();
+        int totalBlocks = summary.aggregatedItems().stream().mapToInt(element -> element.totalAmount()).sum();
         Assertions.assertEquals(34, totalBlocks, "Total structure block count must be preserved");
     }
 

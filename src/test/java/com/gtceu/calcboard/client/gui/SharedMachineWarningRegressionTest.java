@@ -61,7 +61,7 @@ public class SharedMachineWarningRegressionTest {
         // Shared frame badges must contain energy hatch missing badge
         List<NodeBadge> badges = frame.getSharedBadges(graph);
         Assertions.assertFalse(badges.isEmpty(), "Shared badges must contain missing energy hatch badge");
-        boolean hasMissingHatchBadge = badges.stream().anyMatch(NodeBadge::isWarning);
+        boolean hasMissingHatchBadge = badges.stream().anyMatch(element -> element.isWarning());
         Assertions.assertTrue(hasMissingHatchBadge, "Badge must be marked as warning");
 
         // Now install LV Energy Hatch and sync
@@ -79,7 +79,7 @@ public class SharedMachineWarningRegressionTest {
         // Warnings must be resolved
         Assertions.assertFalse(frame.hasOperationalWarnings(graph), "Warnings must be cleared after installing energy hatch");
         Assertions.assertTrue(frame.getOperationalWarnings(graph).isEmpty());
-        Assertions.assertTrue(frame.getSharedBadges(graph).stream().noneMatch(NodeBadge::isWarning));
+        Assertions.assertTrue(frame.getSharedBadges(graph).stream().noneMatch(element -> element.isWarning()));
     }
 
     @Test

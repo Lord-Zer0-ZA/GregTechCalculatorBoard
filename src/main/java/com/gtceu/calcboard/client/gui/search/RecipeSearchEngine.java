@@ -1,11 +1,9 @@
 package com.gtceu.calcboard.client.gui.search;
 
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.util.ModCompatHelper;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.*;
@@ -646,7 +644,7 @@ public class RecipeSearchEngine {
 
         return list.stream()
                 .limit(80)
-                .map(ScoredAlternative::recipe)
+                .map(element -> element.recipe())
                 .toList();
     }
 

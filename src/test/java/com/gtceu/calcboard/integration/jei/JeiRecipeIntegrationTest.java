@@ -3,16 +3,9 @@ package com.gtceu.calcboard.integration.jei;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
-import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
-import com.gtceu.calcboard.client.gui.search.RecipeSearchEngine;
 import com.gtceu.calcboard.compat.gtceu.GTRecipeExtractionTest;
-import com.gtceu.calcboard.integration.jei.JeiRecipeConverter;
-import com.gtceu.calcboard.integration.jei.JeiRecipeLayoutCollector;
-import com.gtceu.calcboard.integration.jei.JeiRecipeSearchIndexer;
-import com.gtceu.calcboard.integration.jei.JeiRecipeViewerAdapter;
-import com.gtceu.calcboard.integration.jei.JeiRecipeWrapper;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -23,10 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
 import com.gtceu.calcboard.testutil.MinecraftBootstrapExtension;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +23,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -43,7 +31,7 @@ import javax.annotation.Nonnull;
 public class JeiRecipeIntegrationTest {
 
     private static class MockRecipeCategory<T> implements IRecipeCategory<T> {
-        private static final IDrawable EMPTY_DRAWABLE = new IDrawable() {
+        private static final @Nonnull IDrawable EMPTY_DRAWABLE = new IDrawable() {
             @Override
             public int getWidth() {
                 return 0;
@@ -58,10 +46,10 @@ public class JeiRecipeIntegrationTest {
             public void draw(net.minecraft.client.gui.GuiGraphics graphics, int x, int y) {}
         };
 
-        private final RecipeType<T> recipeType;
-        private final String title;
+        private final @Nonnull RecipeType<T> recipeType;
+        private final @Nonnull String title;
 
-        public MockRecipeCategory(RecipeType<T> recipeType, String title) {
+        public MockRecipeCategory(@Nonnull RecipeType<T> recipeType, @Nonnull String title) {
             this.recipeType = recipeType;
             this.title = title;
         }

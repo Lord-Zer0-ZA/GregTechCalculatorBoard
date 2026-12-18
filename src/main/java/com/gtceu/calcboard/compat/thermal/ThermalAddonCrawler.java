@@ -9,7 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * Handles dynamic discovery of Thermal augments and KubeJS upgrade kits with AugmentData.

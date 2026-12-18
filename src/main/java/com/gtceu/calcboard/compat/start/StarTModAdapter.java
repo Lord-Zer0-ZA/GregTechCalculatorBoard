@@ -2,10 +2,8 @@ package com.gtceu.calcboard.compat.start;
 
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
-import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTThreadingHelix;
 import com.gtceu.calcboard.compat.start.helper.RecipeNodeThreadingHelper;
 import com.gtceu.calcboard.compat.start.model.NodeThreadingConfig;
@@ -19,7 +17,6 @@ import net.minecraftforge.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 public class StarTModAdapter extends GTCEuModAdapter {

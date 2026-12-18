@@ -8,9 +8,7 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.ModuleInputPin;
 import com.gtceu.calcboard.api.model.ModuleOutputPin;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
-import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 
 import java.util.*;
@@ -639,8 +637,8 @@ public final class FlowGraphModuleHandler {
         }
 
         Comparator<RecipeNode> pinSorter = Comparator
-                .comparingDouble(RecipeNode::getPosY)
-                .thenComparingDouble(RecipeNode::getPosX);
+                .comparingDouble((RecipeNode node) -> node.getPosY())
+                .thenComparingDouble(node -> node.getPosX());
         inputPins.sort(pinSorter);
         outputPins.sort(pinSorter);
 

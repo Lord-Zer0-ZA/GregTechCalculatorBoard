@@ -5,20 +5,17 @@ import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
-import com.gtceu.calcboard.client.gui.util.BoardScissorHelper;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.c2s.C2SCommitWorkspacePacket;
 import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Operation;
 import com.gtceu.calcboard.network.packet.c2s.C2SDeleteTeamPagePacket;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
@@ -213,7 +210,7 @@ public class PageBrowserDrawer {
         if (totalSelected > 1) {
             if (!isTeam && !selectedPageIds.isEmpty()) {
                 List<BoardPage> selectedPages = getSelectedPagesList();
-                boolean anyPinned = selectedPages.stream().anyMatch(BoardPage::isPinned);
+                boolean anyPinned = selectedPages.stream().anyMatch(element -> element.isPinned());
                 String pinKey = anyPinned ? "gui.gtcalcboard.browser.unpin_multiple_pages" : "gui.gtcalcboard.browser.pin_multiple_pages";
                 items.add(new ContextMenuItem("§e★ " + Component.translatable(pinKey, String.valueOf(selectedPages.size())).getString(), () -> {
                     boolean newPinState = !anyPinned;
@@ -681,7 +678,7 @@ public class PageBrowserDrawer {
         }
         if (selectedPageIds.contains(ip.page().getId()) && selectedPageIds.size() > 1) {
             List<BoardPage> selectedPages = getSelectedPagesList();
-            boolean anyPinned = selectedPages.stream().anyMatch(BoardPage::isPinned);
+            boolean anyPinned = selectedPages.stream().anyMatch(element -> element.isPinned());
             boolean newPin = !anyPinned;
             for (BoardPage p : selectedPages) {
                 p.setPinned(newPin);

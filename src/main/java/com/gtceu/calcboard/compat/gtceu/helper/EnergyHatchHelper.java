@@ -288,7 +288,6 @@ public class EnergyHatchHelper {
         boolean foundAny = false;
         for (Map.Entry<net.minecraft.resources.ResourceKey<Item>, Item> entry : ForgeRegistries.ITEMS.getEntries()) {
             ResourceLocation id = entry.getKey().location();
-            if (id == null) continue;
 
             Item item = entry.getValue();
             if (item == null) continue;

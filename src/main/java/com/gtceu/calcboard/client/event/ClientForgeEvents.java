@@ -1,13 +1,9 @@
 package com.gtceu.calcboard.client.event;
 
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
-import com.gtceu.calcboard.api.catalog.MultiblockDetector;
-import com.gtceu.calcboard.api.util.ModCompatHelper;
-import com.gtceu.calcboard.client.gui.BoardHotkeyHandler;
 
 import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.storage.BoardManager;
-import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;
 import com.gtceu.calcboard.api.bom.MultiblockStructureCatalog;
 import com.gtceu.calcboard.api.event.CatalogLifecycleEvent;
@@ -16,8 +12,6 @@ import com.gtceu.calcboard.client.gui.dialog.RecipeSearchDialog;
 import com.gtceu.calcboard.client.key.KeyBindings;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.client.web.IconPrewarmer;
-import com.gtceu.calcboard.network.NetworkHandler;
-import com.gtceu.calcboard.network.packet.c2s.C2SRequestWorkspacePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -53,7 +47,7 @@ public class ClientForgeEvents {
     public static void onScreenMouseClicked(ScreenEvent.MouseButtonPressed.Pre event) {
         if (!(event.getScreen() instanceof net.minecraft.client.gui.screens.ChatScreen)) return;
         Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
-        if (mc == null || mc.gui == null || mc.gui.getChat() == null) return;
+        if (mc == null || mc.gui == null) return;
 
         net.minecraft.network.chat.Style style = mc.gui.getChat().getClickedComponentStyleAt(event.getMouseX(), event.getMouseY());
         var clickEvent = style == null ? null : style.getClickEvent();

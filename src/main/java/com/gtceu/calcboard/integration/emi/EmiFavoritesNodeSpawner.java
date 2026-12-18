@@ -141,7 +141,7 @@ public final class EmiFavoritesNodeSpawner {
         return fallback;
     }
 
-    public static String extractFavoriteName(EmiFavorite fav) {
+    public static @javax.annotation.Nonnull String extractFavoriteName(EmiFavorite fav) {
         if (fav.getRecipe() != null) {
             return extractRecipeDisplayName(fav.getRecipe());
         }
@@ -151,7 +151,7 @@ public final class EmiFavoritesNodeSpawner {
         return "Favorite";
     }
 
-    public static String extractRecipeDisplayName(EmiRecipe recipe) {
+    public static @javax.annotation.Nonnull String extractRecipeDisplayName(EmiRecipe recipe) {
         if (!recipe.getOutputs().isEmpty()) {
             var stacks = recipe.getOutputs().get(0).getEmiStacks();
             if (!stacks.isEmpty()) return stacks.get(0).getName().getString();

@@ -10,7 +10,6 @@ import com.gtceu.calcboard.compat.create.AbstractKineticModAdapter;
 import com.gtceu.calcboard.api.model.RecipeDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLLoader;
 
@@ -20,7 +19,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import com.gtceu.calcboard.compat.extension.ICompoundRecipeProvider;
 
 /**
  * Dedicated Mod Adapter for Greate (Create + GTCEu Modern tiered kinetic machinery).

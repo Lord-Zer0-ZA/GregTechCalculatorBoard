@@ -25,7 +25,7 @@ public class JeiUnofficialHelper {
         if (jeiRuntime == null) return false;
         try {
             IBookmarkOverlay bookmarkOverlay = jeiRuntime.getBookmarkOverlay();
-            if (bookmarkOverlay == null) return false;
+
 
             Object bookmarkList = resolveBookmarkList(bookmarkOverlay);
             if (bookmarkList == null) return false;
@@ -42,13 +42,13 @@ public class JeiUnofficialHelper {
 
         try {
             IBookmarkOverlay bookmarkOverlay = jeiRuntime.getBookmarkOverlay();
-            if (bookmarkOverlay == null) return false;
+
 
             Object bookmarkList = resolveBookmarkList(bookmarkOverlay);
             if (bookmarkList == null) return false;
 
             IIngredientManager ingredientManager = jeiRuntime.getIngredientManager();
-            if (ingredientManager == null) return false;
+
 
             Class<?> ingredientBookmarkCls = Class.forName("mezz.jei.gui.bookmarks.IngredientBookmark");
             Method createPreservingAmountMethod = ingredientBookmarkCls.getMethod(

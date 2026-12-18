@@ -7,7 +7,6 @@ import com.gtceu.calcboard.api.model.ModuleInputPin;
 import com.gtceu.calcboard.api.model.ModuleOutputPin;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.RecipeNodeSerializer;
-import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.FlowSplitMode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.type.SupplyMode;

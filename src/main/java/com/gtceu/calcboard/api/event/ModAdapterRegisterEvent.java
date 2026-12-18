@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.api.event;
 
-import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import net.minecraftforge.eventbus.ListenerList;
 import net.minecraftforge.eventbus.api.Event;

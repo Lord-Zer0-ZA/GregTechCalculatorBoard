@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Assertions;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Headless test harness providing fluent APIs for simulated canvas gestures and hardware transition checks.

@@ -106,7 +106,7 @@ public class NetworkHandler {
     }
 
     public static void broadcastPresenceForTeam(ServerLevel level, UUID teamId) {
-        if (level == null || level.getServer() == null || teamId == null) return;
+        if (level == null || teamId == null) return;
         java.util.List<S2CBroadcastPresencePacket.MemberPresence> presences = new java.util.ArrayList<>();
         Set<UUID> members = TeamProviderRegistry.getInstance().getTeamMembers(teamId);
 

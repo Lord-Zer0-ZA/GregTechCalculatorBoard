@@ -103,7 +103,7 @@ public class AutoRatioDivergenceTest {
         Assertions.assertFalse(badges.isEmpty());
 
         NodeBadge warningBadge = badges.stream()
-                .filter(NodeBadge::isWarning)
+                .filter(element -> element.isWarning())
                 .findFirst()
                 .orElse(null);
 

@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.api.spi.extension;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
-import com.gtceu.calcboard.api.model.PortRole;
 import com.gtceu.calcboard.api.model.ProjectedPort;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.model.RecipeSpec;

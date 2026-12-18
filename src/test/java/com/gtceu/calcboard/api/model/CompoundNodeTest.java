@@ -2,7 +2,6 @@ package com.gtceu.calcboard.api.model;
 
 import com.gtceu.calcboard.api.bom.MultiblockBOMCalculator;
 import com.gtceu.calcboard.api.bom.MultiblockBOMSummary;
-import com.gtceu.calcboard.api.model.*;
 import com.gtceu.calcboard.api.property.NodeBadge;
 import com.gtceu.calcboard.api.property.NodeBadgeRegistry;
 import com.gtceu.calcboard.api.solver.BalanceSummary;

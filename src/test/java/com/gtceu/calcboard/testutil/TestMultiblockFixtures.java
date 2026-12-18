@@ -223,7 +223,7 @@ public final class TestMultiblockFixtures {
         MultiblockDetector.registerThreadingMultiblock(ResourceLocation.tryParse("start:threading_processing_plant"), 8);
         MultiblockDetector.registerThreadingMultiblock(ResourceLocation.tryParse("start_core:threading_processing_plant"), 8);
 
-        for (String idStr : new String[]{
+        for (String idStr : new @org.jetbrains.annotations.NotNull String[]{
                 "gtceu:fermenting_arboreal_rejuvenation_monstrosity",
                 "gtceu:multithreaded_component_synthesis_forge",
                 "gtceu:aqueous_transformation_processing_center",

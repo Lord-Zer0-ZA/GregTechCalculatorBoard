@@ -1,11 +1,7 @@
 package com.gtceu.calcboard.api.event;
 
-import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
-import com.gtceu.calcboard.api.catalog.MachineAddon;
 
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.event.CatalogLifecycleEvent;
-import com.gtceu.calcboard.api.event.ModAdapterRegisterEvent;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import net.minecraft.resources.ResourceLocation;

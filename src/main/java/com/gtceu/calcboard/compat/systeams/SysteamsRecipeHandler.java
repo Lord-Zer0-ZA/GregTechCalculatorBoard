@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.compat.systeams;
 
-import com.gtceu.calcboard.api.util.ModCompatHelper;
 
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;

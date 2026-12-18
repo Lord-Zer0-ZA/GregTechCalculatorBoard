@@ -3,10 +3,7 @@ package com.gtceu.calcboard.compat.create;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
-import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
-import com.gtceu.calcboard.api.type.OverclockMode;
-import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.model.RecipeDetails;
 import com.gtceu.calcboard.api.util.RecipeConversionHelper;
 import com.gtceu.calcboard.compat.create.extractor.CreateKineticRpmExtractor;
@@ -16,15 +13,12 @@ import com.gtceu.calcboard.api.spi.extension.IEnergySimulationProvider;
 import com.gtceu.calcboard.api.spi.extension.IHardwareAddonProvider;
 import com.gtceu.calcboard.api.spi.extension.IModExtension;
 import com.gtceu.calcboard.api.spi.extension.IMultiblockBOMProvider;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLLoader;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 

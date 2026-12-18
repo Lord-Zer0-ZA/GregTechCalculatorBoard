@@ -2,10 +2,8 @@ package com.gtceu.calcboard.compat.gtceu.physics;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
-import com.gtceu.calcboard.api.property.NodeProperties;
 import com.gtceu.calcboard.api.type.GTBoilerTier;
 
-import java.util.Locale;
 
 /**
  * Encapsulates physics, throttle modifiers, and steam generation rates for GTCEu boilers.

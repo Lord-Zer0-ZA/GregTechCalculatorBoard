@@ -26,7 +26,7 @@ public class BlueprintFileManager {
             BlueprintMetadata metadata
     ) {}
 
-    public static File getBlueprintsDirectory() {
+    public static @javax.annotation.Nonnull File getBlueprintsDirectory() {
         File baseDir = BoardManager.getInstance().getSaveDirectory();
         File bpDir = new File(baseDir, "blueprints");
         if (!bpDir.exists()) {
