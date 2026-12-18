@@ -2,6 +2,7 @@ package com.gtceu.calcboard.api.storage;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.type.BoardGuiScale;
 import com.gtceu.calcboard.api.type.FluidUnitMode;
@@ -16,6 +17,9 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +42,7 @@ public class BoardManager {
     private final Map<String, CompoundTag> pendingExtensionTags = new ConcurrentHashMap<>();
     private static volatile Function<File, File> customSaveDirectoryProvider = null;
 
+    private final Set<Path> failedLoads = new HashSet<>();
     private boolean autoLoaded = false;
 
     private BoardManager() {
@@ -100,21 +105,18 @@ public class BoardManager {
         }
     }
 
-    public void ensureLoaded() {
+    public synchronized void ensureLoaded() {
         if (!autoLoaded) {
             autoLoaded = true;
-            try {
-                File defaultFile = getDefaultSaveFile();
-                if (defaultFile != null && defaultFile.exists()) {
-                    loadFromFile(defaultFile);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            loadFromFile(getDefaultSaveFile());
         }
     }
 
-    public void resetToDefault() {
+    public synchronized boolean hasFailedLoad(File file) {
+        return file != null && failedLoads.contains(file.toPath().toAbsolutePath().normalize());
+    }
+
+    public synchronized void resetToDefault() {
         this.pageManager.resetToDefault();
         this.settings.resetToDefault();
         com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().clearAll();
@@ -124,13 +126,13 @@ public class BoardManager {
         this.autoLoaded = true;
     }
 
-    public void reloadForCurrentContext() {
+    public synchronized void reloadForCurrentContext() {
         resetToDefault();
         this.autoLoaded = false;
         ensureLoaded();
     }
 
-    public void saveForCurrentContext() {
+    public synchronized void saveForCurrentContext() {
         if (!autoLoaded) return;
         try {
             File saveFile = getDefaultSaveFile();
@@ -300,7 +302,7 @@ public class BoardManager {
     public void cleanupOrphanSubpages() { pageManager.cleanupOrphanSubpages(); }
 
     // Persistence & File I/O
-    public boolean saveToFile(File file) {
+    public synchronized boolean saveToFile(File file) {
         BoardPage active = getActivePage();
         double px = active != null ? active.getPanX() : 40.0;
         double py = active != null ? active.getPanY() : 40.0;
@@ -308,9 +310,9 @@ public class BoardManager {
         return saveToFile(file, px, py, zm);
     }
 
-    public boolean saveToFile(File file, double panX, double panY, double zoom) {
+    public synchronized boolean saveToFile(File file, double panX, double panY, double zoom) {
         try {
-            if (file == null) return false;
+            if (file == null || hasFailedLoad(file)) return false;
             File parent = file.getParentFile();
             if (parent != null && !parent.exists()) {
                 parent.mkdirs();
@@ -349,36 +351,39 @@ public class BoardManager {
         }
     }
 
-    public boolean loadFromFile(File file) {
+    public synchronized boolean loadFromFile(File file) {
+        if (file == null) return false;
+        Path savePath = file.toPath().toAbsolutePath().normalize();
         try {
-            if (file != null && file.exists()) {
-                CompoundTag rootTag = NbtIo.readCompressed(file);
-                settings.deserializeNBT(rootTag);
+            if (Files.notExists(savePath, LinkOption.NOFOLLOW_LINKS)) return false;
+            CompoundTag rootTag = NbtIo.readCompressed(file);
+            settings.deserializeNBT(rootTag);
 
-                if (rootTag.contains("categoryPresets", Tag.TAG_COMPOUND)) {
-                    com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().deserializeNBT(rootTag.getCompound("categoryPresets"));
-                } else {
-                    com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().clearAll();
-                }
-
-                for (Map.Entry<@NotNull String, IBoardStorageExtension> entry : this.storageExtensions.entrySet()) {
-                    if (rootTag.contains(entry.getKey(), Tag.TAG_COMPOUND)) {
-                        entry.getValue().deserialize(rootTag.getCompound(entry.getKey()));
-                    } else {
-                        entry.getValue().onReset();
-                    }
-                }
-                if (rootTag.contains("ae2Bindings", Tag.TAG_COMPOUND) && !this.storageExtensions.containsKey("ae2Bindings")) {
-                    this.pendingExtensionTags.put("ae2Bindings", rootTag.getCompound("ae2Bindings"));
-                }
-
-                pageManager.deserializeNBT(rootTag);
-                return true;
+            if (rootTag.contains("categoryPresets", Tag.TAG_COMPOUND)) {
+                com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().deserializeNBT(rootTag.getCompound("categoryPresets"));
+            } else {
+                com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().clearAll();
             }
+
+            for (Map.Entry<@NotNull String, IBoardStorageExtension> entry : this.storageExtensions.entrySet()) {
+                if (rootTag.contains(entry.getKey(), Tag.TAG_COMPOUND)) {
+                    entry.getValue().deserialize(rootTag.getCompound(entry.getKey()));
+                } else {
+                    entry.getValue().onReset();
+                }
+            }
+            if (rootTag.contains("ae2Bindings", Tag.TAG_COMPOUND) && !this.storageExtensions.containsKey("ae2Bindings")) {
+                this.pendingExtensionTags.put("ae2Bindings", rootTag.getCompound("ae2Bindings"));
+            }
+
+            pageManager.deserializeNBT(rootTag);
+            failedLoads.remove(savePath);
+            return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            failedLoads.add(savePath);
+            GregTechCalcBoard.LOGGER.error("Failed to load board save {}. Writes to this file are blocked until it loads successfully.", savePath, e);
+            return false;
         }
-        return false;
     }
 
     public File getSaveDirectory() {

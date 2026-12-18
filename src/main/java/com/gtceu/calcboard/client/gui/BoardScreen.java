@@ -39,6 +39,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -159,6 +160,25 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     public static void openScreen(Screen previousScreen) {
         Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null) return;
+        BoardManager manager = BoardManager.getInstance();
+        var saveFile = manager.getDefaultSaveFile();
+        if (manager.hasFailedLoad(saveFile) && !(mc.screen instanceof BoardScreen)) {
+            mc.setScreen(new ConfirmScreen(retry -> {
+                if (retry && !manager.loadFromFile(saveFile)) {
+                    openScreen(previousScreen);
+                } else {
+                    showScreen(mc, previousScreen);
+                }
+            }, Component.translatable("gui.gtcalcboard.save_load_failed.title"),
+                    Component.translatable("gui.gtcalcboard.save_load_failed.message", saveFile.getAbsolutePath()),
+                    Component.translatable("gui.gtcalcboard.save_load_failed.retry"),
+                    Component.translatable("gui.gtcalcboard.save_load_failed.open")));
+            return;
+        }
+        showScreen(mc, previousScreen);
+    }
+
+    private static void showScreen(Minecraft mc, Screen previousScreen) {
         if (previousScreen instanceof BoardScreen existingBoard) {
             previousScreen = existingBoard.getPreviousScreen();
         }
@@ -1041,9 +1061,10 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
         BoardManager.getInstance().setSummaryOverlayCollapsed(this.summaryOverlay.isCollapsed());
         BoardManager.getInstance().setHotkeyHudExpanded(this.hotkeyHudWidget.isExpanded());
         BoardManager.getInstance().setFavoritesDockExpanded(this.favoritesDockWidget.isExpanded());
-        BoardManager.getInstance().saveToFile(BoardManager.getInstance().getDefaultSaveFile(), this.panX, this.panY, this.zoom);
+        BoardManager manager = BoardManager.getInstance();
+        boolean saved = manager.saveToFile(manager.getDefaultSaveFile(), this.panX, this.panY, this.zoom);
         lastBoardScreenActiveTime = 0;
-        GregTechCalcBoard.LOGGER.info("[GTCalcBoard] [UI] BoardScreen closed. State saved.");
+        GregTechCalcBoard.LOGGER.info("[GTCalcBoard] [UI] BoardScreen closed. Local save succeeded: {}", saved);
         com.gtceu.calcboard.client.web.WebSyncEventBus.publishCurrentBoard();
         Minecraft mc = this.minecraft;
         var player = mc == null ? null : mc.player;

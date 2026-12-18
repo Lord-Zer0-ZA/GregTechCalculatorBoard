@@ -33,7 +33,6 @@ minecraft {
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
 
             // Dev memory allocation & networking
-            jvmArgs '-XX:+AllowEnhancedClassRedefinition'
             jvmArgs '-Xmx4G', '-Xms2G', '-Djava.net.preferIPv4Stack=true'
 
             mods {

@@ -577,27 +577,35 @@ public class BoardPageManager {
 
     public void deserializeNBT(CompoundTag rootTag) {
         if (rootTag == null) return;
-        if (rootTag.contains("pages", Tag.TAG_LIST)) {
-            ListTag pageList = rootTag.getList("pages", Tag.TAG_COMPOUND);
-            this.pages.clear();
+        List<BoardPage> loadedPages = new ArrayList<>();
+        if (rootTag.contains("pages")) {
+            if (!(rootTag.get("pages") instanceof ListTag pageList)
+                    || (!pageList.isEmpty() && pageList.getElementType() != Tag.TAG_COMPOUND)) {
+                throw new IllegalArgumentException("Invalid board page list");
+            }
             for (int i = 0; i < pageList.size(); i++) {
-                this.pages.add(BoardPage.deserializeNBT(pageList.getCompound(i)));
+                CompoundTag pageTag = pageList.getCompound(i);
+                if (pageTag.contains("graph") && !pageTag.contains("graph", Tag.TAG_COMPOUND)) {
+                    throw new IllegalArgumentException("Invalid graph on board page " + (i + 1));
+                }
+                loadedPages.add(BoardPage.deserializeNBT(pageTag));
             }
-            if (this.pages.isEmpty()) {
-                this.pages.add(BoardPage.createDefault("Page 1"));
+            if (loadedPages.isEmpty()) {
+                loadedPages.add(BoardPage.createDefault("Page 1"));
             }
-            this.activePageIndex = Math.max(0, Math.min(this.pages.size() - 1, rootTag.getInt("activePageIndex")));
         } else {
             FlowGraph loaded = FlowGraph.deserializeNBT(rootTag);
-            this.pages.clear();
             BoardPage p = BoardPage.createDefault("Page 1");
             p.getGraph().copyFrom(loaded);
             if (rootTag.contains("panX")) p.setPanX(rootTag.getDouble("panX"));
             if (rootTag.contains("panY")) p.setPanY(rootTag.getDouble("panY"));
             if (rootTag.contains("zoom")) p.setZoom(rootTag.getDouble("zoom"));
-            this.pages.add(p);
-            this.activePageIndex = 0;
+            loadedPages.add(p);
         }
+
+        this.pages.clear();
+        this.pages.addAll(loadedPages);
+        this.activePageIndex = Math.max(0, Math.min(this.pages.size() - 1, rootTag.getInt("activePageIndex")));
 
         this.openPageIds.clear();
         if (rootTag.contains("openTabs", Tag.TAG_LIST)) {

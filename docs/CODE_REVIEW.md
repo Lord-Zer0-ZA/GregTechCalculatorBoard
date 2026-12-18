@@ -1,0 +1,189 @@
+# GregTech Calculator Board code review
+
+Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the in-progress compound generator changes. The findings below preserve the original review evidence and record fixes as they land.
+
+**Fix the loss of saved work first.** The failed local load is fixed (item 1). In team mode, a rename can overwrite a newer graph. In the editor, undo can restore a module whose page has already been removed.
+
+## Scope and evidence
+
+I traced personal saves, team synchronization, graph editing and history, page management, solver outputs, AE2 estimates and the web dashboard. The examples assume ordinary use with multiple pages, a nested module or two teammates editing at different times. The performance estimates count operations, not elapsed time.
+
+**Reproduced** means a Java 17 JShell check against the existing compiled classes in a temporary working directory. The checks used the project's Minecraft test bootstrap where needed. Forge logged a SimpleChannel handler error during setup. All five local checks returned the results shown below. The binaries were not rebuilt. **Source review** means the behavior follows from the referenced paths and still needs a runtime test. No multiplayer session, live game, full Gradle suite or performance benchmark was run.
+
+Source references are relative to [the Java package](../src/main/java/com/gtceu/calcboard/). Test names refer to [the test package](../src/test/java/com/gtceu/calcboard/).
+
+## Must fix
+
+### 1. Protect the original save after a failed load
+
+**Status: Fixed and verified.** Failed loads block writes to the affected file until a successful retry. Page decoding completes before the live pages are replaced. The board offers a retry after the user restores the file.
+
+**Verification.** In a disposable single-player world, the truncated save matched its original checksum after both board close and logout. Retry restored the original board, and a subsequent edit survived rejoining. The initial setup created a save in a fresh world. `BoardSaveRecoveryTest` also covers a malformed second page. All 1,571 Gradle tests passed.
+
+**Source review** · `api/storage/BoardManager.java:103–143,311–381`, `api/storage/BoardPageManager.java:578–612`, `client/event/ClientForgeEvents.java:93,138`, `client/gui/BoardScreen.java:1044`
+
+Reload resets the board. Then `ensureLoaded` sets `autoLoaded` before reading and ignores the false result from `loadFromFile`. An unreadable file leaves defaults in memory. An exception partway through decoding pages can leave a partial board. Logout or screen close can then replace the original. The temporary file protects against interrupted writes, but a successful write of the wrong data still destroys the recovery copy.
+
+- **Fix** Track load failure for the affected file. Block automatic replacement in the shared save path, including direct screen saves. Surface the failure and allow retry or saving elsewhere. Decode pages into a temporary collection before replacing live pages. A genuinely missing file should still initialize normally.
+- **Check** Use a truncated compressed file and a failure on page two. Open, close and log out. Compare the original bytes, then repair the file and verify retry works. Also test a first launch with no file.
+
+### 2. Keep team renames and moves from overwriting newer work
+
+**Source review** · `client/team/ClientWorkspaceState.java:310–327,362–383,428–433`, `client/gui/widget/PageBrowserDrawer.java:853–906,1064–1070`, `network/packet/c2s/C2SCommitWorkspacePacket.java:117–141,167–173`
+
+Alice views page P at revision 4 and switches away. Bob saves revision 5. Alice receives metadata that removes her decoded graph and advances P's revision, but the compressed bytes still describe revision 4. Renaming P sends those bytes with revision 5. The server's revision check passes and stores the old graph as revision 6.
+
+- **Fix** Send only the changed metadata for rename and move. Preserve the server's graph and hierarchy and broadcast the stored graph if a refresh is needed. Sending empty bytes alone is insufficient because the current broadcast sends the incoming payload. Invalidate old compressed bytes together with the decoded cache. Apply this to folder operations and tab renames too.
+- **Check** Run the sequence with a unique node added by Bob. Verify that the server, Alice and a third viewer all retain it. Repeat with an unloaded page and a move of an entire folder.
+
+### 3. Keep unsaved edits through a rejected or delayed commit
+
+**Source review** · `client/team/ClientWorkspaceState.java:116–137,362–383,428–433`, `network/packet/s2c/ClientPacketHandler.java:88–117`, `network/packet/s2c/S2CWorkspaceErrorPacket.java`
+
+Autosave clears the dirty flag immediately after sending. The error packet carries no page ID. If a revision conflict for A arrives after the user starts editing B, the handler clears B's dirty flag and requests fresh data for B. A metadata refresh can also discard A's only edited graph. Settings rollback can affect unrelated pending pages.
+
+- **Fix** Retain the submitted snapshot and base revision until the server acknowledges that edit. Associate success and failure with the team, page and operation. Clear only the acknowledged edit, preserving any later changes. Keep a rejected draft available for retry or a local copy before applying remote data.
+- **Check** Delay A's response, edit B, then deliver a conflict for A. Both drafts must survive. Test a denied lock, a failed settings change and a successful response arriving after another edit.
+
+### 4. Capture the module page tree before Delete or Cut
+
+**Reproduced** · `client/gui/BoardSelectionModel.java:270–288,412–430`, `client/gui/action/BoardActionHandler.java:175–191,242`, `api/history/command/RemoveNodesCommand.java:28–76`
+
+The UI removes the subpage before constructing the command that looks it up. Replaying that order with a registered local child returned page present before deletion and page absent after undo. The command looks only in the local board. Removing a page also prunes nested children.
+
+- **Fix** Capture the affected page tree before mutation and pass it through the existing command constructor. Restore parents before children through `WorkspacePageRegistry`, and use the same workspace for redo. Share this ordering between selection removal and the single-node action.
+- **Check** Extend `SubPageModuleUndoRedoBugTest` and `TeamSubPageModuleIntegrationTest` with Delete and Cut followed by undo, redo and undo. Open the child and grandchild and check their contents, parent links and page counts. Existing grouping tests exercise a different command.
+
+### 5. Give pasted modules their own pages
+
+**Reproduced** · `api/storage/NodeClipboard.java:120–152,195–226`, `api/model/role/SubPageModuleNodeRole.java:353–370`, `client/gui/BoardNavigationHandler.java:176–216`
+
+A pasted node got a fresh node ID but retained the original subpage ID, `sample`. Navigation opens by that ID. Two copies can edit the same page, and deleting one can remove the other's destination. Cutting before pasting can remove the destination altogether.
+
+- **Fix** Capture referenced pages when copying. On paste, allocate fresh page IDs, remap parent page and module IDs and register the cloned pages in the destination workspace. Include them in paste undo and redo. If the source is unavailable, report it before cutting.
+- **Check** Paste twice, edit one child, delete the original and reopen both copies after saving. Repeat across pages and with nested modules. Check that undoing paste removes only the new pages.
+
+### 6. Preserve module identity during team autosave
+
+**Source review** · `client/team/ClientWorkspaceState.java:116–133,581–585`, `client/team/ClientChunkedStreamHelper.java:56–65`, `network/packet/c2s/C2SChunkedCommitPacket.java:213–227`
+
+Creation passes the module type and both parent IDs. Autosave uses an overload that substitutes `STANDARD` and empty parents. The server writes all three fields, so editing a module can turn it into a root page and break return-to-parent navigation.
+
+- **Fix** Use the existing full overload with the page's actual fields. Preserve hierarchy on the server for ordinary content edits. Audit the equivalent defaults in the direct commit path.
+- **Check** Create a team module, edit it, switch pages and reconnect. Assert type, both parent IDs and folder through a single chunk and multiple chunks.
+
+### 7. Separate damaged graph data from an intentionally empty page
+
+**Source review** · `api/storage/BlueprintCodec.java` methods `compressTag` and `decompressTag`, `client/team/ClientWorkspaceState.java:125–134,362–384`
+
+A compression failure returns empty bytes. A decompression failure returns an empty tag. The client can cache a blank graph as current even when decoding failed, so a subsequent request for that revision is skipped. An edit made on the blank graph can replace the real contents.
+
+- **Fix** Propagate codec failures to the team caller. Abort failed uploads and keep the draft dirty. Decode incoming data before updating the cached graph, bytes or revision. Keep the prior graph available and show a retry action. Preserve the existing deliberate empty-page case.
+- **Check** Send truncated nonempty data after a valid revision, then resend valid data for the same new revision. The first must leave the old graph intact and the second must load. Check that a failed encoder sends nothing.
+
+### 8. Keep team state separate when membership changes
+
+**Source review** · `server/storage/TeamWorkspaceData.java:34`, `client/team/ClientWorkspaceState.java:341–358,397–456,696–713`, `network/packet/c2s/C2SCommitWorkspacePacket.java:92–120`
+
+Every team starts with `page_main`. When metadata changes directly from one nonempty team ID to another, matching page IDs and revisions can reuse the previous team's graph. A cache hit suppresses a refresh. The direct commit path also resolves the sender's current team without comparing the packet team, unlike the chunked path.
+
+- **Fix** Invalidate team-specific caches, locks, pending transfers and settings on identity change. Keep outstanding drafts associated with their original team. Reject delayed writes for a different team, following the existing chunked commit check. Scope incoming page data to the team or session as well.
+- **Check** Switch directly between two teams with different graphs at the same page ID and revision. Delay a response from the first team. No old graph should appear or be saved in the second workspace.
+
+### 9. Keep the complete compound machine in Cut history
+
+**Source review** · `client/gui/BoardSelectionModel.java:227–262,378–430`, `api/storage/NodeClipboard.java:79–90,156–173`, `api/model/FlowGraph.java:325–389`
+
+Select one layer of a compound machine. Clipboard copy expands the selection to siblings, while Cut records only explicitly selected nodes, frames and wires. Removing one layer deletes the entire group. Undo can restore just one layer and omit connections on the others.
+
+- **Fix** Reuse Delete's expanded set of nodes, frames and incident edges for Cut. Capture surviving frame memberships too, since removal mutates those frames and adding a node alone does not restore membership.
+- **Check** Cut a single layer with a wire on a different layer. Undo and compare every sibling, the frame and external wires. Repeat with a single ordinary node inside a shared machine pool.
+
+### 10. Preserve wire weights when endpoints change
+
+**Reproduced for paste** · `api/storage/NodeClipboard.java:275–286`, `api/solver/FlowGraphModuleHandler.java:371,400,457,486,862,871`, `api/model/FlowGraph.java:110–133,565–568`
+
+A copied wire with limit 2, priority 4 and weight 3 came back with weight 1. The six-argument constructor supplies that default. Module boundary rewiring uses the same overload. Weighted branches can change throughput when the user rearranges the board.
+
+- **Fix** Construct one remapped edge with all seven fields and use it for both graph insertion and history. Carry weight through grouping and expansion. The recipe-switch remapping in `api/model/FlowGraph.java:1023,1039` already preserves it.
+- **Check** Compare a weighted 3-to-1 split before and after paste, undo and redo, and group then expand. Assert the edge fields and calculated rates, including a zero-weight branch.
+
+### 11. Scale the same ingredient that determined batch duration
+
+**Reproduced** · `api/solver/BatchRunSolver.java:77–129`, `client/gui/dialog/BatchRunCalculatorDialog.java:148`
+
+Using two alternative inputs in insertion order A then B, A consumes 10/s and B consumes 5/s. Selecting 100 B correctly gives 20 seconds. The result returned **100 A and 100 B**. The required amounts are **200 A and 100 B**. Rate lookup prefers exact B, but scaling assigns the requested amount to the first compatible entry, A.
+
+- **Fix** Resolve one reference key, exact first and alternative second. Use that key for both rate lookup and the exact amount override. Scale every other row normally.
+- **Check** Extend `BatchRunSolverTest.testMultipleAlternativeAliasesScaling` to select the second entry. Reverse insertion order and test output mode too. Keep the existing fallback for a reference absent from the map.
+
+## Should fix
+
+### 12. Account for every material in the global balance
+
+**Source review** · `api/solver/GlobalBalanceAggregator.java:75–130,150–190`, `api/solver/FlowSummaryAggregator.java:350–398`, `client/gui/dialog/GlobalBalanceDashboardDialog.java:131`
+
+The page summary retains distinct selected IDs. The global summary deduplicates compatible keys, then reads only the first matching rate. With A and B from finding 11, a single selected page can contribute 10/s or 5/s instead of accounting for both. Compatibility can overlap, so it also makes a poor grouping rule.
+
+- **Fix** Accumulate each map entry once by selected type and ID, as the page summary does. If the dashboard deliberately groups substitutes, add every contribution to a defined group and retain its source breakdown. Use keyed lookups to avoid repeated full scans.
+- **Check** Compare a one-page dashboard with the page summary. Reverse input and page order. Verify that totals equal the sum of contributions, including overlapping alternatives.
+
+### 13. Distinguish unloaded team pages from broken junctions
+
+**Source review** · `client/gui/BoardScreen.java:398–415`, `client/team/ClientWorkspaceState.java:214–235,310–327,445–456`, `api/solver/WorkspaceFlowCoordinator.java:332–353`
+
+On a fresh connection, metadata can describe every page while only the active graph has arrived. The page adapter creates empty graphs for missing data. The coordinator cannot find an upstream junction in that placeholder and records a broken link. Visiting the source page can change the result without any edits.
+
+- **Fix** Request linked source pages using the existing revision-aware fetch path. Deduplicate pending requests and recompute dependent summaries on arrival. Show a pending state until the needed revision is loaded. Reserve broken-link warnings for a confirmed absence.
+- **Check** Join on a consumer page without opening its producer. Compare the settled result with opening the producer first. Then remove the actual source node and verify the warning.
+
+### 14. Send team page settings to late joiners
+
+**Source review** · `api/team/TeamWorkspacePage.java:222–231`, `server/storage/TeamWorkspaceData.java:113–142`, `network/packet/c2s/C2SRequestWorkspacePacket.java:60–78`, `client/team/ClientWorkspaceState.java:230–242,414–433`
+
+The server persists voltage tier and automatic hatch selection. Live changes are broadcast separately. Initial metadata omits both fields and the page stream contains the graph. A new client can therefore create the page with default settings even after another player saved different values.
+
+- **Fix** Include both settings in initial synchronization and apply them to the remote page before constructing the editor view. Use the existing metadata extension pattern or send the existing settings update on join. Preserve defaults for older saves.
+- **Check** Set a nondefault tier and disable automatic hatches. Join with a second client, reconnect after a server restart and compare settings without touching the controls.
+
+### 15. Use solver allocations in the web dashboard
+
+**Source review** · `client/web/BoardJsonSerializer.java:318–365`, `client/gui/render/BoardTooltipRenderer.java:356`, `api/solver/FlowEdgeAllocator.java:162–201,750–775,923–983`
+
+For 10 units/s and two equally weighted consumers each demanding 10/s, a higher priority gives one consumer first claim. The web calculation splits 5 and 5 regardless of priority. It also scans all edges for every edge, about one million comparisons for 1,000 wires before other work.
+
+- **Fix** Use the allocator that supplies the in-game tooltip. Build its edge index once per export and reuse allocations by output port where possible. Remove the web-only split calculation after checking reroutes.
+- **Check** Compare serialized rates with tooltips for priorities, caps, unequal demand, infinite supply and weighted splits. Measure export time on a large fan-out board before and after.
+
+### 16. Include subtick batches in AE2 throughput estimates
+
+**Source review** · `api/type/OverclockMode.java:65–74`, `api/model/NodePerformanceHelper.java:64–79`, `integration/ae2/evaluator/PageDurationEvaluator.java:34–64`, `integration/ae2/evaluator/Ae2CraftingPlanEvaluator.java:135–150`
+
+The board multiplies cycles by batches per tick. AE2 divides duration by parallelism and machine count but omits that multiplier. One machine completing four batches per tick at parallel one can be estimated at four ticks for four batches. The minimum of one also turns zero capacity into a finite estimate, relevant to the working tree's compound generator changes.
+
+- **Fix** Align bottleneck selection and plan timing with the board's effective throughput. Preserve whole-tick completion for a partial final batch and report unavailable capacity explicitly before division. Avoid counting the multiplier twice.
+- **Check** Extend `PageDurationEvaluatorTest` and `Ae2CraftingPlanEvaluatorTest` with one, four and five batches at four per tick, a zero-capacity node and two machines whose bottleneck changes after batching.
+
+### 17. Keep the current page selected when another page is deleted
+
+**Reproduced** · `api/storage/BoardPageManager.java:126–174,206–224`, `client/gui/dialog/DeletePageConfirmDialog.java:193–215`
+
+With pages A, B and C and B active, removing A selected C. The old index remains in range but now identifies a different page. Removing an unrelated module can also force navigation to its parent. The next edit can land on the wrong board.
+
+- **Fix** Preserve the active page by ID through removal and orphan cleanup. Pick the parent or a neighboring open page only when the active page itself disappeared.
+- **Check** Delete pages before and after B, delete multiple earlier pages and remove an unrelated module. Verify active ID, open tab and viewport. Separately test deleting the active child.
+
+## Performance follow-up
+
+### 18. Invalidate graph caches once during bulk reconstruction
+
+**Source review** · `api/model/FlowGraph.java:67–76,303–315,544–575,878–901`
+
+Deserialization calls `addNode` for every node. Each addition marks every node already present operationally dirty. A 1,000-node import makes 500,500 such calls before accounting for compound siblings. That count describes the loop only. Its effect on frame time remains unmeasured.
+
+- **Fix** Profile a large page load first. If invalidation is significant, defer it until reconstruction finishes. Preserve parent pointers, the node index and compound recalculation. Keep interactive edits unchanged.
+- **Check** Compare first-solve summaries, node lookups, folded ports and compound timing after normal construction and a save/load round trip. Measure 100, 500 and 1,000 nodes using the same graph shape.
+
+## Recommended order
+
+Local save protection (1) is complete. Next, protect team data during renames and moves (2), then address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). The batch fix (11) is independent and has a small existing test fixture. Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
