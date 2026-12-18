@@ -19,6 +19,15 @@ An in-game node graph calculator and flowchart editor for GregTech CEu Modern, E
 
 ---
 
+## Why this fork exists
+
+This fork of [Amvermain's GregTech Calculator Board](https://github.com/Amvermain/GregTechCalculatorBoard) focuses on accurate factory planning for **Star Technology** and reliable saves for personal boards and multiplayer team workspaces.
+
+- **Match Star Technology's machine behavior.** Develop against the pack's GTCEu fork by default and check that the board's estimates reflect in-game configurations. For example, the Basic Compound Generator uses its controller tier and scales power output and material estimates with the installed dynamo slices. The build also offers an official GTCEu profile. See [Building from Source](#building-from-source).
+- **Protect players' work.** Prioritize bugs that can lose edits or overwrite saved graphs. The first fixes protect personal saves after a failed load and keep a teammate's latest graph intact when someone renames or moves a page. See the [code review](docs/CODE_REVIEW.md) for progress and verification.
+
+---
+
 ## Features
 
 ### 1. Intuitive Node Canvas & Smart Flowcharting
@@ -125,6 +134,8 @@ An in-game node graph calculator and flowchart editor for GregTech CEu Modern, E
 ---
 
 ## Downloads
+
+These listings are for the upstream mod. To try the changes in this fork, see [Building from Source](#building-from-source).
 
 - **CurseForge**: [GregTech Calculator Board - Minecraft Mods - CurseForge](https://www.curseforge.com/minecraft/mc-mods/gregtech-calculator-board)
 - **Modrinth**: [GTCalcBoard - Minecraft Mod](https://modrinth.com/mod/gtcalcboard)
