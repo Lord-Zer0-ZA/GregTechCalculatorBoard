@@ -316,7 +316,7 @@ public final class ProductionETACalculator {
             IngredientStack inStack = node.getInputs().get(i);
             if (inStack == null || hasIncomingEdge(graph, node.getId(), i)) continue;
 
-            double inputRatePerSec = inStack.getAmount() * node.getNominalCyclesPerSecond();
+            double inputRatePerSec = node.getIngredientCycleAmount(inStack) * node.getNominalCyclesPerSecond();
 
             accumulateRawMaterialDemand(result, inStack, inputRatePerSec * etaSec);
         }

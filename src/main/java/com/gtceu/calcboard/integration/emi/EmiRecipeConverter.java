@@ -8,6 +8,7 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.model.RecipeSpec;
+import com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -23,7 +24,6 @@ import com.gtceu.calcboard.api.util.RecipeConversionHelper;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class EmiRecipeConverter {
 
@@ -123,7 +123,7 @@ public class EmiRecipeConverter {
 
         // Run Extensible Recipe Property Extractor Pipeline (RFC-002)
         Object backing = unwrapBackingRecipe(recipe);
-        CompoundTag recipeDataTag = com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler.extractRecipeDataTag(backing);
+        CompoundTag recipeDataTag = GTCEuRecipeHandler.extractRecipeDataTag(backing);
         com.gtceu.calcboard.api.property.RecipePropertyExtractorPipeline.extractAll(backing, recipeDataTag, catId, node.getProperties());
 
         boolean isSupported = ModAdapterRegistry.isCategorySupported(catId);
@@ -168,48 +168,39 @@ public class EmiRecipeConverter {
             node.setCircuitNumber(details.circuitNumber);
         }
 
-        List<IngredientStack> gtTickInputs = null;
-        List<IngredientStack> gtTickOutputs = null;
-        if (backing != null && com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler.isGTRecipe(backing)) {
-            gtTickInputs = com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler.extractTickIngredients(backing, "tickInputs", details.durationTicks);
-            gtTickOutputs = com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler.extractTickIngredients(backing, "tickOutputs", details.durationTicks);
-        }
+        boolean isGT = GTCEuRecipeHandler.isGTRecipe(backing);
+        List<IngredientStack> tickInputs = isGT
+                ? GTCEuRecipeHandler.extractTickIngredients(backing, "tickInputs", details.durationTicks) : List.of();
+        List<IngredientStack> tickOutputs = isGT
+                ? GTCEuRecipeHandler.extractTickIngredients(backing, "tickOutputs", details.durationTicks) : List.of();
 
-        List<SlotChance> extractedInputChances = extractSlotChances(recipe, true);
-        boolean[] usedInputChances = new boolean[extractedInputChances.size()];
-
-        for (int inIdx = 0; inIdx < recipe.getInputs().size(); inIdx++) {
-            processRecipeInput(node, recipe.getInputs().get(inIdx), inIdx, gtTickInputs, extractedInputChances, usedInputChances);
-        }
-
-        if (gtTickInputs != null) {
-            for (IngredientStack tickIn : gtTickInputs) {
-                if (tickIn != null && tickIn.getId() != null && !containsIngredient(node.getInputs(), tickIn)) {
-                    node.addInput(tickIn.copy());
-                }
+        // EMI's display slots can share an ID across both schedules.
+        if (!tickInputs.isEmpty()) {
+            GTCEuRecipeHandler.extractGTRecipeContents(backing, "inputs").forEach(node::addInput);
+            tickInputs.forEach(node::addInput);
+        } else {
+            List<SlotChance> extractedInputChances = extractSlotChances(recipe, true);
+            boolean[] usedInputChances = new boolean[extractedInputChances.size()];
+            for (int inIdx = 0; inIdx < recipe.getInputs().size(); inIdx++) {
+                processRecipeInput(node, recipe.getInputs().get(inIdx), inIdx, extractedInputChances, usedInputChances);
             }
         }
 
-        List<SlotChance> extractedChances = extractSlotChances(recipe, false);
-        boolean[] usedChances = new boolean[extractedChances.size()];
+        if (!tickOutputs.isEmpty()) {
+            GTCEuRecipeHandler.extractGTRecipeContents(backing, "outputs").forEach(node::addOutput);
+            tickOutputs.forEach(node::addOutput);
+        } else {
+            List<SlotChance> extractedChances = extractSlotChances(recipe, false);
+            boolean[] usedChances = new boolean[extractedChances.size()];
+            for (int i = 0; i < recipe.getOutputs().size(); i++) {
+                EmiStack outStack = recipe.getOutputs().get(i);
+                if (outStack == null || outStack.isEmpty()) continue;
+                if (isDummyConditionMarker(outStack.getId())) continue;
 
-        for (int i = 0; i < recipe.getOutputs().size(); i++) {
-            EmiStack outStack = recipe.getOutputs().get(i);
-            if (outStack == null || outStack.isEmpty()) continue;
-            if (isDummyConditionMarker(outStack.getId())) continue;
-
-            IngredientStack os = convertEmiStack(outStack, outStack.getAmount(), outStack.getChance());
-            if (os != null && !isDummyConditionMarker(os.getId())) {
-                os = applyTickIngredientScaling(os, gtTickOutputs);
-                applySlotChance(os, i, extractedChances, usedChances);
-                node.addOutput(os);
-            }
-        }
-
-        if (gtTickOutputs != null) {
-            for (IngredientStack tickOut : gtTickOutputs) {
-                if (tickOut != null && tickOut.getId() != null && !containsIngredient(node.getOutputs(), tickOut)) {
-                    node.addOutput(tickOut.copy());
+                IngredientStack os = convertEmiStack(outStack, outStack.getAmount(), outStack.getChance());
+                if (os != null && !isDummyConditionMarker(os.getId())) {
+                    applySlotChance(os, i, extractedChances, usedChances);
+                    node.addOutput(os);
                 }
             }
         }
@@ -527,7 +518,6 @@ public class EmiRecipeConverter {
             RecipeNode node,
             EmiIngredient input,
             int inIdx,
-            List<IngredientStack> gtTickInputs,
             List<SlotChance> extractedInputChances,
             boolean[] usedInputChances
     ) {
@@ -543,7 +533,6 @@ public class EmiRecipeConverter {
         if (primaryStack == null) return;
 
         collectFluidTagAlternatives(primaryStack, altIds);
-        primaryStack = applyTickIngredientScaling(primaryStack, gtTickInputs);
         applySlotChance(primaryStack, inIdx, extractedInputChances, usedInputChances);
         primaryStack.setAlternatives(altIds);
         node.addInput(primaryStack);
@@ -623,33 +612,5 @@ public class EmiRecipeConverter {
 
     public static RecipeDetails extractRecipeDetails(EmiRecipe recipe, ResourceLocation preferredWorkstation) {
         return EmiRecipeDetailsExtractor.extractRecipeDetails(recipe, preferredWorkstation);
-    }
-
-    private static IngredientStack applyTickIngredientScaling(IngredientStack stack, List<IngredientStack> tickList) {
-        if (stack == null || tickList == null || tickList.isEmpty()) {
-            return stack;
-        }
-        IngredientStack matchingTick = com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler.findMatchingTickIngredient(tickList, stack);
-        if (matchingTick == null) {
-            return stack;
-        }
-        IngredientStack scaled = stack.withAmount(matchingTick.getAmount());
-        if (matchingTick.getChance() > 0) {
-            scaled.setChance(matchingTick.getChance());
-            scaled.setTierChanceBoost(matchingTick.getTierChanceBoost());
-        }
-        return scaled;
-    }
-
-    private static boolean containsIngredient(List<IngredientStack> list, IngredientStack target) {
-        if (list == null || target == null || target.getId() == null) {
-            return false;
-        }
-        for (IngredientStack s : list) {
-            if (s != null && Objects.equals(s.getId(), target.getId()) && s.isFluid() == target.isFluid()) {
-                return true;
-            }
-        }
-        return false;
     }
 }

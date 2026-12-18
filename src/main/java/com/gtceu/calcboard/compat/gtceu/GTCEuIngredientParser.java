@@ -265,17 +265,9 @@ public final class GTCEuIngredientParser {
     }
 
     public static List<IngredientStack> extractTickIngredients(Object backing, String fieldName, double durationTicks) {
-        List<IngredientStack> result = new ArrayList<>();
-        if (backing == null) return result;
-        Object unwrapped = GTCEuRecipeHandler.unwrapRecipe(backing);
-        List<IngredientStack> raw = extractGTRecipeContents(unwrapped, fieldName);
-        if (raw == null || raw.isEmpty()) return result;
-        double multiplier = Math.max(1.0, durationTicks);
-        for (IngredientStack stack : raw) {
-            if (stack == null) continue;
-            result.add(stack.withAmount(stack.getAmount() * multiplier));
-        }
-        return result;
+        List<IngredientStack> stacks = extractGTRecipeContents(backing, fieldName);
+        stacks.replaceAll(stack -> stack.asPerTick(durationTicks));
+        return stacks;
     }
 
     public static IngredientStack findMatchingTickIngredient(List<IngredientStack> tickIngredients, IngredientStack target) {

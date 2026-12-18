@@ -85,7 +85,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         double effCps = node.getEffectiveCyclesPerSecond();
         double count = Math.max(0.0001, node.getMachineCount());
         double singleCps = effCps / count;
-        return stack.getAmount() * stack.getChance() * singleCps;
+        return node.getIngredientCycleAmount(stack) * stack.getChance() * singleCps;
     }
 
     @Override

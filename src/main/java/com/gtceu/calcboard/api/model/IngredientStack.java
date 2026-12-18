@@ -19,6 +19,8 @@ public class IngredientStack {
     private ResourceLocation id;
     private final String displayName;
     private final double amount;
+    // Keep the base-cycle amount used by recipe previews and overrides.
+    private double tickNormalizationDuration;
     private double chance; // 0.0 ~ 1.0 (1.0 = 100%)
     private final java.util.List<ResourceLocation> alternatives = new java.util.ArrayList<>();
     private int selectedAltIndex = 0;
@@ -89,6 +91,7 @@ public class IngredientStack {
         c.setAlternatives(new java.util.ArrayList<>(this.alternatives));
         c.selectedAltIndex = this.selectedAltIndex;
         c.tierChanceBoost = this.tierChanceBoost;
+        c.tickNormalizationDuration = this.tickNormalizationDuration;
         return c;
     }
 
@@ -97,7 +100,23 @@ public class IngredientStack {
         c.setAlternatives(new java.util.ArrayList<>(this.alternatives));
         c.selectedAltIndex = this.selectedAltIndex;
         c.tierChanceBoost = this.tierChanceBoost;
+        c.tickNormalizationDuration = this.tickNormalizationDuration;
         return c;
+    }
+
+    public IngredientStack asPerTick(double baseDurationTicks) {
+        double duration = Double.isFinite(baseDurationTicks) ? Math.max(1.0, baseDurationTicks) : 1.0;
+        IngredientStack stack = withAmount(amount * duration);
+        stack.tickNormalizationDuration = duration;
+        return stack;
+    }
+
+    boolean isPerTick() {
+        return tickNormalizationDuration > 0.0;
+    }
+
+    double getAmountForDuration(double durationTicks) {
+        return isPerTick() ? amount / tickNormalizationDuration * durationTicks : amount;
     }
 
     public void addAlternative(ResourceLocation alt) {
@@ -250,6 +269,9 @@ public class IngredientStack {
             tag.putString("name", name);
         }
         tag.putDouble("amount", amount);
+        if (isPerTick()) {
+            tag.putDouble("tickNormalizationDuration", tickNormalizationDuration);
+        }
         if (chance != 1.0) {
             tag.putDouble("chance", chance);
         }
@@ -273,6 +295,10 @@ public class IngredientStack {
         double amount = tag.getDouble("amount");
         double chance = tag.contains("chance") ? tag.getDouble("chance") : 1.0;
         IngredientStack stack = new IngredientStack(type, id, name, amount, chance);
+        double tickDuration = tag.getDouble("tickNormalizationDuration");
+        if (Double.isFinite(tickDuration) && tickDuration >= 1.0) {
+            stack.tickNormalizationDuration = tickDuration;
+        }
         if (tag.contains("tierChanceBoost")) {
             stack.setTierChanceBoost(tag.getDouble("tierChanceBoost"));
         }

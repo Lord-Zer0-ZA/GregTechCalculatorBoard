@@ -218,12 +218,15 @@ GTCEu exposes integer `chance`, `maxChance`, and `tierChanceBoost` fields. Befor
 
 ### 20. Preserve per-tick ingredients through overclocking
 
-**Reproduced** · `compat/gtceu/GTCEuIngredientParser.java:259–270`, `api/model/NodeRateCalculator.java:51–65,86–100`. **Source review** · `compat/gtceu/GTCEuLayeredRecipeExtractor.java:224–238`
+**Status** · Fixed and verified by automated tests and in-game with EMI and JEI.
 
-EMI and JEI convert per-tick ingredients to per-cycle amounts using the base duration. The rate calculator then multiplies by the overclocked cycle rate. At parallel one, a fixture consuming 2 mB/t over 100 ticks correctly reports 40 mB/s. After an overclock shortens the cycle to 50 ticks, the board still uses 200 mB per cycle and reports 80 mB/s. At 2 mB per active tick, the shorter cycle consumes 100 mB and the continuous rate stays at 40 mB/s. The layered extractor reads only `inputs` and `outputs`, omitting per-tick material ports entirely.
+The importers previously stored per-tick ingredients as fixed base-cycle amounts, so halving a 100-tick cycle doubled the reported rate from 40 to 80 mB/s. EMI and JEI now preserve the schedule for each port, including when the same fluid has both per-cycle and per-tick entries. Each layer also imports its per-tick ports and uses its own active duration to calculate quantities. Re-import affected recipes from older boards to add the timing data.
 
-- **Fix** Preserve the distinction between per-tick and per-cycle ingredients through import, saves, and rate calculation. Include per-tick ports when importing layers.
-- **Check** Compare base, overclocked, and parallel rates. Cover per-cycle and per-tick ports for the same fluid, a layered recipe, and a save/load round trip.
+**Verification.** All 1,583 Gradle tests passed. The fixture consumes 200 mB over 100 ticks at LV and 100 mB over 50 ticks at MV. Both tiers report 40 mB/s at parallel one. At parallel three, the per-tick rate is 120 mB/s. The regression tests also cover same-fluid ports through both viewer converters, layered recipes, and a save/load round trip.
+
+The in-game Electrolyzer test imported through both EMI and JEI showed a cycle duration of 5.00 s at LV and 2.50 s at MV. The per-cycle Water input rose from 10 to 20 mB/s, the per-tick Water input held at 40 mB/s, and Lava output held at 60 mB/s. The EMI node retained all MV readings after rejoining the world.
+
+The temporary Electrolyzer test datapack was removed from the development world after verification.
 
 ### 21. Import the full Create Sequenced Assembly result pool
 
@@ -238,4 +241,4 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 Local save protection (1), team rename and move protection (2), and batch ingredient scaling (11) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
-GTCEu chance normalization (19) is complete. For recipe and calculation work, address per-tick ingredient rates (20) next, then Create's weighted result pool (21).
+GTCEu chance normalization (19) and per-tick ingredient rates (20) are complete. For recipe and calculation work, address Create's weighted result pool (21) next.

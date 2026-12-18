@@ -262,7 +262,7 @@ public final class BoardJsonSerializer {
             portObj.addProperty("type", stack.isFluid() ? "FLUID" : (stack.isStressUnit() ? "STRESS" : "ITEM"));
             portObj.addProperty("id", stack.getId() != null ? stack.getId().toString() : "");
             portObj.addProperty("displayName", stack.getDisplayName() != null ? stack.getDisplayName() : "");
-            portObj.addProperty("amount", stack.getAmount());
+            portObj.addProperty("amount", node.getIngredientCycleAmount(stack));
             portObj.addProperty("ratePerSec", roundThreeDecimals(NodeRateCalculator.getInputSlotRate(node, i, true)));
             array.add(portObj);
         }
@@ -278,7 +278,7 @@ public final class BoardJsonSerializer {
             portObj.addProperty("type", stack.isFluid() ? "FLUID" : (stack.isStressUnit() ? "STRESS" : "ITEM"));
             portObj.addProperty("id", stack.getId() != null ? stack.getId().toString() : "");
             portObj.addProperty("displayName", stack.getDisplayName() != null ? stack.getDisplayName() : "");
-            portObj.addProperty("amount", stack.getAmount());
+            portObj.addProperty("amount", node.getIngredientCycleAmount(stack));
             portObj.addProperty("ratePerSec", roundThreeDecimals(NodeRateCalculator.getOutputSlotRate(node, i, true)));
             array.add(portObj);
         }

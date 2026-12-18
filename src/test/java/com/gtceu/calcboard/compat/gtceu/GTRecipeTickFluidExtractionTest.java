@@ -3,8 +3,14 @@ package com.gtceu.calcboard.compat.gtceu;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.NodeRateCalculator;
 import com.gtceu.calcboard.api.model.RecipeNode;
+import com.gtceu.calcboard.api.model.RecipeSpec;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.integration.emi.EmiRecipeConverter;
+import com.gtceu.calcboard.integration.jei.JeiRecipeConverter;
+import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Recipe;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,6 +25,69 @@ import java.util.List;
  * than being erroneously divided by duration.
  */
 public class GTRecipeTickFluidExtractionTest {
+
+    @Test
+    void tickPortsUseOverclockedDurationAfterSaveAndWithParallel() {
+        var recipe = new GTRecipeExtractionTest.StructuralGTRecipeFixture();
+        var water = IngredientStack.fluid(ResourceLocation.tryParse("minecraft:water"), "Water", 2);
+        recipe.tickInputs.put("gtceu:fluid", List.of(new MockTickContent(water, 10000, 0)));
+        recipe.tickOutputs.put("gtceu:fluid", List.of(new MockTickContent(water, 10000, 0)));
+
+        var node = new RecipeNode("ticks", "Test", 100, 30, GTVoltageTier.LV);
+        node.addInput(water.withAmount(50));
+        node.addInput(GTCEuRecipeHandler.extractTickIngredients(recipe, "tickInputs", 100).get(0));
+        node.addOutput(GTCEuRecipeHandler.extractTickIngredients(recipe, "tickOutputs", 100).get(0));
+        node.setBaseSpec(RecipeSpec.of("ticks", null, 100, 30, node.getInputs(), node.getOutputs()));
+        Assertions.assertEquals(50, node.calculateInputRates().get(water), 1e-6);
+        Assertions.assertEquals(40, node.getOutputSlotRate(0, false), 1e-6);
+
+        var restored = RecipeNode.deserializeNBT(node.serializeNBT());
+        restored.setTargetTier(GTVoltageTier.MV);
+        Assertions.assertEquals(50, restored.getOverclockResult().durationTicks(), 1e-6);
+        Assertions.assertEquals(20, restored.getInputSlotRate(0, false), 1e-6);
+        Assertions.assertEquals(40, restored.getInputSlotRate(1, false), 1e-6);
+        Assertions.assertEquals(60, restored.calculateInputRates().get(water), 1e-6);
+        Assertions.assertEquals(100, restored.getSingleOutputExpectedAmount(0), 1e-6);
+
+        restored.setCustomParallel(3);
+        Assertions.assertEquals(180, restored.calculateEffectiveInputRates().get(water), 1e-6);
+        Assertions.assertEquals(120, restored.getOutputSlotRate(0, true), 1e-6);
+        Assertions.assertEquals(120, restored.calculateSingleMachineOutputRate(restored.getOutputs().get(0)), 1e-6);
+    }
+
+    @Test
+    void recipeViewersKeepSameFluidOnBothSchedules() {
+        var recipe = new GTRecipeExtractionTest.StructuralGTRecipeFixture();
+        recipe.duration = 100;
+        var water = IngredientStack.fluid(ResourceLocation.tryParse("minecraft:water"), "Water", 2);
+        recipe.inputs.put("gtceu:fluid", List.of(new MockTickContent(water.withAmount(50), 10000, 0)));
+        recipe.tickInputs.put("gtceu:fluid", List.of(new MockTickContent(water, 5000, 0)));
+        recipe.tickInputs.put("gtceu:eu_recipe_capability", List.of(new GTRecipeExtractionTest.MockEnergyContent(30L)));
+        recipe.outputs.put("gtceu:fluid", List.of(new MockTickContent(water.withAmount(50), 10000, 0)));
+        recipe.tickOutputs.put("gtceu:fluid", List.of(new MockTickContent(water, 5000, 0)));
+
+        var emi = new BasicEmiRecipe(null, ResourceLocation.tryParse("gtceu:tick_fixture"), 0, 0) {
+            private final Object gtRecipe = recipe;
+
+            @Override
+            public Recipe<?> getBackingRecipe() {
+                return null;
+            }
+
+            @Override
+            public void addWidgets(WidgetHolder widgets) {}
+        };
+        for (RecipeNode node : List.of(EmiRecipeConverter.convert(emi), JeiRecipeConverter.convert(null, recipe))) {
+            node.setTargetTier(GTVoltageTier.MV);
+            Assertions.assertEquals(2, node.getInputs().size());
+            Assertions.assertEquals(20, node.getInputSlotRate(0, false), 1e-6);
+            Assertions.assertEquals(0.5, node.getInputs().get(1).getChance(), 1e-6);
+            Assertions.assertEquals(20, node.getInputSlotRate(1, false), 1e-6);
+            Assertions.assertEquals(2, node.getOutputs().size());
+            Assertions.assertEquals(20, node.getOutputSlotRate(0, false), 1e-6);
+            Assertions.assertEquals(20, node.getOutputSlotRate(1, false), 1e-6);
+        }
+    }
 
     public static class MockTickContent {
         public Object content;

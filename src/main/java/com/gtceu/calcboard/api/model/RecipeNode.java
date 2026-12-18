@@ -1557,6 +1557,12 @@ public class RecipeNode {
         return getCyclesPerSecond() * getEfficiency();
     }
 
+    public double getIngredientCycleAmount(IngredientStack stack) {
+        return isMachine() && stack.isPerTick()
+                ? stack.getAmountForDuration(getOverclockResult().durationTicks())
+                : stack.getAmount();
+    }
+
     public Map<IngredientStack, Double> calculateInputRates() { return NodeRateCalculator.calculateInputRates(this); }
     public double getInputSlotRate(int index, boolean effective) { return NodeRateCalculator.getInputSlotRate(this, index, effective); }
     public double getEffectiveInputChance(int inputIndex) { return NodeRateCalculator.getEffectiveInputChance(this, inputIndex); }

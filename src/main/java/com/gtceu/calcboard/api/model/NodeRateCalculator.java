@@ -26,7 +26,7 @@ public final class NodeRateCalculator {
             if (in.isStressUnit()) {
                 r = computeStressRate(node, in, false, false);
             } else {
-                double amount = in.getAmount() * getEffectiveInputChance(node, i);
+                double amount = node.getIngredientCycleAmount(in) * getEffectiveInputChance(node, i);
                 r = amount * cps;
             }
             r = ModAdapterRegistry.getAdapterForNode(node).computeEffectiveIngredientRate(node, in, true, r);
@@ -58,7 +58,7 @@ public final class NodeRateCalculator {
         if (in.isStressUnit()) {
             r = computeStressRate(node, in, effective, !effective);
         } else {
-            double amount = in.getAmount() * getEffectiveInputChance(node, index);
+            double amount = node.getIngredientCycleAmount(in) * getEffectiveInputChance(node, index);
             double cps = effective ? node.getEffectiveCyclesPerSecond() : node.getNominalCyclesPerSecond();
             r = amount * cps;
         }
@@ -93,7 +93,7 @@ public final class NodeRateCalculator {
         if (out.isStressUnit()) {
             r = computeStressRate(node, out, effective, false);
         } else {
-            double amount = out.getAmount() * getEffectiveOutputChance(node, index);
+            double amount = node.getIngredientCycleAmount(out) * getEffectiveOutputChance(node, index);
             double cps = effective ? node.getEffectiveCyclesPerSecond() : node.getCyclesPerSecond();
             r = amount * cps;
         }
@@ -102,7 +102,7 @@ public final class NodeRateCalculator {
 
     public static double getSingleOutputExpectedAmount(RecipeNode node, int index) {
         if (node == null || index < 0 || index >= node.getOutputs().size()) return 0.0;
-        return node.getOutputs().get(index).getAmount() * getEffectiveOutputChance(node, index);
+        return node.getIngredientCycleAmount(node.getOutputs().get(index)) * getEffectiveOutputChance(node, index);
     }
 
     public static Map<IngredientStack, Double> calculateOutputRates(RecipeNode node) {
@@ -122,7 +122,7 @@ public final class NodeRateCalculator {
             if (out.isStressUnit()) {
                 r = computeStressRate(node, out, false, false);
             } else {
-                double amount = out.getAmount() * getEffectiveOutputChance(node, i);
+                double amount = node.getIngredientCycleAmount(out) * getEffectiveOutputChance(node, i);
                 r = amount * cps;
             }
             r = ModAdapterRegistry.getAdapterForNode(node).computeEffectiveIngredientRate(node, out, false, r);
@@ -165,7 +165,7 @@ public final class NodeRateCalculator {
             if (in.isStressUnit()) {
                 r = computeStressRate(node, in, true, false);
             } else {
-                double amount = in.getAmount() * getEffectiveInputChance(node, i);
+                double amount = node.getIngredientCycleAmount(in) * getEffectiveInputChance(node, i);
                 r = amount * cps;
             }
             r = ModAdapterRegistry.getAdapterForNode(node).computeEffectiveIngredientRate(node, in, true, r);
@@ -200,7 +200,7 @@ public final class NodeRateCalculator {
             if (out.isStressUnit()) {
                 r = computeStressRate(node, out, true, false);
             } else {
-                double amount = out.getAmount() * getEffectiveOutputChance(node, i);
+                double amount = node.getIngredientCycleAmount(out) * getEffectiveOutputChance(node, i);
                 r = amount * cps;
             }
             r = ModAdapterRegistry.getAdapterForNode(node).computeEffectiveIngredientRate(node, out, false, r);
@@ -225,7 +225,7 @@ public final class NodeRateCalculator {
             double singleCps = NodePerformanceHelper.computeSingleMachineCyclesPerSecond(node) * node.getTotalParallel();
             int idx = findSlotIndexByReferenceOrEquals(node.getOutputs(), out);
             double effChance = idx >= 0 ? getEffectiveOutputChance(node, idx) : out.getEffectiveChance(node.getTierDelta());
-            baseRate = out.getAmount() * effChance * singleCps;
+            baseRate = node.getIngredientCycleAmount(out) * effChance * singleCps;
         }
         return ModAdapterRegistry.getAdapterForNode(node).computeSingleMachineIngredientRate(node, out, false, baseRate);
     }
@@ -241,7 +241,7 @@ public final class NodeRateCalculator {
             int idx = findSlotIndexByReferenceOrEquals(node.getInputs(), in);
             double effChance = idx >= 0 ? getEffectiveInputChance(node, idx) : in.getEffectiveChance(node.getTierDelta());
             double singleCps = NodePerformanceHelper.computeSingleMachineCyclesPerSecond(node) * node.getTotalParallel();
-            baseRate = in.getAmount() * effChance * singleCps;
+            baseRate = node.getIngredientCycleAmount(in) * effChance * singleCps;
         }
         return ModAdapterRegistry.getAdapterForNode(node).computeSingleMachineIngredientRate(node, in, true, baseRate);
     }
