@@ -142,20 +142,8 @@ public final class TurbineCatalog {
         return prod;
     }
 
-    public static GTVoltageTier getCompoundGeneratorTier(ResourceLocation id) {
-        if (id == null || !"gtceu".equals(id.getNamespace())) return null;
-        return switch (id.getPath()) {
-            case "lv_compound_generator" -> GTVoltageTier.LV;
-            case "mv_compound_generator" -> GTVoltageTier.MV;
-            case "hv_compound_generator" -> GTVoltageTier.HV;
-            default -> null;
-        };
-    }
-
     public static GTVoltageTier getTurbineBaseTier(RecipeNode node) {
         if (node == null) return GTVoltageTier.HV;
-        GTVoltageTier controllerTier = getCompoundGeneratorTier(node.getMachineIcon());
-        if (controllerTier != null) return controllerTier;
         if (node.getMachineIcon() != null) {
             GTVoltageTier t = getTurbineBaseTier(node.getMachineIcon());
             if (t != null) return t;
@@ -186,8 +174,6 @@ public final class TurbineCatalog {
 
     public static double getTurbineBaseProduction(RecipeNode node) {
         if (node == null) return 1024.0;
-        GTVoltageTier controllerTier = getCompoundGeneratorTier(node.getMachineIcon());
-        if (controllerTier != null) return 2.0 * controllerTier.getVoltage();
         if (node.getMachineIcon() != null) {
             Double prod = getTurbineBaseProduction(node.getMachineIcon());
             if (prod != null && prod > 0) return prod;

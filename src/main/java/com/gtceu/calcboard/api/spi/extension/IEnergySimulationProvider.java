@@ -8,6 +8,7 @@ import com.gtceu.calcboard.api.type.OverclockMode;
 import com.gtceu.calcboard.api.type.PowerDisplayMode;
 import com.gtceu.calcboard.api.type.SteamMode;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
@@ -39,6 +40,11 @@ public interface IEnergySimulationProvider extends IModExtension {
     default int computeEffectiveParallel(RecipeNode node) {
         if (node == null) return 1;
         return Math.max(1, node.getParallel() * node.getCombinedParallelMultiplier());
+    }
+
+    /** Whether to use the current generator parallel count directly, including zero. */
+    default boolean usesExactGeneratorParallel(RecipeNode node) {
+        return false;
     }
 
     default int getDefaultParallel(RecipeNode node) {
@@ -133,5 +139,10 @@ public interface IEnergySimulationProvider extends IModExtension {
 
     default GTVoltageTier sanitizeTargetTier(RecipeNode node, GTVoltageTier requestedTier) {
         return requestedTier;
+    }
+
+    /** Returns the tier fixed by the selected machine, or null when the target tier can vary. */
+    default GTVoltageTier getFixedVoltageTier(ResourceLocation machineId) {
+        return null;
     }
 }

@@ -460,6 +460,11 @@ public class GTCEuModAdapter implements IModAdapter {
     }
 
     @Override
+    public boolean usesExactGeneratorParallel(RecipeNode node) {
+        return node != null && GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null;
+    }
+
+    @Override
     public int getDefaultParallel(RecipeNode node) {
         return GTPowerCalculator.getDefaultParallel(node);
     }
@@ -615,6 +620,11 @@ public class GTCEuModAdapter implements IModAdapter {
     }
 
     @Override
+    public GTVoltageTier getFixedVoltageTier(ResourceLocation machineId) {
+        return GTTurbineHelper.getCompoundGeneratorTier(machineId);
+    }
+
+    @Override
     public String formatAddonSubtitle(RecipeNode node, MachineAddon addon) {
         if (addon == null) return "";
         if (addon.getCategory().equals(AddonCategory.ENERGY_HATCH) && addon instanceof GTEnergyHatchAddon eh) {
@@ -661,7 +671,7 @@ public class GTCEuModAdapter implements IModAdapter {
     @Override
     public boolean isMultiblock(ResourceLocation machineId) {
         if (machineId == null) return false;
-        if (isCombustionEngine(machineId)) return true;
+        if (GTTurbineHelper.getCompoundGeneratorTier(machineId) != null || isCombustionEngine(machineId)) return true;
         Object def = GTCEuReflectionBridge.getMachineDefinition(machineId);
         return def != null && GTCEuReflectionBridge.isMultiblockDefinition(def);
     }

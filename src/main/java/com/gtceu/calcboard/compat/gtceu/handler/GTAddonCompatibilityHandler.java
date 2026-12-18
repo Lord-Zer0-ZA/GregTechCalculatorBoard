@@ -6,13 +6,13 @@ import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.CategoryCapability;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
-import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.compat.gtceu.GTCEuModAdapter;
+import com.gtceu.calcboard.compat.gtceu.GTTurbineHelper;
 import com.gtceu.calcboard.compat.gtceu.addon.GTEnergyHatchAddon;
 import com.gtceu.calcboard.compat.gtceu.addon.GTHatchAddon;
 import com.gtceu.calcboard.compat.gtceu.model.GTPlasmaTurbineModel;
@@ -88,7 +88,7 @@ public final class GTAddonCompatibilityHandler {
 
     public static List<AddonCategory> getApplicableAddonCategories(RecipeNode node) {
         if (node == null) return List.of();
-        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+        if (GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
             return List.of(AddonCategory.ENERGY_HATCH, AddonCategory.HATCH_BUS, AddonCategory.MAINTENANCE, AddonCategory.CUSTOM);
         }
 
@@ -210,7 +210,7 @@ public final class GTAddonCompatibilityHandler {
         if (node == null || addon == null) return false;
         if (addon.getCategory().equals(AddonCategory.CUSTOM)) return true;
         if (addon.getCategory() == AddonCategory.ENERGY_HATCH
-                && TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+                && GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
             return isEnergyHatchCompatible(node, addon, true, false);
         }
         if (isSteamMultiblock(node)) {
@@ -313,7 +313,7 @@ public final class GTAddonCompatibilityHandler {
 
     private static boolean isEnergyHatchCompatible(RecipeNode node, MachineAddon addon, boolean isGen, boolean isFusion) {
         if (!node.isMultiblock() && !isFusion) return false;
-        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        GTVoltageTier controllerTier = GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon());
         if (controllerTier != null) {
             return addon instanceof GTEnergyHatchAddon hatch && hatch.isDynamo()
                     && hatch.getTier() == controllerTier && hatch.getAmperage() == 2;

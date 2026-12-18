@@ -1,12 +1,11 @@
 package com.gtceu.calcboard.client.gui.compat.gtceu;
 
-import com.gtceu.calcboard.compat.gtceu.GTTurbineHelper;
-import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
+import com.gtceu.calcboard.compat.gtceu.GTTurbineHelper;
 import com.gtceu.calcboard.compat.gtceu.helper.GTCombustionHelper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -40,7 +39,7 @@ public class GTCEuMachineDialogHeaderRenderer {
     public void renderDialogHeader(MachineConfigDialog dialog, GuiGraphics graphics, @Nonnull Font font, RecipeNode node,
                                    int x, int y, int dialogW, int mouseX, int mouseY, float partialTicks,
                                    EditBox parallelBox, BoardScreen parent) {
-        var compoundTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        var compoundTier = GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon());
         if (compoundTier != null) {
             int slices = GTTurbineHelper.getCompoundGeneratorSlices(node, compoundTier);
             graphics.drawString(font, Component.translatable("gui.gtcalcboard.config.compound_generator_status",

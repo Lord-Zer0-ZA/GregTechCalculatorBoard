@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.compat.gtceu.helper;
 
 import com.gtceu.calcboard.compat.gtceu.GTTurbineHelper;
-import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTThreadingHelix;
 
@@ -146,7 +145,7 @@ public final class GTCEuBOMHelper {
         reqFluidIn = adjustedReqs[2];
         reqItemIn = adjustedReqs[3];
 
-        GTVoltageTier compoundTier = TurbineCatalog.getCompoundGeneratorTier(machineId);
+        GTVoltageTier compoundTier = GTTurbineHelper.getCompoundGeneratorTier(machineId);
         int requiredEnergyHatches = compoundTier == null ? 0 : GTTurbineHelper.getCompoundGeneratorSlices(node, compoundTier);
         MultiblockStructureDef def = MultiblockStructureCatalog.getMatchingStructure(
                 machineId, reqFluidOut, reqItemOut, reqFluidIn, reqItemIn, requiredEnergyHatches);
@@ -306,7 +305,7 @@ public final class GTCEuBOMHelper {
             }
         }
 
-        boolean isCompoundGenerator = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null;
+        boolean isCompoundGenerator = GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null;
         boolean handledEnergyHatch = false;
         boolean handledItemIn = false;
         boolean handledItemOut = false;

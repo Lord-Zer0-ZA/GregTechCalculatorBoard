@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.client.gui.compat.gtceu;
 
-import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;
@@ -226,7 +225,7 @@ public class GTCEuMachineDialogHeaderHandler {
 
     public boolean handleDialogHeaderClick(MachineConfigDialog dialog, RecipeNode node, int x, int y, int dialogW,
                                            double mouseX, double mouseY, int button, EditBox parallelBox, BoardScreen parent) {
-        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return false;
+        if (GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null) return false;
         if (GTCombustionHelper.isCombustionEngine(node)) {
             return handleCombustionDialogHeaderClick(dialog, node, x, y, dialogW, mouseX, mouseY, button, parallelBox, parent);
         }
@@ -526,7 +525,7 @@ public class GTCEuMachineDialogHeaderHandler {
 
     public boolean handleDialogHeaderScroll(MachineConfigDialog dialog, RecipeNode node, int x, int y, int dialogW,
                                              double mouseX, double mouseY, double delta) {
-        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return false;
+        if (GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null) return false;
         if (GTCombustionHelper.isCombustionEngine(node)) {
             return false;
         }

@@ -120,12 +120,23 @@ public final class GTTurbineHelper {
                 || (rPow > 0 && rPow != 100);
     }
 
+    public static GTVoltageTier getCompoundGeneratorTier(ResourceLocation id) {
+        if (id == null || !"gtceu".equals(id.getNamespace())) return null;
+        return switch (id.getPath()) {
+            case "lv_compound_generator" -> GTVoltageTier.LV;
+            case "mv_compound_generator" -> GTVoltageTier.MV;
+            case "hv_compound_generator" -> GTVoltageTier.HV;
+            default -> null;
+        };
+    }
+
     /**
      * Deductively identifies the base voltage tier for this turbine type from GTCEu Machine Definitions or Recipe Category.
      */
     public static GTVoltageTier getTurbineBaseTier(RecipeNode node) {
         if (node == null) return GTVoltageTier.HV;
-        return MultiblockDetector.getTurbineBaseTier(node);
+        GTVoltageTier controllerTier = getCompoundGeneratorTier(node.getMachineIcon());
+        return controllerTier != null ? controllerTier : MultiblockDetector.getTurbineBaseTier(node);
     }
 
     /**
@@ -133,7 +144,8 @@ public final class GTTurbineHelper {
      */
     public static double getTurbineBaseProduction(RecipeNode node) {
         if (node == null) return 1024.0;
-        return MultiblockDetector.getTurbineBaseProduction(node);
+        GTVoltageTier controllerTier = getCompoundGeneratorTier(node.getMachineIcon());
+        return controllerTier != null ? 2.0 * controllerTier.getVoltage() : MultiblockDetector.getTurbineBaseProduction(node);
     }
 
 
@@ -153,7 +165,7 @@ public final class GTTurbineHelper {
 
     public static GTVoltageTier getRotorHolderTier(RecipeNode node) {
         if (node == null) return GTVoltageTier.HV;
-        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        GTVoltageTier controllerTier = getCompoundGeneratorTier(node.getMachineIcon());
         if (controllerTier != null) return controllerTier;
         GTVoltageTier baseTier = getTurbineBaseTier(node);
         GTVoltageTier targetTier = node.getTargetTier();
@@ -180,7 +192,7 @@ public final class GTTurbineHelper {
 
     public static GTVoltageTier getDynamoTier(RecipeNode node) {
         if (node == null) return GTVoltageTier.HV;
-        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        GTVoltageTier controllerTier = getCompoundGeneratorTier(node.getMachineIcon());
         if (controllerTier != null) return controllerTier;
         GTVoltageTier customTier = node.getProperties().get(GTCEuProperties.DYNAMO_HATCH_TIER);
         if (customTier != null) {
@@ -214,7 +226,7 @@ public final class GTTurbineHelper {
 
     public static int getDynamoAmperage(RecipeNode node) {
         if (node == null) return 16;
-        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon());
+        GTVoltageTier controllerTier = getCompoundGeneratorTier(node.getMachineIcon());
         if (controllerTier != null) {
             return 2 * getCompoundGeneratorSlices(node, controllerTier);
         }
@@ -466,7 +478,7 @@ public final class GTTurbineHelper {
      */
     public static double getGeneratorMaxEUt(RecipeNode node) {
         if (node == null || !node.isGenerator()) return Double.MAX_VALUE;
-        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return getDynamoMaxCapacity(node);
+        if (getCompoundGeneratorTier(node.getMachineIcon()) != null) return getDynamoMaxCapacity(node);
         if (!isLargeTurbine(node)) return Double.MAX_VALUE;
 
         String rName = node.getRotorName();
@@ -493,7 +505,7 @@ public final class GTTurbineHelper {
      */
     public static double getRotorHolderCapacity(RecipeNode node) {
         if (node == null || !isLargeTurbine(node)) return Double.MAX_VALUE;
-        if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return getGeneratorMaxEUt(node);
+        if (getCompoundGeneratorTier(node.getMachineIcon()) != null) return getGeneratorMaxEUt(node);
         String rName = node.getRotorName();
         int rPower = node.getRotorPower();
         int activePower = rPower > 0 ? rPower : (rName != null && !rName.isEmpty() && !rName.startsWith("Standard") ? TurbineRotorHelper.getRotorStats(rName).power() : 100);

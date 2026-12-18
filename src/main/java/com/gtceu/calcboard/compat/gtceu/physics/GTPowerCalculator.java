@@ -2,7 +2,6 @@ package com.gtceu.calcboard.compat.gtceu.physics;
 
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
-import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.NodeAddonHelper;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -71,7 +70,7 @@ public final class GTPowerCalculator {
             return node.getBaseEUt();
         }
         if (node.isGenerator()) {
-            if (TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+            if (GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
                 return node.getBaseEUt() * computeCompoundGeneratorParallel(node);
             }
             if (GTTurbineHelper.isLargeTurbine(node)) {
@@ -147,7 +146,7 @@ public final class GTPowerCalculator {
                 ? new OverclockMode.OverclockResult(node.getBaseDurationTicks(), node.getBaseEUt(), 1.0, 0)
                 : calculateElectricOverclock(node);
 
-        if (isGenerator && TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) return baseRes;
+        if (isGenerator && GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null) return baseRes;
 
         double finalDuration = calculateFinalDuration(node, baseRes, isGenerator);
         double finalEut = calculateFinalEut(node, baseRes, isGenerator);
@@ -416,7 +415,7 @@ public final class GTPowerCalculator {
     }
 
     public static int computeEffectiveParallel(RecipeNode node) {
-        if (node.isGenerator() && TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+        if (node.isGenerator() && GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
             return computeCompoundGeneratorParallel(node);
         }
         int par;
@@ -621,7 +620,7 @@ public final class GTPowerCalculator {
 
     public static int getMaxParallelCapacity(RecipeNode node) {
         if (node == null) return 1;
-        if (node.isGenerator() && TurbineCatalog.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
+        if (node.isGenerator() && GTTurbineHelper.getCompoundGeneratorTier(node.getMachineIcon()) != null) {
             return computeCompoundGeneratorParallel(node);
         }
         if (GTCombustionHelper.isCombustionEngine(node)) {

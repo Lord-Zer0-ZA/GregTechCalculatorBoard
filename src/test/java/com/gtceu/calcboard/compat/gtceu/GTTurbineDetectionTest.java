@@ -57,7 +57,35 @@ public class GTTurbineDetectionTest {
             assertEquals(tier, GTTurbineHelper.getRotorHolderTier(node));
             assertEquals(tier, GTTurbineHelper.getDynamoTier(node));
             assertEquals(tier.getVoltage() * 2.0, GTTurbineHelper.getTurbineBaseProduction(node));
+
+            var saved = node.serializeNBT();
+            saved.putString("targetTier", GTVoltageTier.HV.name());
+            var restored = RecipeNode.deserializeNBT(saved);
+            assertEquals(tier, restored.getTargetTier());
         }
+    }
+
+    @Test
+    void compoundGeneratorReportsZeroParallelUntilFuelFitsItsDynamoCapacity() {
+        var steam = ResourceLocation.parse("gtceu:steam_turbine");
+        var node = RecipeNode.create(steam, "Steam", 20, 128, GTVoltageTier.MV);
+        node.setRecipeCategoryId(steam);
+        node.setGenerator(true);
+        node.setMachineIcon(ResourceLocation.parse("gtceu:lv_compound_generator"));
+        assertEquals(0, node.getTotalParallel());
+
+        var hatchId = ResourceLocation.parse("gtceu:lv_energy_output_hatch");
+        var hatch = new GTEnergyHatchAddon(hatchId.toString(), "LV Dynamo Hatch", "", hatchId,
+                GTVoltageTier.LV, 2, false, false, false, true);
+        var adapter = ModAdapterRegistry.getAdapterForNode(node);
+        adapter.handleInstallAddon(node, hatch, false);
+        adapter.handleInstallAddon(node, hatch, false);
+        assertEquals(1, node.getTotalParallel());
+        assertEquals(128.0, node.asMachine().getSingleMachinePower());
+
+        adapter.handleUninstallAddon(node, hatch);
+        assertEquals(0, node.getTotalParallel());
+        assertEquals(0.0, node.asMachine().getSingleMachinePower());
     }
 
     @Test

@@ -1,6 +1,5 @@
 package com.gtceu.calcboard.api.model.role;
 
-import com.gtceu.calcboard.api.catalog.TurbineCatalog;
 import com.gtceu.calcboard.api.catalog.CategoryCapability;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
@@ -207,8 +206,9 @@ public class MachineNodeRole implements INodeRole {
     }
 
     public GTVoltageTier getTargetTier() {
-        GTVoltageTier controllerTier = TurbineCatalog.getCompoundGeneratorTier(machineIcon);
-        return controllerTier != null ? controllerTier : targetTier;
+        if (machineIcon == null) return targetTier;
+        GTVoltageTier fixedTier = ModAdapterRegistry.getAdapterForMod(machineIcon.getNamespace()).getFixedVoltageTier(machineIcon);
+        return fixedTier != null ? fixedTier : targetTier;
     }
 
     public void setTargetTier(GTVoltageTier targetTier) {
@@ -449,7 +449,7 @@ public class MachineNodeRole implements INodeRole {
     }
 
     public int getTotalParallel() {
-        if (owner != null && isGenerator && TurbineCatalog.getCompoundGeneratorTier(machineIcon) != null) {
+        if (owner != null && isGenerator && ModAdapterRegistry.getAdapterForNode(owner).usesExactGeneratorParallel(owner)) {
             return NodePerformanceHelper.computeTotalParallel(owner);
         }
         if (owner != null && owner.isMultiblock() && (customParallel <= 1 || NodeAddonHelper.getCombinedParallelMultiplier(owner.getAddons()) > 1)) {
