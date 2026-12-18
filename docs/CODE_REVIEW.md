@@ -2,7 +2,7 @@
 
 Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the in-progress compound generator changes. The findings below preserve the original review evidence and record fixes as they land.
 
-**Fix the loss of saved work first.** The failed local load is fixed (item 1). In team mode, a rename can overwrite a newer graph. In the editor, undo can restore a module whose page has already been removed.
+**Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Team draft recovery (3) and module ownership through undo (4–6) remain open.
 
 ## Scope and evidence
 
@@ -28,6 +28,10 @@ Reload resets the board. Then `ensureLoaded` sets `autoLoaded` before reading an
 - **Check** Use a truncated compressed file and a failure on page two. Open, close and log out. Compare the original bytes, then repair the file and verify retry works. Also test a first launch with no file.
 
 ### 2. Keep team renames and moves from overwriting newer work
+
+**Status: Fixed and verified.** Page renames from the drawer and tab bar, page moves, and folder changes send metadata only. The server applies folder changes to its current page list after checking all affected locks. It broadcasts the new titles and paths while keeping the graph revision intact. Graph commits keep the stored page metadata and stream stored graph data. Clients discard stale compressed bytes alongside the decoded graph when a graph revision changes.
+
+**Verification.** All 1,574 Gradle tests passed. Automated coverage exercises a stale client rename after a teammate saves a unique node, a folder move with a locked descendant, folder removal, and tab rename acknowledgment. In a two-client local multiplayer test, the server's saved commit history records Bob adding a Gas Turbine (Benzene), followed by Alice renaming the page and moving both the page and its containing folder. Both clients showed the moves. After a server save, `Rename Test Updated` and the other page in the moved folder were at `New Folder/New Folder2`. The test page remained at revision 2 with the same Gas Turbine node ID recorded before the moves.
 
 **Source review** · `client/team/ClientWorkspaceState.java:310–327,362–383,428–433`, `client/gui/widget/PageBrowserDrawer.java:853–906,1064–1070`, `network/packet/c2s/C2SCommitWorkspacePacket.java:117–141,167–173`
 
@@ -186,4 +190,4 @@ Deserialization calls `addNode` for every node. Each addition marks every node a
 
 ## Recommended order
 
-Local save protection (1) is complete. Next, protect team data during renames and moves (2), then address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). The batch fix (11) is independent and has a small existing test fixture. Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1) and team rename and move protection (2) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). The batch fix (11) is independent and has a small existing test fixture. Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.

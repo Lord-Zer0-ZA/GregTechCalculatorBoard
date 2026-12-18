@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.server.storage;
 
+import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.api.team.CommitLogEntry;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import net.minecraft.nbt.CompoundTag;
@@ -77,6 +78,24 @@ public class TeamWorkspaceData {
             pages.put(page.getPageId(), page);
             incrementGlobalRevision();
         }
+    }
+
+    public TeamWorkspacePage commitPageGraph(String pageId, String title, String folderPath, PageType pageType,
+                                             String parentPageId, String parentModuleNodeId, byte[] graphData) {
+        TeamWorkspacePage page = getPage(pageId);
+        if (page == null) {
+            page = new TeamWorkspacePage(pageId, title, folderPath, 1, graphData);
+            page.setPageType(pageType);
+            page.setParentPageId(parentPageId);
+            page.setParentModuleNodeId(parentModuleNodeId);
+        } else {
+            page.incrementRevision();
+            if (graphData != null && graphData.length > 0) {
+                page.setCompressedGraphData(graphData);
+            }
+        }
+        addOrUpdatePage(page);
+        return page;
     }
 
     public TeamWorkspacePage removePage(String pageId) {

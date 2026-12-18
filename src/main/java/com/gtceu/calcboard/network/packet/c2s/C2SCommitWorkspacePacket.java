@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.network.packet.c2s;
 
+import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.s2c.S2CLockResultPacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CSyncWorkspacePacket;
@@ -124,21 +125,9 @@ public class C2SCommitWorkspacePacket {
             }
 
             // 3. Update or create page
-            int nextRev = (page == null) ? 1 : page.getPageRevision() + 1;
-            if (page == null) {
-                page = new TeamWorkspacePage(pageId, pageTitle, folderPath, nextRev, compressedNBT);
-            } else {
-                page.setTitle(pageTitle);
-                page.setFolderPath(folderPath);
-                page.setPageRevision(nextRev);
-                if (compressedNBT != null && compressedNBT.length > 0) {
-                    page.setCompressedGraphData(compressedNBT);
-                }
-            }
-            page.setPageType(com.gtceu.calcboard.api.storage.PageType.fromNameSafe(pageType, com.gtceu.calcboard.api.storage.PageType.STANDARD));
-            page.setParentPageId(parentPageId);
-            page.setParentModuleNodeId(parentModuleNodeId);
-            ws.addOrUpdatePage(page);
+            page = ws.commitPageGraph(pageId, pageTitle, folderPath, PageType.fromNameSafe(pageType, PageType.STANDARD),
+                    parentPageId, parentModuleNodeId, compressedNBT);
+            int nextRev = page.getPageRevision();
 
             // 4. Record commit history
             CommitLogEntry commit = new CommitLogEntry(
@@ -169,7 +158,7 @@ public class C2SCommitWorkspacePacket {
             for (ServerPlayer member : player.serverLevel().getServer().getPlayerList().getPlayers()) {
                 if (playerTeamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(member))) {
                     if (activePageHolders.contains(member.getUUID())) {
-                        ChunkedStreamHelper.sendPageDataSafely(member, pageId, nextRev, compressedNBT);
+                        ChunkedStreamHelper.sendPageDataSafely(member, pageId, nextRev, page.getCompressedGraphData());
                     }
                 }
             }

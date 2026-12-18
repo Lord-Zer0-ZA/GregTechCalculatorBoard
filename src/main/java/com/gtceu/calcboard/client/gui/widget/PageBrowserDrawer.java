@@ -1,23 +1,21 @@
 package com.gtceu.calcboard.client.gui.widget;
 
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
-import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
-import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
 import com.gtceu.calcboard.client.gui.util.BoardScissorHelper;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.c2s.C2SCommitWorkspacePacket;
+import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Operation;
 import com.gtceu.calcboard.network.packet.c2s.C2SDeleteTeamPagePacket;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
@@ -345,20 +343,9 @@ public class PageBrowserDrawer {
     }
 
     private void deleteTeamFolder(ClientWorkspaceState teamState, String folderPath) {
-        if (!screen.ensureEditPermission()) return;
         if (folderPath == null || folderPath.trim().isEmpty()) return;
         String target = folderPath.trim();
-        for (TeamWorkspacePage tp : teamState.getRemotePages()) {
-            String curP = tp.getFolderPath() != null ? tp.getFolderPath().trim() : "";
-            if (curP.equals(target) || curP.startsWith(target + "/")) {
-                tp.setFolderPath("");
-                byte[] data = resolveTeamPageData(teamState, tp);
-                NetworkHandler.sendToServer(new C2SCommitWorkspacePacket(
-                        teamState.getCurrentTeamId(), tp.getPageId(), tp.getTitle(), "", tp.getPageRevision(),
-                        "Moved to root", data, 0, 0, 0
-                ));
-            }
-        }
+        teamState.updateWorkspaceMetadata(Operation.UNFILE_FOLDER, target, "");
     }
 
     private List<BoardPage> getSelectedPagesList() {
@@ -850,19 +837,10 @@ public class PageBrowserDrawer {
     }
 
     private void moveTeamPage(ClientWorkspaceState teamState, String pageId, String targetFolder) {
-        if (!screen.ensureEditPermission()) return;
-        TeamWorkspacePage tp = teamState.getRemotePage(pageId);
-        if (tp == null) return;
-        tp.setFolderPath(targetFolder);
-        byte[] data = resolveTeamPageData(teamState, tp);
-        NetworkHandler.sendToServer(new C2SCommitWorkspacePacket(
-                teamState.getCurrentTeamId(), tp.getPageId(), tp.getTitle(), targetFolder, tp.getPageRevision(),
-                "Moved to " + targetFolder, data, 0, 0, 0
-        ));
+        teamState.updateWorkspaceMetadata(Operation.MOVE_PAGE, pageId, targetFolder);
     }
 
     private void moveTeamFolder(ClientWorkspaceState teamState, String sourceFolder, String targetParentFolder) {
-        if (!screen.ensureEditPermission()) return;
         if (sourceFolder == null || sourceFolder.trim().isEmpty()) return;
         String src = sourceFolder.trim();
         String tgt = targetParentFolder != null ? targetParentFolder.trim() : "";
@@ -873,36 +851,7 @@ public class PageBrowserDrawer {
         String newFolderPath = tgt.isEmpty() ? simpleName : (tgt + "/" + simpleName);
         if (newFolderPath.equals(src)) return;
 
-        renameTeamFolder(teamState, src, newFolderPath);
-    }
-
-    private void renameTeamFolder(ClientWorkspaceState teamState, String oldFolder, String newFolder) {
-        for (TeamWorkspacePage tp : teamState.getRemotePages()) {
-            String path = tp.getFolderPath();
-            String updated = null;
-            if (path.equals(oldFolder)) {
-                updated = newFolder;
-            } else if (path.startsWith(oldFolder + "/")) {
-                updated = newFolder + path.substring(oldFolder.length());
-            }
-            if (updated != null) {
-                tp.setFolderPath(updated);
-                byte[] data = resolveTeamPageData(teamState, tp);
-                NetworkHandler.sendToServer(new C2SCommitWorkspacePacket(
-                        teamState.getCurrentTeamId(), tp.getPageId(), tp.getTitle(), updated, tp.getPageRevision(),
-                        "Moved to " + updated, data, 0, 0, 0
-                ));
-            }
-        }
-    }
-
-    private byte[] resolveTeamPageData(ClientWorkspaceState teamState, TeamWorkspacePage tp) {
-        if (tp.getPageId().equals(teamState.getActiveTeamPageId())) {
-            CompoundTag tag = (teamState.getActiveTeamGraph() != null) ? teamState.getActiveTeamGraph().serializeNBT() : new CompoundTag();
-            return BlueprintCodec.compressTag(tag);
-        }
-        byte[] data = tp.getCompressedGraphData();
-        return (data != null) ? data : new byte[0];
+        teamState.updateWorkspaceMetadata(Operation.MOVE_FOLDER, src, newFolderPath);
     }
 
     private String resolveFolderUnderMouse(double mouseY) {
@@ -1048,8 +997,7 @@ public class PageBrowserDrawer {
     private void handleRenameFolderPrompt(String newFolder) {
         ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
         if (teamState.isTeamMode()) {
-            if (!screen.ensureEditPermission()) return;
-            renameTeamFolder(teamState, promptTargetFolder, newFolder);
+            teamState.updateWorkspaceMetadata(Operation.MOVE_FOLDER, promptTargetFolder, newFolder);
             return;
         }
         BoardManager.getInstance().renameFolder(promptTargetFolder, newFolder);
@@ -1059,16 +1007,7 @@ public class PageBrowserDrawer {
         if (promptTargetPage == null) return;
         ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
         if (teamState.isTeamMode()) {
-            if (!screen.ensureEditPermission()) return;
-            TeamWorkspacePage tp = teamState.getRemotePage(promptTargetPage.getId());
-            if (tp != null) {
-                tp.setTitle(newName);
-                byte[] data = resolveTeamPageData(teamState, tp);
-                NetworkHandler.sendToServer(new C2SCommitWorkspacePacket(
-                        teamState.getCurrentTeamId(), tp.getPageId(), newName, tp.getFolderPath(), tp.getPageRevision(),
-                        "Renamed page to " + newName, data, 0, 0, 0
-                ));
-            }
+            teamState.updateWorkspaceMetadata(Operation.RENAME_PAGE, promptTargetPage.getId(), newName);
             return;
         }
         promptTargetPage.setName(newName);

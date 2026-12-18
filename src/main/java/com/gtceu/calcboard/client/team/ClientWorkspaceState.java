@@ -5,6 +5,9 @@ import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.model.FlowGraph;
+import com.gtceu.calcboard.client.gui.widget.BoardToast;
+import com.gtceu.calcboard.network.NetworkHandler;
+import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CBroadcastPresencePacket;
 import com.gtceu.calcboard.api.team.CommitLogEntry;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
@@ -102,6 +105,14 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         var mc = net.minecraft.client.Minecraft.getInstance();
         var player = mc == null ? null : mc.player;
         return player != null ? player.getUUID() : UUID.randomUUID();
+    }
+
+    public void updateWorkspaceMetadata(C2SUpdateWorkspaceMetadataPacket.Operation operation, String target, String value) {
+        if (target.length() > 256 || value.length() > 256) {
+            BoardToast.show("gui.gtcalcboard.toast.error", net.minecraft.network.chat.Component.translatable("gui.gtcalcboard.error.generic").getString());
+            return;
+        }
+        NetworkHandler.sendToServer(new C2SUpdateWorkspaceMetadataPacket(resolvePacketTeamId(), operation, target, value));
     }
 
     public void releaseCurrentLockIfHeld() {
@@ -429,6 +440,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                         // Invalidate cache when revision changed
                         teamGraphs.remove(pm.getPageId());
                         cachedRevisions.remove(pm.getPageId());
+                        page.setCompressedGraphData(null);
                     }
                     page.setPageRevision(pm.getRevision());
                 }

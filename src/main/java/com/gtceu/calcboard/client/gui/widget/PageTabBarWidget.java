@@ -8,12 +8,11 @@ import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import com.gtceu.calcboard.client.gui.util.BoardScissorHelper;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
-import com.gtceu.calcboard.api.storage.BlueprintCodec;
+import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Operation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
@@ -35,6 +34,7 @@ public class PageTabBarWidget {
     private final IBoardScreenContext screen;
 
     private int editingPageIndex = -1;
+    private String editingTeamPageId;
     private EditBox renameBox = null;
 
     private double scrollX = 0;
@@ -388,14 +388,12 @@ public class PageTabBarWidget {
         }
 
         if (isTeam && isRightClick) {
-            if (!screen.ensureEditPermission()) return true;
             startRename(index, pageName, curX + 16, tabY + 1, textW + 10);
             playClickSound();
             return true;
         }
 
         if (isDoubleClick) {
-            if (isTeam && !screen.ensureEditPermission()) return true;
             startRename(index, pageName, curX + 16, tabY + 1, textW + 10);
             lastClickTime = 0;
             lastClickedTabIdx = -1;
@@ -625,6 +623,7 @@ public class PageTabBarWidget {
             }
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
                 editingPageIndex = -1;
+                editingTeamPageId = null;
                 renameBox = null;
                 return true;
             }
@@ -644,6 +643,14 @@ public class PageTabBarWidget {
     }
 
     private void startRename(int index, String currentName, int x, int y, int width) {
+        ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
+        if (teamState.isTeamMode()) {
+            List<TeamWorkspacePage> pages = new ArrayList<>(teamState.getRemotePages());
+            if (index >= pages.size()) return;
+            editingTeamPageId = pages.get(index).getPageId();
+        } else {
+            editingTeamPageId = null;
+        }
         if (screen.getPageBrowserDrawer() != null) {
             screen.getPageBrowserDrawer().clearSearchFocus();
         }
@@ -657,7 +664,9 @@ public class PageTabBarWidget {
         if (editingPageIndex < 0 || renameBox == null) return;
         String newName = renameBox.getValue().trim();
         int pageIdx = editingPageIndex;
+        String teamPageId = editingTeamPageId;
         editingPageIndex = -1;
+        editingTeamPageId = null;
         renameBox = null;
 
         if (newName.isEmpty()) {
@@ -666,36 +675,12 @@ public class PageTabBarWidget {
         }
 
         ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
-        if (teamState.isTeamMode()) {
-            commitTeamPageRename(teamState, pageIdx, newName);
-        } else {
+        if (teamState.isTeamMode() && teamPageId != null) {
+            teamState.updateWorkspaceMetadata(Operation.RENAME_PAGE, teamPageId, newName);
+        } else if (!teamState.isTeamMode() && teamPageId == null) {
             commitLocalPageRename(pageIdx, newName);
         }
         screen.rebuildBoardWidgets();
-    }
-
-    private void commitTeamPageRename(ClientWorkspaceState teamState, int pageIndex, String newName) {
-        List<TeamWorkspacePage> teamPages = new ArrayList<>(teamState.getRemotePages());
-        if (pageIndex < 0 || pageIndex >= teamPages.size()) return;
-
-        TeamWorkspacePage tp = teamPages.get(pageIndex);
-        tp.setTitle(newName);
-        byte[] data = resolvePageCompressedData(teamState, tp);
-
-        com.gtceu.calcboard.network.NetworkHandler.sendToServer(
-                new com.gtceu.calcboard.network.packet.c2s.C2SCommitWorkspacePacket(
-                        teamState.getCurrentTeamId(), tp.getPageId(), newName, tp.getFolderPath(), tp.getPageRevision(), "Renamed page to " + newName, data, 0, 0, 0
-                )
-        );
-    }
-
-    private byte[] resolvePageCompressedData(ClientWorkspaceState teamState, TeamWorkspacePage tp) {
-        byte[] data = tp.getCompressedGraphData();
-        if (data != null && !tp.getPageId().equals(teamState.getActiveTeamPageId())) {
-            return data;
-        }
-        CompoundTag tag = (teamState.getActiveTeamGraph() != null) ? teamState.getActiveTeamGraph().serializeNBT() : new CompoundTag();
-        return BlueprintCodec.compressTag(tag);
     }
 
     private void commitLocalPageRename(int pageIndex, String newName) {

@@ -87,6 +87,7 @@ public class ClientPacketHandler {
 
     public static void handleError(S2CWorkspaceErrorPacket packet) {
         BoardToast.show("gui.gtcalcboard.toast.error", Component.translatable(packet.getMessageKey()).getString());
+        if (packet.isMetadataOnly()) return;
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
         if (packet.getErrorCode() == 409) {
             String activePageId = state.getActiveTeamPageId();

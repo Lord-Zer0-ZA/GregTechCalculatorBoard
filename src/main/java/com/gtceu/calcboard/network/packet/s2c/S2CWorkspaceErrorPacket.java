@@ -13,20 +13,28 @@ public class S2CWorkspaceErrorPacket {
 
     private final int errorCode;
     private final @Nonnull String messageKey;
+    private final boolean metadataOnly;
 
     public S2CWorkspaceErrorPacket(int errorCode, String messageKey) {
+        this(errorCode, messageKey, false);
+    }
+
+    public S2CWorkspaceErrorPacket(int errorCode, String messageKey, boolean metadataOnly) {
         this.errorCode = errorCode;
         this.messageKey = messageKey != null ? messageKey : "gui.gtcalcboard.error.generic";
+        this.metadataOnly = metadataOnly;
     }
 
     public S2CWorkspaceErrorPacket(FriendlyByteBuf buf) {
         this.errorCode = buf.readVarInt();
         this.messageKey = buf.readUtf(256);
+        this.metadataOnly = buf.readBoolean();
     }
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeVarInt(errorCode);
         buf.writeUtf(messageKey);
+        buf.writeBoolean(metadataOnly);
     }
 
     public int getErrorCode() {
@@ -35,6 +43,10 @@ public class S2CWorkspaceErrorPacket {
 
     public @Nonnull String getMessageKey() {
         return messageKey;
+    }
+
+    public boolean isMetadataOnly() {
+        return metadataOnly;
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctxSupplier) {

@@ -6,6 +6,7 @@ import com.gtceu.calcboard.client.gui.interaction.state.CanvasIdleState;
 import com.gtceu.calcboard.client.gui.interaction.state.CanvasWireConnectingState;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
+import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -133,7 +134,13 @@ public class PageSwitchStateResetTest {
             screen.getPageTabBar().keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
 
             Assertions.assertFalse(screen.getPageTabBar().isEditing());
-            Assertions.assertEquals("Renamed Title", tp.getTitle(), "Team page title must be optimistically updated");
+            Assertions.assertEquals("Initial Team Title", tp.getTitle());
+            Assertions.assertFalse(state.isPageDirty(tp.getPageId()));
+
+            TeamWorkspaceData workspace = new TeamWorkspaceData(teamId, "Team");
+            workspace.addOrUpdatePage(new TeamWorkspacePage(tp.getPageId(), "Renamed Title"));
+            state.updateWorkspaceMeta(workspace.buildMetaPacket());
+            Assertions.assertEquals("Renamed Title", tp.getTitle());
         } finally {
             state.setCurrentMode(ClientWorkspaceState.WorkspaceMode.LOCAL);
         }
