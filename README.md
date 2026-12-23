@@ -211,6 +211,8 @@ thermal_foundation-1.20.1-11.0.6.70.jar
 
 Run `./gradlew build` to test and package the mod. Use `./gradlew runClient` for the Forge development client with a subset of the pack. To check against official GTCEu, use `./gradlew build -Pgtceu_variant=official`.
 
+For in-game testing, run `./dev-client.sh` or `./gradlew -PdevWorld runClient`. The first launch creates **CalcBoard Dev** in Creative mode on Peaceful difficulty with cheats enabled. Later launches open the same save under `run/saves/CalcBoard Dev` and preserve any changes you make. Leaving the world returns you to the menu. Use the same mod set across launches to avoid missing blocks or items.
+
 For VS Code's Java extension, add these entries to your workspace settings so its null analysis can read Minecraft's return and field defaults and the Java API contracts in `gradle/eclipse-annotations`.
 
 ```json

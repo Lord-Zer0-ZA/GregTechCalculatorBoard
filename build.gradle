@@ -17,6 +17,12 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
+if (project.hasProperty('devWorld')) {
+    sourceSets.create('dev') {
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+
 minecraft {
     mappings channel: "${mapping_channel}", version: "${mapping_version}"
     copyIdeResources = true
@@ -38,6 +44,7 @@ minecraft {
             mods {
                 "${mod_id}" {
                     source sourceSets.main
+                    if (project.hasProperty('devWorld')) source sourceSets.dev
                 }
             }
         }

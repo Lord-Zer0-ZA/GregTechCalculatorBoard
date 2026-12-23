@@ -50,6 +50,10 @@ Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on 
 
 **Prefer the development client for in-game testing whenever possible.** Use the full Star Technology pack when the behavior depends on pack-specific recipes, configuration or mod interactions that the development client cannot reproduce.
 
+Run `./dev-client.sh --offline` to create or rejoin `CalcBoard Dev` in the dev client. It starts in Creative on Peaceful with cheats enabled. Pass the same Gradle init scripts on subsequent launches to keep the mod set consistent. For Fired Crucible testing in this checkout, use `./dev-client.sh --offline -I build/crucible-client/init.gradle` while the ignored Ex Nihilo and NovaCore helper exists. Plain `./gradlew runClient` still opens the menu.
+
+Two launches on 23 December 2026 verified world creation and rejoining. The world clock advanced across launches and the server reported Creative, Peaceful and cheats enabled both times. The release jar excluded the dev launcher.
+
 Add a focused regression test for behavior changes. For example, run `./gradlew test --tests '*BatchRunSolverTest'` for batch changes, then `./gradlew test` for the suite. With the cached JDK and dependencies in this checkout, use:
 
 ```sh
