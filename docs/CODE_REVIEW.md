@@ -2,7 +2,7 @@
 
 Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the in-progress compound generator changes. The findings below preserve the original review evidence and record fixes as they land.
 
-**Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–5, 7 and 8 await live multiplayer verification. Team module autosave (6) needs verification against the current commit paths.
+**Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
 ## Scope and evidence
 
@@ -86,6 +86,10 @@ A pasted node got a fresh node ID but retained the original subpage ID, `sample`
 ### 6. Preserve module identity during team autosave
 
 **Source review** · `client/team/ClientWorkspaceState.java:116–133,581–585`, `client/team/ClientChunkedStreamHelper.java:56–65`, `network/packet/c2s/C2SChunkedCommitPacket.java:213–227`
+
+**Status · Automated tests passed on StarT/EMI, 23 December 2026. Awaiting live multiplayer verification.** Items 2 and 3 already protected existing server metadata and supplied the hierarchy on draft uploads. Manual saves to inactive pages now use the same metadata as autosaves. Direct page creation in the browser still creates standard pages. Both packet paths preserve the server hierarchy on content edits.
+
+`WorkspaceMetadataUpdateTest` checks single and split uploads, page switching before acknowledgement, server NBT reload and client metadata refresh. It verifies the saved node, folder, module type and both parent IDs. All 1,629 tests passed. Previously lost links are not reconstructed.
 
 Creation passes the module type and both parent IDs. Autosave uses an overload that substitutes `STANDARD` and empty parents. The server writes all three fields, so editing a module can turn it into a root page and break return-to-parent navigation.
 
@@ -283,6 +287,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal and paste (4–5), graph recovery (7), team isolation (8) and batch ingredient scaling (11) are complete in automated tests. Next, check team module autosave (6) and fix edit history (9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8) and batch ingredient scaling (11) are complete in automated tests. Next, fix edit history (9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

@@ -7,6 +7,7 @@ import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
 import com.gtceu.calcboard.network.NetworkHandler;
+import com.gtceu.calcboard.network.packet.c2s.C2SChunkedCommitPacket;
 import com.gtceu.calcboard.network.packet.c2s.UpdatePageSettingsPacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket;
@@ -20,6 +21,7 @@ import net.minecraft.nbt.Tag;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
 
@@ -61,11 +63,15 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     }
     private record PendingSettings(UUID id, Settings previous, Settings submitted) {}
 
-    private ClientWorkspaceState() {}
+    private final Consumer<C2SChunkedCommitPacket> sendChunk;
+
+    ClientWorkspaceState(Consumer<C2SChunkedCommitPacket> sendChunk) {
+        this.sendChunk = sendChunk;
+    }
 
     public static synchronized ClientWorkspaceState getInstance() {
         if (instance == null) {
-            instance = new ClientWorkspaceState();
+            instance = new ClientWorkspaceState(NetworkHandler::sendToServer);
             com.gtceu.calcboard.api.storage.WorkspacePageRegistry.registerCollaborativeHandler(instance);
         }
         return instance;
@@ -134,8 +140,8 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         } else {
             byte[] bytes = encodeGraph(graph);
             if (bytes == null) return;
-            request = ClientChunkedStreamHelper.commitPageSafely(currentTeamId, id, title,
-                    page == null ? 0 : page.getPageRevision(), message, bytes, graph.getNodes().size(), 0, 0);
+            if (page == null) page = new TeamWorkspacePage(id, title, 0, null);
+            request = sendGraph(page, page.getPageRevision(), message, bytes, graph.getNodes().size());
         }
         saveNotices.put(request, new SaveNotice(key(id), successKey, title));
     }
@@ -177,6 +183,12 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         return draft == null || draft.pending == null ? null : draft.pending.id();
     }
 
+    private UUID sendGraph(TeamWorkspacePage page, int revision, String message, byte[] data, int nodes) {
+        return ClientChunkedStreamHelper.commitPageSafely(sendChunk, currentTeamId, page.getPageId(), page.getTitle(),
+                page.getFolderPath(), page.getPageType().name(), page.getParentPageId(), page.getParentModuleNodeId(),
+                revision, message, data, nodes, 0, 0);
+    }
+
     private UUID submitDraft(String pageId, String message) {
         Draft draft = drafts.get(key(pageId));
         TeamWorkspacePage page = getRemotePage(pageId);
@@ -187,9 +199,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
         byte[] data = encodeGraph(draft.graph);
         if (data == null) return null;
-        UUID id = ClientChunkedStreamHelper.commitPageSafely(currentTeamId, pageId, page.getTitle(),
-                page.getFolderPath(), page.getPageType().name(), page.getParentPageId(), page.getParentModuleNodeId(),
-                draft.base, message, data, draft.graph.getNodes().size(), 0, 0);
+        UUID id = sendGraph(page, draft.base, message, data, draft.graph.getNodes().size());
         draft.pending = new Submission(id, data);
         draft.editedSinceSend = false;
         draft.saveAgain = false;

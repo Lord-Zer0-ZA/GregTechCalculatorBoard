@@ -7,15 +7,20 @@ import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
+import com.gtceu.calcboard.client.team.RecordingWorkspace;
 import com.gtceu.calcboard.network.packet.s2c.ClientPacketHandler;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceErrorPacket;
+import com.gtceu.calcboard.server.storage.ServerChunkedPayloadAssembler;
 import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 import static com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Operation.*;
@@ -77,7 +82,8 @@ class WorkspaceMetadataUpdateTest {
             assertSame(loaded, client.getTeamGraph("module"));
 
             // A save already in flight can still carry the old title and default hierarchy.
-            workspace.commitPageGraph("module", "Old title", "", PageType.STANDARD, "", "", newData);
+            var direct = new C2SCommitWorkspacePacket(teamId, "module", "Old title", 5, "save", newData, 0, 0, 0);
+            assertEquals("", direct.applyGraph(workspace).errorKey());
             assertEquals(6, serverPage.getPageRevision());
             assertEquals("Renamed", serverPage.getTitle());
             assertEquals("Factory", serverPage.getFolderPath());
@@ -87,6 +93,99 @@ class WorkspaceMetadataUpdateTest {
         } finally {
             client.clear();
         }
+    }
+
+    @Test
+    void moduleAutosaveSurvivesPageSwitchAndReconnect() {
+        checkModuleSave(false);
+    }
+
+    @Test
+    void splitModuleAutosaveSurvivesPageSwitchAndReconnect() {
+        checkModuleSave(true);
+    }
+
+    private void checkModuleSave(boolean split) {
+        var server = new TeamWorkspaceData(UUID.randomUUID(), "Team");
+        var uploads = new ArrayList<C2SChunkedCommitPacket>();
+        var client = new RecordingWorkspace(uploads);
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+        var module = new TeamWorkspacePage("module", "Steel", "Factory", 1, new byte[0]);
+        module.setPageType(PageType.MODULE);
+        module.setParentPageId("page_main");
+        module.setParentModuleNodeId("steel-node");
+        client.addTeamPage(module, new FlowGraph());
+        assertTrue(client.finishCommit(receive(uploads).applyGraph(server)));
+        client.setActiveTeamPageId("module");
+        FlowGraph graph = client.getActiveTeamGraph();
+        var edit = RecipeNode.create("Furnace", 20, 10, GTVoltageTier.LV);
+        graph.addNode(edit);
+        if (split) {
+            // Keep each NBT string below the UTF limit while exceeding 512 KiB compressed.
+            var random = new Random(6);
+            byte[] noise = new byte[32000];
+            for (int i = 0; i < 18; i++) {
+                random.nextBytes(noise);
+                graph.addNode(RecipeNode.create(Base64.getEncoder().encodeToString(noise), 20, 10, GTVoltageTier.LV));
+            }
+        }
+        client.markPageDirty("module");
+        client.autoCommitAndRelease();
+        client.setActiveTeamPageId("page_main");
+        assertEquals(split ? 2 : 1, uploads.size());
+        var commit = receive(uploads);
+        assertModuleMetadata(server.getTeamId(), commit);
+        assertTrue(client.finishCommit(commit.applyGraph(server)));
+        assertFalse(client.isPageDirty("module"));
+
+        server = TeamWorkspaceData.fromNBT(server.toNBT());
+        client.clear();
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        assertEquals(2, server.getPage("module").getPageRevision());
+        client.applyPageData("module", 2, server.getPage("module").getCompressedGraphData());
+        var page = client.getTeamPageAsBoardPage("module");
+        assertEquals(PageType.MODULE, page.getPageType());
+        assertEquals("Factory", page.getFolderPath());
+        assertEquals("page_main", page.getParentPageId());
+        assertEquals("steel-node", page.getParentModuleNodeId());
+        assertNotNull(client.getTeamGraph("module").getNode(edit.getId()));
+
+        client.saveToTeam("module", "Steel", client.getTeamGraph("module"), "save", "saved");
+        assertModuleMetadata(server.getTeamId(), receive(uploads));
+    }
+
+    private static void assertModuleMetadata(UUID teamId, C2SCommitWorkspacePacket commit) {
+        // An existing server page would mask missing metadata on the wire.
+        var fresh = new TeamWorkspaceData(teamId, "Team");
+        assertEquals("", commit.applyGraph(fresh).errorKey());
+        var page = fresh.getPage("module");
+        assertEquals(PageType.MODULE, page.getPageType());
+        assertEquals("Factory", page.getFolderPath());
+        assertEquals("page_main", page.getParentPageId());
+        assertEquals("steel-node", page.getParentModuleNodeId());
+    }
+
+    private static C2SCommitWorkspacePacket receive(List<C2SChunkedCommitPacket> uploads) {
+        UUID player = UUID.randomUUID();
+        C2SCommitWorkspacePacket result = null;
+        for (var sent : uploads) {
+            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+            try {
+                sent.encode(buf);
+                var chunk = new C2SChunkedCommitPacket(buf);
+                var transfer = new ServerChunkedPayloadAssembler.Transfer(
+                        chunk.getTeamId(), player, chunk.getPageId(), chunk.getTransferId());
+                byte[] data = ServerChunkedPayloadAssembler.appendChunk(transfer, chunk.getChunkIndex(),
+                        chunk.getTotalChunks(), chunk.getChunkData());
+                if (data != null) result = chunk.assembledCommit(data);
+            } finally {
+                buf.release();
+            }
+        }
+        uploads.clear();
+        assertNotNull(result);
+        return result;
     }
 
     @Test

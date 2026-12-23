@@ -7,6 +7,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.Arrays;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Client-side utility for safely chunking and uploading large page NBT payloads to the server.
@@ -25,27 +26,22 @@ public final class ClientChunkedStreamHelper {
                                         String pageType, String parentPageId, String parentModuleNodeId,
                                         int revision, String commitMessage, byte[] compressedNBT,
                                         int addedNodes, int modifiedNodes, int deletedNodes) {
+        return commitPageSafely(NetworkHandler::sendToServer, teamId, pageId, pageTitle, folderPath, pageType,
+                parentPageId, parentModuleNodeId, revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes);
+    }
+
+    static UUID commitPageSafely(Consumer<C2SChunkedCommitPacket> send, UUID teamId, String pageId, String pageTitle,
+                                 String folderPath, String pageType, String parentPageId, String parentModuleNodeId,
+                                 int revision, String commitMessage, byte[] compressedNBT,
+                                 int addedNodes, int modifiedNodes, int deletedNodes) {
         byte[] payload = compressedNBT != null ? compressedNBT : new byte[0];
-
-        if (payload.length <= MAX_CHUNK_PAYLOAD_SIZE) {
-            UUID transferId = UUID.randomUUID();
-            NetworkHandler.sendToServer(new C2SChunkedCommitPacket(
-                    transferId, teamId, pageId, pageTitle, folderPath, revision, commitMessage,
-                    0, 1, payload, addedNodes, modifiedNodes, deletedNodes,
-                    pageType, parentPageId, parentModuleNodeId
-            ));
-            return transferId;
-        }
-
         UUID transferId = UUID.randomUUID();
-        int totalChunks = (int) Math.ceil((double) payload.length / MAX_CHUNK_PAYLOAD_SIZE);
-
+        int totalChunks = Math.max(1, (int) Math.ceil((double) payload.length / MAX_CHUNK_PAYLOAD_SIZE));
         for (int i = 0; i < totalChunks; i++) {
             int start = i * MAX_CHUNK_PAYLOAD_SIZE;
             int end = Math.min(payload.length, start + MAX_CHUNK_PAYLOAD_SIZE);
-            byte[] chunk = Arrays.copyOfRange(payload, start, end);
-
-            NetworkHandler.sendToServer(new C2SChunkedCommitPacket(
+            byte[] chunk = totalChunks == 1 ? payload : Arrays.copyOfRange(payload, start, end);
+            send.accept(new C2SChunkedCommitPacket(
                     transferId, teamId, pageId, pageTitle, folderPath, revision, commitMessage,
                     i, totalChunks, chunk, addedNodes, modifiedNodes, deletedNodes,
                     pageType, parentPageId, parentModuleNodeId
