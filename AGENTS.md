@@ -49,7 +49,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Review items 1–23 have fixes. Combined two-player verification is still pending.
+- **Save priorities** — Review items 1–23 have fixes. The [follow-up review](docs/CODE_REVIEW.md#follow-up-review-on-23-december-2026) found open items 24–33. Start with 24, which can overwrite Main when another team page is active. Eight temporary headless probes reproduced issues on `5cf2675`. Items 26 and 33 have source evidence only. All 1,650 regular StarT/EMI tests and Eclipse null analysis passed. Live two-player verification is still pending.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification

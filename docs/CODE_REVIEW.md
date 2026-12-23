@@ -4,6 +4,8 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
+**Update on 23 December.** Items 1–23 have fixes. See the [follow-up review](#follow-up-review-on-23-december-2026) for ten open findings, starting with a wrong-page overwrite.
+
 ## Scope and evidence
 
 I traced personal saves, team synchronization, graph editing and history, page management, solver outputs, AE2 estimates and the web dashboard. The examples assume ordinary use with multiple pages, a nested module or two teammates editing at different times. The performance estimates count operations, not elapsed time.
@@ -323,8 +325,76 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 **Fixed and verified in-game on 23 December 2026.** Regular and hanging signs handle text without a focused `EditBox`. `ClientForgeEvents.isScreenTypingActive` now recognizes their shared `AbstractSignEditScreen` base class. In both editors, typing `B` and `Shift+A` entered text without triggering board shortcuts.
 
+## Follow-up review on 23 December 2026
+
+Reviewed `5cf2675` on the StarT/EMI profile. Items 24–33 are open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
+
+**Reproduced** means a temporary JUnit probe against the current classes. Eight checks reproduced eight findings. The normal suite passed all 1,650 tests with none skipped, and Eclipse null analysis passed. The export and import probes replayed the calls made by the dialogs. The expansion probes invoked the widget handler with the test screen context. Network checks used in-memory packets and workspace data. The probes were kept outside the default suite. **Source review** indicates a remaining runtime check.
+
+### 24. Overwrite can replace the wrong team page
+
+**High · Reproduced.** `client/gui/dialog/ExportToTeamDialog.java:152–159` labels the action “Overwrite Active Team Page” but always passes `page_main`. With B selected before switching to Personal, the resulting upload replaced Main's unique node and left B untouched. `client/team/ClientWorkspaceState.java:122–144` supplies Main's current revision, so the server's conflict check accepts the write.
+
+Show the destination name and bind confirmation to that team, page and revision. Abort if the destination disappears or changes. Test two distinct graphs, a rename and a concurrent save while the dialog is open. Until fixed, use **Add as New Page to Team Board**.
+
+### 25. Expanding a stale module can discard newer child edits
+
+**High · Reproduced.** `api/solver/FlowGraphModuleHandler.java:780–791` takes the embedded graph and removes the registered page before expanding. Incrementing only the child revision left the embedded graph stale. The widget still removed the team child and expanded the old contents. The server delete path in item 26 has no revision check.
+
+Resolve the registered child in the owning workspace before taking snapshots. Wait for current data as Delete and Cut do. Test with a unique new machine on the server, then retry expansion after fetching it. Preserve standalone embedded modules. Verify that a rejected parent save leaves the child recoverable.
+
+### 26. Team deletion can erase a newer or locked page
+
+**High · Source review.** `network/packet/c2s/C2SDeleteTeamPagePacket.java:23–79` carries only team and page IDs. It checks permissions and total page count, then removes the page and force releases its lock. A teammate can commit while the confirmation is open or hold a live lock when deletion arrives. `client/gui/widget/PageBrowserDrawer.java:297–308` sends team bulk deletions immediately, bypassing the single-page confirmation.
+
+Capture expected revisions at selection, check locks and revisions on the server, and report rejection to the caller. Test a delayed single delete and a mixed bulk selection with one locked page. Include a main page with a module child since counting all pages can leave only the child.
+
+### 27. A delayed save can resurrect a deleted page
+
+**High · Reproduced.** Sent a revision 5 edit for B, removed B, then delivered the assembled upload. The server accepted it and recreated B at revision 1. `network/packet/c2s/C2SCommitWorkspacePacket.java:184–191` compares revisions only for existing pages. `server/storage/TeamWorkspaceData.java:83–98` creates any missing page. Unlocked pages allow commits.
+
+Distinguish creation and intentional undo restoration from updates. Reject missing update targets and retain the draft for export. Check both packet paths and delete followed by restore with the same ID. A simple revision-zero rule would break current module creation and restoration, which can send revision 1.
+
+### 28. Personal save recovery accepts malformed graph lists
+
+**High · Reproduced.** In a disposable compressed board, replacing the graph's nodes list with a string let both load and save to the same file succeed. `api/storage/BoardPageManager.java:576–595` checks the enclosing compound. `api/model/FlowGraph.java:904–929` skips incorrectly typed lists, so the next save can replace damaged data with empty collections.
+
+Validate present graph lists and element types before installing pages. Reuse the structural checks in `ClientWorkspaceState.decodePage` where compatible with legacy saves. Extend `BoardSaveRecoveryTest` to compare original bytes after close and logout, including a damaged second page and a valid legacy graph.
+
+### 29. Toolbar blueprint import can report success without saving a team edit
+
+**High · Reproduced for overwrite.** `client/gui/action/ToolbarActionHandler.java:553–560` opens the dialog directly. `client/gui/dialog/ImportBlueprintDialog.java:317–358` copies into the displayed graph and refreshes rendering. Starting with a clean team page, this left zero uploads on close. `BoardScreen.markSummaryDirty` only refreshes caches. The new-page branch always adds a personal page even in team mode.
+
+Make the destination explicit. Check edit permission before overwriting and register the team draft. Test toolbar import separately from keyboard paste, including a locked page, an initially clean page and a fresh client reload.
+
+### 30. Undo after team expansion restores a module without its page
+
+**High · Reproduced.** The actual widget path removed the child. Undo restored the node but the child remained absent. `client/gui/widget/NodeWidgetInteractionHandler.java:142–160` looks up the child in the personal BoardManager. `api/history/command/ExpandModuleCommand.java:114–117` skips restoration for a null snapshot. `TeamSubPageModuleIntegrationTest.java:422–435` supplies the correct team page manually, bypassing the bug.
+
+Capture from the owning workspace alongside item 25. Run the UI command creation path, undo, reopen the child and redo. Include nested modules and boundary pins.
+
+### 31. An identical team graph reply clears undo history
+
+**Medium · Reproduced.** Added a node on B, recorded its command, committed and applied metadata. Undo was available until the matching revision 6 graph arrived. `client/team/ClientWorkspaceState.java:223–237,586–601` retains the edited graph on acknowledgment then replaces it on equal-revision delivery. History belongs to that graph. `C2SCommitWorkspacePacket.java:173–179` includes the author when listed as an active viewer.
+
+Keep the current graph for an identical confirmed payload. Check that a real remote replacement still invalidates old commands and failed loads can retry at the same revision.
+
+### 32. Restoring a team module drops page settings
+
+**Medium · Reproduced.** Restored an HV child via `client/team/ClientWorkspaceState.java:839–848`. After upload, acknowledgment and metadata refresh its tier was unset. The local page receives settings, but `sendGraph` omits them and server creation uses defaults. Late-join synchronization then faithfully distributes those defaults.
+
+Preserve settings on creation and restore without overriding a teammate's settings on later graph saves. Extend `WorkspaceMetadataUpdateTest` to check tier and hatch state after NBT reload and on a second client.
+
+### 33. Recent Saves labels current content as an earlier revision
+
+**Medium · Source review.** `client/gui/dialog/RecentSavesDialog.java:197–213` names a personal copy after the selected log revision but reads the current graph by page ID. That graph can even be an unsaved draft. A player trying to recover an earlier design can receive the same current design from every entry. `api/team/CommitLogEntry.java` stores no graph snapshot.
+
+Label the action and result as copying the current page, distinguish a draft and disable it for deleted pages. Check two saves with distinct nodes and an unsaved third edit. Do not promise historical recovery without persisted snapshots.
+
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Next, run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
+Start with the wrong export destination (24). Protect team deletes and delayed saves together (26–27), then fix module expansion and undo (25 and 30). Follow with personal recovery (28), import (29), history and settings (31–33). Include these cases in the combined two-player checks.
+
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.
