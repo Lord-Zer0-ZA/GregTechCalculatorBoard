@@ -789,12 +789,21 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
     }
 
+    @Override
+    public boolean readyForRemoval(String pageId) {
+        if (isPageLoaded(pageId)) return true;
+        requestPageDataIfNeeded(pageId);
+        return false;
+    }
+
     public void restoreTeamPage(BoardPage page) {
         if (page == null) return;
         TeamWorkspacePage tp = new TeamWorkspacePage(page.getId(), page.getName(), page.getFolderPath(), 1, new byte[0]);
         tp.setPageType(page.getPageType());
         tp.setParentPageId(page.getParentPageId());
         tp.setParentModuleNodeId(page.getParentModuleNodeId());
+        tp.applySettings((byte) (page.getDefaultVoltageTier() == null ? -1 : page.getDefaultVoltageTier().ordinal()),
+                page.isAutoEquipEnergyHatches());
         addTeamPage(tp, page.getGraph());
     }
 
@@ -818,6 +827,13 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             return getTeamPageAsBoardPage(pageId);
         }
         return null;
+    }
+
+    @Override
+    public java.util.List<String> moduleChildren(String parentId) {
+        return getRemotePages().stream()
+                .filter(p -> p.isModuleSubPage() && parentId.equals(p.getParentPageId()))
+                .map(p -> p.getPageId()).toList();
     }
 
     @Override
@@ -857,23 +873,12 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     @Override
     public void removeModuleSubPage(String subPageId) {
         if (subPageId == null || subPageId.isEmpty()) return;
-        if (isTeamMode() || getRemotePage(subPageId) != null) {
-            removeTeamPage(subPageId);
-        } else {
-            com.gtceu.calcboard.api.storage.BoardManager.getInstance().removePage(subPageId);
-        }
+        if (getRemotePage(subPageId) != null) removeTeamPage(subPageId);
     }
 
     @Override
     public void restoreModuleSubPage(BoardPage page) {
-        if (page == null) return;
-        if (isTeamMode()) {
-            restoreTeamPage(page);
-        } else {
-            if (com.gtceu.calcboard.api.storage.BoardManager.getInstance().getPage(page.getId()).isEmpty()) {
-                com.gtceu.calcboard.api.storage.BoardManager.getInstance().getPageManager().addPage(page);
-            }
-        }
+        if (page != null && getRemotePage(page.getId()) == null) restoreTeamPage(page);
     }
 
     public void clear() {

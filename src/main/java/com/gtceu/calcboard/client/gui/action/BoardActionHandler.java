@@ -15,6 +15,7 @@ import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.type.SteamMode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
+import com.gtceu.calcboard.client.gui.BoardSelectionModel;
 import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import com.gtceu.calcboard.client.gui.util.FormatUtil;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
@@ -182,13 +183,10 @@ public class BoardActionHandler {
         collectRemovalTargets(targetNode, removedNodes, removedFrames, targetNodeIds);
         List<FlowGraph.ConnectionEdge> removedEdges = collectRemovedEdges(targetNodeIds);
 
-        screen.getGraph().removeNode(targetNode);
-        for (RecipeNode rn : removedNodes) {
-            if (rn.isModule() && rn.getSubPageId() != null) {
-                com.gtceu.calcboard.api.solver.FlowGraphModuleHandler.removeModuleSubPageSafely(rn.getSubPageId());
-            }
-        }
-        recordRemovalCommands(targetNode, removedNodes, removedFrames, removedEdges);
+        var removal = BoardSelectionModel.prepareRemoval(screen, removedNodes, removedEdges, "Delete " + targetNode.getName());
+        if (removal == null) return;
+        removal.redo(screen.getGraph());
+        recordRemovalCommands(targetNode, removal, removedFrames);
 
         screen.getSelectedNodeIds().removeAll(targetNodeIds);
         screen.rebuildWidgets();
@@ -232,14 +230,9 @@ public class BoardActionHandler {
         return removedEdges;
     }
 
-    private void recordRemovalCommands(
-            RecipeNode target,
-            List<RecipeNode> removedNodes,
-            List<CanvasGroupFrame> removedFrames,
-            List<FlowGraph.ConnectionEdge> removedEdges
-    ) {
+    private void recordRemovalCommands(RecipeNode target, BoardCommand removal, List<CanvasGroupFrame> removedFrames) {
         List<BoardCommand> commands = new ArrayList<>();
-        commands.add(new BoardCommand.RemoveNodesCommand(removedNodes, removedEdges, "Delete " + target.getName()));
+        commands.add(removal);
         if (!removedFrames.isEmpty()) {
             commands.add(new BoardCommand.RemoveFramesCommand(removedFrames, "Delete compound frame"));
         }
@@ -568,9 +561,9 @@ public class BoardActionHandler {
     }
 
     public void undo() {
-        BoardPage page = BoardManager.getInstance().getActivePage();
-        if (page == null) return;
-        BoardCommand cmd = page.getHistoryManager().undo(screen.getGraph());
+        FlowGraph graph = screen.getGraph();
+        if (graph == null) return;
+        BoardCommand cmd = graph.getHistoryManager().undo(graph);
         if (cmd != null) {
             screen.rebuildWidgets();
             screen.markSummaryDirty();
@@ -580,9 +573,9 @@ public class BoardActionHandler {
     }
 
     public void redo() {
-        BoardPage page = BoardManager.getInstance().getActivePage();
-        if (page == null) return;
-        BoardCommand cmd = page.getHistoryManager().redo(screen.getGraph());
+        FlowGraph graph = screen.getGraph();
+        if (graph == null) return;
+        BoardCommand cmd = graph.getHistoryManager().redo(graph);
         if (cmd != null) {
             screen.rebuildWidgets();
             screen.markSummaryDirty();

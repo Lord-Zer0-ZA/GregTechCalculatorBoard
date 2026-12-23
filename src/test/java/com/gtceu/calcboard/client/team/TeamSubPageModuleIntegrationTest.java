@@ -5,6 +5,7 @@ import com.gtceu.calcboard.api.history.command.ExpandModuleCommand;
 import com.gtceu.calcboard.api.history.command.GroupModuleCommand;
 import com.gtceu.calcboard.api.model.BoundaryPinNode;
 import com.gtceu.calcboard.api.model.FlowGraph;
+import com.gtceu.calcboard.api.model.SubPageModuleUndoRedoBugTest;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.ModuleInputPin;
 import com.gtceu.calcboard.api.model.ModuleOutputPin;
@@ -54,6 +55,41 @@ public class TeamSubPageModuleIntegrationTest {
     public void tearDown() {
         state.clear();
         BoardManager.getInstance().getPageManager().resetToDefault();
+    }
+
+    @Test
+    void deleteNestedModule() {
+        SubPageModuleUndoRedoBugTest.checkRemoval(state.resolvePage(mainPageId), false, () -> state.getRemotePages().size());
+        Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
+    }
+
+    @Test
+    void cutNestedModule() {
+        SubPageModuleUndoRedoBugTest.checkRemoval(state.resolvePage(mainPageId), true, () -> state.getRemotePages().size());
+        Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
+    }
+
+    @Test
+    void staleChildBlocksCutBeforeChangingTheBoard() {
+        var nodes = createTwoConnectedNodes();
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[0].getId(), nodes[1].getId()), "Outer");
+        var child = state.getRemotePage(module.getSubPageId());
+        child.incrementRevision();
+        SubPageModuleUndoRedoBugTest.removeSelection(teamMainGraph, module, true);
+        Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
+        Assertions.assertSame(child, state.getRemotePage(module.getSubPageId()));
+        Assertions.assertFalse(teamMainGraph.getHistoryManager().canUndo());
+    }
+
+    @Test
+    void historyFollowsTeamGraphAcrossPageWrappers() {
+        var nodes = createTwoConnectedNodes();
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[0].getId(), nodes[1].getId()), "Outer");
+        SubPageModuleUndoRedoBugTest.removeSelection(teamMainGraph, module, false);
+        Assertions.assertFalse(BoardManager.getInstance().getActivePage().getHistoryManager().canUndo());
+        state.resolvePage(mainPageId).getHistoryManager().undo(teamMainGraph);
+        Assertions.assertNotNull(state.resolvePage(module.getSubPageId()));
+        Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
     }
 
     private RecipeNode[] createTwoConnectedNodes() {

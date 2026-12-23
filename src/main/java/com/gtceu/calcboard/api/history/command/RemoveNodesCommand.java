@@ -4,8 +4,8 @@ import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 
-import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
+import com.gtceu.calcboard.api.storage.WorkspacePageRegistry;
 
 import java.util.*;
 
@@ -22,17 +22,37 @@ public class RemoveNodesCommand implements BoardCommand {
         this.nodes = new ArrayList<>(nodes);
         this.edges = new ArrayList<>(edges);
         this.description = description;
-        if (capturedSubPages != null) {
-            this.capturedSubPages = new ArrayList<>(capturedSubPages);
-        } else {
-            List<BoardPage> list = new ArrayList<>();
-            for (RecipeNode n : nodes) {
-                if (n.isModule() && n.getSubPageId() != null) {
-                    BoardManager.getInstance().getPage(n.getSubPageId()).ifPresent(list::add);
-                }
-            }
-            this.capturedSubPages = list;
+        this.capturedSubPages = capturedSubPages == null ? capturePages(nodes) : List.copyOf(capturedSubPages);
+    }
+
+    private static List<BoardPage> capturePages(List<RecipeNode> nodes) {
+        if (nodes.isEmpty()) return List.of();
+        var workspace = WorkspacePageRegistry.getHandler(nodes.get(0).getParentGraph());
+        List<BoardPage> pages = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (RecipeNode node : nodes) {
+            if (!node.isModule() || node.getSubPageId() == null) continue;
+            BoardPage child = workspace.resolvePage(node.getSubPageId());
+            if (child == null || !child.isModuleSubPage() || !node.getId().equals(child.getParentModuleNodeId())) continue;
+            if (seen.add(child.getId())) pages.add(child);
         }
+        // Local removal prunes descendants by parent ID, even without a matching graph node.
+        for (int i = 0; i < pages.size(); i++) {
+            BoardPage page = pages.get(i);
+            for (String id : workspace.moduleChildren(page.getId())) {
+                if (seen.add(id)) pages.add(workspace.resolvePage(id));
+            }
+        }
+        return pages;
+    }
+
+    public boolean readyForRemoval(FlowGraph graph) {
+        var workspace = WorkspacePageRegistry.getHandler(graph);
+        boolean ready = true;
+        for (BoardPage page : capturedSubPages) {
+            ready &= workspace.readyForRemoval(page.getId());
+        }
+        return ready;
     }
 
     public RemoveNodesCommand(List<RecipeNode> nodes, List<FlowGraph.ConnectionEdge> edges, String description) {
@@ -49,10 +69,9 @@ public class RemoveNodesCommand implements BoardCommand {
         for (FlowGraph.ConnectionEdge e : edges) {
             graph.addConnection(e);
         }
-        for (BoardPage p : capturedSubPages) {
-            if (BoardManager.getInstance().getPage(p.getId()).isEmpty()) {
-                BoardManager.getInstance().getPageManager().addPage(p);
-            }
+        var workspace = WorkspacePageRegistry.getHandler(graph);
+        for (BoardPage page : capturedSubPages) {
+            workspace.restoreModuleSubPage(page);
         }
     }
 
@@ -64,8 +83,9 @@ public class RemoveNodesCommand implements BoardCommand {
         for (RecipeNode n : nodes) {
             graph.removeNode(n);
         }
-        for (BoardPage p : capturedSubPages) {
-            BoardManager.getInstance().removePage(p);
+        var workspace = WorkspacePageRegistry.getHandler(graph);
+        for (int i = capturedSubPages.size() - 1; i >= 0; i--) {
+            workspace.removeModuleSubPage(capturedSubPages.get(i).getId());
         }
     }
 

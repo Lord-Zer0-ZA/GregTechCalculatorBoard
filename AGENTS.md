@@ -43,7 +43,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Start with membership changes (8), then module ownership and edit history (4–6, 9–10). Check the review's recommended order for updates.
+- **Save priorities** — Continue with module paste and autosave (5–6), then edit history (9–10). Check the review's recommended order for updates.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -71,6 +71,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 7](docs/CODE_REVIEW.md#7-separate-damaged-graph-data-from-an-intentionally-empty-page) keeps the last decoded graph available during a failed refresh and blocks edits until a successful retry. Only a zero-length payload deliberately loads an empty page without decoding. Keep `WorkspaceGraphRecoveryTest` in the default suite. All 1,610 tests passed on StarT/EMI. Run the [combined two-player checks](docs/TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) for items 3, 7 and 8 later. The retry UI has not been tested in game.
 
 [Review item 8](docs/CODE_REVIEW.md#8-keep-team-state-separate-when-membership-changes) isolates team changes. Set the client team before loading pages in tests. Keep drafts keyed by team and page, clear partial downloads on switches and verify the packet team before assembly. All 1,615 StarT/EMI tests passed. Live membership changes, heartbeat refresh and dialog cleanup still need two-player verification.
+
+[Review item 4](docs/CODE_REVIEW.md#4-capture-the-module-page-tree-before-delete-or-cut) passed all 1,621 StarT/EMI tests. Capture module descendants before mutation and keep history on the edited graph. Run `SubPageModuleUndoRedoBugTest` and `TeamSubPageModuleIntegrationTest` for Delete and Cut. Check in-game controls and two-player persistence later with items 3, 7 and 8. Page deletions and restores use separate server requests. Clipboard page cloning remains item 5.
 
 ### Reproducing the Create check
 

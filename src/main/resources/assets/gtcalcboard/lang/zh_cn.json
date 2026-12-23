@@ -432,6 +432,7 @@
   "message.gtcalcboard.recipe_added": "已将[%s]添加到产线计算板！",
   "message.gtcalcboard.undo": "撤销：%s",
   "message.gtcalcboard.redo": "重做：%s",
+  "message.gtcalcboard.module_not_ready": "模块页面不可用。请先加载，再删除或剪切。",
   "message.gtcalcboard.deleted_components": "已删除 %s 个组件",
   "message.gtcalcboard.copied_components": "已将 %s 个组件复制到剪贴板",
   "message.gtcalcboard.pasted_components": "已粘贴 %s 个组件",

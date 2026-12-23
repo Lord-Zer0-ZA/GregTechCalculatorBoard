@@ -24,6 +24,12 @@ public interface IWorkspacePageHandler {
      */
     BoardPage resolvePage(String pageId);
 
+    java.util.List<String> moduleChildren(String parentId);
+
+    default boolean readyForRemoval(String pageId) {
+        return true;
+    }
+
     /**
      * Finds the parent board page that owns the specified flow graph.
      *

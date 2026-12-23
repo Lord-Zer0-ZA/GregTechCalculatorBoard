@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.api.model;
 
+import com.gtceu.calcboard.api.history.HistoryManager;
 import com.gtceu.calcboard.api.solver.AutoRatioResult;
 import com.gtceu.calcboard.api.solver.BalanceSummary;
 import com.gtceu.calcboard.api.solver.FlowGraphModuleHandler;
@@ -32,6 +33,14 @@ public class FlowGraph {
     private final AtomicReference<FlowGraphSnapshot> currentSnapshot = new AtomicReference<>(FlowGraphSnapshot.EMPTY);
     private BalanceSummary cachedSummary = null;
     private boolean summaryDirty = true;
+
+    // Team pages can have multiple temporary BoardPage wrappers for the same graph.
+    private HistoryManager historyManager;
+
+    public HistoryManager getHistoryManager() {
+        if (historyManager == null) historyManager = new HistoryManager();
+        return historyManager;
+    }
 
     public FlowGraphSnapshot getSnapshot() {
         FlowGraphSnapshot snap = currentSnapshot.get();

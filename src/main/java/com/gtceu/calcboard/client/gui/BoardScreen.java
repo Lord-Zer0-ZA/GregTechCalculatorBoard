@@ -566,8 +566,8 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     public int getSummaryRightOffset() { return BoardScreenLayoutHelper.getSummaryRightOffset(this); }
 
     public void recordCommand(BoardCommand cmd) {
-        BoardPage page = BoardManager.getInstance().getActivePage();
-        if (page != null) page.getHistoryManager().record(cmd);
+        FlowGraph graph = getGraph();
+        if (graph != null) graph.getHistoryManager().record(cmd);
     }
 
     @Override

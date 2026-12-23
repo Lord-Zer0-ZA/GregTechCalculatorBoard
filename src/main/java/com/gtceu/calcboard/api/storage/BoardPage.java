@@ -35,7 +35,6 @@ public class BoardPage {
     private double panX = 40.0;
     private double panY = 40.0;
     private double zoom = 1.0;
-    private final com.gtceu.calcboard.api.history.HistoryManager historyManager = new com.gtceu.calcboard.api.history.HistoryManager();
 
     public BoardPage(String id, String name, FlowGraph graph) {
         this.id = id != null ? id : UUID.randomUUID().toString();
@@ -48,7 +47,7 @@ public class BoardPage {
     }
 
     public com.gtceu.calcboard.api.history.HistoryManager getHistoryManager() {
-        return historyManager;
+        return graph.getHistoryManager();
     }
 
     public static BoardPage createDefault(String name) {

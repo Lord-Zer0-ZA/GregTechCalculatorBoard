@@ -432,6 +432,7 @@
   "message.gtcalcboard.recipe_added": "Рецепт [%s] добавлен на вычислительную доску!",
   "message.gtcalcboard.undo": "Отмена: %s",
   "message.gtcalcboard.redo": "Повтор: %s",
+  "message.gtcalcboard.module_not_ready": "Страницы модуля недоступны. Загрузите их перед удалением или вырезанием.",
   "message.gtcalcboard.deleted_components": "Удалено компонентов: %s",
   "message.gtcalcboard.copied_components": "Скопировано компонентов в буфер: %s",
   "message.gtcalcboard.pasted_components": "Вставлено компонентов: %s",

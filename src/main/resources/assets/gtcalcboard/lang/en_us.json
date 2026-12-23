@@ -432,6 +432,7 @@
   "message.gtcalcboard.recipe_added": "Added [%s] to Calculator Board!",
   "message.gtcalcboard.undo": "Undo: %s",
   "message.gtcalcboard.redo": "Redo: %s",
+  "message.gtcalcboard.module_not_ready": "Module pages are unavailable. Load them before deleting or cutting.",
   "message.gtcalcboard.deleted_components": "Deleted %s components",
   "message.gtcalcboard.copied_components": "Copied %s components to clipboard",
   "message.gtcalcboard.pasted_components": "Pasted %s components",

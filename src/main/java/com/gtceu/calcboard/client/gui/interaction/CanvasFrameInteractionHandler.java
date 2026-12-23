@@ -9,6 +9,7 @@ import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.PoolViewMode;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
+import com.gtceu.calcboard.client.gui.BoardSelectionModel;
 import com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer;
 import com.gtceu.calcboard.api.solver.AutoRatioMode;
 import com.gtceu.calcboard.api.solver.FlowGraphSolver;
@@ -399,10 +400,14 @@ public class CanvasFrameInteractionHandler {
                 removedEdges.add(e);
             }
         }
-        graph.deleteCompoundGroup(frame.getCompoundGroupId());
         List<BoardCommand> cmds = new ArrayList<>();
         if (!siblings.isEmpty() || !removedEdges.isEmpty()) {
-            cmds.add(new BoardCommand.RemoveNodesCommand(siblings, removedEdges, "Delete compound " + frame.getTitle()));
+            var removal = BoardSelectionModel.prepareRemoval(screen, siblings, removedEdges, "Delete compound " + frame.getTitle());
+            if (removal == null) return;
+            cmds.add(removal);
+            removal.redo(graph);
+        } else {
+            graph.deleteCompoundGroup(frame.getCompoundGroupId());
         }
         cmds.add(new BoardCommand.RemoveFramesCommand(List.of(frame), "Delete compound frame"));
         screen.recordCommand(new BoardCommand.CompoundCommand(cmds, "Delete " + frame.getTitle()));

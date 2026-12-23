@@ -20,6 +20,13 @@ public class DefaultLocalPageHandler implements IWorkspacePageHandler {
     }
 
     @Override
+    public java.util.List<String> moduleChildren(String parentId) {
+        return BoardManager.getInstance().getPages().stream()
+                .filter(p -> p.isModuleSubPage() && parentId.equals(p.getParentPageId()))
+                .map(p -> p.getId()).toList();
+    }
+
+    @Override
     public BoardPage findPageForGraph(FlowGraph graph) {
         if (graph == null) return null;
         BoardManager bm = BoardManager.getInstance();

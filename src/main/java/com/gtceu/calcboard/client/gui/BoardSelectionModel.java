@@ -212,6 +212,14 @@ public class BoardSelectionModel {
         TutorialManager.getInstance().onSelectAll();
     }
 
+    public static BoardCommand.RemoveNodesCommand prepareRemoval(IBoardScreenContext screen, List<RecipeNode> nodes,
+                                                                 List<FlowGraph.ConnectionEdge> edges, String description) {
+        var removal = new BoardCommand.RemoveNodesCommand(nodes, edges, description);
+        if (removal.readyForRemoval(screen.getGraph())) return removal;
+        screen.showToast(Component.translatable("message.gtcalcboard.module_not_ready"));
+        return null;
+    }
+
     public void deleteSelection(IBoardScreenContext screen) {
         if (isEmpty()) return;
         FlowGraph graph = screen.getGraph();
@@ -266,14 +274,12 @@ public class BoardSelectionModel {
             }
         }
 
-        for (RecipeNode n : removedNodes) {
-            graph.removeNode(n.getId());
-            if (n.isModule() && n.getSubPageId() != null) {
-                com.gtceu.calcboard.api.solver.FlowGraphModuleHandler.removeModuleSubPageSafely(n.getSubPageId());
-            }
-        }
-        for (FlowGraph.ConnectionEdge e : removedEdges) {
-            graph.removeConnection(e);
+        List<BoardCommand> commands = new ArrayList<>();
+        var removal = prepareRemoval(screen, removedNodes, removedEdges, "Delete nodes");
+        if (removal == null) return;
+        if (!removedNodes.isEmpty() || !removedEdges.isEmpty()) {
+            removal.redo(graph);
+            commands.add(removal);
         }
         for (CanvasStickyNote note : removedNotes) {
             graph.removeStickyNote(note);
@@ -282,10 +288,6 @@ public class BoardSelectionModel {
             graph.removeFrame(frame);
         }
 
-        List<BoardCommand> commands = new ArrayList<>();
-        if (!removedNodes.isEmpty() || !removedEdges.isEmpty()) {
-            commands.add(new BoardCommand.RemoveNodesCommand(removedNodes, removedEdges, "Delete nodes"));
-        }
         if (!removedNotes.isEmpty()) {
             commands.add(new BoardCommand.RemoveStickyNotesCommand(removedNotes, "Delete notes"));
         }
@@ -380,7 +382,6 @@ public class BoardSelectionModel {
         if (graph == null) return;
 
         int count = size();
-        NodeClipboard.getInstance().copy(graph, selectedNodeIds, selectedNoteIds, selectedFrameIds);
 
         List<RecipeNode> removedNodes = new ArrayList<>();
         List<FlowGraph.ConnectionEdge> removedEdges = new ArrayList<>();
@@ -408,14 +409,13 @@ public class BoardSelectionModel {
             }
         }
 
-        for (RecipeNode n : removedNodes) {
-            graph.removeNode(n.getId());
-            if (n.isModule() && n.getSubPageId() != null) {
-                com.gtceu.calcboard.api.solver.FlowGraphModuleHandler.removeModuleSubPageSafely(n.getSubPageId());
-            }
-        }
-        for (FlowGraph.ConnectionEdge e : removedEdges) {
-            graph.removeConnection(e);
+        List<BoardCommand> commands = new ArrayList<>();
+        var removal = prepareRemoval(screen, removedNodes, removedEdges, "Cut nodes");
+        if (removal == null) return;
+        NodeClipboard.getInstance().copy(graph, selectedNodeIds, selectedNoteIds, selectedFrameIds);
+        if (!removedNodes.isEmpty() || !removedEdges.isEmpty()) {
+            removal.redo(graph);
+            commands.add(removal);
         }
         for (CanvasStickyNote note : removedNotes) {
             graph.removeStickyNote(note);
@@ -424,10 +424,6 @@ public class BoardSelectionModel {
             graph.removeFrame(frame);
         }
 
-        List<BoardCommand> commands = new ArrayList<>();
-        if (!removedNodes.isEmpty() || !removedEdges.isEmpty()) {
-            commands.add(new BoardCommand.RemoveNodesCommand(removedNodes, removedEdges, "Cut nodes"));
-        }
         if (!removedNotes.isEmpty()) {
             commands.add(new BoardCommand.RemoveStickyNotesCommand(removedNotes, "Cut sticky notes"));
         }

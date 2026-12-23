@@ -5,6 +5,11 @@ import com.gtceu.calcboard.api.history.HistoryManager;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.api.storage.WorkspacePageRegistry;
+import com.gtceu.calcboard.client.gui.BoardSelectionModel;
+import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
+import java.lang.reflect.Proxy;
+import java.util.function.IntSupplier;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +25,60 @@ public class SubPageModuleUndoRedoBugTest {
     public void setup() {
         BoardManager.getInstance().getPageManager().resetToDefault();
         BoardManager.getInstance().getPageManager().getPages().get(0).setName("Main Factory");
+    }
+
+    @Test
+    void deleteNestedModule() {
+        checkRemoval(BoardManager.getInstance().getActivePage(), false, () -> BoardManager.getInstance().getPages().size());
+    }
+
+    @Test
+    void cutNestedModule() {
+        checkRemoval(BoardManager.getInstance().getActivePage(), true, () -> BoardManager.getInstance().getPages().size());
+    }
+
+    public static void checkRemoval(BoardPage root, boolean cut, IntSupplier count) {
+        var graph = root.getGraph();
+        var handler = WorkspacePageRegistry.getHandler(graph);
+        var machine = RecipeNode.create("Reactor", 100, 20, GTVoltageTier.MV);
+        graph.addNode(machine);
+        var outer = graph.groupIntoModule(Set.of(machine.getId()), "Outer");
+        var child = handler.resolvePage(outer.getSubPageId());
+        var inner = child.getGraph().groupIntoModule(Set.of(machine.getId()), "Inner");
+        var history = root.getHistoryManager();
+        removeSelection(graph, outer, cut);
+        for (int i = 0; i < 2; i++) {
+            if (i > 0) history.redo(graph);
+            Assertions.assertEquals(1, count.getAsInt());
+            Assertions.assertTrue(graph.getNodes().isEmpty());
+            history.undo(graph);
+            Assertions.assertEquals(3, count.getAsInt());
+            Assertions.assertSame(outer, graph.findNodeById(outer.getId()));
+            var restored = handler.resolvePage(outer.getSubPageId());
+            Assertions.assertEquals(root.getId(), restored.getParentPageId());
+            Assertions.assertEquals(outer.getId(), restored.getParentModuleNodeId());
+            Assertions.assertSame(inner, restored.getGraph().findNodeById(inner.getId()));
+            var nested = handler.resolvePage(inner.getSubPageId());
+            Assertions.assertEquals(child.getId(), nested.getParentPageId());
+            Assertions.assertEquals(inner.getId(), nested.getParentModuleNodeId());
+            Assertions.assertNotNull(nested.getGraph().findNodeById(machine.getId()));
+        }
+    }
+
+    public static void removeSelection(FlowGraph graph, RecipeNode outer, boolean cut) {
+        var context = (IBoardScreenContext) Proxy.newProxyInstance(IBoardScreenContext.class.getClassLoader(),
+                new Class<?>[]{IBoardScreenContext.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("getGraph")) return graph;
+                    if (method.getName().equals("recordCommand")) graph.getHistoryManager().record((BoardCommand) args[0]);
+                    return null;
+                });
+        var selection = new BoardSelectionModel();
+        selection.select(outer.getId(), false);
+        if (cut) {
+            selection.cutSelection(context);
+            com.gtceu.calcboard.api.storage.NodeClipboard.getInstance().copy(null, Set.of());
+        }
+        else selection.deleteSelection(context);
     }
 
     @Test
