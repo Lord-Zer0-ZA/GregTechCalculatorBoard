@@ -7,13 +7,69 @@ import com.gtceu.calcboard.api.model.CanvasStickyNote;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
+import com.gtceu.calcboard.api.solver.FlowEdgeAllocator;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.api.type.SupplyMode;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardJsonSerializerTest {
+
+    private static RecipeNode consumer(double demand) {
+        var node = RecipeNode.create(ResourceLocation.tryParse("gtceu:furnace"), "Furnace", 20, 32, GTVoltageTier.LV);
+        node.getInputs().add(IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ingot"), "Iron", demand));
+        return node;
+    }
+
+    @Test
+    void wireRatesMatchTooltips() {
+        var graph = new FlowGraph();
+        var first = consumer(10);
+        var second = consumer(10);
+        var source = RecipeNode.create(ResourceLocation.tryParse("gtceu:smelter"), "Smelter", 20, 32, GTVoltageTier.LV);
+        source.getOutputs().add(first.getInputs().get(0).copy());
+        graph.addNode(source);
+        graph.addNode(first);
+        graph.addNode(second);
+        graph.addConnection(source.getId(), 0, first.getId(), 0, 0, 1);
+        graph.addConnection(source.getId(), 0, second.getId(), 0);
+        assertEquals(10, FlowEdgeAllocator.getEdgeAllocatedFlow(graph, graph.getConnections().get(0), null), 0.001);
+        assertTooltipRates(graph);
+
+        graph.addConnection(source.getId(), 0, first.getId(), 0, 2);
+        assertTooltipRates(graph);
+        graph.addConnection(source.getId(), 0, first.getId(), 0, 0, 0, 3);
+        assertTooltipRates(graph);
+        graph.addConnection(source.getId(), 0, first.getId(), 0);
+        second.setMachineCount(2);
+        assertTooltipRates(graph);
+    }
+
+    @Test
+    void infiniteJunctionExportsConnectedDemand() {
+        var graph = new FlowGraph();
+        var source = RecipeNode.createReroute(0, 0);
+        source.setSupplyMode(SupplyMode.INFINITE);
+        var sink = consumer(7);
+        source.getOutputs().add(sink.getInputs().get(0).copy());
+        graph.addNode(source);
+        graph.addNode(sink);
+        graph.addConnection(source.getId(), 0, sink.getId(), 0);
+        assertEquals(7, FlowEdgeAllocator.getEdgeAllocatedFlow(graph, graph.getConnections().get(0), null), 0.001);
+        assertTooltipRates(graph);
+    }
+
+    private static void assertTooltipRates(FlowGraph graph) {
+        var wires = BoardJsonSerializer.serializeToJson(graph, "test", "Test", 0, 0, 1).getAsJsonArray("connections");
+        assertEquals(graph.getConnections().size(), wires.size());
+        int i = 0;
+        for (var edge : graph.getConnections()) {
+            assertEquals(FlowEdgeAllocator.getEdgeAllocatedFlow(graph, edge, null),
+                    wires.get(i++).getAsJsonObject().get("flowRate").getAsDouble(), 0.00051);
+        }
+    }
 
     @Test
     void testEmptyGraphSerialization() {

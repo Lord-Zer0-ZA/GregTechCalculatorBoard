@@ -945,20 +945,37 @@ public final class FlowEdgeAllocator {
             Set<String> visited,
             SolverContext context
     ) {
-        if (graph == null || targetEdge == null) return 0.0;
+        if (targetEdge == null) return 0.0;
+        return allocatePort(graph, targetEdge, effMap, visited, context).getOrDefault(targetEdge, 0.0);
+    }
+
+    public static Map<FlowGraph.ConnectionEdge, Double> getAllocatedFlows(FlowGraph graph) {
+        var context = new SolverContext(buildEdgeIndex(graph), null);
+        Map<FlowGraph.ConnectionEdge, Double> flows = new HashMap<>();
+        for (var edges : context.edgeIndex().outPortEdges().values()) {
+            var allocations = allocatePort(graph, edges.get(0), null, new HashSet<>(), context);
+            for (var edge : edges) {
+                flows.put(edge, allocations.getOrDefault(edge, 0.0));
+            }
+        }
+        return flows;
+    }
+
+    private static Map<FlowGraph.ConnectionEdge, Double> allocatePort(
+            FlowGraph graph, FlowGraph.ConnectionEdge targetEdge, Map<String, Double> effMap,
+            Set<String> visited, SolverContext context) {
+        if (graph == null) return Map.of();
         RecipeNode producer = graph.findNodeById(targetEdge.fromNodeId());
         if (producer == null || targetEdge.outputIndex() < 0 || (!producer.isReroute() && targetEdge.outputIndex() >= producer.getOutputs().size())) {
-            return 0.0;
+            return Map.of();
         }
         double prodActualRate = getEffectiveProducerOutputRate(graph, producer, targetEdge.outputIndex(), effMap, visited, context);
         if (prodActualRate <= 0.00001) {
-            return 0.0;
+            return Map.of();
         }
 
         CachedEdgeIndex edgeIndex = context != null ? context.edgeIndex() : null;
-        List<FlowGraph.ConnectionEdge> outEdges = edgeIndex != null
-                ? edgeIndex.getOutPortEdges(producer.getId(), targetEdge.outputIndex())
-                : collectOutgoingEdgesForPort(graph, producer.getId(), targetEdge.outputIndex(), null);
+        List<FlowGraph.ConnectionEdge> outEdges = collectOutgoingEdgesForPort(graph, producer.getId(), targetEdge.outputIndex(), edgeIndex);
 
         String srcPageId = WorkspaceFlowCoordinator.findPageIdForGraph(graph);
         List<WorkspaceFlowCoordinator.InterPageLink> activeLinks = (srcPageId != null && producer.isReroute())
@@ -966,7 +983,7 @@ public final class FlowEdgeAllocator {
                 : Collections.emptyList();
         boolean hasVirtualTargets = producer.isReroute() && (!producer.getExportTargets().isEmpty() || !activeLinks.isEmpty());
         if (outEdges.size() == 1 && !outEdges.get(0).hasFixedLimit() && !hasVirtualTargets) {
-            return prodActualRate;
+            return Map.of(targetEdge, prodActualRate);
         }
 
         List<FlowGraph.ConnectionEdge> extraEdges = null;
@@ -977,10 +994,9 @@ public final class FlowEdgeAllocator {
             collectVirtualExportEdges(graph, producer, extraEdges, extraDemands, activeLinks);
         }
 
-        Map<FlowGraph.ConnectionEdge, Double> allocations = calculateOutgoingEdgeAllocations(
+        return calculateOutgoingEdgeAllocations(
                 graph, producer, targetEdge.outputIndex(), prodActualRate, effMap, context, extraEdges, extraDemands
         );
-        return allocations.getOrDefault(targetEdge, 0.0);
     }
 
     private static void collectVirtualExportEdges(

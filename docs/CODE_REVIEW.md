@@ -198,6 +198,10 @@ The server persists voltage tier and automatic hatch selection. Live changes are
 
 ### 15. Use solver allocations in the web dashboard
 
+**Status · All 1,641 StarT/EMI tests passed.** Web exports build one edge index and share each output port’s allocation across its wires. `BoardJsonSerializerTest` reproduced 5/s instead of 10/s on the priority wire and 999,999/s instead of 7/s for infinite supply. It checks tooltip parity for both cases, caps, weights and unequal demand. Live browser, in-game and multiplayer checks remain pending.
+
+**Timing.** One 10/s output feeding 1,000 consumers demanding 10/s each took a median 19.3 ms before and 12.0 ms after for full JSON serialization. Each local run used six warmups and 15 timed exports. This excludes transport and rendering.
+
 **Source review** · `client/web/BoardJsonSerializer.java:318–365`, `client/gui/render/BoardTooltipRenderer.java:356`, `api/solver/FlowEdgeAllocator.java:162–201,750–775,923–983`
 
 For 10 units/s and two equally weighted consumers each demanding 10/s, a higher priority gives one consumer first claim. The web calculation splits 5 and 5 regardless of priority. It also scans all edges for every edge, about one million comparisons for 1,000 wires before other work.
@@ -301,6 +305,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13) and late join settings (14) are complete in automated tests. Next, address web dashboard allocations (15), then items 16–17. Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14) and web dashboard allocations (15) are complete in automated tests. Next, address AE2 throughput (16), then item 17. Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

@@ -12,11 +12,10 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.NodeRateCalculator;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.solver.FlowBalanceMatrixSolver;
+import com.gtceu.calcboard.api.solver.FlowEdgeAllocator;
 import com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
-
-import java.util.List;
 
 /**
  * Serializes board canvas state, machine nodes, frames, sticky notes, and port connections
@@ -291,6 +290,7 @@ public final class BoardJsonSerializer {
         JsonArray array = new JsonArray();
         if (graph == null) return array;
 
+        var flows = FlowEdgeAllocator.getAllocatedFlows(graph);
         for (FlowGraph.ConnectionEdge edge : graph.getConnections()) {
             JsonObject edgeObj = new JsonObject();
             edgeObj.addProperty("fromNode", edge.fromNodeId());
@@ -316,7 +316,7 @@ public final class BoardJsonSerializer {
                 edgeObj.addProperty("toFoldedPortIndex", foldedInIdx >= 0 ? foldedInIdx : 0);
             }
 
-            double flowRate = calculateEdgeFlowRate(graph, edge);
+            double flowRate = flows.getOrDefault(edge, 0.0);
             edgeObj.addProperty("flowRate", roundThreeDecimals(flowRate));
             edgeObj.addProperty("unit", resolveEdgeUnit(graph, edge));
             edgeObj.addProperty("priority", edge.priority());
@@ -325,44 +325,6 @@ public final class BoardJsonSerializer {
             array.add(edgeObj);
         }
         return array;
-    }
-
-    private static double calculateEdgeFlowRate(FlowGraph graph, FlowGraph.ConnectionEdge edge) {
-        RecipeNode from = graph.findNodeById(edge.fromNodeId());
-        if (from == null || edge.outputIndex() < 0 || edge.outputIndex() >= from.getOutputs().size()) {
-            return 0.0;
-        }
-
-        double baseRate;
-        if (from.isReroute()) {
-            baseRate = resolveRerouteOutflow(graph, from);
-        } else {
-            baseRate = NodeRateCalculator.getOutputSlotRate(from, edge.outputIndex(), true);
-        }
-
-        List<FlowGraph.ConnectionEdge> sameOutEdges = graph.getConnections().stream()
-                .filter(e -> e.fromNodeId().equals(edge.fromNodeId()) && e.outputIndex() == edge.outputIndex())
-                .toList();
-
-        if (sameOutEdges.size() <= 1) {
-            return edge.fixedFlowLimit() > 0 ? Math.min(baseRate, edge.fixedFlowLimit()) : baseRate;
-        }
-
-        double totalWeight = sameOutEdges.stream().mapToDouble(element -> element.weight()).sum();
-        double weightFrac = totalWeight > 0.0001 ? (edge.weight() / totalWeight) : (1.0 / sameOutEdges.size());
-        double splitRate = baseRate * weightFrac;
-
-        return edge.fixedFlowLimit() > 0 ? Math.min(splitRate, edge.fixedFlowLimit()) : splitRate;
-    }
-
-    private static double resolveRerouteOutflow(FlowGraph graph, RecipeNode from) {
-        if (from.isInfiniteSupply()) return 999999.0;
-        if (from.isExternalSupply()) return from.getExternalSupplyRate();
-        boolean hasIncoming = graph.getConnections().stream().anyMatch(e -> e.toNodeId().equals(from.getId()));
-        if (hasIncoming) {
-            return com.gtceu.calcboard.api.solver.ProductionETACalculator.calculateNetInflowRate(graph, from, 0);
-        }
-        return 0.0;
     }
 
     private static String resolveEdgeUnit(FlowGraph graph, FlowGraph.ConnectionEdge edge) {

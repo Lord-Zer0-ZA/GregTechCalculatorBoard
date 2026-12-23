@@ -39,6 +39,7 @@ Perform these 12 critical manual checks in a test world before publishing a new 
 - [ ] **Drag-to-Search**: Drag from a port into empty canvas; confirm 4-button quick action marker appears and recipe search opens pre-filtered.
 
 ### 3. Dialogs, Modals, & Hotkey Isolation
+- [ ] **Web wire rates** — Connect a 10/s output to two 10/s consumers. Give one wire higher priority and compare both web badges with the in-game tooltips (10/s and 0/s). Repeat with a cap, a weighted split and an infinite junction feeding a 7/s consumer.
 - [ ] **Global balance** — On one page, consume two different materials accepted by the same recipe. Confirm each dashboard rate matches the page summary. Select a second page supplying only one material. Check that only its deficit changes and that each row's popup lists the correct pages and rates.
 - [ ] **LIFO Modal Dismissal**: Open machine config $\rightarrow$ open recipe switcher. Press `ESC` or click backdrop; confirm only the topmost modal dialog closes first.
 - [ ] **Input Leak Protection**: While typing in any inline text field (`EditBox`, machine count, rename), confirm global hotkeys (`E`, `Space`, `W/A/S/D`) do not close the GUI or leak to background canvas.
