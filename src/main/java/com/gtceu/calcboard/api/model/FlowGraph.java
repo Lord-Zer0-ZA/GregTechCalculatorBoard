@@ -318,15 +318,19 @@ public class FlowGraph {
 
     public void addNode(RecipeNode node) {
         if (node != null) {
-            node.setParentGraph(this);
-            nodes.add(node);
-            nodeMap.put(node.getId(), node);
-            if (node.isCompoundNode()) {
-                for (RecipeNode sib : findCompoundSiblingNodes(node.getCompoundGroupId())) {
-                    sib.markOverclockDirty();
-                }
-            }
+            attachNode(node);
             invalidatePortStatsCache();
+        }
+    }
+
+    private void attachNode(RecipeNode node) {
+        node.setParentGraph(this);
+        nodes.add(node);
+        nodeMap.put(node.getId(), node);
+        if (node.isCompoundNode()) {
+            for (RecipeNode sib : findCompoundSiblingNodes(node.getCompoundGroupId())) {
+                sib.markOverclockDirty();
+            }
         }
     }
 
@@ -538,6 +542,11 @@ public class FlowGraph {
     }
 
     public void clear() {
+        clearContents();
+        invalidatePortStatsCache();
+    }
+
+    private void clearContents() {
         for (RecipeNode n : nodes) {
             n.setParentGraph(null);
         }
@@ -546,7 +555,7 @@ public class FlowGraph {
         frames.clear();
         stickyNotes.clear();
         nodeMap.clear();
-        invalidatePortStatsCache();
+        currentSnapshot.set(FlowGraphSnapshot.EMPTY);
     }
 
     public void addConnection(String fromNodeId, int outIdx, String toNodeId, int inIdx, double fixedFlowLimit) {
@@ -723,10 +732,10 @@ public class FlowGraph {
     }
 
     public void copyFrom(FlowGraph other) {
-        this.clear();
+        clearContents();
         if (other != null) {
             for (RecipeNode n : other.nodes) {
-                this.addNode(n);
+                attachNode(n);
             }
             this.connections.addAll(other.connections);
             for (CanvasGroupFrame f : other.frames) {
@@ -736,6 +745,7 @@ public class FlowGraph {
                 this.stickyNotes.add(sn.copy());
             }
         }
+        invalidatePortStatsCache();
     }
 
     // =========================================================================
@@ -896,7 +906,7 @@ public class FlowGraph {
         if (tag.contains("nodes", Tag.TAG_LIST)) {
             ListTag nodeList = tag.getList("nodes", Tag.TAG_COMPOUND);
             for (int i = 0; i < nodeList.size(); i++) {
-                graph.addNode(RecipeNode.deserializeNBT(nodeList.getCompound(i)));
+                graph.attachNode(RecipeNode.deserializeNBT(nodeList.getCompound(i)));
             }
         }
         if (tag.contains("connections", Tag.TAG_LIST)) {
@@ -917,6 +927,7 @@ public class FlowGraph {
                 graph.stickyNotes.add(CanvasStickyNote.deserializeNBT(noteList.getCompound(i)));
             }
         }
+        graph.invalidatePortStatsCache();
         return graph;
     }
 
@@ -930,7 +941,7 @@ public class FlowGraph {
         }
         FlowGraph graph = new FlowGraph();
         for (RecipeNode n : this.nodes) {
-            graph.addNode(n.copy(n.getId(), visitedGraphs, depth));
+            graph.attachNode(n.copy(n.getId(), visitedGraphs, depth));
         }
         graph.connections.addAll(this.connections);
         for (CanvasGroupFrame f : this.frames) {
@@ -939,6 +950,7 @@ public class FlowGraph {
         for (CanvasStickyNote sn : this.stickyNotes) {
             graph.stickyNotes.add(sn.copy());
         }
+        graph.invalidatePortStatsCache();
         return graph;
     }
 

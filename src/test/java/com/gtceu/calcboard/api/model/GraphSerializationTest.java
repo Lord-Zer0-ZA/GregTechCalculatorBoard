@@ -2,6 +2,7 @@ package com.gtceu.calcboard.api.model;
 
 import com.gtceu.calcboard.api.solver.BalanceSummary;
 import com.gtceu.calcboard.api.solver.FlowGraphSolver;
+import com.gtceu.calcboard.api.solver.FlowGraphTopologyAnalyzer;
 import com.gtceu.calcboard.api.solver.GlobalBalanceAggregator;
 import com.gtceu.calcboard.api.solver.GlobalBalanceSummary;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
@@ -25,6 +26,52 @@ import java.util.Set;
  * Unit tests for Graph NBT Serialization, Blueprints, Modules, Multi-Page Presets, and Global Balance Aggregation.
  */
 public class GraphSerializationTest {
+
+    @Test
+    void rebuildPreservesFoldedCompoundAndFirstSolve() {
+        var iron = IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ingot"), "Iron", 1);
+        var plate = IngredientStack.item(ResourceLocation.tryParse("gtceu:iron_plate"), "Plate", 1);
+        var cluster = CompoundRecipeBuilder.build("Press", ResourceLocation.tryParse("gtceu:press"),
+                60, 30, GTVoltageTier.LV, List.of(
+                        new CompoundRecipeBuilder.LayerSpec("Feed", 20, 30, List.of(iron), List.of()),
+                        new CompoundRecipeBuilder.LayerSpec("Form", 40, 30, List.of(), List.of(plate))), 100, 100);
+        FlowGraph source = new FlowGraph();
+        cluster.nodes().forEach(source::addNode);
+        source.addFrame(cluster.frame());
+        cluster.frame().setFolded(true, source);
+        var expected = source.computeSummary();
+        var ports = FlowGraphTopologyAnalyzer.aggregateFoldedPorts(source, cluster.frame());
+        Assertions.assertFalse(ports.outputs().isEmpty());
+
+        var replacement = new FlowGraph() {
+            int invalidations;
+
+            @Override
+            public void invalidatePortStatsCache() {
+                invalidations++;
+                super.invalidatePortStatsCache();
+            }
+        };
+        replacement.addNode(RecipeNode.create("Old", 10, 8, GTVoltageTier.LV));
+        replacement.computeSummary();
+        replacement.captureSnapshot();
+        replacement.invalidations = 0;
+        replacement.copyFrom(source.copy());
+        Assertions.assertEquals(1, replacement.invalidations);
+        Assertions.assertEquals(source.getSnapshot().nodeSnapshots().keySet(),
+                replacement.getSnapshot().nodeSnapshots().keySet());
+
+        for (FlowGraph graph : List.of(replacement, source.copy(), FlowGraph.deserializeNBT(source.serializeNBT()))) {
+            Assertions.assertTrue(graph.isSummaryDirty());
+            Assertions.assertEquals(expected, graph.computeSummary());
+            Assertions.assertEquals(ports, FlowGraphTopologyAnalyzer.aggregateFoldedPorts(graph, graph.getFrames().get(0)));
+            for (RecipeNode node : source.getNodes()) {
+                RecipeNode loaded = graph.findNodeById(node.getId());
+                Assertions.assertSame(graph, loaded.getParentGraph());
+                Assertions.assertEquals(node.getEffectiveDurationSeconds(), loaded.getEffectiveDurationSeconds());
+            }
+        }
+    }
 
     @Test
     public void testSaveAndLoadGraphNBT() {

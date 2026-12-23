@@ -49,7 +49,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Measure bulk graph reconstruction (18) before changing cache invalidation. Check the review's recommended order for updates.
+- **Save priorities** — Review items 1–23 have fixes. Combined two-player verification is still pending.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -99,6 +99,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 16](docs/CODE_REVIEW.md#16-include-subtick-batches-in-ae2-throughput-estimates) passed all 1,644 StarT/EMI tests and Eclipse null analysis. Keep fractional capacity through AE2 timing and count subtick batches once. A blocked plan uses −1 ticks and infinite seconds, while zero ticks means an empty plan. Run `PageDurationEvaluatorTest` and `Ae2CraftingPlanEvaluatorTest`. Live AE2 and multiplayer checks remain pending.
 
 [Review item 17](docs/CODE_REVIEW.md#17-keep-the-current-page-selected-when-another-page-is-deleted) passed all 1,649 StarT/EMI tests and Eclipse null analysis. Keep direct removal and orphan cleanup on the same selection path. Run `OpenTabsManagerTest` for tab order, parent fallback and stored viewport. The live camera and multiplayer remain unverified.
+
+[Review item 18](docs/CODE_REVIEW.md#18-invalidate-graph-caches-once-during-bulk-reconstruction) passed all 1,650 StarT/EMI tests and Eclipse null analysis. Keep interactive additions immediate and invalidate once after bulk attachment. Run `GraphSerializationTest` for first-solve and folded compound checks. The 1,000-node median NBT load fell from 4.385 to 3.187 ms in memory. Live frame times and multiplayer remain unverified.
 
 ### Reproducing the Create check
 

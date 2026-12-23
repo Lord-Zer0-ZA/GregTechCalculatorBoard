@@ -239,7 +239,19 @@ With pages A, B and C and B active, removing A selected C. The old index remains
 
 ### 18. Invalidate graph caches once during bulk reconstruction
 
-**Source review** · `api/model/FlowGraph.java:67–76,303–315,544–575,878–901`
+**Fixed in automated tests.** NBT loading, deep copies and graph replacement now invalidate port statistics, summaries, operational state and folded ports once after reconstruction. Interactive additions still invalidate immediately. Replacing a graph also discards its old node snapshot.
+
+A temporary JDK 17 test loaded an in-memory NBT chain of LV machines, each with one iron ingot input and output. After a 1,000-node warm-up round, each size had 15 warm-ups and 31 timed loads. The table shows median load times in milliseconds on StarT/EMI.
+
+| Nodes | Before | After |
+| ---: | ---: | ---: |
+| 100 | 0.347 | 0.296 |
+| 500 | 1.854 | 1.515 |
+| 1,000 | 4.385 | 3.187 |
+
+These timings exclude disk I/O, solving, rendering and compound sibling work. `GraphSerializationTest` checks the invalidation count on replacement, the snapshot, parent links, ID lookups, first summary, folded ports and compound timing. All 1,650 StarT/EMI tests and Eclipse null analysis passed. In-game frame times and multiplayer remain unverified.
+
+**Original source review** · `api/model/FlowGraph.java:67–76,303–315,544–575,878–901`
 
 Deserialization calls `addNode` for every node. Each addition marks every node already present operationally dirty. A 1,000-node import makes 500,500 such calls before accounting for compound siblings. That count describes the loop only. Its effect on frame time remains unmeasured.
 
@@ -313,6 +325,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16) and page selection after deletion (17) are complete in automated tests. Next, measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Next, run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.
