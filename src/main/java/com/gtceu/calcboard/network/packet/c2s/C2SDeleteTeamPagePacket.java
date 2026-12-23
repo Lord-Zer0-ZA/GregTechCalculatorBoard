@@ -45,7 +45,7 @@ public class C2SDeleteTeamPagePacket {
             if (player == null) return;
 
             UUID playerTeamId = TeamProviderRegistry.getInstance().getPlayerTeamId(player);
-            if (playerTeamId == null) {
+            if (!teamId.equals(playerTeamId)) {
                 NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(403, "gui.gtcalcboard.error.access_denied"));
                 return;
             }
@@ -94,7 +94,7 @@ public class C2SDeleteTeamPagePacket {
 
                 // Broadcast updated workspace meta and released lock to all teammates
                 NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, ws.buildMetaPacket(), null);
-                NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, new S2CLockResultPacket(pageId, false, null, "", 0L), null);
+                NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, new S2CLockResultPacket(teamId, pageId, false, null, "", 0L), null);
             }
         });
         ctx.setPacketHandled(true);

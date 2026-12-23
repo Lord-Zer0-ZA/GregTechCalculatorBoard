@@ -154,6 +154,7 @@ public class PageSettingsSecurityAndIsolationTest {
         ClientWorkspaceState clientState = ClientWorkspaceState.getInstance();
         clientState.clear();
 
+        clientState.setCurrentTeamId(teamA);
         TeamWorkspacePage tp = new TeamWorkspacePage("page_turbine", "Turbine");
         tp.applySettings((byte) 2, true);
         clientState.updateRemotePages(java.util.List.of(tp));
@@ -167,7 +168,6 @@ public class PageSettingsSecurityAndIsolationTest {
         Assertions.assertEquals((byte) 2, tp.getDefaultVoltageTierOrdinal());
 
         clientState.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
-        clientState.setCurrentTeamId(teamA);
         clientState.syncPageSettingsIfTeamMode(localPage);
         Assertions.assertEquals((byte) GTVoltageTier.EV.ordinal(), tp.getDefaultVoltageTierOrdinal());
         Assertions.assertFalse(tp.isAutoEquipEnergyHatches());

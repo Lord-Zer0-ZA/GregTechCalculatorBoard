@@ -47,12 +47,12 @@ public class C2SReleaseLockPacket {
             if (player == null) return;
 
             UUID playerTeamId = com.gtceu.calcboard.server.team.TeamProviderRegistry.getInstance().getPlayerTeamId(player);
-            if (playerTeamId == null) return;
+            if (!teamId.equals(playerTeamId)) return;
 
             boolean released = WorkspaceLockManager.getInstance().releaseLock(playerTeamId, pageId, player.getUUID());
             if (released) {
                 // Broadcast unlock to all team members
-                NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, new S2CLockResultPacket(pageId, false, null, "", 0L), null);
+                NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, new S2CLockResultPacket(teamId, pageId, false, null, "", 0L), null);
             }
         });
         ctx.setPacketHandled(true);

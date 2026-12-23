@@ -14,7 +14,6 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -22,7 +21,7 @@ import java.util.UUID;
  */
 public class NetworkHandler {
 
-    private static final String PROTOCOL_VERSION = "2.3.0";
+    private static final String PROTOCOL_VERSION = "2.4.0";
     private static int packetId = 0;
 
     public static final SimpleChannel CHANNEL = initChannel();
@@ -94,13 +93,12 @@ public class NetworkHandler {
 
     public static void broadcastToTeam(ServerLevel level, UUID teamId, Object msg, UUID excludePlayerUUID) {
         if (level == null || teamId == null) return;
-        Set<UUID> members = TeamProviderRegistry.getInstance().getTeamMembers(teamId);
 
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             if (excludePlayerUUID != null && player.getUUID().equals(excludePlayerUUID)) {
                 continue;
             }
-            if (members.contains(player.getUUID()) || teamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(player))) {
+            if (teamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(player))) {
                 sendToPlayer(player, msg);
             }
         }
@@ -109,10 +107,9 @@ public class NetworkHandler {
     public static void broadcastPresenceForTeam(ServerLevel level, UUID teamId) {
         if (level == null || teamId == null) return;
         java.util.List<S2CBroadcastPresencePacket.MemberPresence> presences = new java.util.ArrayList<>();
-        Set<UUID> members = TeamProviderRegistry.getInstance().getTeamMembers(teamId);
 
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-            if (members.contains(player.getUUID()) || teamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(player))) {
+            if (teamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(player))) {
                 presences.add(new S2CBroadcastPresencePacket.MemberPresence(
                         player.getUUID(),
                         player.getGameProfile().getName(),

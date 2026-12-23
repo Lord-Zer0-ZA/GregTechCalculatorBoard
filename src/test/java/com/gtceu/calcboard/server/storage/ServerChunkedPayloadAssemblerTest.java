@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.server.storage;
 
+import com.gtceu.calcboard.server.storage.ServerChunkedPayloadAssembler.Transfer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +13,19 @@ import java.util.Random;
 import java.util.UUID;
 
 public class ServerChunkedPayloadAssemblerTest {
+    private static Transfer newTransfer() {
+        return new Transfer(UUID.randomUUID(), UUID.randomUUID(), "page_main", UUID.randomUUID());
+    }
+
+    @Test
+    void sameUploadIdCannotCombineChunksAcrossTeams() {
+        Transfer first = newTransfer();
+        Transfer second = new Transfer(UUID.randomUUID(), first.playerId(), first.pageId(), first.id());
+        Assertions.assertNull(ServerChunkedPayloadAssembler.appendChunk(first, 0, 2, new byte[]{1}));
+        Assertions.assertNull(ServerChunkedPayloadAssembler.appendChunk(second, 1, 2, new byte[]{2}));
+        Assertions.assertArrayEquals(new byte[]{3, 2},
+                ServerChunkedPayloadAssembler.appendChunk(second, 0, 2, new byte[]{3}));
+    }
 
     @BeforeEach
     void setUp() {
@@ -21,7 +35,7 @@ public class ServerChunkedPayloadAssemblerTest {
     @Test
     @DisplayName("RFC-052: Reject streams exceeding MAX_ALLOWED_CHUNKS")
     void testExceedMaxChunksRejected() {
-        UUID transferId = UUID.randomUUID();
+        Transfer transferId = newTransfer();
         byte[] payload = new byte[100];
         int invalidTotal = ServerChunkedPayloadAssembler.MAX_ALLOWED_CHUNKS + 1;
 
@@ -34,7 +48,7 @@ public class ServerChunkedPayloadAssemblerTest {
     @Test
     @DisplayName("RFC-052: Reject negative chunk index or index exceeding totalChunks")
     void testInvalidChunkIndexRejected() {
-        UUID transferId = UUID.randomUUID();
+        Transfer transferId = newTransfer();
         byte[] payload = new byte[100];
 
         byte[] negativeResult = ServerChunkedPayloadAssembler.appendChunk(transferId, -1, 5, payload);
@@ -49,7 +63,7 @@ public class ServerChunkedPayloadAssemblerTest {
     @Test
     @DisplayName("RFC-052: Reject single chunk exceeding MAX_CHUNK_PAYLOAD_SIZE (strict 512KB cap)")
     void testOversizedChunkRejected() {
-        UUID transferId = UUID.randomUUID();
+        Transfer transferId = newTransfer();
         int oversized = ServerChunkedPayloadAssembler.MAX_CHUNK_PAYLOAD_SIZE + 1;
         byte[] payload = new byte[oversized];
 
@@ -60,7 +74,7 @@ public class ServerChunkedPayloadAssemblerTest {
         Assertions.assertFalse(ServerChunkedPayloadAssembler.hasActiveTransfer(transferId));
 
         byte[] exactLimit = new byte[ServerChunkedPayloadAssembler.MAX_CHUNK_PAYLOAD_SIZE];
-        byte[] exactResult = ServerChunkedPayloadAssembler.appendChunk(UUID.randomUUID(), 0, 1, exactLimit);
+        byte[] exactResult = ServerChunkedPayloadAssembler.appendChunk(newTransfer(), 0, 1, exactLimit);
         Assertions.assertNotNull(exactResult);
         Assertions.assertEquals(ServerChunkedPayloadAssembler.MAX_CHUNK_PAYLOAD_SIZE, exactResult.length);
     }
@@ -68,7 +82,7 @@ public class ServerChunkedPayloadAssemblerTest {
     @Test
     @DisplayName("RFC-052: Normal multi-chunk assembly out of order")
     void testValidStreamingAssembly() {
-        UUID transferId = UUID.randomUUID();
+        Transfer transferId = newTransfer();
         int totalSize = 2500 * 1024;
         byte[] original = new byte[totalSize];
         new Random(42).nextBytes(original);
@@ -105,22 +119,22 @@ public class ServerChunkedPayloadAssemblerTest {
     @DisplayName("RFC-052: Concurrent sessions capped at MAX_ACTIVE_TRANSFERS and recovers on completion")
     void testMaxConcurrentSessionsGuarded() {
         byte[] dummyChunk = new byte[16];
-        List<UUID> activeIds = new ArrayList<>();
+        List<Transfer> activeIds = new ArrayList<>();
 
         for (int i = 0; i < ServerChunkedPayloadAssembler.MAX_ACTIVE_TRANSFERS; i++) {
-            UUID tid = UUID.randomUUID();
+            Transfer tid = newTransfer();
             activeIds.add(tid);
             ServerChunkedPayloadAssembler.appendChunk(tid, 0, 2, dummyChunk);
         }
         Assertions.assertEquals(ServerChunkedPayloadAssembler.MAX_ACTIVE_TRANSFERS, ServerChunkedPayloadAssembler.getActiveBufferCount());
 
-        UUID extraId = UUID.randomUUID();
+        Transfer extraId = newTransfer();
         byte[] rejected = ServerChunkedPayloadAssembler.appendChunk(extraId, 0, 2, dummyChunk);
         Assertions.assertNull(rejected);
         Assertions.assertFalse(ServerChunkedPayloadAssembler.hasActiveTransfer(extraId));
         Assertions.assertEquals(ServerChunkedPayloadAssembler.MAX_ACTIVE_TRANSFERS, ServerChunkedPayloadAssembler.getActiveBufferCount());
 
-        UUID completedId = activeIds.get(0);
+        Transfer completedId = activeIds.get(0);
         byte[] completed = ServerChunkedPayloadAssembler.appendChunk(completedId, 1, 2, dummyChunk);
         Assertions.assertNotNull(completed);
         Assertions.assertEquals(ServerChunkedPayloadAssembler.MAX_ACTIVE_TRANSFERS - 1, ServerChunkedPayloadAssembler.getActiveBufferCount());
@@ -134,7 +148,7 @@ public class ServerChunkedPayloadAssemblerTest {
     @Test
     @DisplayName("RFC-052: Tampered duplicate chunk drops transfer session")
     void testTamperedDuplicateChunkDropsSession() {
-        UUID transferId = UUID.randomUUID();
+        Transfer transferId = newTransfer();
         byte[] chunkA = new byte[]{1, 2, 3};
         byte[] chunkATampered = new byte[]{1, 2, 4};
 
@@ -150,7 +164,7 @@ public class ServerChunkedPayloadAssemblerTest {
     @Test
     @DisplayName("RFC-052: Inconsistent totalChunks in existing stream drops transfer")
     void testMismatchedTotalChunksDropsSession() {
-        UUID transferId = UUID.randomUUID();
+        Transfer transferId = newTransfer();
         byte[] dummyChunk = new byte[16];
 
         ServerChunkedPayloadAssembler.appendChunk(transferId, 0, 5, dummyChunk);
@@ -165,9 +179,9 @@ public class ServerChunkedPayloadAssemblerTest {
     @DisplayName("RFC-052: Null parameters safely rejected")
     void testNullParametersHandledSafely() {
         Assertions.assertNull(ServerChunkedPayloadAssembler.appendChunk(null, 0, 1, new byte[10]));
-        Assertions.assertNull(ServerChunkedPayloadAssembler.appendChunk(UUID.randomUUID(), 0, 1, null));
+        Assertions.assertNull(ServerChunkedPayloadAssembler.appendChunk(newTransfer(), 0, 1, null));
         Assertions.assertFalse(ServerChunkedPayloadAssembler.validateChunkParameters(null, 0, 1, new byte[10]));
-        Assertions.assertFalse(ServerChunkedPayloadAssembler.validateChunkParameters(UUID.randomUUID(), 0, 1, null));
+        Assertions.assertFalse(ServerChunkedPayloadAssembler.validateChunkParameters(newTransfer(), 0, 1, null));
         Assertions.assertFalse(ServerChunkedPayloadAssembler.hasActiveTransfer(null));
     }
 }

@@ -162,29 +162,30 @@ public class C2SChunkedCommitPacket {
             ServerPlayer player = ctx.getSender();
             if (player == null) return;
 
-            if (!ServerChunkedPayloadAssembler.validateChunkParameters(transferId, chunkIndex, totalChunks, chunkData)) {
-                ServerChunkedPayloadAssembler.dropTransfer(transferId, "Invalid chunk parameters");
+            var transfer = new ServerChunkedPayloadAssembler.Transfer(teamId, player.getUUID(), pageId, transferId);
+            if (!ServerChunkedPayloadAssembler.validateChunkParameters(transfer, chunkIndex, totalChunks, chunkData)) {
+                ServerChunkedPayloadAssembler.dropTransfer(transfer, "Invalid chunk parameters");
                 NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, transferId, 0, "gui.gtcalcboard.error.generic"));
                 return;
             }
 
             UUID playerTeamId = TeamProviderRegistry.getInstance().getPlayerTeamId(player);
             if (playerTeamId == null || !teamId.equals(playerTeamId) || !TeamProviderRegistry.getInstance().canPlayerEdit(player, playerTeamId)) {
-                ServerChunkedPayloadAssembler.dropTransfer(transferId, "Access denied");
+                ServerChunkedPayloadAssembler.dropTransfer(transfer, "Access denied");
                 NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, transferId, 0, "gui.gtcalcboard.error.access_denied"));
                 return;
             }
 
             WorkspaceLockManager lockMgr = WorkspaceLockManager.getInstance();
             if (!lockMgr.canCommit(playerTeamId, pageId, player.getUUID())) {
-                ServerChunkedPayloadAssembler.dropTransfer(transferId, "Locked by other");
+                ServerChunkedPayloadAssembler.dropTransfer(transfer, "Locked by other");
                 NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, transferId, 0, "gui.gtcalcboard.error.locked_by_other"));
                 return;
             }
 
-            byte[] completeNBT = ServerChunkedPayloadAssembler.appendChunk(transferId, chunkIndex, totalChunks, chunkData);
+            byte[] completeNBT = ServerChunkedPayloadAssembler.appendChunk(transfer, chunkIndex, totalChunks, chunkData);
             if (completeNBT == null) {
-                if (!ServerChunkedPayloadAssembler.hasActiveTransfer(transferId)) {
+                if (!ServerChunkedPayloadAssembler.hasActiveTransfer(transfer)) {
                     NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, transferId, 0, "gui.gtcalcboard.error.generic"));
                 }
                 return;

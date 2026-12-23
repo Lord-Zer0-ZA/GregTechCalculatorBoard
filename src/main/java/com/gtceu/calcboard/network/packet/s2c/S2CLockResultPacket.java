@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public class S2CLockResultPacket {
+    private final UUID teamId;
 
     private final String pageId;
     private final boolean success;
@@ -16,7 +17,8 @@ public class S2CLockResultPacket {
     private final String lockHolderName;
     private final long expiresTimestamp;
 
-    public S2CLockResultPacket(String pageId, boolean success, UUID lockHolderUUID, String lockHolderName, long expiresTimestamp) {
+    public S2CLockResultPacket(UUID teamId, String pageId, boolean success, UUID lockHolderUUID, String lockHolderName, long expiresTimestamp) {
+        this.teamId = teamId;
         this.pageId = pageId != null ? pageId : "default";
         this.success = success;
         this.lockHolderUUID = lockHolderUUID;
@@ -25,6 +27,7 @@ public class S2CLockResultPacket {
     }
 
     public S2CLockResultPacket(FriendlyByteBuf buf) {
+        this.teamId = buf.readUUID();
         this.pageId = buf.readUtf(256);
         this.success = buf.readBoolean();
         boolean hasHolder = buf.readBoolean();
@@ -34,6 +37,7 @@ public class S2CLockResultPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
+        buf.writeUUID(teamId);
         buf.writeUtf(pageId != null ? pageId : "default");
         buf.writeBoolean(success);
         buf.writeBoolean(lockHolderUUID != null);
@@ -62,6 +66,10 @@ public class S2CLockResultPacket {
 
     public long getExpiresTimestamp() {
         return expiresTimestamp;
+    }
+
+    public UUID getTeamId() {
+        return teamId;
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctxSupplier) {

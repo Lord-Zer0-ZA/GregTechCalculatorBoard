@@ -51,21 +51,10 @@ public class C2SRequestWorkspacePacket {
             if (player == null) return;
 
             UUID playerTeamId = TeamProviderRegistry.getInstance().getPlayerTeamId(player);
-            if (playerTeamId == null) {
-                NetworkHandler.sendToPlayer(player, new S2CSyncWorkspaceMetaPacket(new UUID(0L, 0L), "", 0, java.util.Collections.emptyList()));
-                return;
-            }
-
-            TeamBoardSavedData savedData = TeamBoardSavedData.get(player.serverLevel());
-            if (savedData != null) {
-                String teamName = TeamProviderRegistry.getInstance().getTeamDisplayName(playerTeamId);
-                TeamWorkspaceData ws = savedData.getOrCreateWorkspace(playerTeamId, teamName);
-
-                // 1. Send lightweight workspace metadata first (RFC-003)
-                NetworkHandler.sendToPlayer(player, ws.buildMetaPacket());
+            TeamWorkspaceData ws = sendCurrentMetadata(player, playerTeamId);
+            if (ws != null) {
                 NetworkHandler.broadcastPresenceForTeam(player.serverLevel(), playerTeamId);
 
-                // 2. Stream requested active page data safely
                 String targetPageId = (requestedPageId != null && !requestedPageId.isEmpty())
                         ? requestedPageId : "page_main";
                 TeamWorkspacePage page = ws.getPage(targetPageId);
@@ -73,10 +62,23 @@ public class C2SRequestWorkspacePacket {
                     page = ws.getPages().iterator().next();
                 }
                 if (page != null) {
-                    ChunkedStreamHelper.sendPageDataSafely(player, page.getPageId(), page.getPageRevision(), page.getCompressedGraphData());
+                    ChunkedStreamHelper.sendPageDataSafely(player, playerTeamId, page.getPageId(), page.getPageRevision(), page.getCompressedGraphData());
                 }
             }
         });
         ctx.setPacketHandled(true);
+    }
+
+    static TeamWorkspaceData sendCurrentMetadata(ServerPlayer player, UUID playerTeamId) {
+        if (playerTeamId == null) {
+            NetworkHandler.sendToPlayer(player, new S2CSyncWorkspaceMetaPacket(new UUID(0L, 0L), "", 0, java.util.Collections.emptyList()));
+            return null;
+        }
+        TeamBoardSavedData savedData = TeamBoardSavedData.get(player.serverLevel());
+        if (savedData == null) return null;
+        String teamName = TeamProviderRegistry.getInstance().getTeamDisplayName(playerTeamId);
+        TeamWorkspaceData ws = savedData.getOrCreateWorkspace(playerTeamId, teamName);
+        NetworkHandler.sendToPlayer(player, ws.buildMetaPacket());
+        return ws;
     }
 }

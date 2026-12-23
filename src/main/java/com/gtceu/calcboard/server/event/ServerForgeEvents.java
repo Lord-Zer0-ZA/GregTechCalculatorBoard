@@ -55,7 +55,7 @@ public class ServerForgeEvents {
                 NetworkHandler.broadcastToTeam(
                         player.serverLevel(),
                         playerTeamId,
-                        new com.gtceu.calcboard.network.packet.s2c.S2CLockResultPacket(pageId, false, null, "", 0L),
+                        new com.gtceu.calcboard.network.packet.s2c.S2CLockResultPacket(playerTeamId, pageId, false, null, "", 0L),
                         null
                 );
             }

@@ -15,8 +15,24 @@ import java.util.UUID;
  */
 public class ClientPacketHandler {
 
+    private static boolean prepareTeamChange(ClientWorkspaceState state, UUID teamId) {
+        if (state.getCurrentTeamId() == null || state.getCurrentTeamId().equals(teamId)) return false;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.screen instanceof BoardScreen board) {
+            // Close callbacks must still target the previous workspace.
+            board.getDialogManager().closeAllDialogs();
+            if (state.isTeamMode()) {
+                board.getCanvasHandler().getStateMachine().returnToIdle();
+                board.getCanvasHandler().getWireHandler().cancelWireDrag();
+                board.clearSelection();
+            }
+        }
+        return true;
+    }
+
     public static void handleSyncWorkspace(S2CSyncWorkspacePacket packet) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        boolean changed = prepareTeamChange(state, packet.getTeamId());
         state.setServerSupported(true);
         UUID teamId = packet.getTeamId();
         if (teamId == null || (teamId.getMostSignificantBits() == 0L && teamId.getLeastSignificantBits() == 0L)) {
@@ -33,7 +49,8 @@ public class ClientPacketHandler {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof BoardScreen bs) {
+        if (mc != null && mc.screen instanceof BoardScreen bs) {
+            if (changed && state.isTeamMode()) bs.restoreTeamViewport(state, state.getActiveTeamPageId());
             bs.rebuildWidgets();
             bs.markSummaryDirty();
         }
@@ -41,8 +58,9 @@ public class ClientPacketHandler {
 
     public static void handleLockResult(S2CLockResultPacket packet) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        if (!packet.getTeamId().equals(state.getCurrentTeamId())) return;
         Minecraft mc = Minecraft.getInstance();
-        UUID myUUID = mc.player != null ? mc.player.getUUID() : null;
+        UUID myUUID = mc != null && mc.player != null ? mc.player.getUUID() : null;
 
         boolean isMe = myUUID != null && myUUID.equals(packet.getLockHolderUUID());
         state.setLockHeld(packet.getPageId(), isMe);
@@ -60,7 +78,7 @@ public class ClientPacketHandler {
             }
         }
 
-        if (mc.screen instanceof BoardScreen bs) {
+        if (mc != null && mc.screen instanceof BoardScreen bs) {
             bs.rebuildWidgets();
             bs.markSummaryDirty();
         }
@@ -72,10 +90,11 @@ public class ClientPacketHandler {
 
     public static void handlePresence(S2CBroadcastPresencePacket packet) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        if (!packet.getTeamId().equals(state.getCurrentTeamId())) return;
         state.updatePresence(packet.getActiveMembers());
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof BoardScreen bs) {
+        if (mc != null && mc.screen instanceof BoardScreen bs) {
             bs.markSummaryDirty();
         }
     }
@@ -116,10 +135,12 @@ public class ClientPacketHandler {
 
     public static void handleSyncWorkspaceMeta(S2CSyncWorkspaceMetaPacket packet) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        boolean changed = prepareTeamChange(state, packet.getTeamId());
         state.updateWorkspaceMeta(packet);
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof BoardScreen bs) {
+        if (mc != null && mc.screen instanceof BoardScreen bs) {
+            if (changed && state.isTeamMode()) bs.restoreTeamViewport(state, state.getActiveTeamPageId());
             bs.rebuildWidgets();
             bs.markSummaryDirty();
         }
@@ -127,10 +148,13 @@ public class ClientPacketHandler {
 
     public static void handleSyncPageData(S2CSyncPageDataPacket packet) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        if (!packet.getTeamId().equals(state.getCurrentTeamId())) return;
         state.applyPageData(packet.getPageId(), packet.getRevision(), packet.getCompressedNBT());
     }
 
     public static void handleChunkedData(S2CChunkedDataPacket packet) {
+        ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        if (!packet.getTeamId().equals(state.getCurrentTeamId())) return;
         byte[] complete = com.gtceu.calcboard.client.team.ChunkedPayloadAssembler.appendChunk(
                 packet.getTransferId(),
                 packet.getChunkIndex(),
@@ -138,17 +162,17 @@ public class ClientPacketHandler {
                 packet.getChunkBytes()
         );
         if (complete != null) {
-            ClientWorkspaceState state = ClientWorkspaceState.getInstance();
             state.applyPageData(packet.getPageId(), packet.getRevision(), complete);
         }
     }
 
     public static void handleSyncCommitHistory(S2CSyncCommitHistoryPacket packet) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        if (!packet.getTeamId().equals(state.getCurrentTeamId())) return;
         state.updateCommitHistory(packet.getCommits());
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof BoardScreen bs) {
+        if (mc != null && mc.screen instanceof BoardScreen bs) {
             bs.markSummaryDirty();
         }
     }

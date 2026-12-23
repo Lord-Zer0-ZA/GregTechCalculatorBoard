@@ -69,12 +69,14 @@ public class NetworkPacketSerializationTest {
         UUID holderUUID = UUID.randomUUID();
         String holderName = "PlayerOne";
         long expires = System.currentTimeMillis() + 60000L;
-        S2CLockResultPacket original = new S2CLockResultPacket(pageId, true, holderUUID, holderName, expires);
+        UUID workspaceId = UUID.randomUUID();
+        S2CLockResultPacket original = new S2CLockResultPacket(workspaceId, pageId, true, holderUUID, holderName, expires);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         original.encode(buf);
 
         S2CLockResultPacket decoded = new S2CLockResultPacket(buf);
+        Assertions.assertEquals(workspaceId, decoded.getTeamId());
         Assertions.assertEquals(original.getPageId(), decoded.getPageId());
         Assertions.assertTrue(decoded.isSuccess());
         Assertions.assertEquals(holderUUID, decoded.getLockHolderUUID());
@@ -218,12 +220,14 @@ public class NetworkPacketSerializationTest {
         String pageId = "page_steam_grid";
         int rev = 15;
         byte[] data = new byte[]{1, 2, 3, 4, 5, 42, 99};
-        S2CSyncPageDataPacket original = new S2CSyncPageDataPacket(pageId, rev, data);
+        UUID workspaceId = UUID.randomUUID();
+        S2CSyncPageDataPacket original = new S2CSyncPageDataPacket(workspaceId, pageId, rev, data);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         original.encode(buf);
 
         S2CSyncPageDataPacket decoded = new S2CSyncPageDataPacket(buf);
+        Assertions.assertEquals(workspaceId, decoded.getTeamId());
         Assertions.assertEquals(pageId, decoded.getPageId());
         Assertions.assertEquals(rev, decoded.getRevision());
         Assertions.assertArrayEquals(data, decoded.getCompressedNBT());
@@ -238,12 +242,14 @@ public class NetworkPacketSerializationTest {
         int chunkIdx = 3;
         int totalChunks = 8;
         byte[] payload = new byte[]{10, 20, 30, 40};
-        S2CChunkedDataPacket original = new S2CChunkedDataPacket(transferId, pageId, rev, chunkIdx, totalChunks, payload);
+        UUID workspaceId = UUID.randomUUID();
+        S2CChunkedDataPacket original = new S2CChunkedDataPacket(workspaceId, transferId, pageId, rev, chunkIdx, totalChunks, payload);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         original.encode(buf);
 
         S2CChunkedDataPacket decoded = new S2CChunkedDataPacket(buf);
+        Assertions.assertEquals(workspaceId, decoded.getTeamId());
         Assertions.assertEquals(transferId, decoded.getTransferId());
         Assertions.assertEquals(pageId, decoded.getPageId());
         Assertions.assertEquals(rev, decoded.getRevision());
@@ -320,6 +326,20 @@ public class NetworkPacketSerializationTest {
             packet.encode(buf);
             Assertions.assertEquals(packet.getRequestId(), new C2SCommitWorkspacePacket(buf).getRequestId());
             Assertions.assertFalse(buf.isReadable());
+        } finally {
+            buf.release();
+        }
+    }
+
+    @Test
+    void historyReplyIdentifiesItsTeam() {
+        UUID teamId = UUID.randomUUID();
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            new S2CSyncCommitHistoryPacket(teamId, 5, List.of()).encode(buf);
+            var decoded = new S2CSyncCommitHistoryPacket(buf);
+            Assertions.assertEquals(teamId, decoded.getTeamId());
+            Assertions.assertEquals(5, decoded.getTotalCount());
         } finally {
             buf.release();
         }

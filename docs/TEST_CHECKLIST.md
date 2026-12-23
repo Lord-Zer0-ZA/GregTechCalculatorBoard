@@ -56,11 +56,13 @@ Perform these 12 critical manual checks in a test world before publishing a new 
 
 ### 5. Dedicated Server & Multiplayer Safety
 - [ ] **Dedicated Server Boot**: Start a dedicated server environment with the mod installed; confirm clean startup with **zero `NoClassDefFoundError` or client class references**.
-Use a disposable world and two clients with matching protocol `2.3.0` builds for the following checks. Simulate delays and damaged replies on the test connection only. Leave the saved graphs intact.
+Use a disposable world and two clients with matching protocol `2.4.0` builds for the following checks. Simulate delays and damaged replies on the test connection only. Leave the saved graphs intact.
 
 - [ ] **Delayed saves (#3)** — Delay a save response for A, switch to B and edit it. Deliver a conflict for A. Confirm both edits survive and the server keeps the teammate's newer graph. Export A as a blueprint and verify the copy before disconnecting.
 - [ ] **Locks and acknowledgements (#3)** — Deny a save while another player holds the lock. Release the lock and retry. Check a multi-chunk save, an edit made before the acknowledgement, and a settings rejection on another page.
 - [ ] **Graph recovery (#7)** — After a valid load, truncate a copy of the next incoming graph payload. Confirm the prior graph stays visible and edits are blocked. Click **Retry Load** on the team tab and deliver the intact payload at the same revision. Confirm editing resumes. Open a deliberately empty page and confirm it loads normally.
+
+- [ ] **Team switch (#8)** — Give two teams different graphs at the same `page_main` revision. Leave a draft in the first team and switch directly to the second with the board open. Wait for the next presence check. Deliver delayed page data, chunks and lock replies from the first team. Confirm only the second graph appears and saves. Rejoin the first team before disconnecting and verify its draft survives.
 
 - [ ] **Multiplayer Team Sync**: Connect 2 clients; confirm team workspace edits, node locks, and commit logs broadcast smoothly without desyncs, and renaming the FTB Teams party immediately updates the team workspace header name and persists across server restarts.
 - [ ] **Page Settings Network Security & Isolation**: In a multiplayer team workspace, adjust page voltage tier or auto-hatch settings; confirm settings synchronize across team members in real time, persist on the server without leaking to other teams, and reject unauthorized edits with optimistic rollback.

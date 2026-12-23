@@ -74,7 +74,7 @@ public class C2SRequestPageDataPacket {
             }
 
             byte[] data = page.getCompressedGraphData();
-            ChunkedStreamHelper.sendPageDataSafely(player, pageId, page.getPageRevision(), data);
+            ChunkedStreamHelper.sendPageDataSafely(player, playerTeamId, pageId, page.getPageRevision(), data);
         });
         ctx.setPacketHandled(true);
     }

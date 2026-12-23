@@ -14,6 +14,7 @@ import javax.annotation.Nonnull;
  * S2C chunked packet for streaming large payloads (> 512 KB) safely across the Netty pipeline.
  */
 public class S2CChunkedDataPacket {
+    private final UUID teamId;
 
     private final @Nonnull UUID transferId;
     private final @Nonnull String pageId;
@@ -22,7 +23,8 @@ public class S2CChunkedDataPacket {
     private final int totalChunks;
     private final @Nonnull byte[] chunkBytes;
 
-    public S2CChunkedDataPacket(UUID transferId, String pageId, int revision, int chunkIndex, int totalChunks, byte[] chunkBytes) {
+    public S2CChunkedDataPacket(UUID teamId, UUID transferId, String pageId, int revision, int chunkIndex, int totalChunks, byte[] chunkBytes) {
+        this.teamId = teamId;
         this.transferId = transferId != null ? transferId : UUID.randomUUID();
         this.pageId = pageId != null ? pageId : "default";
         this.revision = revision;
@@ -32,6 +34,7 @@ public class S2CChunkedDataPacket {
     }
 
     public S2CChunkedDataPacket(FriendlyByteBuf buf) {
+        this.teamId = buf.readUUID();
         this.transferId = buf.readUUID();
         this.pageId = buf.readUtf(256);
         this.revision = buf.readVarInt();
@@ -41,6 +44,7 @@ public class S2CChunkedDataPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
+        buf.writeUUID(teamId);
         buf.writeUUID(transferId);
         buf.writeUtf(pageId);
         buf.writeVarInt(revision);
@@ -71,6 +75,10 @@ public class S2CChunkedDataPacket {
 
     public byte[] getChunkBytes() {
         return chunkBytes;
+    }
+
+    public UUID getTeamId() {
+        return teamId;
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctxSupplier) {

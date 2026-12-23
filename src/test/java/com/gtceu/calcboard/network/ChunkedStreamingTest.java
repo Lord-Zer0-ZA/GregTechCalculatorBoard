@@ -107,12 +107,14 @@ public class ChunkedStreamingTest {
     void testChunkedDataPacketSerialization() {
         UUID transferId = UUID.randomUUID();
         byte[] chunk = new byte[]{10, 20, 30, 40, 50};
-        S2CChunkedDataPacket packet = new S2CChunkedDataPacket(transferId, "page-test", 4, 1, 3, chunk);
+        UUID workspaceId = UUID.randomUUID();
+        S2CChunkedDataPacket packet = new S2CChunkedDataPacket(workspaceId, transferId, "page-test", 4, 1, 3, chunk);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         packet.encode(buf);
 
         S2CChunkedDataPacket decoded = new S2CChunkedDataPacket(buf);
+        Assertions.assertEquals(workspaceId, decoded.getTeamId());
         Assertions.assertEquals(transferId, decoded.getTransferId());
         Assertions.assertEquals("page-test", decoded.getPageId());
         Assertions.assertEquals(4, decoded.getRevision());

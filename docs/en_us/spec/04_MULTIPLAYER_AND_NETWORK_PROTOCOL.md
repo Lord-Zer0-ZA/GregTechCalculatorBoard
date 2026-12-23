@@ -7,7 +7,9 @@
 
 ## 1. Network Architecture Overview (`com.gtceu.calcboard.network`)
 
-GTCalcBoard implements a robust bidirectional packet pipeline over Forge `SimpleChannel` (Protocol Version `2.0.0`) to synchronize multiplayer team workspaces in real time. To overcome the Netty $2\text{MB}$ payload threshold, it features **2-Tier On-Demand Paging** and **512KB Chunked Streaming**.
+GTCalcBoard implements a robust bidirectional packet pipeline over Forge `SimpleChannel` (Protocol Version `2.4.0`) to synchronize multiplayer team workspaces in real time. To overcome the Netty $2\text{MB}$ payload threshold, it features **2-Tier On-Demand Paging** and **512KB Chunked Streaming**.
+
+Workspace metadata establishes the active team. A presence ping from an open board with an outdated team ID triggers fresh metadata. Clients reject page data, chunks, lock results, presence and history for other teams. Switching teams clears partial downloads and retains drafts by team and page until disconnect. The server groups upload chunks by team, player, page and transfer ID.
 
 ```mermaid
 sequenceDiagram

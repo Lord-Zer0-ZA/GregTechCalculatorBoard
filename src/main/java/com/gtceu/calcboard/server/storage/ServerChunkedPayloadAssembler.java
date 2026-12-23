@@ -42,12 +42,14 @@ public class ServerChunkedPayloadAssembler {
         }
     }
 
-    private static final Map<UUID, BufferEntry> CHUNK_BUFFERS = new ConcurrentHashMap<>();
+    public record Transfer(UUID teamId, UUID playerId, String pageId, UUID id) {}
+
+    private static final Map<Transfer, BufferEntry> CHUNK_BUFFERS = new ConcurrentHashMap<>();
 
     private ServerChunkedPayloadAssembler() {}
 
-    public static boolean validateChunkParameters(UUID transferId, int chunkIndex, int totalChunks, byte[] chunkData) {
-        if (transferId == null || chunkData == null) {
+    public static boolean validateChunkParameters(Transfer transferId, int chunkIndex, int totalChunks, byte[] chunkData) {
+        if (transferId == null || transferId.id() == null || chunkData == null) {
             return false;
         }
         if (totalChunks <= 0 || totalChunks > MAX_ALLOWED_CHUNKS) {
@@ -62,7 +64,7 @@ public class ServerChunkedPayloadAssembler {
         return true;
     }
 
-    public static byte[] appendChunk(UUID transferId, int chunkIndex, int totalChunks, byte[] chunkData) {
+    public static byte[] appendChunk(Transfer transferId, int chunkIndex, int totalChunks, byte[] chunkData) {
         if (!validateChunkParameters(transferId, chunkIndex, totalChunks, chunkData)) {
             dropTransfer(transferId, "Invalid chunk parameters");
             return null;
@@ -108,7 +110,7 @@ public class ServerChunkedPayloadAssembler {
         return null;
     }
 
-    private static byte[] assembleAndRemove(UUID transferId, BufferEntry entry, int totalChunks) {
+    private static byte[] assembleAndRemove(Transfer transferId, BufferEntry entry, int totalChunks) {
         CHUNK_BUFFERS.remove(transferId);
         int totalBytes = 0;
         for (int i = 0; i < totalChunks; i++) {
@@ -129,13 +131,13 @@ public class ServerChunkedPayloadAssembler {
         return completeData;
     }
 
-    public static void dropTransfer(UUID transferId, String reason) {
+    public static void dropTransfer(Transfer transferId, String reason) {
         if (transferId != null) {
             CHUNK_BUFFERS.remove(transferId);
         }
     }
 
-    public static void dropTransfer(UUID transferId) {
+    public static void dropTransfer(Transfer transferId) {
         dropTransfer(transferId, "");
     }
 
@@ -151,7 +153,7 @@ public class ServerChunkedPayloadAssembler {
         return CHUNK_BUFFERS.size();
     }
 
-    public static boolean hasActiveTransfer(UUID transferId) {
+    public static boolean hasActiveTransfer(Transfer transferId) {
         return transferId != null && CHUNK_BUFFERS.containsKey(transferId);
     }
 }

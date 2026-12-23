@@ -131,8 +131,8 @@ class WorkspaceMetadataUpdateTest {
         client.clear();
         try {
             TeamWorkspacePage page = new TeamWorkspacePage("page_main", "Main");
-            client.updateRemotePages(List.of(page));
             client.setCurrentTeamId(UUID.randomUUID());
+            client.updateRemotePages(List.of(page));
             client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
             client.markPageDirty("page_main");
             var editedSettings = client.getTeamPageAsBoardPage("page_main");

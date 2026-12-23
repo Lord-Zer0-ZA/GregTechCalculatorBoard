@@ -166,14 +166,14 @@ public class C2SCommitWorkspacePacket {
 
         // 7. Broadcast lightweight meta packet and released lock to all team members
         NetworkHandler.broadcastToTeam(player.serverLevel(), teamId, ws.buildMetaPacket(), null);
-        NetworkHandler.broadcastToTeam(player.serverLevel(), teamId, new S2CLockResultPacket(pageId, false, null, "", 0L), null);
+        NetworkHandler.broadcastToTeam(player.serverLevel(), teamId, new S2CLockResultPacket(teamId, pageId, false, null, "", 0L), null);
 
         // 8. Targeted Streaming (RFC-003): Stream the committed page data only to active team members viewing this page
         java.util.Set<UUID> activePageHolders = TeamPresenceTracker.getInstance().getActiveViewersForPage(teamId, pageId);
         for (ServerPlayer member : player.serverLevel().getServer().getPlayerList().getPlayers()) {
             if (teamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(member))) {
                 if (activePageHolders.contains(member.getUUID())) {
-                    ChunkedStreamHelper.sendPageDataSafely(member, pageId, result.revision(), page.getCompressedGraphData());
+                    ChunkedStreamHelper.sendPageDataSafely(member, teamId, pageId, result.revision(), page.getCompressedGraphData());
                 }
             }
         }

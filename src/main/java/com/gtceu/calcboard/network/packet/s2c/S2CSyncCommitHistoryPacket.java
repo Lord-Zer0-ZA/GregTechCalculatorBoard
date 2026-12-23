@@ -8,22 +8,26 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
  * S2C response packet containing paginated commit history.
  */
 public class S2CSyncCommitHistoryPacket {
+    private final UUID teamId;
 
     private final int totalCount;
     private final List<CommitLogEntry> commits;
 
-    public S2CSyncCommitHistoryPacket(int totalCount, List<CommitLogEntry> commits) {
+    public S2CSyncCommitHistoryPacket(UUID teamId, int totalCount, List<CommitLogEntry> commits) {
+        this.teamId = teamId;
         this.totalCount = totalCount;
         this.commits = commits != null ? commits : new ArrayList<>();
     }
 
     public S2CSyncCommitHistoryPacket(FriendlyByteBuf buf) {
+        this.teamId = buf.readUUID();
         this.totalCount = buf.readVarInt();
         int count = buf.readVarInt();
         this.commits = new ArrayList<>(count);
@@ -33,6 +37,7 @@ public class S2CSyncCommitHistoryPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
+        buf.writeUUID(teamId);
         buf.writeVarInt(totalCount);
         buf.writeVarInt(commits.size());
         for (CommitLogEntry entry : commits) {
@@ -46,6 +51,10 @@ public class S2CSyncCommitHistoryPacket {
 
     public List<CommitLogEntry> getCommits() {
         return commits;
+    }
+
+    public UUID getTeamId() {
+        return teamId;
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctxSupplier) {

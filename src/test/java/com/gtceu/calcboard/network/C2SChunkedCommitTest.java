@@ -25,7 +25,7 @@ public class C2SChunkedCommitTest {
     @Test
     @DisplayName("RFC-003: Single chunk C2S payload assembler reassembly")
     void testSingleChunkReassembly() {
-        UUID transferId = UUID.randomUUID();
+        var transferId = new ServerChunkedPayloadAssembler.Transfer(UUID.randomUUID(), UUID.randomUUID(), "page_main", UUID.randomUUID());
         byte[] original = "RFC-003 Client to Server Single Chunk Commit".getBytes();
 
         byte[] assembled = ServerChunkedPayloadAssembler.appendChunk(transferId, 0, 1, original);
@@ -36,7 +36,7 @@ public class C2SChunkedCommitTest {
     @Test
     @DisplayName("RFC-003: Multi-chunk 2.5MB large payload streaming & out-of-order reassembly on server")
     void testMultiChunkReassembly() {
-        UUID transferId = UUID.randomUUID();
+        var transferId = new ServerChunkedPayloadAssembler.Transfer(UUID.randomUUID(), UUID.randomUUID(), "page_main", UUID.randomUUID());
         int totalSize = (int) (2.5 * 1024 * 1024); // 2.5 MB
         byte[] original = new byte[totalSize];
         new Random(777).nextBytes(original);

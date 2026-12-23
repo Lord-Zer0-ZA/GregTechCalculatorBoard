@@ -54,30 +54,27 @@ public class C2SRequestCommitHistoryPacket {
             if (player == null) return;
 
             UUID playerTeamId = TeamProviderRegistry.getInstance().getPlayerTeamId(player);
-            if (playerTeamId == null) {
-                NetworkHandler.sendToPlayer(player, new S2CSyncCommitHistoryPacket(0, Collections.emptyList()));
-                return;
-            }
+            if (playerTeamId == null) return;
 
             TeamBoardSavedData savedData = TeamBoardSavedData.get(player.serverLevel());
             if (savedData == null) return;
 
             TeamWorkspaceData ws = savedData.getWorkspace(playerTeamId);
             if (ws == null) {
-                NetworkHandler.sendToPlayer(player, new S2CSyncCommitHistoryPacket(0, Collections.emptyList()));
+                NetworkHandler.sendToPlayer(player, new S2CSyncCommitHistoryPacket(playerTeamId, 0, Collections.emptyList()));
                 return;
             }
 
             List<CommitLogEntry> allCommits = ws.getCommitHistory();
             int total = allCommits.size();
             if (offset >= total) {
-                NetworkHandler.sendToPlayer(player, new S2CSyncCommitHistoryPacket(total, Collections.emptyList()));
+                NetworkHandler.sendToPlayer(player, new S2CSyncCommitHistoryPacket(playerTeamId, total, Collections.emptyList()));
                 return;
             }
 
             int toIndex = Math.min(total, offset + limit);
             List<CommitLogEntry> subList = new ArrayList<>(allCommits.subList(offset, toIndex));
-            NetworkHandler.sendToPlayer(player, new S2CSyncCommitHistoryPacket(total, subList));
+            NetworkHandler.sendToPlayer(player, new S2CSyncCommitHistoryPacket(playerTeamId, total, subList));
         });
         ctx.setPacketHandled(true);
     }

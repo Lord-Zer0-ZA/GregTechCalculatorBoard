@@ -46,7 +46,10 @@ public class C2SPingPresencePacket {
             if (player == null) return;
 
             UUID playerTeamId = com.gtceu.calcboard.server.team.TeamProviderRegistry.getInstance().getPlayerTeamId(player);
-            if (playerTeamId == null) return;
+            if (!teamId.equals(playerTeamId)) {
+                if (isOpen) C2SRequestWorkspacePacket.sendCurrentMetadata(player, playerTeamId);
+                return;
+            }
 
             if (isOpen) {
                 // Renew heartbeat if player holds the lock

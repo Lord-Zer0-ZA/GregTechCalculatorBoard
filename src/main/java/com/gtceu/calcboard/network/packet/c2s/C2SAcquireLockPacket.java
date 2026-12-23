@@ -48,8 +48,8 @@ public class C2SAcquireLockPacket {
             if (player == null) return;
 
             UUID playerTeamId = TeamProviderRegistry.getInstance().getPlayerTeamId(player);
-            if (playerTeamId == null || !TeamProviderRegistry.getInstance().canPlayerEdit(player, playerTeamId)) {
-                NetworkHandler.sendToPlayer(player, new S2CLockResultPacket(pageId, false, null, "", 0L));
+            if (!teamId.equals(playerTeamId) || !TeamProviderRegistry.getInstance().canPlayerEdit(player, playerTeamId)) {
+                NetworkHandler.sendToPlayer(player, new S2CLockResultPacket(teamId, pageId, false, null, "", 0L));
                 return;
             }
 
@@ -61,11 +61,11 @@ public class C2SAcquireLockPacket {
             long expires = lock != null ? lock.getExpiresTimestamp() : 0L;
 
             // Notify requester
-            NetworkHandler.sendToPlayer(player, new S2CLockResultPacket(pageId, acquired, holderUUID, holderName, expires));
+            NetworkHandler.sendToPlayer(player, new S2CLockResultPacket(teamId, pageId, acquired, holderUUID, holderName, expires));
 
             // If acquired, broadcast lock state to other team members
             if (acquired) {
-                NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, new S2CLockResultPacket(pageId, true, player.getUUID(), player.getGameProfile().getName(), expires), player.getUUID());
+                NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, new S2CLockResultPacket(teamId, pageId, true, player.getUUID(), player.getGameProfile().getName(), expires), player.getUUID());
             }
         });
         ctx.setPacketHandled(true);

@@ -293,22 +293,15 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     }
 
     public void setCurrentTeamId(UUID currentTeamId) {
-        if (this.currentTeamId != null && !this.currentTeamId.equals(currentTeamId)) {
-            // A reply for the old team may never arrive. Keep its draft retryable on return.
-            for (Draft draft : drafts.values()) {
-                draft.pending = null;
-                draft.saveAgain = false;
-            }
-            saveNotices.clear();
-            teamGraphs.clear();
-            cachedRevisions.clear();
-            remotePages.clear();
-            loadingPages.clear();
-            failedRevisions.clear();
-            pendingSettings.clear();
-            myHeldLocks.clear();
+        if (Objects.equals(this.currentTeamId, currentTeamId)) return;
+        // A reply for the old team may never arrive. Keep its draft retryable on return.
+        for (Draft draft : drafts.values()) {
+            draft.pending = null;
+            draft.saveAgain = false;
         }
+        clearTeamState();
         this.currentTeamId = currentTeamId;
+        if (currentTeamId == null) currentMode = WorkspaceMode.LOCAL;
     }
 
     public String getCurrentTeamName() {
@@ -886,15 +879,22 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     public void clear() {
         currentMode = WorkspaceMode.LOCAL;
         currentTeamId = null;
+        serverSupported = false;
+        drafts.clear();
+        clearTeamState();
+        com.gtceu.calcboard.api.storage.WorkspacePageRegistry.registerCollaborativeHandler(this);
+    }
+
+    private void clearTeamState() {
+        globalRevision = 1;
+        com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator.invalidate();
         currentTeamName = "Team Workspace";
         activeTeamPageId = "page_main";
-        serverSupported = false;
         remotePages.clear();
         teamGraphs.clear();
         commitHistory.clear();
         activePresence.clear();
         myHeldLocks.clear();
-        drafts.clear();
         saveNotices.clear();
         loadingPages.clear();
         failedRevisions.clear();
@@ -902,7 +902,6 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         pageViewports.clear();
         pendingSettings.clear();
         ChunkedPayloadAssembler.clear();
-        com.gtceu.calcboard.api.storage.WorkspacePageRegistry.registerCollaborativeHandler(this);
     }
 }
 
