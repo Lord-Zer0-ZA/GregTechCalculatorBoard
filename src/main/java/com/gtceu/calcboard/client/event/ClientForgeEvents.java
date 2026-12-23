@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.client.event;
 
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
+import com.gtceu.calcboard.compat.exnihilo.FiredCrucible;
 
 import com.gtceu.calcboard.GregTechCalcBoard;
 import com.gtceu.calcboard.api.storage.BoardManager;
@@ -140,6 +141,15 @@ public class ClientForgeEvents {
 
     @SubscribeEvent
     public static void onRecipesUpdated(RecipesUpdatedEvent event) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded(FiredCrucible.MOD)) {
+            FiredCrucible.reload(event.getRecipeManager());
+            for (var page : BoardManager.getInstance().getPages()) {
+                var graph = page.getGraph();
+                if (graph.getNodes().stream().anyMatch(n -> FiredCrucible.CATEGORY.equals(n.getRecipeCategoryId()))) {
+                    graph.invalidatePortStatsCache();
+                }
+            }
+        }
         GregTechCalcBoard.LOGGER.info("[GTCalcBoard] [Lifecycle] RecipesUpdatedEvent received. Verifying recipe fingerprint in background...");
         com.gtceu.calcboard.api.catalog.MultiblockDetector.initializeAsync();
         MultiblockStructureCatalog.initializeAsync();

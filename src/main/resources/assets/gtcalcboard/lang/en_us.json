@@ -1,4 +1,10 @@
 {
+  "gui.gtcalcboard.crucible.select": "Select heat source (?)",
+  "gui.gtcalcboard.crucible.unheated": "Unheated",
+  "gui.gtcalcboard.crucible.source": "%s (heat %s)",
+  "gui.gtcalcboard.crucible.reimport": "Re-import Fired Melting",
+  "gui.gtcalcboard.crucible.cycle": "Left or right click to cycle heat sources.",
+  "gui.gtcalcboard.crucible.conditions": "Assumes continuous feed, lit blocks and full fluid sources.",
   "gui.gtcalcboard.png.copy": "Copy flow as PNG",
   "gui.gtcalcboard.png.working": "Rendering full flow at 2× resolution…",
   "gui.gtcalcboard.png.busy": "A flow image is already being copied.",

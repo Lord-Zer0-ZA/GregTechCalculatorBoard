@@ -310,6 +310,7 @@ public class EmiRecipeConverter {
                 pureInputs,
                 node.getOutputs()
         ));
+        com.gtceu.calcboard.compat.exnihilo.FiredCrucible.normalizeImport(node);
         com.gtceu.calcboard.compat.gtceu.helper.GTCombustionHelper.ensureCombustionInputs(node);
         return node;
     }

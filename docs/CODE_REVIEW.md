@@ -245,14 +245,13 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ### 22. Account for the heat source when calculating Fired Crucible rates
 
-**Status: Open.** The reported `Fired Melting (Cobblestone)` node shows 0 EU/t, a 1.00 s cycle and 50 mB/t of lava. The crucible uses no electricity, but the block beneath it supplies heat and determines melting speed. The node shows no heat source.
+**Fixed and calculated rates verified on 23 December 2026.** The reported `Fired Melting (Cobblestone)` node showed 0 EU/t, a 1.00 s cycle and 50 mB/t of lava. Ex Nihilo Sequentia 5.0.0 build 9 displays a bucket in JEI even when the native melting recipe yields 250 mB per item. The board also used its generic 20-tick duration.
 
-**Source review** · `api/model/RecipeDetails.java:14`, `integration/jei/JeiRecipeConverter.java:96–171`
+[The Fired Crucible adapter](../src/main/java/com/gtceu/calcboard/compat/exnihilo/FiredCrucible.java) reads heat and melting recipes on client recipe updates. With continuous input of the same item, Ex Nihilo carries unused heat across items. Average ticks per item equal the fluid yield times `ticksBetweenMelts` divided by heat. The client reads its local common config, which must match the server.
 
-The displayed duration matches the generic 20-tick default. The actual rate for the reported setup remains unverified.
-
-- **Fix** Let users select a heat source from the pack's heating recipes. Use its heat value and the pack's melting rules to calculate duration, cobblestone consumption and lava output. Flag unknown rates when the heat source is unspecified.
-- **Check** Compare the board with in-game measurements for two heat sources of different strengths. Verify that an unheated crucible produces no lava and that all setups draw 0 EU/t.
+- Dev client screenshots confirmed Crushed Tuff (200 mB per item) at heat 1–4 with displayed outputs of 1–4 mB/s, durations of 200, 100, 66.67 and 50 seconds, zero output when unheated and 0 EU/t throughout. The 13 heat recipes include two pairs of standing and wall torches. The selector now groups matching names and heat values into 11 heated choices. The in-game retest confirmed that one click advances past Torch and Redstone Torch.
+- Re-import old Fired Melting cards that show the bucket display amount. Use the full card and click the heat row to cycle forward or right-click to cycle backward. An unknown rate shows a question mark and contributes no throughput.
+- `FiredCrucibleTest` checks the 250 mB cobblestone yield, torch and lava rates, missing and unheated sources, saved settings and torch cycling. All 1,593 tests passed. The screenshots verify the board calculations. Physical crucible output was not timed separately.
 
 ### 23. Keep board shortcuts out of sign editors
 
@@ -262,4 +261,4 @@ The displayed duration matches the generic 20-tick default. The actual rate for 
 
 Local save protection (1), team rename and move protection (2), and batch ingredient scaling (11) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
-GTCEu chance normalization (19), per-tick ingredient rates (20) and Create's weighted result pool (21) are complete. Fired Crucible heat source support (22) remains open.
+GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

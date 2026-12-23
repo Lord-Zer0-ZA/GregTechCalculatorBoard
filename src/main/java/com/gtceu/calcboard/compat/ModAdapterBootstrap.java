@@ -2,6 +2,7 @@ package com.gtceu.calcboard.compat;
 
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.compat.create.CreateModAdapter;
+import com.gtceu.calcboard.compat.exnihilo.FiredCrucible;
 import com.gtceu.calcboard.compat.createdieselgenerators.CreateDieselGeneratorsModAdapter;
 import com.gtceu.calcboard.compat.createnewage.CreateNewAgeModAdapter;
 import com.gtceu.calcboard.compat.greate.GreateModAdapter;
@@ -24,6 +25,7 @@ public final class ModAdapterBootstrap {
         ModAdapterRegistry.register(new TFGModAdapter());                    // Priority 105
         ModAdapterRegistry.register(new StarTModAdapter());                  // Priority 105
         ModAdapterRegistry.register(new CreateNewAgeModAdapter());           // Priority 105
+        ModAdapterRegistry.register(new FiredCrucible());
         ModAdapterRegistry.register(new ThermalModAdapter());                // Priority 100
         ModAdapterRegistry.register(new GTCEuModAdapter());                  // Priority 100
         ModAdapterRegistry.register(new GreateModAdapter());                 // Priority 95

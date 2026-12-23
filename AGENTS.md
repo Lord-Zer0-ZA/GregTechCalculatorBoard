@@ -9,6 +9,10 @@ This fork of [Amvermain's mod](https://github.com/Amvermain/GregTechCalculatorBo
 - Use JDK 17 and the Gradle wrapper. The default profile uses Minecraft 1.20.1, Forge, StarT GTCEu and EMI. Check `gradle.properties` for versions and `build.gradle` for profile selection. Compilation and tests require the local integration jars listed in the README under `instance/mods/`.
 - Keep pack jars, worlds and local settings out of Git. Use a disposable world for save recovery tests. Both `deployToInstance` and `cleanDeploy` can delete existing mod jars in the configured instance.
 
+## Before committing and pushing code
+
+Always update `AGENTS.md` and the relevant project documentation before committing code changes. Record what changed, what was verified and any remaining limitations. Include the documentation in the same commit as the code. Before pushing, check that the outgoing commits include those updates.
+
 ## Where to start tracing a change
 
 Production Java lives under `src/main/java/com/gtceu/calcboard/`. Tests mirror the package tree under `src/test/java/`.
@@ -40,7 +44,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
 - **Save priorities** — Start with rejected or delayed team commits (3), damaged graph data and membership changes (7–8), then module ownership and edit history (4–6, 9–10). Check the review's recommended order for updates.
-- **Next calculation issue** — See [review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) for Fired Crucible heat source support. The reported cobblestone recipe shows 1 s and 50 mB/t of lava, consistent with a generic 20-tick default. Check the pack's heating recipes and melting rules against two heat sources and an unheated crucible. Expect zero EU/t throughout. Distinguish an unknown heat source from a confirmed unheated crucible, which produces no lava.
+- **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
 

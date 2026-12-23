@@ -17,6 +17,7 @@ import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
+import com.gtceu.calcboard.compat.exnihilo.FiredCrucible;
 import com.gtceu.calcboard.compat.greate.GreateProperties;
 import com.gtceu.calcboard.compat.gtceu.GTTurbineHelper;
 import com.gtceu.calcboard.compat.gtceu.handler.GTAddonCompatibilityHandler;
@@ -44,7 +45,10 @@ public final class NodeControlsTooltipRenderer {
 
         RecipeNode n = widget.getNode();
         List<Component> tooltipLines;
-        if (n.getProperties().get(GreateProperties.IS_GREATE)) {
+        if (FiredCrucible.CATEGORY.equals(n.getRecipeCategoryId())) {
+            tooltipLines = List.of(FiredCrucible.status(n), Component.translatable("gui.gtcalcboard.crucible.cycle"),
+                    Component.translatable("gui.gtcalcboard.crucible.conditions"));
+        } else if (n.getProperties().get(GreateProperties.IS_GREATE)) {
             tooltipLines = buildGreateTierTooltipLines(n);
         } else if (SysteamsRecipeHandler.isDynamoToBoilerConvertible(n)) {
             tooltipLines = buildSysteamsTierTooltipLines(n);

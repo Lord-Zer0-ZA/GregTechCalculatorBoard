@@ -1,4 +1,10 @@
 {
+  "gui.gtcalcboard.crucible.select": "Выбрать источник тепла (?)",
+  "gui.gtcalcboard.crucible.unheated": "Без нагрева",
+  "gui.gtcalcboard.crucible.source": "%s (нагрев %s)",
+  "gui.gtcalcboard.crucible.reimport": "Импортируйте плавку заново",
+  "gui.gtcalcboard.crucible.cycle": "Левая и правая кнопки мыши переключают источники тепла.",
+  "gui.gtcalcboard.crucible.conditions": "Расчёт предполагает непрерывную подачу сырья, горящие блоки и полные блоки жидкости.",
   "gui.gtcalcboard.png.copy": "Копировать схему как PNG",
   "gui.gtcalcboard.png.working": "Создание изображения всей схемы в масштабе 2×…",
   "gui.gtcalcboard.png.busy": "Изображение схемы уже копируется.",

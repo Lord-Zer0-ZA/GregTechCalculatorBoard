@@ -18,6 +18,7 @@ import com.gtceu.calcboard.api.model.role.NodeCalculationSnapshot;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
+import com.gtceu.calcboard.compat.exnihilo.FiredCrucible;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 
@@ -187,7 +188,9 @@ public class NodeCardTextCache {
                 : node.getEffectiveCyclesPerSecond();
 
         boolean isBatch = FormatUtil.getActiveTimeUnit().isRecipeBatchMode();
-        if (!isOperational) {
+        if (!isOperational && FiredCrucible.CATEGORY.equals(node.getRecipeCategoryId())) {
+            this.rightInfoStr = FiredCrucible.UNHEATED.equals(node.getProperties().get(FiredCrucible.SOURCE)) ? "§c0/s" : "§e?";
+        } else if (!isOperational) {
             this.rightInfoStr = isBatch
                     ? String.format(Locale.ROOT, "§c%.2fs §7(§c1x§7)", durationSec)
                     : String.format(Locale.ROOT, "§c%.2fs §7(§c0/s§7)", durationSec);
@@ -361,6 +364,7 @@ public class NodeCardTextCache {
                 : (isThrottled ? 0xFF5599FF : 0xFF55FFFF)))));
 
         if (!isOperational) {
+            if (FiredCrucible.unknownRate(node)) return new RawPortData("?", 0xFFFFCC55, portColor);
             return new RawPortData("§c-" + FormatUtil.formatRate(0.0, in), 0xFFFF7777, portColor);
         }
         if (stats == null || !isConnected) {
@@ -387,6 +391,7 @@ public class NodeCardTextCache {
                 : (isDeficit ? 0xFFFFAA33 : 0xFF55FFFF))));
 
         if (!isOperational) {
+            if (FiredCrucible.unknownRate(node)) return new RawPortData("?", 0xFFFFCC55, portColor);
             return new RawPortData("§c-" + FormatUtil.formatRecipeBatchAmount(0.0, in), 0xFFFF7777, portColor);
         }
         double reqAmount = node.getIngredientCycleAmount(in);
@@ -413,6 +418,7 @@ public class NodeCardTextCache {
         int portColor = !isOperational ? 0xFF77333B : (!isConnected ? (isInactive ? 0xFF444B5A : 0xFF55FF88) : (isBalanced ? 0xFF55FF88 : (isDeficit ? 0xFFFFAA33 : 0xFF55FFFF)));
 
         if (!isOperational) {
+            if (FiredCrucible.unknownRate(node)) return new RawPortData("?", 0xFFFFCC55, portColor);
             return new RawPortData("§c" + FormatUtil.formatRate(0.0, out) + " §4⏸", 0xFFFF7777, portColor);
         }
         if (stats == null || !isConnected) {
@@ -439,6 +445,7 @@ public class NodeCardTextCache {
                 : (isDeficit ? 0xFFFFAA33 : 0xFF55FFFF)));
 
         if (!isOperational) {
+            if (FiredCrucible.unknownRate(node)) return new RawPortData("?", 0xFFFFCC55, portColor);
             return new RawPortData("§c" + FormatUtil.formatRecipeBatchAmount(0.0, out) + " §4⏸", 0xFFFF7777, portColor);
         }
         double prodAmount = node.getIngredientCycleAmount(out) * out.getChance();

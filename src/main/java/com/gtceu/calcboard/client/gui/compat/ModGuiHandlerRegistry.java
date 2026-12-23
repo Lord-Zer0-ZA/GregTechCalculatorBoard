@@ -34,6 +34,7 @@ public final class ModGuiHandlerRegistry {
         register(new SysteamsModGuiHandler());
         register(new ThermalModGuiHandler());
         register(new VanillaModGuiHandler());
+        register(new FiredCrucibleGuiHandler());
 
         var gtHandler = HANDLERS.get("gtceu");
         if (gtHandler != null) {

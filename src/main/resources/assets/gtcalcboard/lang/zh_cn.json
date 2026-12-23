@@ -1,4 +1,10 @@
 {
+  "gui.gtcalcboard.crucible.select": "选择热源 (?)",
+  "gui.gtcalcboard.crucible.unheated": "无热源",
+  "gui.gtcalcboard.crucible.source": "%s（热量 %s）",
+  "gui.gtcalcboard.crucible.reimport": "请重新导入烧制坩埚熔化配方",
+  "gui.gtcalcboard.crucible.cycle": "左键或右键点击可切换热源。",
+  "gui.gtcalcboard.crucible.conditions": "计算假定持续供料，热源方块已点燃，流体为源方块。",
   "gui.gtcalcboard.png.copy": "将产线复制为 PNG",
   "gui.gtcalcboard.png.working": "正在以 2 倍分辨率渲染完整产线…",
   "gui.gtcalcboard.png.busy": "正在复制产线图像，请稍候。",

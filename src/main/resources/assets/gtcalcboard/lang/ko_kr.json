@@ -1,4 +1,10 @@
 {
+  "gui.gtcalcboard.crucible.select": "열원 선택 (?)",
+  "gui.gtcalcboard.crucible.unheated": "열원 없음",
+  "gui.gtcalcboard.crucible.source": "%s (열량 %s)",
+  "gui.gtcalcboard.crucible.reimport": "가열 도가니 제법 다시 가져오기",
+  "gui.gtcalcboard.crucible.cycle": "왼쪽 또는 오른쪽 클릭으로 열원을 변경합니다.",
+  "gui.gtcalcboard.crucible.conditions": "재료가 계속 공급되고 블록에 불이 켜져 있으며 유체는 원천 블록으로 가정합니다.",
   "gui.gtcalcboard.png.copy": "흐름도를 PNG로 복사",
   "gui.gtcalcboard.png.working": "전체 흐름도를 2배 해상도로 렌더링하는 중…",
   "gui.gtcalcboard.png.busy": "이미 흐름도 이미지를 복사하고 있습니다.",
