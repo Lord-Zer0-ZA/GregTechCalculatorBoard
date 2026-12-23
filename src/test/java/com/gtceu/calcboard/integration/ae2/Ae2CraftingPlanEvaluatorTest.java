@@ -9,6 +9,8 @@ import com.gtceu.calcboard.integration.ae2.evaluator.Ae2CraftingPlanEvaluator;
 import com.gtceu.calcboard.integration.ae2.model.Ae2PlanEvaluationResult;
 import com.gtceu.calcboard.integration.ae2.model.PatternId;
 import com.gtceu.calcboard.integration.ae2.registry.PatternGraphRegistry;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.Assertions;
@@ -405,5 +407,48 @@ public class Ae2CraftingPlanEvaluatorTest {
         Assertions.assertFalse(res.steps().isEmpty());
         Assertions.assertEquals("", res.steps().get(0).boundPageId());
         Assertions.assertEquals("Standard Crafting", res.steps().get(0).boundPageName());
+    }
+
+    @Test
+    void subtickPlansRoundUpOnlyTheLastCycle() {
+        BoardPage page = BoardManager.getInstance().addPage("Processing", "ae2");
+        RecipeNode node = PageDurationEvaluatorTest.fourPerTick();
+        page.getGraph().addNode(node);
+        PatternId pattern = PatternId.ofKey("test:product", "Product", ItemStack.EMPTY);
+        PatternGraphRegistry.getInstance().bind(pattern, page);
+        for (long count : new long[]{1, 4, 5}) {
+            var result = Ae2CraftingPlanEvaluator.evaluatePatternCounts(Map.of(pattern, count), 0);
+            Assertions.assertEquals(count <= 4 ? 1 : 2, result.totalDurationTicks(), "count " + count);
+        }
+        node.setMachineCount(0.375);
+        var scaled = Ae2CraftingPlanEvaluator.evaluatePatternCounts(Map.of(pattern, 4L), 0);
+        Assertions.assertEquals(3, scaled.totalDurationTicks());
+    }
+
+    @Test
+    void insufficientDynamoCapacityBlocksThePlan() {
+        BoardPage page = BoardManager.getInstance().addPage("Generator", "ae2");
+        var steam = ResourceLocation.parse("gtceu:steam_turbine");
+        var node = RecipeNode.create(steam, "Steam", 20, 128, GTVoltageTier.MV);
+        node.setRecipeCategoryId(steam);
+        node.setGenerator(true);
+        node.setMachineIcon(ResourceLocation.parse("gtceu:lv_compound_generator"));
+        Assertions.assertEquals(0, node.getTotalParallel());
+        page.getGraph().addNode(node);
+        PatternId pattern = PatternId.ofKey("test:power", "Power", ItemStack.EMPTY);
+        PatternGraphRegistry.getInstance().bind(pattern, page);
+        var result = Ae2CraftingPlanEvaluator.evaluatePatternCounts(Map.of(pattern, 1L), 0);
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            result.writeBuffer(buffer);
+            result = Ae2PlanEvaluationResult.readBuffer(buffer);
+        } finally {
+            buffer.release();
+        }
+        Assertions.assertEquals(-1L, result.totalDurationTicks());
+        Assertions.assertEquals("∞", result.formattedEta());
+        Assertions.assertEquals(Double.POSITIVE_INFINITY, result.totalDurationSeconds());
+        Assertions.assertEquals(page.getId(), result.bottleneckPageId());
+        Assertions.assertEquals(0, result.steps().get(0).effectiveParallel());
     }
 }

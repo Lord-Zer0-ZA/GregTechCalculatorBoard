@@ -1287,6 +1287,7 @@
   "gui.gtcalcboard.dialog.btn_close": "Закрыть",
   "gui.gtcalcboard.toast.switched_to_page": "Переключено на '%s'",
   "gui.gtcalcboard.toast.template_cloned": "Создана страница '%s' с сохранённой конфигурацией",
+  "gui.gtcalcboard.ae2.eta.no_capacity": "Нет мощности для обработки",
   "gui.gtcalcboard.ae2.eta.title": "Общий ETA: %s",
   "gui.gtcalcboard.ae2.eta.disclaimer": "Теоретический минимум при выделенных машинах. Общие интерфейсы или нехватка энергии увеличивают время.",
   "gui.gtcalcboard.ae2.eta.bottleneck": "Узкое место: %s",

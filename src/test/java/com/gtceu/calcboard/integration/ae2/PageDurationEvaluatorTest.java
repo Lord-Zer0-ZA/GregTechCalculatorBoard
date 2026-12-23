@@ -4,6 +4,7 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.compat.gtceu.addon.GTEnergyHatchAddon;
 import com.gtceu.calcboard.integration.ae2.evaluator.PageDurationEvaluator;
 import com.gtceu.calcboard.integration.ae2.model.PageProcessingSpec;
 import net.minecraft.resources.ResourceLocation;
@@ -52,5 +53,32 @@ public class PageDurationEvaluatorTest {
         // Effective parallel = 4 * 2 = 8
         Assertions.assertEquals(8, spec.effectiveParallel());
         Assertions.assertEquals("Titanium Ingot", spec.primaryOutputName());
+    }
+
+    static RecipeNode fourPerTick() {
+        RecipeNode node = RecipeNode.create("Cracking Unit", 1, 12, GTVoltageTier.LV);
+        node.setMachineIcon(ResourceLocation.parse("gtceu:cracker"));
+        node.setMultiblock(true);
+        var hatch = ResourceLocation.parse("gtceu:hv_energy_hatch");
+        node.addAddon(new GTEnergyHatchAddon(hatch.toString(), "HV Energy Hatch", "", hatch,
+                GTVoltageTier.HV, 1, false, false, false));
+        node.setTargetTier(GTVoltageTier.HV);
+        node.addOutput(IngredientStack.item(ResourceLocation.parse("test:product"), "Product", 1));
+        Assertions.assertEquals(80, node.getEffectiveCyclesPerSecond());
+        return node;
+    }
+
+    @Test
+    void subtickCapacityChangesTheBottleneck() {
+        BoardPage page = BoardPage.createDefault("Processing");
+        RecipeNode fast = fourPerTick();
+        page.getGraph().addNode(fast);
+        Assertions.assertEquals(4, PageDurationEvaluator.evaluate(page).effectiveParallel());
+
+        RecipeNode slow = RecipeNode.create("Press", 1, 12, GTVoltageTier.LV);
+        slow.setMachineCount(2);
+        slow.addOutput(IngredientStack.item(ResourceLocation.parse("test:plate"), "Plate", 1));
+        page.getGraph().addNode(slow);
+        Assertions.assertEquals("Plate", PageDurationEvaluator.evaluate(page).primaryOutputName());
     }
 }

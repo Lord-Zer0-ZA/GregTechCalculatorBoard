@@ -1281,6 +1281,7 @@
   "gui.gtcalcboard.dialog.btn_close": "Close",
   "gui.gtcalcboard.toast.switched_to_page": "Switched to '%s'",
   "gui.gtcalcboard.toast.template_cloned": "Created new page '%s' with hardware setup",
+  "gui.gtcalcboard.ae2.eta.no_capacity": "No processing capacity",
   "gui.gtcalcboard.ae2.eta.title": "Total ETA: %s",
   "gui.gtcalcboard.ae2.eta.disclaimer": "Theoretical minimum assuming dedicated machines. Shared providers or power issues will increase time.",
   "gui.gtcalcboard.ae2.eta.bottleneck": "Bottleneck: %s",

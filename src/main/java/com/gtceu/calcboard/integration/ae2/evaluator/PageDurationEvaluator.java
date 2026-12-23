@@ -25,7 +25,7 @@ public final class PageDurationEvaluator {
         }
 
         double unitTicks = resolveNodeUnitTicks(criticalNode);
-        int parallel = resolveNodeEffectiveParallel(criticalNode);
+        double parallel = resolveNodeEffectiveParallel(criticalNode);
         String outputName = resolveNodeDisplayName(criticalNode);
 
         return new PageProcessingSpec(unitTicks, parallel, page.getId(), page.getName(), outputName);
@@ -39,7 +39,8 @@ public final class PageDurationEvaluator {
             if (node == null || node.isReroute()) continue;
 
             double unitTicks = resolveNodeUnitTicks(node);
-            int parallel = resolveNodeEffectiveParallel(node);
+            double parallel = resolveNodeEffectiveParallel(node);
+            if (parallel <= 0) return node;
             double timePerBatch = unitTicks / parallel;
 
             if (criticalNode == null || timePerBatch > maxTimePerBatch) {
@@ -59,8 +60,8 @@ public final class PageDurationEvaluator {
         return unitTicks;
     }
 
-    private static int resolveNodeEffectiveParallel(RecipeNode node) {
-        return Math.max(1, (int) Math.round(node.getTotalParallel() * node.getMachineCount()));
+    private static double resolveNodeEffectiveParallel(RecipeNode node) {
+        return node.getTotalParallel() * node.getMachineCount() * node.getOverclockResult().batchesPerTick();
     }
 
     private static String resolveNodeDisplayName(RecipeNode node) {

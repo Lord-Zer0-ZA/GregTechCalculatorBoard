@@ -49,7 +49,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Continue with AE2 subtick throughput (16). Check the review's recommended order for updates.
+- **Save priorities** — Continue with page selection after deletion (17). Check the review's recommended order for updates.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -95,6 +95,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 14](docs/CODE_REVIEW.md#14-send-team-page-settings-to-late-joiners) passed all 1,639 StarT/EMI tests. Keep the optional settings block after the module fields in workspace metadata. Run `WorkspaceSaveOrderingTest` for late joins, older saves, pending edits and stale refreshes. A live two-player restart check remains pending.
 
 [Review item 15](docs/CODE_REVIEW.md#15-use-solver-allocations-in-the-web-dashboard) passed all 1,641 StarT/EMI tests. Keep web wire rates on the same allocator as tooltips. Run `BoardJsonSerializerTest` for priorities, caps, weights, unequal demand and infinite supply. Live web and multiplayer checks remain pending.
+
+[Review item 16](docs/CODE_REVIEW.md#16-include-subtick-batches-in-ae2-throughput-estimates) passed all 1,644 StarT/EMI tests and Eclipse null analysis. Keep fractional capacity through AE2 timing and count subtick batches once. A blocked plan uses −1 ticks and infinite seconds, while zero ticks means an empty plan. Run `PageDurationEvaluatorTest` and `Ae2CraftingPlanEvaluatorTest`. Live AE2 and multiplayer checks remain pending.
 
 ### Reproducing the Create check
 

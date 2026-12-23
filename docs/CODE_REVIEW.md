@@ -211,6 +211,10 @@ For 10 units/s and two equally weighted consumers each demanding 10/s, a higher 
 
 ### 16. Include subtick batches in AE2 throughput estimates
 
+**Fixed.** Page bottlenecks and plan timing use parallelism × machine count × batches per tick. Only the final partial cycle rounds up. A zero-capacity machine blocks the estimate and the AE2 confirmation panel identifies the affected page.
+
+**Verified.** Before the fix, four batches took four ticks at four per tick and an undersized generator showed a one-second ETA. The evaluator tests now cover 1, 4 and 5 batches in 1, 1 and 2 ticks, fractional machine counts, a change of bottleneck and a blocked plan after packet round trip. All 1,644 StarT/EMI tests and Eclipse null analysis passed. The packet still carries a rounded parallel count for display. Live AE2 and multiplayer checks remain pending.
+
 **Source review** · `api/type/OverclockMode.java:65–74`, `api/model/NodePerformanceHelper.java:64–79`, `integration/ae2/evaluator/PageDurationEvaluator.java:34–64`, `integration/ae2/evaluator/Ae2CraftingPlanEvaluator.java:135–150`
 
 The board multiplies cycles by batches per tick. AE2 divides duration by parallelism and machine count but omits that multiplier. One machine completing four batches per tick at parallel one can be estimated at four ticks for four batches. The minimum of one also turns zero capacity into a finite estimate, relevant to the working tree's compound generator changes.
@@ -305,6 +309,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14) and web dashboard allocations (15) are complete in automated tests. Next, address AE2 throughput (16), then item 17. Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14) web dashboard allocations (15) and AE2 throughput (16) are complete in automated tests. Next, address page selection after deletion (17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

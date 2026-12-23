@@ -137,17 +137,19 @@ public final class Ae2CraftingPlanEvaluator {
                     ? PageDurationEvaluator.evaluate(demand.page)
                     : createFallbackSpec(demand.patternId);
 
-            int batches = (int) Math.ceil((double) demand.maxBatches / spec.effectiveParallel());
-            double totalStepTicks = batches * spec.unitDurationTicks();
+            double capacity = spec.effectiveParallel();
+            double cycles = capacity > 0 ? Math.ceil(demand.maxBatches / capacity) : Double.POSITIVE_INFINITY;
+            double totalStepTicks = cycles * spec.unitDurationTicks();
 
             demandList.add(demand);
             steps.add(new Ae2PlanStep(
                     demand.patternId,
                     spec.primaryOutputName(),
                     demand.totalCount,
-                    batches,
+                    capacity > 0 ? (int) cycles : 0,
                     spec.unitDurationTicks(),
-                    spec.effectiveParallel(),
+                    // The packet stores whole parallel counts. Keep fractional capacity for timing above.
+                    capacity > 0 ? Math.max(1, (int) Math.floor(capacity + 0.5)) : 0,
                     totalStepTicks,
                     spec.pageId(),
                     spec.pageName()
@@ -207,8 +209,9 @@ public final class Ae2CraftingPlanEvaluator {
             }
         }
 
-        long finalEtaTicks = (long) Math.ceil(pipelinedTotalTicks);
-        double finalEtaSeconds = finalEtaTicks / 20.0;
+        double roundedTicks = Math.ceil(pipelinedTotalTicks);
+        long finalEtaTicks = Double.isInfinite(roundedTicks) ? -1L : (long) roundedTicks;
+        double finalEtaSeconds = roundedTicks / 20.0;
         String formattedEta = formatEtaDuration(finalEtaSeconds);
 
         return new Ae2PlanEvaluationResult(
@@ -271,6 +274,7 @@ public final class Ae2CraftingPlanEvaluator {
     }
 
     public static String formatEtaDuration(double seconds) {
+        if (Double.isInfinite(seconds)) return "∞";
         if (seconds <= 0.05) return "< 1s";
         if (seconds < 60.0) {
             return String.format(Locale.ROOT, "~%.1fs", seconds);

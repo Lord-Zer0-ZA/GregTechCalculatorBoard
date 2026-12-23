@@ -5,7 +5,7 @@ package com.gtceu.calcboard.integration.ae2.model;
  */
 public record PageProcessingSpec(
         double unitDurationTicks,
-        int effectiveParallel,
+        double effectiveParallel,
         String pageId,
         String pageName,
         String primaryOutputName
@@ -20,7 +20,7 @@ public record PageProcessingSpec(
 
     public PageProcessingSpec {
         unitDurationTicks = Math.max(1.0, unitDurationTicks);
-        effectiveParallel = Math.max(1, effectiveParallel);
+        effectiveParallel = Math.max(0, effectiveParallel);
         pageId = pageId != null ? pageId : "";
         pageName = pageName != null ? pageName : "Page";
         primaryOutputName = primaryOutputName != null ? primaryOutputName : "Output";

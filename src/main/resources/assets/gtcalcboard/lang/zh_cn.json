@@ -1287,6 +1287,7 @@
   "gui.gtcalcboard.dialog.btn_close": "关闭",
   "gui.gtcalcboard.toast.switched_to_page": "已切换至 '%s' 页面",
   "gui.gtcalcboard.toast.template_cloned": "已创建应用硬件模板的新页面 '%s'",
+  "gui.gtcalcboard.ae2.eta.no_capacity": "无处理能力",
   "gui.gtcalcboard.ae2.eta.title": "总预估耗时：%s",
   "gui.gtcalcboard.ae2.eta.disclaimer": "各工序独立设备运行的理论最低耗时。共用设备/样板提供器或电力不足时实际耗时会增加。",
   "gui.gtcalcboard.ae2.eta.bottleneck": "瓶颈工序：%s",

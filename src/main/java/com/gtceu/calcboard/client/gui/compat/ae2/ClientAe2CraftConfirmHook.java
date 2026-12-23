@@ -120,7 +120,7 @@ public class ClientAe2CraftConfirmHook {
 
         AbstractContainerScreen<?> containerScreen = (AbstractContainerScreen<?>) screen;
         Ae2PlanEvaluationResult etaResult = resolveEtaResult(containerScreen);
-        if (etaResult == null || etaResult.totalDurationTicks() <= 0) {
+        if (etaResult == null || etaResult.totalDurationTicks() == 0) {
             resetBottleneckBounds();
             return;
         }
@@ -173,7 +173,7 @@ public class ClientAe2CraftConfirmHook {
 
     private static Ae2PlanEvaluationResult resolveEtaResult(AbstractContainerScreen<?> containerScreen) {
         Ae2PlanEvaluationResult cached = ClientCraftingEtaHolder.getInstance().getCurrentResult();
-        if (cached != null && cached.totalDurationTicks() > 0) {
+        if (cached != null && cached.totalDurationTicks() != 0) {
             return cached;
         }
 
@@ -249,6 +249,12 @@ public class ClientAe2CraftConfirmHook {
         }
     }
 
+    private static Component etaTitle(Ae2PlanEvaluationResult eta) {
+        return eta.totalDurationTicks() < 0
+                ? Component.translatable("gui.gtcalcboard.ae2.eta.no_capacity")
+                : Component.translatable("gui.gtcalcboard.ae2.eta.title", eta.formattedEta());
+    }
+
     private static void renderEtaPanel(GuiGraphics graphics, @Nonnull Font font, AbstractContainerScreen<?> screen, int mouseX, int mouseY, Ae2PlanEvaluationResult eta) {
         int left = screen.getGuiLeft();
         int top = screen.getGuiTop();
@@ -269,7 +275,7 @@ public class ClientAe2CraftConfirmHook {
         graphics.fill(panelX, panelY, panelX + panelW, panelY + panelH, bgColor);
         graphics.renderOutline(panelX, panelY, panelW, panelH, borderColor);
 
-        Component title = Component.translatable("gui.gtcalcboard.ae2.eta.title", eta.formattedEta());
+        Component title = etaTitle(eta);
         String etaText = "§b⚡ " + title.getString();
         if (hasLinkedGraphs) {
             etaText += " §7(" + boundCount + " " + Component.translatable("gui.gtcalcboard.ae2.badge.linked_short").getString() + ")";
@@ -286,7 +292,7 @@ public class ClientAe2CraftConfirmHook {
         }
 
         List<Component> tooltipLines = new ArrayList<>();
-        tooltipLines.add(Component.literal("§b⚡ " + Component.translatable("gui.gtcalcboard.ae2.eta.title", eta.formattedEta()).getString()));
+        tooltipLines.add(Component.literal("§b⚡ " + etaTitle(eta).getString()));
         if (eta.coProcessors() > 0) {
             tooltipLines.add(Component.literal("§7" + Component.translatable("gui.gtcalcboard.ae2.eta.coprocessors", eta.coProcessors()).getString()));
         }
