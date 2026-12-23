@@ -32,18 +32,19 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 - **Save protection** — A failed local load must leave the original save intact (`1043b48`). Team renames and moves update metadata without replacing a newer server graph with a stale client copy (`8db3bfb`).
 - **Calculation correctness** — Scale the ingredient selected for batch duration (`cb3a565`). Normalize GTCEu chances by the recipe's own maximum (`0726b03`). Preserve the distinction between per-tick and per-recipe amounts through overclocking, summaries and ETA (`1d379e5`).
 - **Compatibility** — GTCEu recipes can have an unset recipe type. Keep the fallback when changing recipe handling (`bf1a3d5`).
+- **Create Sequenced Assembly** — `f214084` fixed review item 21. Trace EMI imports through `EmiStepRecipeDetector`, `CreateModAdapter` and `CreateSequencedRecipeExtractor`. Create rolls once across the result pool. Divide each positive weight by the total, preserve stack counts and emit the outcomes only on the last step of the final loop. Keep the single-result fallback for older recipes. Existing saved assemblies need re-importing.
+- **Sign editors** — The same commit fixed item 23. Both sign editors inherit `AbstractSignEditScreen` and handle text without a focused `EditBox`. Keep the check in `ClientForgeEvents.isScreenTypingActive`. In the development client, the user verified that `B` and `Shift+A` typed normally on both regular and hanging signs.
 
-## Handoff on 20 December 2026
+## Handoff on 23 December 2026
 
-At base commit `bf1a3d5`, the following work was present locally outside the commit history. Check the current diff and file history before resuming it.
+Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- Review item 21 covered Create Sequenced Assembly. The local importer and tests put weighted outcomes on the final step of the last loop. Precision Mechanism should average 80 mechanisms per 100 assemblies. Re-import saved assemblies for this check. Automated verification was recorded locally and in-game verification was pending.
-- A local `ClientForgeEvents` change treated both sign editors as typing contexts because they handle text without a focused edit box.
-- The local review added item 22 for Fired Crucible heat sources. Compare melting rates with two heat sources and no heat. Electrical draw remains zero.
-
-The next save-related findings were rejected or delayed team commits (3), damaged graph data and membership changes (7–8), then module ownership and edit history (4–6, 9–10). Use the review's recommended order for updated priorities.
+- **Save priorities** — Start with rejected or delayed team commits (3), damaged graph data and membership changes (7–8), then module ownership and edit history (4–6, 9–10). Check the review's recommended order for updates.
+- **Next calculation issue** — Fired Crucible heat sources (22) were documented only in the local `docs/CODE_REVIEW.md` diff. Preserve those notes when staging other fixes. The reported cobblestone recipe shows 1 s and 50 mB/t of lava, consistent with a generic 20-tick default. Check the pack's heating recipes and melting rules against two heat sources and an unheated crucible. Expect zero EU/t throughout. Distinguish an unknown heat source from a confirmed unheated crucible, which produces no lava.
 
 ## Verification
+
+**Prefer the development client for in-game testing whenever possible.** Use the full Star Technology pack when the behavior depends on pack-specific recipes, configuration or mod interactions that the development client cannot reproduce.
 
 Add a focused regression test for behavior changes. For example, run `./gradlew test --tests '*BatchRunSolverTest'` for batch changes, then `./gradlew test` for the suite. With the cached JDK and dependencies in this checkout, use:
 
@@ -52,3 +53,22 @@ JAVA_HOME="$PWD/.gradle/jdk17" ./gradlew --offline test
 ```
 
 Use `./gradlew build` to package the mod and `./gradlew build -Pgtceu_variant=official` to check the official GTCEu profile. `./gradlew runClient` loads a subset of the pack. Use the [smoke checklist](docs/TEST_CHECKLIST.md) for manual checks. Record automated, in-game and multiplayer results separately when updating a review finding.
+
+### Reproducing the Create check
+
+1. Check the recipe category first. Star Technology adds a shaped Precision Mechanism recipe in `kubejs/server_scripts/modifications/create/base.js`. The pack log showed `minecraft:crafting` for the node titled `Crafting (Iron Nugget)`. That path bypasses the assembly importer. The sheet removal rule in `mass_removals.js` may also affect assemblies with Golden Sheet byproducts, but this was never confirmed.
+2. Use the development client for Create's original recipe. The default build puts Create on the test classpath only. While the local helper exists, run the following from the repository root.
+
+   ```sh
+   JAVA_HOME="$PWD/.gradle/jdk17" ./gradlew --offline -I build/create-client/init.gradle runClient
+   ```
+
+   The helper and jars are ignored and disappear after `clean` or a fresh checkout. To recreate the setup for Create 6.0.8, work on a copy of the jar from `instance/mods/`. Extract Ponder 1.0.91, Registrate 1.3.3 and Flywheel 1.0.5 from `META-INF/jarjar/` into `build/create-client/`. Remove those nested jars and their entries in `metadata.json` from the copy, retaining MixinExtras. Save the copy as `create-dev-6.0.8.jar`. In a temporary Gradle init script, add that directory as a flat repository and all four jars as `runtimeOnly` via ForgeGradle's `fg.deobf`. Check the bundled versions again if Create changes.
+3. In a development world, open Precision Mechanism in EMI and import **Sequenced Assembly** with `Shift+A`. Check `run/logs/latest.log` for import details. The reference recipe is `data/create/recipes/sequenced_assembly/precision_mechanism.json` inside the Create jar.
+4. Expect three steps repeated five times. `CreateSequencedRecipeExtractorTest` checks that the first 14 steps have no final outputs and the last has nine. The in-game card showed 0.053 mechanisms/s at 0.067 assemblies/s, consistent with 120/150 (80%) after rounding. Compare each displayed rate with the assembly rate times its probability. The same test class covers a guaranteed two-item result.
+
+### Testing in the full pack
+
+- This machine's Prism instance is `~/.local/share/PrismLauncher/instances/Star Technology/`. Check `minecraft/logs/latest.log` and the active instance before deploying. Leave `World01` unchanged. Use a development world for temporary datapacks.
+- Wait for the game to exit completely. The sandbox process list can miss a running client. Check Java process working directories on the host for the instance's `minecraft/` directory.
+- Build the reobfuscated jar with `./gradlew build`. For a fresh test run even if Gradle reports `UP-TO-DATE`, use `./gradlew test --rerun build`. Back up the existing calculator jar outside `minecraft/mods/` in `calcboard-test-backups/`, verify the backup, then replace only the intended jar. Compare its SHA-256 with the file in `build/libs/` before relaunching. Different builds can share the same filename.
