@@ -912,10 +912,15 @@ public class NodeCardRenderer {
         String srcPageId = node.getLinkedSourcePageId();
         String srcNodeId = node.getLinkedSourceNodeId();
 
+        ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        if (state.isSourcePending(srcPageId)) {
+            String key = state.hasPageLoadFailed(srcPageId) ? "gui.gtcalcboard.save_load_failed.retry" : "gui.gtcalcboard.status.task_page_sync";
+            return new LinkedBadgeVisual(Component.translatable(key).getString(), 0xFF38BDF8, 0xEE082F49, 0xFFBAE6FD);
+        }
         BoardPage srcPage = (srcPageId != null && !srcPageId.isEmpty()) ? ClientWorkspaceState.resolveActiveWorkspacePage(srcPageId) : null;
         RecipeNode srcNode = (srcPage != null && srcNodeId != null) ? srcPage.getGraph().findNodeById(srcNodeId) : null;
 
-        if (srcPage == null || srcNode == null) {
+        if (srcNode == null || !srcNode.isReroute()) {
             String text = "\u26A0 " + Component.translatable("gui.gtcalcboard.junction.badge_broken_link").getString();
             return new LinkedBadgeVisual(text, 0xFFEF4444, 0xEE3B0707, 0xFFFCA5A5);
         }

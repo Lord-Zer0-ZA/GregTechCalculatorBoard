@@ -9,6 +9,7 @@ import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.type.SupplyMode;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 
@@ -191,6 +192,10 @@ public final class WorkspaceFlowCoordinator {
     }
 
     public static WorkspaceFlowResult coordinate(List<BoardPage> pages) {
+        return coordinate(pages, id -> false);
+    }
+
+    public static WorkspaceFlowResult coordinate(List<BoardPage> pages, Predicate<String> pendingSource) {
         if (pages == null || pages.isEmpty()) {
             lastResult = WorkspaceFlowResult.EMPTY;
             lastPageMap = Collections.emptyMap();
@@ -207,7 +212,7 @@ public final class WorkspaceFlowCoordinator {
 
         Set<String> brokenLinkNodeIds = new HashSet<>();
         Set<String> brokenLinkPageIds = new HashSet<>();
-        List<InterPageLink> links = collectInterPageLinks(pageMap, brokenLinkNodeIds, brokenLinkPageIds);
+        List<InterPageLink> links = collectInterPageLinks(pageMap, brokenLinkNodeIds, brokenLinkPageIds, pendingSource);
         lastLinks = Collections.unmodifiableList(links);
 
         if (links.isEmpty() && brokenLinkNodeIds.isEmpty()) {
@@ -279,28 +284,23 @@ public final class WorkspaceFlowCoordinator {
     private static List<InterPageLink> collectInterPageLinks(
             Map<String, BoardPage> pageMap,
             Set<String> brokenLinkNodeIds,
-            Set<String> brokenLinkPageIds
+            Set<String> brokenLinkPageIds,
+            Predicate<String> pendingSource
     ) {
         List<InterPageLink> links = new ArrayList<>();
         for (BoardPage page : pageMap.values()) {
-            collectPageInterLinks(page, pageMap, brokenLinkNodeIds, brokenLinkPageIds, links);
+            if (page.getGraph() == null) continue;
+            for (RecipeNode node : page.getGraph().getNodes()) {
+                if (!node.isReroute()) continue;
+                collectExplicitExportLinks(page, node, pageMap, brokenLinkNodeIds, brokenLinkPageIds, links);
+                if (node.isLinkedJunction() && pendingSource.test(node.getLinkedSourcePageId())) {
+                    resetNodeRates(node);
+                    continue;
+                }
+                collectImplicitLinkedSourceLinks(page, node, pageMap, brokenLinkNodeIds, brokenLinkPageIds, links);
+            }
         }
         return links;
-    }
-
-    private static void collectPageInterLinks(
-            BoardPage page,
-            Map<String, BoardPage> pageMap,
-            Set<String> brokenLinkNodeIds,
-            Set<String> brokenLinkPageIds,
-            List<InterPageLink> links
-    ) {
-        if (page.getGraph() == null) return;
-        for (RecipeNode node : page.getGraph().getNodes()) {
-            if (!node.isReroute()) continue;
-            collectExplicitExportLinks(page, node, pageMap, brokenLinkNodeIds, brokenLinkPageIds, links);
-            collectImplicitLinkedSourceLinks(page, node, pageMap, brokenLinkNodeIds, brokenLinkPageIds, links);
-        }
     }
 
     private static void collectExplicitExportLinks(

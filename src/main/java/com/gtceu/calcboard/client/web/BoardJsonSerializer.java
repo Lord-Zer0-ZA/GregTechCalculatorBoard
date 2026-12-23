@@ -141,13 +141,15 @@ public final class BoardJsonSerializer {
         BoardPage srcPage = (srcPageId != null && !srcPageId.isEmpty())
                 ? ClientWorkspaceState.resolveActiveWorkspacePage(srcPageId)
                 : null;
-        RecipeNode srcNode = (srcPage != null && srcNodeId != null)
+        boolean pending = ClientWorkspaceState.getInstance().isSourcePending(srcPageId);
+        RecipeNode srcNode = (!pending && srcPage != null && srcNodeId != null)
                 ? srcPage.getGraph().findNodeById(srcNodeId)
                 : null;
 
         linkObj.addProperty("pageName", resolvePageName(srcPage, srcPageId));
         linkObj.addProperty("nodeName", resolveNodeName(srcNode, srcNodeId));
-        linkObj.addProperty("isBroken", srcPage == null || srcNode == null);
+        linkObj.addProperty("isPending", pending);
+        linkObj.addProperty("isBroken", !pending && (srcNode == null || !srcNode.isReroute()));
 
         WorkspaceFlowCoordinator.WorkspaceFlowResult flowResult = WorkspaceFlowCoordinator.getLastResult();
         linkObj.addProperty("isCircular", flowResult != null && flowResult.isCircular(node.getId()));
@@ -157,7 +159,7 @@ public final class BoardJsonSerializer {
                 : 0.0;
         double alloc = node.getAllocatedInputRate();
         linkObj.addProperty("demandRate", roundThreeDecimals(demand));
-        linkObj.addProperty("isStarved", demand > 0.0001 && alloc < demand - 0.0001);
+        linkObj.addProperty("isStarved", !pending && demand > 0.0001 && alloc < demand - 0.0001);
         int reqPri = WorkspaceFlowCoordinator.getOutgoingMaxPriority(graph, node);
         linkObj.addProperty("priority", reqPri);
 

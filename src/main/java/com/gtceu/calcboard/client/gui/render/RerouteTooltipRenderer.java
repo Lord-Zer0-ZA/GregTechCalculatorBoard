@@ -208,10 +208,17 @@ public final class RerouteTooltipRenderer {
     private static void appendLinkedSourceDetails(RecipeNode rNode, FlowGraph graph, List<Component> tooltipLines) {
         String srcPageId = rNode.getLinkedSourcePageId();
         String srcNodeId = rNode.getLinkedSourceNodeId();
+        ClientWorkspaceState state = ClientWorkspaceState.getInstance();
+        if (state.isSourcePending(srcPageId)) {
+            tooltipLines.add(state.hasPageLoadFailed(srcPageId)
+                    ? Component.translatable("gui.gtcalcboard.error.team_page_load", srcPageId)
+                    : Component.translatable("gui.gtcalcboard.status.syncing_page_data"));
+            return;
+        }
         BoardPage srcPage = (srcPageId != null && !srcPageId.isEmpty()) ? ClientWorkspaceState.resolveActiveWorkspacePage(srcPageId) : null;
         RecipeNode srcNode = (srcPage != null && srcNodeId != null) ? srcPage.getGraph().findNodeById(srcNodeId) : null;
 
-        if (srcPage == null || srcNode == null) {
+        if (srcNode == null || !srcNode.isReroute()) {
             tooltipLines.add(Component.literal("§c\u26A0 " + Component.translatable("gui.gtcalcboard.junction.badge_broken_link").getString()));
         } else {
             String pageName = srcPage.getName() != null && !srcPage.getName().isEmpty() ? srcPage.getName() : srcPageId;

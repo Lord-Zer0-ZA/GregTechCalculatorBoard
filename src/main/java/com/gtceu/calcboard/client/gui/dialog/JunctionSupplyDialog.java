@@ -1414,10 +1414,7 @@ public class JunctionSupplyDialog implements IBoardModal {
 
         ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
         if (teamState.isTeamMode()) {
-            List<BoardPage> teamPages = teamState.getTeamPagesAsBoardPages();
-            if (!teamPages.isEmpty()) {
-                WorkspaceFlowCoordinator.coordinate(teamPages);
-            }
+            teamState.coordinateTeamFlow();
         } else {
             BoardManager bm = BoardManager.getInstance();
             if (bm != null && bm.getPages() != null && !bm.getPages().isEmpty()) {

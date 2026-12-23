@@ -427,10 +427,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     private void coordinateActiveWorkspaceFlow() {
         ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
         if (teamState.isTeamMode()) {
-            List<BoardPage> teamPages = teamState.getTeamPagesAsBoardPages();
-            if (!teamPages.isEmpty()) {
-                com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator.coordinate(teamPages);
-            }
+            teamState.coordinateTeamFlow();
             return;
         }
         BoardManager bm = BoardManager.getInstance();

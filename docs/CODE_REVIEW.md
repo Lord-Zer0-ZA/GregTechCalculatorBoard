@@ -176,6 +176,8 @@ The page summary retains distinct selected IDs. The global summary deduplicates 
 
 ### 13. Distinguish unloaded team pages from broken junctions
 
+**Status · All 1,637 StarT/EMI tests passed. Live multiplayer and visual checks pending.** The client requests linked sources once per pending revision and refreshes the board summary when an inactive page arrives. The board and web view distinguish pending sources from missing junctions. `CrossPageJunctionFlowTest` reproduced the false warning and now verifies that both load orders allocate 60/s, stale replies cannot restore old rates and a confirmed empty source triggers the warning.
+
 **Source review** · `client/gui/BoardScreen.java:398–415`, `client/team/ClientWorkspaceState.java:214–235,310–327,445–456`, `api/solver/WorkspaceFlowCoordinator.java:332–353`
 
 On a fresh connection, metadata can describe every page while only the active graph has arrived. The page adapter creates empty graphs for missing data. The coordinator cannot find an upstream junction in that placeholder and records a broken link. Visiting the source page can change the result without any edits.
@@ -297,6 +299,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11) and global material balance (12) are complete in automated tests. Next, address synchronization and navigation correctness (13–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11) global material balance (12) and team junction loading (13) are complete in automated tests. Next, address synchronization and navigation correctness (14–17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

@@ -43,7 +43,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Continue with unloaded team pages and junctions (13). Check the review's recommended order for updates.
+- **Save priorities** — Continue with team page settings for late joiners (14). Check the review's recommended order for updates.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -83,6 +83,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 10](docs/CODE_REVIEW.md#10-preserve-wire-weights-when-endpoints-change) passed all 1,634 StarT/EMI tests. Use `ConnectionEdge.withSource` and `withTarget` to keep wire settings when changing one endpoint. Keep paste history aligned with the inserted edge. Run `WireRemappingTest` for weighted and zero-weight branches through paste, undo, redo, grouping and expansion. Double-click junction insertion and multiplayer still need live checks.
 
 [Review item 12](docs/CODE_REVIEW.md#12-account-for-every-material-in-the-global-balance) passed all 1,636 StarT/EMI tests. Keep global totals, dashboard rows and contribution lookups keyed by selected ingredient type and ID. Apply the balance tolerance after summing pages. Run `GraphSerializationTest` for overlapping alternatives and small rates. Dashboard rendering and multiplayer remain unverified.
+
+[Review item 13](docs/CODE_REVIEW.md#13-distinguish-unloaded-team-pages-from-broken-junctions) passed all 1,637 StarT/EMI tests. Use `ClientWorkspaceState.coordinateTeamFlow` for team junctions. Keep pending sources out of allocations until the current revision arrives. Run `CrossPageJunctionFlowTest` for both load orders, delayed replies and confirmed removal. Live multiplayer and the in-game and web displays remain unverified.
 
 ### Reproducing the Create check
 

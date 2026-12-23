@@ -672,6 +672,9 @@
     function resolveLinkedBadgeVisual(n) {
         const ls = n.linkedSource;
         if (!ls) return null;
+        if (ls.isPending) {
+            return { text: "Awaiting source", border: "#38bdf8", bg: "#082f49", textCol: "#bae6fd" };
+        }
         if (ls.isBroken) {
             return { text: "⚠ Broken Link", border: "#ef4444", bg: "#450a0a", textCol: "#fca5a5" };
         }
@@ -1521,7 +1524,9 @@
 
             let statusColor = "#38bdf8";
             let statusTitle = "Linked Junction Source";
-            if (ls.isBroken) {
+            if (ls.isPending) {
+                statusTitle = "Awaiting source";
+            } else if (ls.isBroken) {
                 statusColor = "#ef4444";
                 statusTitle = "Broken Virtual Link";
             } else if (ls.isCircular) {

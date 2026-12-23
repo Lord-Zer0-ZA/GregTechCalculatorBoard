@@ -2,6 +2,7 @@ package com.gtceu.calcboard.client.team;
 
 import com.gtceu.calcboard.client.gui.BoardScreen;
 
+import com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.model.FlowGraph;
@@ -376,6 +377,22 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         return list;
     }
 
+    public boolean isSourcePending(String id) {
+        return isTeamMode() && id != null && remotePages.containsKey(id) && !isPageDirty(id) && !isPageLoaded(id);
+    }
+
+    public WorkspaceFlowCoordinator.WorkspaceFlowResult coordinateTeamFlow() {
+        List<BoardPage> pages = getTeamPagesAsBoardPages();
+        // Keep stale graphs available for recovery, but never allocate from them.
+        pages.replaceAll(page -> isSourcePending(page.getId()) && !page.getGraph().getNodes().isEmpty()
+                ? new BoardPage(page.getId(), page.getName(), new FlowGraph()) : page);
+        return WorkspaceFlowCoordinator.coordinate(pages, id -> {
+            if (!isSourcePending(id)) return false;
+            if (failedRevisions.getOrDefault(id, -1) < remotePages.get(id).getPageRevision()) requestPageDataIfNeeded(id);
+            return true;
+        });
+    }
+
     public BoardPage getTeamPageAsBoardPage(String pageId) {
         if (pageId == null) return null;
         TeamWorkspacePage tp = getRemotePage(pageId);
@@ -445,9 +462,11 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (page == null || !Objects.equals(currentTeamId, packet.getTeamId())) return;
         boolean ours = packet.getRequestId().equals(pendingSettingsId(id));
         if (!ours && revision < page.getPageRevision()) return;
+        boolean refresh = revision > page.getPageRevision() && loadingPages.remove(id);
         page.setPageRevision(Math.max(revision, page.getPageRevision()));
         // A consecutive settings revision carries the same graph.
         cachedRevisions.replace(id, revision - 1, revision);
+        if (refresh) requestPageDataIfNeeded(id);
         Draft draft = drafts.get(key(id));
         if (draft != null && draft.base == revision - 1) draft.base = revision;
 
@@ -555,7 +574,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     public void requestPageDataIfNeeded(String pageId) {
         if (pageId == null || isPageDirty(pageId) || !isCollaborationEnabled() || isPageLoaded(pageId)) return;
         int cachedRev = hasPageLoadFailed(pageId) ? 0 : cachedRevisions.getOrDefault(pageId, 0);
-        loadingPages.add(pageId);
+        if (!loadingPages.add(pageId)) return;
         com.gtceu.calcboard.network.NetworkHandler.sendToServer(
                 new com.gtceu.calcboard.network.packet.c2s.C2SRequestPageDataPacket(pageId, cachedRev)
         );
@@ -582,10 +601,10 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (mc != null && mc.screen instanceof BoardScreen bs) {
             if (pageId.equals(activeTeamPageId)) {
                 bs.rebuildWidgets();
-                bs.markSummaryDirty();
             } else if (bs.getMultiblockBOMDialog() != null && bs.getMultiblockBOMDialog().isVisible()) {
                 bs.getMultiblockBOMDialog().markDirty();
             }
+            if (isTeamMode()) bs.markSummaryDirty();
         }
     }
 
@@ -622,6 +641,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                     page.setParentModuleNodeId(pm.getParentModuleNodeId());
                     if (page.getPageRevision() < pm.getRevision()) {
                         // Keep the old graph for recovery, tagged with its old revision.
+                        loadingPages.remove(pm.getPageId());
                         page.setCompressedGraphData(null);
                     }
                     page.setPageRevision(Math.max(page.getPageRevision(), pm.getRevision()));
@@ -640,6 +660,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             // Remove deleted pages
             remotePages.keySet().removeIf(pid -> !newPageIds.contains(pid) && !isPageDirty(pid));
             teamGraphs.keySet().removeIf(pid -> !newPageIds.contains(pid));
+            loadingPages.retainAll(newPageIds);
             cachedRevisions.keySet().retainAll(newPageIds);
             failedRevisions.keySet().retainAll(newPageIds);
 
@@ -679,6 +700,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                     myHeldLocks.put(id, true);
                 }
             }
+            loadingPages.retainAll(remotePages.keySet());
             teamGraphs.keySet().retainAll(remotePages.keySet());
             cachedRevisions.keySet().retainAll(remotePages.keySet());
             failedRevisions.keySet().retainAll(remotePages.keySet());
@@ -686,6 +708,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                 activeTeamPageId = remotePages.keySet().iterator().next();
             }
         } else {
+            loadingPages.clear();
             teamGraphs.clear();
             cachedRevisions.clear();
             failedRevisions.clear();
@@ -784,6 +807,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (pageId == null) return;
         remotePages.remove(pageId);
         teamGraphs.remove(pageId);
+        loadingPages.remove(pageId);
         cachedRevisions.remove(pageId);
         failedRevisions.remove(pageId);
         drafts.remove(key(pageId));
@@ -902,7 +926,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
 
     private void clearTeamState() {
         globalRevision = 1;
-        com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator.invalidate();
+        WorkspaceFlowCoordinator.invalidate();
         currentTeamName = "Team Workspace";
         activeTeamPageId = "page_main";
         remotePages.clear();

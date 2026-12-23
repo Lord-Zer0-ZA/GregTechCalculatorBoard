@@ -10,6 +10,11 @@ import com.gtceu.calcboard.api.type.FlowSplitMode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.type.SupplyMode;
 import com.gtceu.calcboard.api.storage.RecipeNodeSerializer;
+import com.gtceu.calcboard.api.storage.BlueprintCodec;
+import com.gtceu.calcboard.api.team.TeamWorkspacePage;
+import com.gtceu.calcboard.client.team.ClientWorkspaceState;
+import com.gtceu.calcboard.network.packet.c2s.UpdatePageSettingsPacket;
+import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Assertions;
@@ -18,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import javax.annotation.Nonnull;
 
@@ -36,6 +42,70 @@ public class CrossPageJunctionFlowTest {
         node.setId(id);
         node.getInputs().add(IngredientStack.item(ResourceLocation.tryParse("minecraft:oak_log"), "Oak Log", requiredRate));
         return node;
+    }
+
+    @Test
+    void teamConsumerWaitsForCurrentSourceRevision() {
+        var client = ClientWorkspaceState.getInstance();
+        client.clear();
+        try {
+            var server = new TeamWorkspaceData(UUID.randomUUID(), "Team");
+            var source = createJunction("source", "Wood Out");
+            source.setSupplyMode(SupplyMode.FIXED_RATE);
+            source.setExternalSupplyRate(100);
+            var producer = new FlowGraph();
+            producer.addNode(source);
+            byte[] data = BlueprintCodec.compressTag(producer.serializeNBT());
+            var page = new TeamWorkspacePage("farm", "Farm", 1, data);
+            server.addOrUpdatePage(page);
+            server.addOrUpdatePage(new TeamWorkspacePage("other", "Other"));
+            client.updateWorkspaceMeta(server.buildMetaPacket());
+            client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+            var consumer = new FlowGraph();
+            var input = createJunction("input", "Wood In");
+            input.setSupplyMode(SupplyMode.LINKED_JUNCTION);
+            input.setLinkedSourcePageId("farm");
+            input.setLinkedSourceNodeId("source");
+            consumer.addNode(input);
+            consumer.addNode(createConsumer("machine", "Machine", 60));
+            consumer.addConnection(new FlowGraph.ConnectionEdge("input", 0, "machine", 0));
+            byte[] inputs = BlueprintCodec.compressTag(consumer.serializeNBT());
+            client.applyPageData("page_main", 1, inputs);
+
+            var pending = client.coordinateTeamFlow();
+            Assertions.assertFalse(pending.isBroken("input"));
+            Assertions.assertTrue(client.isPageLoading("farm"));
+            Assertions.assertTrue(client.isSourcePending("farm"));
+            Assertions.assertFalse(client.isPageLoading("other"));
+            client.applyPageData("farm", 1, data);
+            var settled = client.coordinateTeamFlow();
+            Assertions.assertFalse(client.isSourcePending("farm"));
+            Assertions.assertEquals(60, settled.getAllocatedRate("input"), 0.001);
+
+            client.clear();
+            client.updateWorkspaceMeta(server.buildMetaPacket());
+            client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+            client.applyPageData("farm", 1, data);
+            client.applyPageData("page_main", 1, inputs);
+            Assertions.assertEquals(settled, client.coordinateTeamFlow());
+
+            page.setPageRevision(2);
+            client.updateWorkspaceMeta(server.buildMetaPacket());
+            var stale = client.coordinateTeamFlow();
+            Assertions.assertFalse(stale.isBroken("input"));
+            Assertions.assertEquals(0, stale.getAllocatedRate("input"));
+            Assertions.assertTrue(client.isPageLoading("farm"));
+            client.applyPageData("farm", 1, data);
+            Assertions.assertTrue(client.isPageLoading("farm"));
+            client.confirmSettings(new UpdatePageSettingsPacket(UUID.randomUUID(), server.getTeamId(),
+                    "farm", 3, GTVoltageTier.LV.ordinal(), true));
+            client.applyPageData("farm", 2, data);
+            Assertions.assertTrue(client.isPageLoading("farm"));
+            client.applyPageData("farm", 3, new byte[0]);
+            Assertions.assertTrue(client.coordinateTeamFlow().isBroken("input"));
+        } finally {
+            client.clear();
+        }
     }
 
     @Test
