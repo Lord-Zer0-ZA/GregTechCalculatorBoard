@@ -40,11 +40,11 @@ public record GlobalBalanceSummary(
         }
 
         public boolean hasProduction() {
-            return producedRate > 0.0001;
+            return producedRate > 0.0;
         }
 
         public boolean hasConsumption() {
-            return consumedRate > 0.0001;
+            return consumedRate > 0.0;
         }
     }
 
@@ -92,13 +92,6 @@ public record GlobalBalanceSummary(
 
     public List<PageContribution> getContributionsFor(IngredientStack stack) {
         if (stack == null) return Collections.emptyList();
-        for (Map.Entry<IngredientStack, List<PageContribution>> entry : itemContributions.entrySet()) {
-            if (entry.getKey().equals(stack) || entry.getKey().matchesOrAlternative(stack) || stack.matchesOrAlternative(entry.getKey())) {
-                return entry.getValue();
-            }
-        }
-        return Collections.emptyList();
+        return itemContributions.getOrDefault(stack, Collections.emptyList());
     }
 }
-
-

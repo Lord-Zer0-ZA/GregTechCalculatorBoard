@@ -39,6 +39,7 @@ Perform these 12 critical manual checks in a test world before publishing a new 
 - [ ] **Drag-to-Search**: Drag from a port into empty canvas; confirm 4-button quick action marker appears and recipe search opens pre-filtered.
 
 ### 3. Dialogs, Modals, & Hotkey Isolation
+- [ ] **Global balance** — On one page, consume two different materials accepted by the same recipe. Confirm each dashboard rate matches the page summary. Select a second page supplying only one material. Check that only its deficit changes and that each row's popup lists the correct pages and rates.
 - [ ] **LIFO Modal Dismissal**: Open machine config $\rightarrow$ open recipe switcher. Press `ESC` or click backdrop; confirm only the topmost modal dialog closes first.
 - [ ] **Input Leak Protection**: While typing in any inline text field (`EditBox`, machine count, rename), confirm global hotkeys (`E`, `Space`, `W/A/S/D`) do not close the GUI or leak to background canvas.
 - [ ] **Community & Support Dialog**: Clicking the Community button on the left activity bar or Guide menu opens the GitHub Issues & Discord popup, and clicking links safely prompts confirmation before opening the external web browser.

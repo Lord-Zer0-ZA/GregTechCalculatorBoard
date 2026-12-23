@@ -165,6 +165,8 @@ Using two alternative inputs in insertion order A then B, A consumes 10/s and B 
 
 ### 12. Account for every material in the global balance
 
+**Status · All 1,636 StarT/EMI tests passed. In-game and multiplayer checks pending.** The dashboard and contribution popup now use the selected ingredient type and ID. `GraphSerializationTest` reproduced the missing 5/s input and verifies one-page parity, reversed input and page order, overlapping alternatives and contribution totals. Two pages contributing 0.00008/s each now count as 0.00016/s before the balance tolerance is applied.
+
 **Source review** · `api/solver/GlobalBalanceAggregator.java:75–130,150–190`, `api/solver/FlowSummaryAggregator.java:350–398`, `client/gui/dialog/GlobalBalanceDashboardDialog.java:131`
 
 The page summary retains distinct selected IDs. The global summary deduplicates compatible keys, then reads only the first matching rate. With A and B from finding 11, a single selected page can contribute 10/s or 5/s instead of accounting for both. Compatibility can overlap, so it also makes a poor grouping rule.
@@ -295,6 +297,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10) and batch ingredient scaling (11) are complete in automated tests. Next, address dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11) and global material balance (12) are complete in automated tests. Next, address synchronization and navigation correctness (13–17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.api.model;
 
 import com.gtceu.calcboard.api.solver.BalanceSummary;
+import com.gtceu.calcboard.api.solver.FlowGraphSolver;
 import com.gtceu.calcboard.api.solver.GlobalBalanceAggregator;
 import com.gtceu.calcboard.api.solver.GlobalBalanceSummary;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -257,6 +259,67 @@ public class GraphSerializationTest {
         Assertions.assertEquals("Polyethylene Line", loaded2.getName());
         Assertions.assertEquals(1, loaded2.getGraph().getNodes().size());
         Assertions.assertEquals("Polymerization", loaded2.getGraph().getNodes().get(0).getName());
+    }
+
+    @Test
+    public void testGlobalBalanceKeepsOverlappingAlternativesSeparate() {
+        IngredientStack a = IngredientStack.item(ResourceLocation.tryParse("test:a"), "A", 10);
+        IngredientStack b = IngredientStack.item(ResourceLocation.tryParse("test:b"), "B", 5);
+        IngredientStack c = IngredientStack.item(ResourceLocation.tryParse("test:c"), "C", 3);
+        a.addAlternative(ResourceLocation.tryParse("test:b"));
+        b.addAlternative(ResourceLocation.tryParse("test:c"));
+
+        BoardPage supply = BoardPage.createDefault("Supply");
+        RecipeNode producer = RecipeNode.create("Producer", 20, 32, GTVoltageTier.LV);
+        producer.addOutput(IngredientStack.item(ResourceLocation.tryParse("test:b"), "B", 5));
+        producer.addOutput(c);
+        supply.getGraph().addNode(producer);
+
+        for (var inputs : List.of(List.of(a, b), List.of(b, a))) {
+            BoardPage demand = BoardPage.createDefault("Demand");
+            RecipeNode consumer = RecipeNode.create("Consumer", 20, 32, GTVoltageTier.LV);
+            inputs.forEach(consumer::addInput);
+            demand.getGraph().addNode(consumer);
+
+            var page = FlowGraphSolver.computeSummary(demand.getGraph());
+            Assertions.assertEquals(Map.of(a, 10.0, b, 5.0), page.rawInputs());
+            var single = GlobalBalanceAggregator.compute(List.of(demand));
+            Assertions.assertEquals(page.rawInputs(), single.rawInputs());
+            Assertions.assertTrue(single.getContributionsFor(c).isEmpty());
+
+            for (var pages : List.of(List.of(demand, supply), List.of(supply, demand))) {
+                var global = GlobalBalanceAggregator.compute(pages);
+                Assertions.assertEquals(Map.of(a, 10.0), global.rawInputs());
+                Assertions.assertEquals(Map.of(b, 5.0), global.fullyBalanced());
+                Assertions.assertEquals(Map.of(c, 3.0), global.netOutputs());
+                for (var stack : List.of(a, b, c)) {
+                    var rows = global.getContributionsFor(stack);
+                    Assertions.assertEquals(global.totalProduction().getOrDefault(stack, 0.0),
+                            rows.stream().mapToDouble(GlobalBalanceSummary.PageContribution::producedRate).sum());
+                    Assertions.assertEquals(global.totalConsumption().getOrDefault(stack, 0.0),
+                            rows.stream().mapToDouble(GlobalBalanceSummary.PageContribution::consumedRate).sum());
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testGlobalBalanceSumsSmallContributionsBeforeRounding() {
+        var pages = List.of(new BoardPage("First"), new BoardPage("Second"));
+        var input = IngredientStack.item(ResourceLocation.tryParse("test:input"), "Input", 1);
+        var output = IngredientStack.item(ResourceLocation.tryParse("test:output"), "Output", 1);
+        for (var page : pages) {
+            RecipeNode node = RecipeNode.create("Slow machine", 250000, 32, GTVoltageTier.LV);
+            node.addInput(input);
+            node.addOutput(output);
+            page.getGraph().addNode(node);
+        }
+
+        var global = GlobalBalanceAggregator.compute(pages);
+        Assertions.assertEquals(0.00016, global.rawInputs().get(input), 1e-10);
+        Assertions.assertEquals(0.00016, global.netOutputs().get(output), 1e-10);
+        Assertions.assertTrue(global.getContributionsFor(input).get(0).hasConsumption());
+        Assertions.assertTrue(global.getContributionsFor(output).get(0).hasProduction());
     }
 
     @Test

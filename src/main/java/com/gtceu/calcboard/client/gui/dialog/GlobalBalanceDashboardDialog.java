@@ -413,8 +413,8 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
         if (filterTab == 0 || filterTab == 1) {
             for (Map.Entry<IngredientStack, Double> e : cachedSummary.rawInputs().entrySet()) {
                 if (matchesSearch(e.getKey())) {
-                    double cons = findRate(cachedSummary.totalConsumption(), e.getKey());
-                    double prod = findRate(cachedSummary.totalProduction(), e.getKey());
+                    double cons = cachedSummary.totalConsumption().getOrDefault(e.getKey(), 0.0);
+                    double prod = cachedSummary.totalProduction().getOrDefault(e.getKey(), 0.0);
                     items.add(new BalanceRowItem(e.getKey(), -e.getValue(), prod, cons, 0));
                 }
             }
@@ -424,8 +424,8 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
         if (filterTab == 0 || filterTab == 2) {
             for (Map.Entry<IngredientStack, Double> e : cachedSummary.netOutputs().entrySet()) {
                 if (matchesSearch(e.getKey())) {
-                    double cons = findRate(cachedSummary.totalConsumption(), e.getKey());
-                    double prod = findRate(cachedSummary.totalProduction(), e.getKey());
+                    double cons = cachedSummary.totalConsumption().getOrDefault(e.getKey(), 0.0);
+                    double prod = cachedSummary.totalProduction().getOrDefault(e.getKey(), 0.0);
                     items.add(new BalanceRowItem(e.getKey(), e.getValue(), prod, cons, 1));
                 }
             }
@@ -436,7 +436,8 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
             for (Map.Entry<IngredientStack, Double> e : cachedSummary.fullyBalanced().entrySet()) {
                 if (matchesSearch(e.getKey())) {
                     double prod = e.getValue();
-                    items.add(new BalanceRowItem(e.getKey(), 0.0, prod, prod, 2));
+                    double cons = cachedSummary.totalConsumption().getOrDefault(e.getKey(), 0.0);
+                    items.add(new BalanceRowItem(e.getKey(), 0.0, prod, cons, 2));
                 }
             }
         }
@@ -765,17 +766,4 @@ public class GlobalBalanceDashboardDialog implements IBoardModal {
             net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
         );
     }
-
-    private static double findRate(Map<IngredientStack, Double> map, IngredientStack stack) {
-        if (stack == null || map == null) return 0.0;
-        for (Map.Entry<IngredientStack, Double> entry : map.entrySet()) {
-            if (entry.getKey().equals(stack) || entry.getKey().matchesOrAlternative(stack) || stack.matchesOrAlternative(entry.getKey())) {
-                return entry.getValue();
-            }
-        }
-        return 0.0;
-    }
 }
-
-
-

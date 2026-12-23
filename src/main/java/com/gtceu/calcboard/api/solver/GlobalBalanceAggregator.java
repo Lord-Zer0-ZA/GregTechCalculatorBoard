@@ -35,7 +35,6 @@ public final class GlobalBalanceAggregator {
         Map<IngredientStack, Double> totalProduction = new LinkedHashMap<>();
         Map<IngredientStack, Double> totalConsumption = new LinkedHashMap<>();
 
-        // Tracks per-item page contribution records (normalized by matching IngredientStack key)
         Map<IngredientStack, List<GlobalBalanceSummary.PageContribution>> itemContributions = new LinkedHashMap<>();
 
         for (BoardPage page : selectedPagesList) {
@@ -76,30 +75,18 @@ public final class GlobalBalanceAggregator {
             Map<IngredientStack, Double> pageProd = pageSummary.totalProduction();
             Map<IngredientStack, Double> pageCons = pageSummary.totalConsumption();
 
-            List<IngredientStack> pageStacks = new ArrayList<>();
-            for (IngredientStack s : pageProd.keySet()) {
-                if (!containsMatching(pageStacks, s)) pageStacks.add(s);
-            }
-            for (IngredientStack s : pageCons.keySet()) {
-                if (!containsMatching(pageStacks, s)) pageStacks.add(s);
-            }
-
+            // Alternatives can overlap. Only the selected type and ID identify a balance row.
+            Set<IngredientStack> pageStacks = new LinkedHashSet<>(pageProd.keySet());
+            pageStacks.addAll(pageCons.keySet());
             for (IngredientStack stack : pageStacks) {
-                double prodRate = findRate(pageProd, stack);
-                double consRate = findRate(pageCons, stack);
+                double produced = pageProd.getOrDefault(stack, 0.0);
+                double consumed = pageCons.getOrDefault(stack, 0.0);
+                if (produced == 0 && consumed == 0) continue;
 
-                if (prodRate > 0.0001) {
-                    mergeRate(totalProduction, stack, prodRate);
-                }
-                if (consRate > 0.0001) {
-                    mergeRate(totalConsumption, stack, consRate);
-                }
-
-                if (prodRate > 0.0001 || consRate > 0.0001) {
-                    IngredientStack canonicalKey = findOrCreateCanonicalKey(itemContributions.keySet(), stack);
-                    List<GlobalBalanceSummary.PageContribution> contribList = itemContributions.computeIfAbsent(canonicalKey, k -> new ArrayList<>());
-                    contribList.add(new GlobalBalanceSummary.PageContribution(page.getId(), page.getName(), prodRate, consRate));
-                }
+                if (produced != 0) totalProduction.merge(stack, produced, Double::sum);
+                if (consumed != 0) totalConsumption.merge(stack, consumed, Double::sum);
+                itemContributions.computeIfAbsent(stack, k -> new ArrayList<>())
+                    .add(new GlobalBalanceSummary.PageContribution(page.getId(), page.getName(), produced, consumed));
             }
         }
 
@@ -107,17 +94,9 @@ public final class GlobalBalanceAggregator {
         Map<IngredientStack, Double> netOutputs = new LinkedHashMap<>();
         Map<IngredientStack, Double> fullyBalanced = new LinkedHashMap<>();
 
-        List<IngredientStack> allUniqueStacks = new ArrayList<>();
-        for (IngredientStack s : totalProduction.keySet()) {
-            if (!containsMatching(allUniqueStacks, s)) allUniqueStacks.add(s);
-        }
-        for (IngredientStack s : totalConsumption.keySet()) {
-            if (!containsMatching(allUniqueStacks, s)) allUniqueStacks.add(s);
-        }
-
-        for (IngredientStack stack : allUniqueStacks) {
-            double produced = findRate(totalProduction, stack);
-            double consumed = findRate(totalConsumption, stack);
+        for (IngredientStack stack : itemContributions.keySet()) {
+            double produced = totalProduction.getOrDefault(stack, 0.0);
+            double consumed = totalConsumption.getOrDefault(stack, 0.0);
             double delta = produced - consumed;
 
             if (Math.abs(delta) < 0.0001) {
@@ -146,47 +125,4 @@ public final class GlobalBalanceAggregator {
             itemContributions
         );
     }
-
-    private static boolean containsMatching(List<IngredientStack> list, IngredientStack target) {
-        if (target == null) return false;
-        for (IngredientStack s : list) {
-            if (s.equals(target) || s.matchesOrAlternative(target) || target.matchesOrAlternative(s)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static IngredientStack findOrCreateCanonicalKey(Set<IngredientStack> set, IngredientStack target) {
-        if (target == null) return null;
-        for (IngredientStack s : set) {
-            if (s.equals(target) || s.matchesOrAlternative(target) || target.matchesOrAlternative(s)) {
-                return s;
-            }
-        }
-        return target;
-    }
-
-    private static void mergeRate(Map<IngredientStack, Double> map, IngredientStack stack, double rate) {
-        if (stack == null) return;
-        for (Map.Entry<IngredientStack, Double> entry : map.entrySet()) {
-            if (entry.getKey().equals(stack) || entry.getKey().matchesOrAlternative(stack) || stack.matchesOrAlternative(entry.getKey())) {
-                entry.setValue(entry.getValue() + rate);
-                return;
-            }
-        }
-        map.put(stack, rate);
-    }
-
-    private static double findRate(Map<IngredientStack, Double> map, IngredientStack stack) {
-        if (stack == null) return 0.0;
-        for (Map.Entry<IngredientStack, Double> entry : map.entrySet()) {
-            if (entry.getKey().equals(stack) || entry.getKey().matchesOrAlternative(stack) || stack.matchesOrAlternative(entry.getKey())) {
-                return entry.getValue();
-            }
-        }
-        return 0.0;
-    }
 }
-
-
