@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 23 December.** Items 1–23 have fixes. See the [follow-up review](#follow-up-review-on-23-december-2026) for ten open findings, starting with a wrong-page overwrite.
+**Update on 23 December.** Items 1–23 have fixes. See the [follow-up review](#follow-up-review-on-23-december-2026) for ten open findings, starting with a wrong-page overwrite. The [solver comparison](#solver-comparison-with-diaehajib-on-23-december-2026) adds items 34–36.
 
 ## Scope and evidence
 
@@ -391,9 +391,41 @@ Preserve settings on creation and restore without overriding a teammate's settin
 
 Label the action and result as copying the current page, distinguish a draft and disable it for deleted pages. Check two saves with distinct nodes and an unsaved third edit. Do not promise historical recovery without persisted snapshots.
 
+## Solver comparison with diaeHajib on 23 December 2026
+
+Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/d3f43386812962f9cb95c431ac0f21b829ab77d4) and the separate [Diesel commit](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/811ad1f9aaea8a05ee88da7908efcc75d7834100). The common ancestor is 2.4.0. Temporary JUnit checks imported five saved boards into **our** StarT/EMI build through `BlueprintCodec`. No external code was run or merged. Items 34–36 are open.
+
+### 34. A viable bauxite recycling loop reports zero production
+
+**High · Reproduced.** [The fork's recycling case](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/3d1b399) uses `src/test/resources/boards/zero_loop.gtboard`. Our `FixedPointEfficiencySolver.computeNodeEfficiencies` returned zero for all nine machines in both insertion orders. A primed line can sustain production assuming the board's unwired inputs are supplied.
+
+Using our nominal port rates, the following efficiencies satisfy all 13 connected input demands. Each source port has one wire. The mixer, centrifuge and fluid heater run at 100%, cracker at 12.5%, cracked slurry reactor at 25%, sulfur trioxide reactor at 0.4%, distillery at 50%, separator at 80% and blast furnace at 6%. For example, the cracked slurry reactor supplies 160 × 0.25 = 40 units/s and the sulfur trioxide reactor returns 10,000 × 0.004 = 40 units/s.
+
+Check coupled recycling paths together before classifying them as decaying. Preserve zero for genuinely lossy loops without makeup feed. Check every connected input, repeat solves and insert a passive junction. This concerns sustained output after priming, not startup inventory.
+
+### 35. Long lines can outrun their feed when inserted downstream first
+
+**High · Reproduced independently.** The fork's order checks prompted a simpler case. Build a source producing one iron ingot/s followed by 13 LV machines each taking two and emitting two per second. Keep the same wires. In source-first order every consumer runs at 50%. In sink-first order the last three report 100%. No recycling or demand model is involved.
+
+`api/solver/FixedPointEfficiencySolver.java:100–119` updates in place for at most ten sweeps. A shortage travels just one edge per sweep in reverse order. Propagate changes through the whole acyclic line and retain bounded iteration for cycles. Test both orders and assert one ingot/s at the final output.
+
+### 36. Fractional Diesel auto-ratio misses the requested rate
+
+**Medium · Reproduced.** Use `src/test/resources/boards/page3-diesel.gtboard` from the [separate solver branch](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/811ad1f9aaea8a05ee88da7908efcc75d7834100). The fixture has 12 nodes and 17 wires. Set the generator as base with count equal to target divided by 4, call `autoRatioFromAnchor(generator, false)` and solve. Neither divergence nor safety clamping was reported.
+
+| Target mB/s | Effective mixer mB/s | Reversed nodes and wires after scaling |
+| ---: | ---: | ---: |
+| 18 | 16.8720 | 16.7535 |
+| 180 | 179.6378 | 179.6377 |
+| 720 | 720 | 720 |
+
+Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the hydrogen return split separately. Our 2.4.4 code already checks slot identity before equality in `NodeRateCalculator`. The fork also changes a downstream solver absent here. The measurements do not isolate rounding as the cause.
+
+**Scope.** Page 4, saltwater and primed Bayer imports showed no difference between insertion orders in this check. The saltwater electrolyzer already reached 100%. The fork's shared reservations, downstream blocking, overflow planning and machine recommendations depend on additional production modes. Evaluate those as features separately. No game session or pack machine measurements were performed.
+
 ## Recommended order
 
-Start with the wrong export destination (24). Protect team deletes and delayed saves together (26–27), then fix module expansion and undo (25 and 30). Follow with personal recovery (28), import (29), history and settings (31–33). Include these cases in the combined two-player checks.
+Start with the wrong export destination (24). Protect team deletes and delayed saves together (26–27), then fix module expansion and undo (25 and 30). Follow with personal recovery (28), import (29), history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 
