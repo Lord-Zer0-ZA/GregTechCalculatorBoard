@@ -691,6 +691,7 @@
   "gui.gtcalcboard.tooltip.btn_global_balance": "全局平衡面板（B）: 计算跨页面净产量、消耗量、电力平衡及各页面贡献。",
   "gui.gtcalcboard.error.access_denied": "无权访问团队工作区。",
   "gui.gtcalcboard.error.locked_by_other": "此页面已被其他团队成员锁定，请等待或与对方协调。",
+  "gui.gtcalcboard.toast.draft_retained": "团队草稿 %s 仍在内存中。请在断开连接前导出蓝图。",
   "gui.gtcalcboard.error.revision_conflict": "检测到版本冲突！其他成员已修改此页面，请刷新。",
   "gui.gtcalcboard.error.delete_no_permission": "只有团队所有者或服务器管理员可以删除团队页面。",
   "gui.gtcalcboard.error.cannot_delete_last_page": "无法删除工作区中仅剩的最后一个页面。",

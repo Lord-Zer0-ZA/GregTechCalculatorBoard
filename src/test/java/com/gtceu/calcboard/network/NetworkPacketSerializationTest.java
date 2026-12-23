@@ -305,8 +305,23 @@ public class NetworkPacketSerializationTest {
         UpdatePageSettingsPacket decoded = new UpdatePageSettingsPacket(buf);
         Assertions.assertEquals(teamId, decoded.getTeamId());
         Assertions.assertEquals(pageId, decoded.getPageId());
+        Assertions.assertEquals(original.getRequestId(), decoded.getRequestId());
         Assertions.assertEquals(expectedRevision, decoded.getExpectedRevision());
         Assertions.assertEquals(defaultVoltageTierOrdinal, decoded.getDefaultVoltageTierOrdinal());
         Assertions.assertEquals(autoEquipEnergyHatches, decoded.isAutoEquipEnergyHatches());
+    }
+
+    @Test
+    void directCommitPreservesRequestId() {
+        var packet = new C2SCommitWorkspacePacket(UUID.randomUUID(), "page_main", "Main", 1,
+                "save", new byte[]{1, 2}, 1, 0, 0);
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            packet.encode(buf);
+            Assertions.assertEquals(packet.getRequestId(), new C2SCommitWorkspacePacket(buf).getRequestId());
+            Assertions.assertFalse(buf.isReadable());
+        } finally {
+            buf.release();
+        }
     }
 }

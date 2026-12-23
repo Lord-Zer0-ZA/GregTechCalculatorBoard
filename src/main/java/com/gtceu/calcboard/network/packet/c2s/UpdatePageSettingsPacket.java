@@ -3,7 +3,7 @@ package com.gtceu.calcboard.network.packet.c2s;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.s2c.ClientPacketHandler;
-import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceErrorPacket;
+import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.server.storage.TeamBoardSavedData;
 import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
 import com.gtceu.calcboard.server.storage.WorkspaceLockManager;
@@ -24,6 +24,7 @@ import javax.annotation.Nonnull;
  */
 public class UpdatePageSettingsPacket {
 
+    private final UUID requestId;
     private final UUID teamId;
     private final @Nonnull String pageId;
     private final int expectedRevision;
@@ -31,6 +32,11 @@ public class UpdatePageSettingsPacket {
     private final boolean autoEquipEnergyHatches;
 
     public UpdatePageSettingsPacket(UUID teamId, String pageId, int expectedRevision, int defaultVoltageTierOrdinal, boolean autoEquipEnergyHatches) {
+        this(UUID.randomUUID(), teamId, pageId, expectedRevision, defaultVoltageTierOrdinal, autoEquipEnergyHatches);
+    }
+
+    public UpdatePageSettingsPacket(UUID requestId, UUID teamId, String pageId, int expectedRevision, int defaultVoltageTierOrdinal, boolean autoEquipEnergyHatches) {
+        this.requestId = requestId;
         this.teamId = teamId;
         this.pageId = pageId != null ? pageId : "";
         this.expectedRevision = expectedRevision;
@@ -47,6 +53,7 @@ public class UpdatePageSettingsPacket {
     }
 
     public UpdatePageSettingsPacket(FriendlyByteBuf buf) {
+        this.requestId = buf.readUUID();
         this.teamId = buf.readBoolean() ? buf.readUUID() : null;
         this.pageId = buf.readUtf(256);
         this.expectedRevision = buf.readVarInt();
@@ -55,6 +62,7 @@ public class UpdatePageSettingsPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
+        buf.writeUUID(requestId);
         buf.writeBoolean(teamId != null);
         if (teamId != null) {
             buf.writeUUID(teamId);
@@ -85,6 +93,10 @@ public class UpdatePageSettingsPacket {
         return autoEquipEnergyHatches;
     }
 
+    public UUID getRequestId() {
+        return requestId;
+    }
+
     public void handle(Supplier<NetworkEvent.Context> ctxSupplier) {
         NetworkEvent.Context ctx = ctxSupplier.get();
         ctx.enqueueWork(() -> {
@@ -97,6 +109,11 @@ public class UpdatePageSettingsPacket {
         ctx.setPacketHandled(true);
     }
 
+    private void reject(ServerPlayer sender, String key) {
+        NetworkHandler.sendToPlayer(sender, new S2CWorkspaceWriteResult(
+                teamId != null ? teamId : new UUID(0, 0), pageId, requestId, 0, key));
+    }
+
     private void handleServer(NetworkEvent.Context ctx) {
         ServerPlayer sender = ctx.getSender();
         if (sender == null || sender.getServer() == null) {
@@ -105,17 +122,18 @@ public class UpdatePageSettingsPacket {
 
         UUID playerTeamId = TeamProviderRegistry.getInstance().getPlayerTeamId(sender);
         if (!isAuthorizedSender(sender, playerTeamId)) {
-            NetworkHandler.sendToPlayer(sender, new S2CWorkspaceErrorPacket(403, "gui.gtcalcboard.error.access_denied"));
+            reject(sender, "gui.gtcalcboard.error.access_denied");
             return;
         }
 
         if (!WorkspaceLockManager.getInstance().canCommit(playerTeamId, pageId, sender.getUUID())) {
-            NetworkHandler.sendToPlayer(sender, new S2CWorkspaceErrorPacket(423, "gui.gtcalcboard.error.locked_by_other"));
+            reject(sender, "gui.gtcalcboard.error.locked_by_other");
             return;
         }
 
         TeamBoardSavedData savedData = TeamBoardSavedData.get(sender.serverLevel());
         if (savedData == null) {
+            reject(sender, "gui.gtcalcboard.error.generic");
             return;
         }
 
@@ -124,12 +142,12 @@ public class UpdatePageSettingsPacket {
 
         TeamWorkspacePage page = ws.getPage(pageId);
         if (page == null) {
-            NetworkHandler.sendToPlayer(sender, new S2CWorkspaceErrorPacket(404, "gui.gtcalcboard.error.generic"));
+            reject(sender, "gui.gtcalcboard.error.generic");
             return;
         }
 
         if (expectedRevision > 0 && page.getPageRevision() != expectedRevision) {
-            NetworkHandler.sendToPlayer(sender, new S2CWorkspaceErrorPacket(409, "gui.gtcalcboard.error.revision_conflict"));
+            reject(sender, "gui.gtcalcboard.error.revision_conflict");
             return;
         }
 
@@ -140,7 +158,7 @@ public class UpdatePageSettingsPacket {
         if (playerTeamId == null) {
             return false;
         }
-        if (this.teamId != null && !playerTeamId.equals(this.teamId)) {
+        if (!playerTeamId.equals(this.teamId)) {
             return false;
         }
         return TeamProviderRegistry.getInstance().canPlayerEdit(sender, playerTeamId);
@@ -152,6 +170,7 @@ public class UpdatePageSettingsPacket {
         savedData.setDirty();
 
         UpdatePageSettingsPacket broadcastPacket = new UpdatePageSettingsPacket(
+                requestId,
                 playerTeamId,
                 pageId,
                 page.getPageRevision(),

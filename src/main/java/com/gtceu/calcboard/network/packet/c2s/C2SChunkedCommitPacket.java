@@ -1,18 +1,13 @@
 package com.gtceu.calcboard.network.packet.c2s;
 
-import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.network.NetworkHandler;
-import com.gtceu.calcboard.network.packet.s2c.S2CLockResultPacket;
-import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceErrorPacket;
-import com.gtceu.calcboard.api.team.CommitLogEntry;
-import com.gtceu.calcboard.api.team.TeamWorkspacePage;
+import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.server.storage.*;
 import com.gtceu.calcboard.server.team.TeamProviderRegistry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -169,86 +164,40 @@ public class C2SChunkedCommitPacket {
 
             if (!ServerChunkedPayloadAssembler.validateChunkParameters(transferId, chunkIndex, totalChunks, chunkData)) {
                 ServerChunkedPayloadAssembler.dropTransfer(transferId, "Invalid chunk parameters");
-                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(400, "gui.gtcalcboard.error.generic"));
+                NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, transferId, 0, "gui.gtcalcboard.error.generic"));
                 return;
             }
 
             UUID playerTeamId = TeamProviderRegistry.getInstance().getPlayerTeamId(player);
             if (playerTeamId == null || !teamId.equals(playerTeamId) || !TeamProviderRegistry.getInstance().canPlayerEdit(player, playerTeamId)) {
                 ServerChunkedPayloadAssembler.dropTransfer(transferId, "Access denied");
-                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(403, "gui.gtcalcboard.error.access_denied"));
+                NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, transferId, 0, "gui.gtcalcboard.error.access_denied"));
                 return;
             }
 
             WorkspaceLockManager lockMgr = WorkspaceLockManager.getInstance();
             if (!lockMgr.canCommit(playerTeamId, pageId, player.getUUID())) {
                 ServerChunkedPayloadAssembler.dropTransfer(transferId, "Locked by other");
-                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(423, "gui.gtcalcboard.error.locked_by_other"));
+                NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, transferId, 0, "gui.gtcalcboard.error.locked_by_other"));
                 return;
             }
 
             byte[] completeNBT = ServerChunkedPayloadAssembler.appendChunk(transferId, chunkIndex, totalChunks, chunkData);
             if (completeNBT == null) {
                 if (!ServerChunkedPayloadAssembler.hasActiveTransfer(transferId)) {
-                    NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(503, "gui.gtcalcboard.error.generic"));
+                    NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, transferId, 0, "gui.gtcalcboard.error.generic"));
                 }
                 return;
             }
 
-            TeamBoardSavedData savedData = TeamBoardSavedData.get(player.serverLevel());
-            if (savedData == null) return;
-
-            String teamName = TeamProviderRegistry.getInstance().getTeamDisplayName(playerTeamId);
-            TeamWorkspaceData ws = savedData.getOrCreateWorkspace(playerTeamId, teamName);
-
-            TeamWorkspacePage page = ws.getPage(pageId);
-
-            // 2. Optimistic concurrency control / revision conflict check (RFC-003)
-            if (page != null && page.getPageRevision() != this.revision) {
-                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(409, "gui.gtcalcboard.error.revision_conflict"));
-                NetworkHandler.sendToPlayer(player, ws.buildMetaPacket());
-                return;
-            }
-
-            // 3. Update or create page
-            page = ws.commitPageGraph(pageId, pageTitle, folderPath, PageType.fromNameSafe(pageType, PageType.STANDARD),
-                    parentPageId, parentModuleNodeId, completeNBT);
-            int nextRev = page.getPageRevision();
-
-            // 4. Record commit history
-            CommitLogEntry commit = new CommitLogEntry(
-                    ws.getGlobalRevision(),
-                    player.getUUID(),
-                    player.getGameProfile().getName(),
-                    System.currentTimeMillis(),
-                    pageId,
-                    commitMessage,
-                    addedNodes,
-                    modifiedNodes,
-                    deletedNodes
-            );
-            ws.addCommit(commit);
-
-            // 5. Release lock after committing
-            lockMgr.releaseLock(playerTeamId, pageId, player.getUUID());
-
-            // 6. Save world data
-            savedData.setDirty();
-
-            // 7. Broadcast lightweight meta packet and released lock to all team members
-            NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, ws.buildMetaPacket(), null);
-            NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, new S2CLockResultPacket(pageId, false, null, "", 0L), null);
-
-            // 8. Targeted Streaming (RFC-003): Stream the committed page data only to active team members currently viewing this page
-            Set<UUID> activePageHolders = TeamPresenceTracker.getInstance().getActiveViewersForPage(playerTeamId, pageId);
-            for (ServerPlayer member : player.serverLevel().getServer().getPlayerList().getPlayers()) {
-                if (playerTeamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(member))) {
-                    if (activePageHolders.contains(member.getUUID())) {
-                        ChunkedStreamHelper.sendPageDataSafely(member, pageId, nextRev, page.getCompressedGraphData());
-                    }
-                }
-            }
+            assembledCommit(completeNBT).commitAuthorized(player);
         });
         ctx.setPacketHandled(true);
+    }
+
+    C2SCommitWorkspacePacket assembledCommit(byte[] completeNBT) {
+        return new C2SCommitWorkspacePacket(transferId, teamId, pageId, pageTitle, folderPath, revision,
+                commitMessage, completeNBT, addedNodes, modifiedNodes, deletedNodes, pageType,
+                parentPageId, parentModuleNodeId);
     }
 }

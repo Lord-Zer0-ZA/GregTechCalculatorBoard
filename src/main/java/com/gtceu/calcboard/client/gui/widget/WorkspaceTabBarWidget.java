@@ -243,7 +243,7 @@ public class WorkspaceTabBarWidget {
                     BoardToast.show(Component.literal("§c✕ ").append(Component.translatable("gui.gtcalcboard.lock.locked_by", holder)));
                     mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_NO, 1.0F));
                 } else if (isLockedByMe) {
-                    state.autoCommitAndRelease(screen, activePageId);
+                    state.autoCommitAndRelease();
                     screen.rebuildBoardWidgets();
                     screen.markSummaryDirty();
                     mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));

@@ -691,6 +691,7 @@
   "gui.gtcalcboard.tooltip.btn_global_balance": "Global Balance Dashboard (B): Calculates cross-page net production, consumption, power balance, and page contributions.",
   "gui.gtcalcboard.error.access_denied": "Access denied to team workspace.",
   "gui.gtcalcboard.error.locked_by_other": "This page is locked by another team member. Please wait or coordinate.",
+  "gui.gtcalcboard.toast.draft_retained": "Unsaved team draft %s kept in memory. Export the blueprint before disconnecting.",
   "gui.gtcalcboard.error.revision_conflict": "Revision conflict detected! Another member modified this page. Please refresh.",
   "gui.gtcalcboard.error.delete_no_permission": "Only the Team Owner or Server Admin can delete team pages.",
   "gui.gtcalcboard.error.cannot_delete_last_page": "Cannot delete the last remaining page in the workspace.",

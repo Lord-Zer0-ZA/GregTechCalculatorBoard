@@ -691,6 +691,7 @@
   "gui.gtcalcboard.tooltip.btn_global_balance": "대상 페이지 종합 수지 대시보드 (B): 선택한 여러 페이지들의 생산량, 소비량, 총 전력 및 페이지별 기여도를 종합 집계합니다.",
   "gui.gtcalcboard.error.access_denied": "팀 워크스페이스에 대한 접근 권한이 없습니다.",
   "gui.gtcalcboard.error.locked_by_other": "이 페이지는 다른 팀원이 잠금(편집) 중입니다. 편집이 완료될 때까지 기다려 주세요.",
+  "gui.gtcalcboard.toast.draft_retained": "팀 초안 %s이 메모리에 남아 있습니다. 접속을 종료하기 전에 설계도를 내보내세요.",
   "gui.gtcalcboard.error.revision_conflict": "리비전 충돌이 발생했습니다! 다른 팀원이 먼저 페이지를 저장했습니다. 새로고침해 주세요.",
   "gui.gtcalcboard.error.delete_no_permission": "팀 오너 또는 서버 관리자(Admin)만 팀 페이지를 삭제할 수 있습니다.",
   "gui.gtcalcboard.error.cannot_delete_last_page": "워크스페이스에 마지막으로 남은 페이지는 삭제할 수 없습니다.",

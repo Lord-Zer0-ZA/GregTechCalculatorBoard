@@ -195,8 +195,9 @@ public class PageSettingsSecurityAndIsolationTest {
         Assertions.assertEquals((byte) GTVoltageTier.HV.ordinal(), tp.getDefaultVoltageTierOrdinal());
         Assertions.assertFalse(tp.isAutoEquipEnergyHatches());
 
-        com.gtceu.calcboard.network.packet.s2c.ClientPacketHandler.handleError(
-                new com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceErrorPacket(403, "gui.gtcalcboard.error.access_denied")
+        com.gtceu.calcboard.network.packet.s2c.ClientPacketHandler.handleWriteResult(
+                new com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult(
+                        teamA, "page_chem", clientState.pendingSettingsId("page_chem"), 0, "gui.gtcalcboard.error.access_denied")
         );
 
         Assertions.assertEquals((byte) GTVoltageTier.LV.ordinal(), tp.getDefaultVoltageTierOrdinal());

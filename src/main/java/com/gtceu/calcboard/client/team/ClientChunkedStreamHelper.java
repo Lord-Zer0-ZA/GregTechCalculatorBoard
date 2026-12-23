@@ -21,7 +21,7 @@ public final class ClientChunkedStreamHelper {
     /**
      * Streams the committed page data to the server safely in 512KB chunks.
      */
-    public static void commitPageSafely(UUID teamId, String pageId, String pageTitle, String folderPath,
+    public static UUID commitPageSafely(UUID teamId, String pageId, String pageTitle, String folderPath,
                                         String pageType, String parentPageId, String parentModuleNodeId,
                                         int revision, String commitMessage, byte[] compressedNBT,
                                         int addedNodes, int modifiedNodes, int deletedNodes) {
@@ -34,7 +34,7 @@ public final class ClientChunkedStreamHelper {
                     0, 1, payload, addedNodes, modifiedNodes, deletedNodes,
                     pageType, parentPageId, parentModuleNodeId
             ));
-            return;
+            return transferId;
         }
 
         UUID transferId = UUID.randomUUID();
@@ -51,17 +51,18 @@ public final class ClientChunkedStreamHelper {
                     pageType, parentPageId, parentModuleNodeId
             ));
         }
+        return transferId;
     }
 
-    public static void commitPageSafely(UUID teamId, String pageId, String pageTitle, String folderPath, int revision,
+    public static UUID commitPageSafely(UUID teamId, String pageId, String pageTitle, String folderPath, int revision,
                                         String commitMessage, byte[] compressedNBT,
                                         int addedNodes, int modifiedNodes, int deletedNodes) {
-        commitPageSafely(teamId, pageId, pageTitle, folderPath, "STANDARD", "", "", revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes);
+        return commitPageSafely(teamId, pageId, pageTitle, folderPath, "STANDARD", "", "", revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes);
     }
 
-    public static void commitPageSafely(UUID teamId, String pageId, String pageTitle, int revision,
+    public static UUID commitPageSafely(UUID teamId, String pageId, String pageTitle, int revision,
                                         String commitMessage, byte[] compressedNBT,
                                         int addedNodes, int modifiedNodes, int deletedNodes) {
-        commitPageSafely(teamId, pageId, pageTitle, "", "STANDARD", "", "", revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes);
+        return commitPageSafely(teamId, pageId, pageTitle, "", "STANDARD", "", "", revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes);
     }
 }

@@ -8,6 +8,7 @@ import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.network.packet.s2c.ClientPacketHandler;
+import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceErrorPacket;
 import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
 import io.netty.buffer.Unpooled;
@@ -153,5 +154,23 @@ class WorkspaceMetadataUpdateTest {
         } finally {
             client.clear();
         }
+    }
+
+    @Test
+    void directAndAssembledCommitsReplyToTheOriginalRequest() {
+        UUID team = UUID.randomUUID();
+        var workspace = new TeamWorkspaceData(team, "Team");
+        var direct = new C2SCommitWorkspacePacket(team, "page_main", "Main", 1, "save", new byte[]{1}, 0, 0, 0);
+        assertEquals(new S2CWorkspaceWriteResult(team, "page_main", direct.getRequestId(), 2, ""),
+                direct.applyGraph(workspace));
+
+        UUID transfer = UUID.randomUUID();
+        var chunk = new C2SChunkedCommitPacket(transfer, team, "page_main", "Main", 1, "late",
+                1, 2, new byte[]{3}, 0, 0, 0);
+        var rejected = chunk.assembledCommit(new byte[]{2, 3}).applyGraph(workspace);
+        assertEquals(new S2CWorkspaceWriteResult(team, "page_main", transfer, 0,
+                "gui.gtcalcboard.error.revision_conflict"), rejected);
+        assertArrayEquals(new byte[]{1}, workspace.getPage("page_main").getCompressedGraphData());
+        assertEquals(2, workspace.getPage("page_main").getPageRevision());
     }
 }

@@ -18,12 +18,7 @@ import java.util.UUID;
  * Coordinates multiplayer team workspace presence, edit lock acquisition, and periodic auto-commit.
  */
 public class BoardTeamSyncCoordinator {
-    private final BoardScreen screen;
     private int presencePingTicks = 0;
-
-    public BoardTeamSyncCoordinator(BoardScreen screen) {
-        this.screen = screen;
-    }
 
     public void initNetworkPresence() {
         Minecraft mc = Minecraft.getInstance();
@@ -60,9 +55,11 @@ public class BoardTeamSyncCoordinator {
         if (!state.isTeamMode()) return true;
 
         String activePageId = state.getActiveTeamPageId();
-        state.markPageDirty(activePageId);
-
-        if (state.doesHoldLock(activePageId)) return true;
+        if (state.isPageLoading(activePageId)) return false;
+        if (state.doesHoldLock(activePageId)) {
+            state.markPageDirty(activePageId);
+            return true;
+        }
 
         TeamWorkspacePage page = state.getRemotePage(activePageId);
         if (page != null && page.isLocked()) {
@@ -78,6 +75,7 @@ public class BoardTeamSyncCoordinator {
 
         UUID teamId = state.getCurrentTeamId();
         NetworkHandler.sendToServer(new C2SAcquireLockPacket(teamId, activePageId));
+        state.markPageDirty(activePageId);
         state.setLockHeld(activePageId, true);
         return true;
     }
@@ -85,7 +83,7 @@ public class BoardTeamSyncCoordinator {
     public void onScreenRemoved() {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
         if (state.isTeamMode()) {
-            state.autoCommitAndRelease(screen, state.getActiveTeamPageId());
+            state.autoCommitAndRelease();
             state.releaseCurrentLockIfHeld();
         }
     }
@@ -96,7 +94,7 @@ public class BoardTeamSyncCoordinator {
             NetworkHandler.sendToServer(new C2SPingPresencePacket(state.getCurrentTeamId(), state.getActiveTeamPageId(), false));
         }
         if (state.isTeamMode()) {
-            state.autoCommitAndRelease(screen, state.getActiveTeamPageId());
+            state.autoCommitAndRelease();
         }
     }
 }

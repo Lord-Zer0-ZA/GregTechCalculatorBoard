@@ -49,6 +49,14 @@ Autosave clears the dirty flag immediately after sending. The error packet carri
 - **Fix** Retain the submitted snapshot and base revision until the server acknowledges that edit. Associate success and failure with the team, page and operation. Clear only the acknowledged edit, preserving any later changes. Keep a rejected draft available for retry or a local copy before applying remote data.
 - **Check** Delay A's response, edit B, then deliver a conflict for A. Both drafts must survive. Test a denied lock, a failed settings change and a successful response arriving after another edit.
 
+**Status · Automated tests passed on StarT/EMI, 23 December 2026. Awaiting live multiplayer verification.** The original regression cleared B's dirty flag and discarded A's node when A's revision changed. Both drafts now survive. Direct and chunked writes share the server revision check. Protocol `2.3.0` identifies replies by team, page and request ID. Update modded clients and servers together.
+
+The client keeps the live draft, submitted bytes and base revision until the matching reply. Acknowledging an older edit leaves later edits dirty. A second save waits for the first reply. Settings changes on a page also wait for prior settings replies and roll back independently. Generic workspace errors no longer change drafts or settings.
+
+**Recovery** · Reopen the affected team page. After a temporary lock denial, leave the page again to retry. A revision conflict keeps the original base to prevent overwriting a teammate's work. Use the blueprint export on the affected page to keep a copy before disconnecting. Drafts live in client memory and disconnect clears them. There is no automatic merge.
+
+**Verification** · All 1,603 tests passed on StarT/EMI. `WorkspaceSaveOrderingTest` runs by default and covers delayed conflict, late and duplicate success, further edits, lock denial, manual save, queued saves and settings isolation. `WorkspaceMetadataUpdateTest` checks server revision decisions and request IDs. `NetworkPacketSerializationTest` checks packet round trips. The tests bypass Forge delivery. A live two-player test of locks, transfers and recovery remains outstanding.
+
 ### 4. Capture the module page tree before Delete or Cut
 
 **Reproduced** · `client/gui/BoardSelectionModel.java:270–288,412–430`, `client/gui/action/BoardActionHandler.java:175–191,242`, `api/history/command/RemoveNodesCommand.java:28–76`
@@ -80,6 +88,8 @@ Creation passes the module type and both parent IDs. Autosave uses an overload t
 
 **Source review** · `api/storage/BlueprintCodec.java` methods `compressTag` and `decompressTag`, `client/team/ClientWorkspaceState.java:125–134,362–384`
 
+**Partial coverage from item 3** · Draft and export sends now stop on empty compression output. Incoming decode failures still need handling.
+
 A compression failure returns empty bytes. A decompression failure returns an empty tag. The client can cache a blank graph as current even when decoding failed, so a subsequent request for that revision is skipped. An edit made on the blank graph can replace the real contents.
 
 - **Fix** Propagate codec failures to the team caller. Abort failed uploads and keep the draft dirty. Decode incoming data before updating the cached graph, bytes or revision. Keep the prior graph available and show a retry action. Preserve the existing deliberate empty-page case.
@@ -88,6 +98,8 @@ A compression failure returns empty bytes. A decompression failure returns an em
 ### 8. Keep team state separate when membership changes
 
 **Source review** · `server/storage/TeamWorkspaceData.java:34`, `client/team/ClientWorkspaceState.java:341–358,397–456,696–713`, `network/packet/c2s/C2SCommitWorkspacePacket.java:92–120`
+
+**Partial coverage from item 3** · Drafts are keyed by team and page. Changing teams clears graph caches, held locks and pending settings. Both commit paths check the sender's team. Delayed page data and chunk assembly still need session isolation.
 
 Every team starts with `page_main`. When metadata changes directly from one nonempty team ID to another, matching page IDs and revisions can reuse the previous team's graph. A cache hit suppresses a refresh. The direct commit path also resolves the sender's current team without comparing the packet team, unlike the chunked path.
 
@@ -259,6 +271,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team rename and move protection (2), and batch ingredient scaling (11) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), and batch ingredient scaling (11) are complete in automated tests. Next, address damaged data and team isolation (7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

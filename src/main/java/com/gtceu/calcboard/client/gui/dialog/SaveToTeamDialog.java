@@ -1,21 +1,16 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
 import com.gtceu.calcboard.client.gui.BoardScreen;
-import com.gtceu.calcboard.client.gui.widget.BoardToast;
 
-import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
 import com.gtceu.calcboard.client.gui.dialog.modal.IBoardModal;
 import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
-
-import java.util.UUID;
 
 /**
  * Modal dialog for confirming and writing a short note when saving a page to the shared team workspace.
@@ -177,20 +172,13 @@ public class SaveToTeamDialog implements IBoardModal {
 
     private void performSave() {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
-        UUID teamId = state.resolvePacketTeamId();
         String pageId = "page_main";
         String pageTitle = "Main Workspace";
-        var remotePage = state.getRemotePage(pageId);
-        int rev = (remotePage != null) ? remotePage.getPageRevision() : 1;
 
         String msg = messageBox != null ? messageBox.getValue().trim() : "";
         if (msg.isEmpty()) msg = "Updated factory layout";
 
-        CompoundTag tag = screen.getGraph().serializeNBT();
-        byte[] compressed = BlueprintCodec.compressTag(tag);
-        int nodeCount = screen.getGraph().getNodes().size();
-        com.gtceu.calcboard.client.team.ClientChunkedStreamHelper.commitPageSafely(teamId, pageId, pageTitle, rev, msg, compressed, nodeCount, 0, 0);
-        BoardToast.show("gui.gtcalcboard.toast.saved_to_team", pageTitle);
+        state.saveToTeam(pageId, pageTitle, screen.getGraph(), msg, "gui.gtcalcboard.toast.saved_to_team");
     }
 
     private int getScreenWidth() {

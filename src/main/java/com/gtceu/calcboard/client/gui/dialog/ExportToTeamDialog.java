@@ -1,22 +1,17 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
 import com.gtceu.calcboard.client.gui.BoardScreen;
-import com.gtceu.calcboard.client.gui.widget.BoardToast;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
-import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
 import com.gtceu.calcboard.client.gui.dialog.modal.IBoardModal;
 import com.gtceu.calcboard.client.gui.dialog.modal.ModalRenderContext;
-
-import java.util.UUID;
 
 /**
  * Modal dialog for exporting a personal board page directly to the team shared workspace.
@@ -156,20 +151,12 @@ public class ExportToTeamDialog implements IBoardModal {
 
     private void exportToTeam(boolean asNewPage) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
-        UUID teamId = state.resolvePacketTeamId();
         BoardPage activePersonalPage = BoardManager.getInstance().getActivePage();
         String pageTitle = activePersonalPage != null ? activePersonalPage.getName() : "Exported Factory";
         String pageId = asNewPage ? ("page_" + System.currentTimeMillis()) : "page_main";
-        var existing = asNewPage ? null : state.getRemotePage(pageId);
-        int rev = existing != null ? existing.getPageRevision() : 0;
-
-        CompoundTag tag = screen.getGraph().serializeNBT();
-        byte[] compressed = BlueprintCodec.compressTag(tag);
-        int nodeCount = screen.getGraph().getNodes().size();
 
         String commitMsg = "Exported from personal board: " + pageTitle;
-        com.gtceu.calcboard.client.team.ClientChunkedStreamHelper.commitPageSafely(teamId, pageId, pageTitle, rev, commitMsg, compressed, nodeCount, 0, 0);
-        BoardToast.show("gui.gtcalcboard.toast.exported_to_team", pageTitle);
+        state.saveToTeam(pageId, pageTitle, screen.getGraph(), commitMsg, "gui.gtcalcboard.toast.exported_to_team");
     }
 
     private int getScreenWidth() {

@@ -7,6 +7,8 @@ import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
 import com.gtceu.calcboard.network.NetworkHandler;
+import com.gtceu.calcboard.network.packet.c2s.UpdatePageSettingsPacket;
+import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CBroadcastPresencePacket;
 import com.gtceu.calcboard.api.team.CommitLogEntry;
@@ -43,12 +45,17 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     private final List<S2CBroadcastPresencePacket.MemberPresence> activePresence = new ArrayList<>();
     private final Map<String, Boolean> myHeldLocks = new ConcurrentHashMap<>();
     private final Map<String, TeamPageViewport> pageViewports = new ConcurrentHashMap<>();
-    private final Map<String, PageSettingsSnapshot> pendingSettingsSnapshots = new ConcurrentHashMap<>();
+    private final Map<String, PendingSettings> pendingSettings = new ConcurrentHashMap<>();
 
     private boolean serverSupported = false;
 
     public record TeamPageViewport(double panX, double panY, double zoom) {}
-    public record PageSettingsSnapshot(byte voltageTierOrdinal, boolean autoEquipEnergyHatches) {}
+    private record Settings(byte tier, boolean hatches) {
+        static Settings of(TeamWorkspacePage page) {
+            return new Settings(page.getDefaultVoltageTierOrdinal(), page.isAutoEquipEnergyHatches());
+        }
+    }
+    private record PendingSettings(UUID id, Settings previous, Settings submitted) {}
 
     private ClientWorkspaceState() {}
 
@@ -83,22 +90,130 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         return currentMode;
     }
 
-    private final Set<String> dirtyPages = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private record PageKey(UUID team, String page) {}
+    private record Submission(UUID id, byte[] bytes) {}
+    private record SaveNotice(PageKey page, String message, String title) {}
+
+    // Drafts outlive remote cache invalidation. Only a matching acknowledgement advances the base.
+    private static final class Draft {
+        final FlowGraph graph;
+        int base;
+        Submission pending;
+        boolean editedSinceSend;
+        boolean saveAgain;
+
+        Draft(FlowGraph graph, int base) {
+            this.graph = graph;
+            this.base = base;
+        }
+    }
+
+    private final Map<PageKey, Draft> drafts = new HashMap<>();
+    private final Map<UUID, SaveNotice> saveNotices = new HashMap<>();
+
+    public void saveToTeam(String id, String title, FlowGraph graph, String message, String successKey) {
+        TeamWorkspacePage page = getRemotePage(id);
+        if (currentTeamId == null) {
+            BoardToast.show("gui.gtcalcboard.error.access_denied");
+            return;
+        }
+        UUID request;
+        if (isTeamMode() && id.equals(getActiveTeamPageId())) {
+            if (isPageLoading(id)) return;
+            if (!isPageDirty(id)) markPageDirty(id);
+            request = submitDraft(id, message);
+            if (request == null) return;
+        } else {
+            byte[] bytes = BlueprintCodec.compressTag(graph.serializeNBT());
+            if (bytes.length == 0) {
+                BoardToast.show("gui.gtcalcboard.error.generic");
+                return;
+            }
+            request = ClientChunkedStreamHelper.commitPageSafely(currentTeamId, id, title,
+                    page == null ? 0 : page.getPageRevision(), message, bytes, graph.getNodes().size(), 0, 0);
+        }
+        saveNotices.put(request, new SaveNotice(key(id), successKey, title));
+    }
+
+    private PageKey key(String pageId) {
+        return new PageKey(currentTeamId, pageId);
+    }
 
     public void markPageDirty(String pageId) {
-        if (pageId != null) {
-            dirtyPages.add(pageId);
+        if (pageId == null) return;
+        Draft draft = drafts.get(key(pageId));
+        if (draft == null) {
+            TeamWorkspacePage page = getRemotePage(pageId);
+            drafts.put(key(pageId), new Draft(getTeamGraph(pageId), page == null ? 1 : page.getPageRevision()));
+        } else {
+            draft.editedSinceSend = true;
         }
     }
 
     public boolean isPageDirty(String pageId) {
-        return pageId != null && dirtyPages.contains(pageId);
+        return drafts.containsKey(key(pageId));
     }
 
-    public void clearPageDirty(String pageId) {
-        if (pageId != null) {
-            dirtyPages.remove(pageId);
+    UUID pendingCommitId(String pageId) {
+        Draft draft = drafts.get(key(pageId));
+        return draft == null || draft.pending == null ? null : draft.pending.id();
+    }
+
+    private UUID submitDraft(String pageId, String message) {
+        Draft draft = drafts.get(key(pageId));
+        TeamWorkspacePage page = getRemotePage(pageId);
+        if (draft == null || page == null || currentTeamId == null) return null;
+        if (draft.pending != null || pendingSettings.containsKey(pageId)) {
+            draft.saveAgain = true;
+            return null;
         }
+        byte[] data = BlueprintCodec.compressTag(draft.graph.serializeNBT());
+        if (data.length == 0) {
+            BoardToast.show("gui.gtcalcboard.error.generic");
+            return null;
+        }
+        UUID id = ClientChunkedStreamHelper.commitPageSafely(currentTeamId, pageId, page.getTitle(),
+                page.getFolderPath(), page.getPageType().name(), page.getParentPageId(), page.getParentModuleNodeId(),
+                draft.base, message, data, draft.graph.getNodes().size(), 0, 0);
+        draft.pending = new Submission(id, data);
+        draft.editedSinceSend = false;
+        draft.saveAgain = false;
+        return id;
+    }
+
+    public boolean finishCommit(S2CWorkspaceWriteResult result) {
+        String id = result.pageId();
+        if (!result.teamId().equals(currentTeamId)) return false;
+        SaveNotice notice = saveNotices.get(result.requestId());
+        if (notice != null && notice.page().equals(key(id))) {
+            saveNotices.remove(result.requestId());
+            if (result.errorKey().isEmpty()) BoardToast.show(notice.message(), notice.title());
+        }
+        if (!result.requestId().equals(pendingCommitId(id))) return false;
+        Draft draft = drafts.get(key(id));
+        Submission sent = draft.pending;
+        draft.pending = null;
+        if (!result.errorKey().isEmpty()) {
+            draft.saveAgain = false;
+            return true;
+        }
+        int revision = result.revision();
+        draft.base = revision;
+        TeamWorkspacePage page = getRemotePage(id);
+        if (page != null && page.getPageRevision() <= revision) {
+            page.setPageRevision(revision);
+            page.setCompressedGraphData(sent.bytes());
+            teamGraphs.put(id, draft.graph);
+            cachedRevisions.put(id, revision);
+        }
+        // A drag can continue after its initial permission check without another dirty notification.
+        if (!draft.editedSinceSend && draft.graph.serializeNBT().equals(BlueprintCodec.decompressTag(sent.bytes()))) {
+            drafts.remove(key(id));
+            if (page != null && page.getPageRevision() > revision) requestPageDataIfNeeded(id);
+        } else if (draft.saveAgain) {
+            submitDraft(id, "Auto-saved changes");
+        }
+        return true;
     }
 
     public @Nonnull UUID resolvePacketTeamId() {
@@ -126,24 +241,10 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
     }
 
-    public void autoCommitAndRelease(com.gtceu.calcboard.client.gui.api.IBoardScreenContext screen, String pageId) {
-        if (pageId == null) pageId = getActiveTeamPageId();
-        if (screen != null && isPageDirty(pageId)) {
-            UUID teamId = resolvePacketTeamId();
-            TeamWorkspacePage remotePage = getRemotePage(pageId);
-            String pageTitle = (remotePage != null && remotePage.getTitle() != null) ? remotePage.getTitle() : "Main Workspace";
-            String folderPath = (remotePage != null && remotePage.getFolderPath() != null) ? remotePage.getFolderPath() : "";
-            int rev = (remotePage != null) ? remotePage.getPageRevision() : 1;
-
-            FlowGraph graph = screen.getGraph();
-            net.minecraft.nbt.CompoundTag tag = graph.serializeNBT();
-            byte[] compressed = com.gtceu.calcboard.api.storage.BlueprintCodec.compressTag(tag);
-            int nodeCount = graph.getNodes().size();
-
-            ClientChunkedStreamHelper.commitPageSafely(
-                teamId, pageId, pageTitle, folderPath, rev, "Auto-saved changes", compressed, nodeCount, 0, 0
-            );
-            clearPageDirty(pageId);
+    public void autoCommitAndRelease() {
+        String pageId = getActiveTeamPageId();
+        if (isPageDirty(pageId)) {
+            submitDraft(pageId, "Auto-saved changes");
             setLockHeld(pageId, false);
         } else {
             releaseCurrentLockIfHeld();
@@ -168,6 +269,20 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     }
 
     public void setCurrentTeamId(UUID currentTeamId) {
+        if (this.currentTeamId != null && !this.currentTeamId.equals(currentTeamId)) {
+            // A reply for the old team may never arrive. Keep its draft retryable on return.
+            for (Draft draft : drafts.values()) {
+                draft.pending = null;
+                draft.saveAgain = false;
+            }
+            saveNotices.clear();
+            teamGraphs.clear();
+            cachedRevisions.clear();
+            remotePages.clear();
+            loadingPages.clear();
+            pendingSettings.clear();
+            myHeldLocks.clear();
+        }
         this.currentTeamId = currentTeamId;
     }
 
@@ -268,42 +383,70 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     }
 
     public void syncPageSettingsIfTeamMode(BoardPage page) {
-        if (!isTeamMode() || currentTeamId == null || page == null) {
+        if (!isTeamMode() || currentTeamId == null || page == null) return;
+        TeamWorkspacePage remote = getRemotePage(page.getId());
+        if (remote == null) return;
+        Settings previous = Settings.of(remote);
+        byte tier = (byte) (page.getDefaultVoltageTier() == null ? -1 : page.getDefaultVoltageTier().ordinal());
+        remote.applySettings(tier, page.isAutoEquipEnergyHatches());
+        if (!pendingSettings.containsKey(page.getId())) sendSettings(remote, previous);
+    }
+
+    private void sendSettings(TeamWorkspacePage page, Settings previous) {
+        var packet = new UpdatePageSettingsPacket(currentTeamId, page.getPageId(), page.getPageRevision(),
+                page.getDefaultVoltageTierOrdinal(), page.isAutoEquipEnergyHatches());
+        pendingSettings.put(page.getPageId(), new PendingSettings(packet.getRequestId(), previous, Settings.of(page)));
+        NetworkHandler.sendToServer(packet);
+    }
+
+    public UUID pendingSettingsId(String id) {
+        PendingSettings pending = pendingSettings.get(id);
+        return pending == null ? null : pending.id();
+    }
+
+    public void rejectSettings(S2CWorkspaceWriteResult result) {
+        String id = result.pageId();
+        if (!result.teamId().equals(currentTeamId) || !result.requestId().equals(pendingSettingsId(id))) return;
+        finishSettings(id, pendingSettings.get(id).previous());
+    }
+
+    public void confirmSettings(UpdatePageSettingsPacket packet) {
+        String id = packet.getPageId();
+        TeamWorkspacePage page = getRemotePage(id);
+        int revision = packet.getExpectedRevision();
+        if (page == null || !Objects.equals(currentTeamId, packet.getTeamId())) return;
+        boolean ours = packet.getRequestId().equals(pendingSettingsId(id));
+        if (!ours && revision < page.getPageRevision()) return;
+        page.setPageRevision(Math.max(revision, page.getPageRevision()));
+        // A consecutive settings revision carries the same graph.
+        cachedRevisions.replace(id, revision - 1, revision);
+        Draft draft = drafts.get(key(id));
+        if (draft != null && draft.base == revision - 1) draft.base = revision;
+
+        Settings confirmed = new Settings((byte) packet.getDefaultVoltageTierOrdinal(), packet.isAutoEquipEnergyHatches());
+        PendingSettings pending = pendingSettings.get(id);
+        if (pending != null && !ours) {
+            pendingSettings.put(id, new PendingSettings(pending.id(), confirmed, pending.submitted()));
             return;
         }
-        TeamWorkspacePage remotePage = getRemotePage(page.getId());
-        int rev = remotePage != null ? remotePage.getPageRevision() : 1;
-        int tierOrdinal = page.getDefaultVoltageTier() != null ? page.getDefaultVoltageTier().ordinal() : -1;
-        if (remotePage != null) {
-            pendingSettingsSnapshots.putIfAbsent(page.getId(), new PageSettingsSnapshot(
-                    remotePage.getDefaultVoltageTierOrdinal(),
-                    remotePage.isAutoEquipEnergyHatches()
-            ));
-            remotePage.applySettings((byte) tierOrdinal, page.isAutoEquipEnergyHatches());
-        }
-        com.gtceu.calcboard.network.NetworkHandler.sendToServer(
-                new com.gtceu.calcboard.network.packet.c2s.UpdatePageSettingsPacket(
-                        currentTeamId,
-                        page.getId(),
-                        rev,
-                        tierOrdinal,
-                        page.isAutoEquipEnergyHatches()
-                )
-        );
+        finishSettings(id, confirmed);
     }
 
-    public PageSettingsSnapshot consumePendingSnapshot(String pageId) {
-        return pageId != null ? pendingSettingsSnapshots.remove(pageId) : null;
-    }
-
-    public void clearPendingSnapshot(String pageId) {
-        if (pageId != null) {
-            pendingSettingsSnapshots.remove(pageId);
+    private void finishSettings(String id, Settings confirmed) {
+        PendingSettings pending = pendingSettings.remove(id);
+        TeamWorkspacePage page = getRemotePage(id);
+        if (page == null) return;
+        if (pending != null && !pending.submitted().equals(Settings.of(page))) {
+            sendSettings(page, confirmed);
+            return;
         }
+        page.applySettings(confirmed.tier(), confirmed.hatches());
+        Draft draft = drafts.get(key(id));
+        if (draft != null && draft.saveAgain && draft.pending == null) submitDraft(id, "Auto-saved changes");
     }
 
     public Set<String> getPendingSnapshotPageIds() {
-        return new HashSet<>(pendingSettingsSnapshots.keySet());
+        return new HashSet<>(pendingSettings.keySet());
     }
 
     public BoardPage getActiveBoardPage() {
@@ -320,9 +463,14 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         return getTeamGraph(getActiveTeamPageId());
     }
 
+    private FlowGraph cachedGraph(String pageId) {
+        Draft draft = drafts.get(key(pageId));
+        return draft != null ? draft.graph : teamGraphs.get(pageId);
+    }
+
     public FlowGraph getTeamGraph(String pageId) {
         if (pageId == null) pageId = getActiveTeamPageId();
-        FlowGraph g = teamGraphs.get(pageId);
+        FlowGraph g = cachedGraph(pageId);
         if (g == null) {
             TeamWorkspacePage p = remotePages.get(pageId);
             if (p != null && p.getCompressedGraphData() != null && p.getCompressedGraphData().length > 0) {
@@ -356,7 +504,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     }
 
     public void requestPageDataIfNeeded(String pageId) {
-        if (pageId == null || !isCollaborationEnabled()) return;
+        if (pageId == null || isPageDirty(pageId) || !isCollaborationEnabled()) return;
         TeamWorkspacePage page = remotePages.get(pageId);
         int serverRev = (page != null) ? page.getPageRevision() : 0;
         Integer cachedRev = cachedRevisions.get(pageId);
@@ -377,6 +525,8 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         loadingPages.remove(pageId);
 
         TeamWorkspacePage page = remotePages.get(pageId);
+        if (page != null && revision < page.getPageRevision()) return;
+        if (isPageDirty(pageId)) return;
         if (page != null) {
             page.setPageRevision(revision);
             page.setCompressedGraphData(compressedNBT);
@@ -438,13 +588,13 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                     page.setPageType(com.gtceu.calcboard.api.storage.PageType.fromNameSafe(pm.getPageType(), com.gtceu.calcboard.api.storage.PageType.STANDARD));
                     page.setParentPageId(pm.getParentPageId());
                     page.setParentModuleNodeId(pm.getParentModuleNodeId());
-                    if (page.getPageRevision() != pm.getRevision()) {
+                    if (page.getPageRevision() < pm.getRevision()) {
                         // Invalidate cache when revision changed
                         teamGraphs.remove(pm.getPageId());
                         cachedRevisions.remove(pm.getPageId());
                         page.setCompressedGraphData(null);
                     }
-                    page.setPageRevision(pm.getRevision());
+                    page.setPageRevision(Math.max(page.getPageRevision(), pm.getRevision()));
                 }
                 page.setLockHolderUUID(pm.getLockHolderUUID());
                 page.setLockHolderName(pm.getLockHolderName());
@@ -458,7 +608,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             }
 
             // Remove deleted pages
-            remotePages.keySet().removeIf(pid -> !newPageIds.contains(pid));
+            remotePages.keySet().removeIf(pid -> !newPageIds.contains(pid) && !isPageDirty(pid));
             teamGraphs.keySet().removeIf(pid -> !newPageIds.contains(pid));
             cachedRevisions.keySet().removeIf(pid -> !newPageIds.contains(pid));
 
@@ -584,20 +734,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
         markPageDirty(page.getPageId());
 
-        if (isCollaborationEnabled()) {
-            UUID teamId = resolvePacketTeamId();
-            byte[] data = page.getCompressedGraphData();
-            if ((data == null || data.length == 0) && graph != null) {
-                data = BlueprintCodec.compressTag(graph.serializeNBT());
-                page.setCompressedGraphData(data);
-            }
-            int nodeCount = graph != null ? graph.getNodes().size() : 0;
-            ClientChunkedStreamHelper.commitPageSafely(
-                    teamId, page.getPageId(), page.getTitle(), page.getFolderPath(),
-                    page.getPageType().name(), page.getParentPageId(), page.getParentModuleNodeId(),
-                    page.getPageRevision(), "Created " + page.getTitle(), data, nodeCount, 0, 0
-            );
-        }
+        if (isCollaborationEnabled()) submitDraft(page.getPageId(), "Created " + page.getTitle());
     }
 
     public void removeTeamPage(String pageId) {
@@ -605,7 +742,8 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         remotePages.remove(pageId);
         teamGraphs.remove(pageId);
         cachedRevisions.remove(pageId);
-        dirtyPages.remove(pageId);
+        drafts.remove(key(pageId));
+        pendingSettings.remove(pageId);
         myHeldLocks.remove(pageId);
         pageViewports.remove(pageId);
 
@@ -633,7 +771,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (graph == null) return false;
         if (getActiveTeamGraph() == graph) return true;
         for (TeamWorkspacePage tp : getRemotePages()) {
-            if (teamGraphs.get(tp.getPageId()) == graph) {
+            if (cachedGraph(tp.getPageId()) == graph) {
                 return true;
             }
         }
@@ -654,7 +792,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (graph == null) return null;
         if (isTeamMode()) {
             for (TeamWorkspacePage tp : getRemotePages()) {
-                if (teamGraphs.get(tp.getPageId()) == graph) {
+                if (cachedGraph(tp.getPageId()) == graph) {
                     return getTeamPageAsBoardPage(tp.getPageId());
                 }
             }
@@ -664,7 +802,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             return getTeamPageAsBoardPage(getActiveTeamPageId());
         }
         for (TeamWorkspacePage tp : getRemotePages()) {
-            if (teamGraphs.get(tp.getPageId()) == graph) {
+            if (cachedGraph(tp.getPageId()) == graph) {
                 return getTeamPageAsBoardPage(tp.getPageId());
             }
         }
@@ -718,11 +856,12 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         commitHistory.clear();
         activePresence.clear();
         myHeldLocks.clear();
-        dirtyPages.clear();
+        drafts.clear();
+        saveNotices.clear();
         loadingPages.clear();
         cachedRevisions.clear();
         pageViewports.clear();
-        pendingSettingsSnapshots.clear();
+        pendingSettings.clear();
         ChunkedPayloadAssembler.clear();
         com.gtceu.calcboard.api.storage.WorkspacePageRegistry.registerCollaborativeHandler(this);
     }

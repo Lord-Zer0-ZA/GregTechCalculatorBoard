@@ -101,7 +101,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     private final BoardNavigationHandler navigationHandler = new BoardNavigationHandler(this);
     private final BoardInputRouter inputRouter = new BoardInputRouter(this);
     private final BoardWidgetLayerRenderer widgetLayerRenderer = new BoardWidgetLayerRenderer(this);
-    private final BoardTeamSyncCoordinator teamSyncCoordinator = new BoardTeamSyncCoordinator(this);
+    private final BoardTeamSyncCoordinator teamSyncCoordinator = new BoardTeamSyncCoordinator();
 
     private BalanceSummary cachedSummary = null;
     private BalanceSummary cachedSelectionSummary = null;
@@ -881,7 +881,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
         if (pageId.equals(teamState.getActiveTeamPageId())) return;
 
         teamState.setPageViewport(teamState.getActiveTeamPageId(), this.panX, this.panY, this.zoom);
-        teamState.autoCommitAndRelease(this, teamState.getActiveTeamPageId());
+        teamState.autoCommitAndRelease();
         teamState.setActiveTeamPageId(pageId);
         restoreTeamViewport(teamState, pageId);
         com.gtceu.calcboard.network.NetworkHandler.sendToServer(
@@ -955,7 +955,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
 
         if (state.isTeamMode()) {
             state.setPageViewport(state.getActiveTeamPageId(), this.panX, this.panY, this.zoom);
-            state.autoCommitAndRelease(this, state.getActiveTeamPageId());
+            state.autoCommitAndRelease();
             state.setCurrentMode(ClientWorkspaceState.WorkspaceMode.LOCAL);
             com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator.invalidate();
             com.gtceu.calcboard.network.NetworkHandler.sendToServer(

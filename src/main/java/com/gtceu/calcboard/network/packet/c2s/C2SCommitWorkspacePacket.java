@@ -3,7 +3,7 @@ package com.gtceu.calcboard.network.packet.c2s;
 import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.s2c.S2CLockResultPacket;
-import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceErrorPacket;
+import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.api.team.CommitLogEntry;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.server.storage.*;
@@ -19,6 +19,7 @@ import javax.annotation.Nonnull;
 
 public class C2SCommitWorkspacePacket {
 
+    private final UUID requestId;
     private final @Nonnull UUID teamId;
     private final String pageId;
     private final String pageTitle;
@@ -34,6 +35,11 @@ public class C2SCommitWorkspacePacket {
     private final String parentModuleNodeId;
 
     public C2SCommitWorkspacePacket(UUID teamId, String pageId, String pageTitle, String folderPath, int revision, String commitMessage, byte[] compressedNBT, int addedNodes, int modifiedNodes, int deletedNodes, String pageType, String parentPageId, String parentModuleNodeId) {
+        this(UUID.randomUUID(), teamId, pageId, pageTitle, folderPath, revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes, pageType, parentPageId, parentModuleNodeId);
+    }
+
+    public C2SCommitWorkspacePacket(UUID requestId, UUID teamId, String pageId, String pageTitle, String folderPath, int revision, String commitMessage, byte[] compressedNBT, int addedNodes, int modifiedNodes, int deletedNodes, String pageType, String parentPageId, String parentModuleNodeId) {
+        this.requestId = requestId;
         this.teamId = teamId != null ? teamId : new UUID(0L, 0L);
         this.pageId = pageId != null ? pageId : "default";
         this.pageTitle = pageTitle != null ? pageTitle : "Page";
@@ -58,6 +64,7 @@ public class C2SCommitWorkspacePacket {
     }
 
     public C2SCommitWorkspacePacket(FriendlyByteBuf buf) {
+        this.requestId = buf.readUUID();
         this.teamId = buf.readUUID();
         this.pageId = buf.readUtf(256);
         this.pageTitle = buf.readUtf(256);
@@ -74,6 +81,7 @@ public class C2SCommitWorkspacePacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
+        buf.writeUUID(requestId);
         buf.writeUUID(teamId);
         buf.writeUtf(pageId != null ? pageId : "default");
         buf.writeUtf(pageTitle != null ? pageTitle : "Page");
@@ -89,6 +97,10 @@ public class C2SCommitWorkspacePacket {
         buf.writeUtf(parentModuleNodeId != null ? parentModuleNodeId : "");
     }
 
+    public UUID getRequestId() {
+        return requestId;
+    }
+
     public void handle(Supplier<NetworkEvent.Context> ctxSupplier) {
         NetworkEvent.Context ctx = ctxSupplier.get();
         ctx.enqueueWork(() -> {
@@ -96,72 +108,84 @@ public class C2SCommitWorkspacePacket {
             if (player == null) return;
 
             UUID playerTeamId = TeamProviderRegistry.getInstance().getPlayerTeamId(player);
-            if (playerTeamId == null || !TeamProviderRegistry.getInstance().canPlayerEdit(player, playerTeamId)) {
-                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(403, "gui.gtcalcboard.error.access_denied"));
+            if (playerTeamId == null || !teamId.equals(playerTeamId) || !TeamProviderRegistry.getInstance().canPlayerEdit(player, playerTeamId)) {
+                NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, requestId, 0, "gui.gtcalcboard.error.access_denied"));
                 return;
             }
 
             // 1. Lock ownership verification (RFC-003)
             WorkspaceLockManager lockMgr = WorkspaceLockManager.getInstance();
             if (!lockMgr.canCommit(playerTeamId, pageId, player.getUUID())) {
-                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(423, "gui.gtcalcboard.error.locked_by_other"));
+                NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, requestId, 0, "gui.gtcalcboard.error.locked_by_other"));
                 return;
             }
 
-            TeamBoardSavedData savedData = TeamBoardSavedData.get(player.serverLevel());
-            if (savedData == null) return;
-
-            String teamName = TeamProviderRegistry.getInstance().getTeamDisplayName(playerTeamId);
-            TeamWorkspaceData ws = savedData.getOrCreateWorkspace(playerTeamId, teamName);
-
-            TeamWorkspacePage page = ws.getPage(pageId);
-
-            // 2. Optimistic concurrency control / revision conflict check (RFC-003)
-            if (page != null && page.getPageRevision() != this.revision) {
-                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(409, "gui.gtcalcboard.error.revision_conflict"));
-                NetworkHandler.sendToPlayer(player, ws.buildMetaPacket());
-                return;
-            }
-
-            // 3. Update or create page
-            page = ws.commitPageGraph(pageId, pageTitle, folderPath, PageType.fromNameSafe(pageType, PageType.STANDARD),
-                    parentPageId, parentModuleNodeId, compressedNBT);
-            int nextRev = page.getPageRevision();
-
-            // 4. Record commit history
-            CommitLogEntry commit = new CommitLogEntry(
-                    ws.getGlobalRevision(),
-                    player.getUUID(),
-                    player.getGameProfile().getName(),
-                    System.currentTimeMillis(),
-                    pageId,
-                    commitMessage,
-                    addedNodes,
-                    modifiedNodes,
-                    deletedNodes
-            );
-            ws.addCommit(commit);
-
-            // 5. Release lock after committing
-            lockMgr.releaseLock(playerTeamId, pageId, player.getUUID());
-
-            // 6. Save world data
-            savedData.setDirty();
-
-            // 7. Broadcast lightweight meta packet and released lock to all team members
-            NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, ws.buildMetaPacket(), null);
-            NetworkHandler.broadcastToTeam(player.serverLevel(), playerTeamId, new S2CLockResultPacket(pageId, false, null, "", 0L), null);
-
-            // 8. Targeted Streaming (RFC-003): Stream the committed page data only to active team members viewing this page
-            java.util.Set<UUID> activePageHolders = TeamPresenceTracker.getInstance().getActiveViewersForPage(playerTeamId, pageId);
-            for (ServerPlayer member : player.serverLevel().getServer().getPlayerList().getPlayers()) {
-                if (playerTeamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(member))) {
-                    if (activePageHolders.contains(member.getUUID())) {
-                        ChunkedStreamHelper.sendPageDataSafely(member, pageId, nextRev, page.getCompressedGraphData());
-                    }
-                }
-            }
+            commitAuthorized(player);
         });
         ctx.setPacketHandled(true);
+    }
+
+    void commitAuthorized(ServerPlayer player) {
+        TeamBoardSavedData savedData = TeamBoardSavedData.get(player.serverLevel());
+        if (savedData == null) {
+            NetworkHandler.sendToPlayer(player, new S2CWorkspaceWriteResult(teamId, pageId, requestId, 0, "gui.gtcalcboard.error.generic"));
+            return;
+        }
+
+        String teamName = TeamProviderRegistry.getInstance().getTeamDisplayName(teamId);
+        TeamWorkspaceData ws = savedData.getOrCreateWorkspace(teamId, teamName);
+
+        S2CWorkspaceWriteResult result = applyGraph(ws);
+        if (!result.errorKey().isEmpty()) {
+            NetworkHandler.sendToPlayer(player, result);
+            NetworkHandler.sendToPlayer(player, ws.buildMetaPacket());
+            return;
+        }
+        TeamWorkspacePage page = ws.getPage(pageId);
+
+        // 4. Record commit history
+        CommitLogEntry commit = new CommitLogEntry(
+                ws.getGlobalRevision(),
+                player.getUUID(),
+                player.getGameProfile().getName(),
+                System.currentTimeMillis(),
+                pageId,
+                commitMessage,
+                addedNodes,
+                modifiedNodes,
+                deletedNodes
+        );
+        ws.addCommit(commit);
+
+        // 5. Release lock after committing
+        WorkspaceLockManager.getInstance().releaseLock(teamId, pageId, player.getUUID());
+
+        // 6. Save world data
+        savedData.setDirty();
+        NetworkHandler.sendToPlayer(player, result);
+
+        // 7. Broadcast lightweight meta packet and released lock to all team members
+        NetworkHandler.broadcastToTeam(player.serverLevel(), teamId, ws.buildMetaPacket(), null);
+        NetworkHandler.broadcastToTeam(player.serverLevel(), teamId, new S2CLockResultPacket(pageId, false, null, "", 0L), null);
+
+        // 8. Targeted Streaming (RFC-003): Stream the committed page data only to active team members viewing this page
+        java.util.Set<UUID> activePageHolders = TeamPresenceTracker.getInstance().getActiveViewersForPage(teamId, pageId);
+        for (ServerPlayer member : player.serverLevel().getServer().getPlayerList().getPlayers()) {
+            if (teamId.equals(TeamProviderRegistry.getInstance().getPlayerTeamId(member))) {
+                if (activePageHolders.contains(member.getUUID())) {
+                    ChunkedStreamHelper.sendPageDataSafely(member, pageId, result.revision(), page.getCompressedGraphData());
+                }
+            }
+        }
+    }
+
+    S2CWorkspaceWriteResult applyGraph(TeamWorkspaceData workspace) {
+        TeamWorkspacePage page = workspace.getPage(pageId);
+        if (page != null && page.getPageRevision() != revision) {
+            return new S2CWorkspaceWriteResult(teamId, pageId, requestId, 0, "gui.gtcalcboard.error.revision_conflict");
+        }
+        page = workspace.commitPageGraph(pageId, pageTitle, folderPath, PageType.fromNameSafe(pageType, PageType.STANDARD),
+                parentPageId, parentModuleNodeId, compressedNBT);
+        return new S2CWorkspaceWriteResult(teamId, pageId, requestId, page.getPageRevision(), "");
     }
 }

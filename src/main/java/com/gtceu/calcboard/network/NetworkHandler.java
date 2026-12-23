@@ -22,7 +22,7 @@ import java.util.UUID;
  */
 public class NetworkHandler {
 
-    private static final String PROTOCOL_VERSION = "2.2.0";
+    private static final String PROTOCOL_VERSION = "2.3.0";
     private static int packetId = 0;
 
     public static final SimpleChannel CHANNEL = initChannel();
@@ -57,6 +57,7 @@ public class NetworkHandler {
         registerMessage(S2CLockResultPacket.class, S2CLockResultPacket::encode, S2CLockResultPacket::new, S2CLockResultPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(S2CBroadcastPresencePacket.class, S2CBroadcastPresencePacket::encode, S2CBroadcastPresencePacket::new, S2CBroadcastPresencePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(S2CWorkspaceErrorPacket.class, S2CWorkspaceErrorPacket::encode, S2CWorkspaceErrorPacket::new, S2CWorkspaceErrorPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(S2CWorkspaceWriteResult.class, S2CWorkspaceWriteResult::encode, S2CWorkspaceWriteResult::new, S2CWorkspaceWriteResult::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(S2CSyncWorkspaceMetaPacket.class, S2CSyncWorkspaceMetaPacket::encode, S2CSyncWorkspaceMetaPacket::new, S2CSyncWorkspaceMetaPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(S2CSyncPageDataPacket.class, S2CSyncPageDataPacket::encode, S2CSyncPageDataPacket::new, S2CSyncPageDataPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(S2CChunkedDataPacket.class, S2CChunkedDataPacket::encode, S2CChunkedDataPacket::new, S2CChunkedDataPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
