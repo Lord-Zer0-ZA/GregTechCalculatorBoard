@@ -221,7 +221,15 @@ public class BoardSelectionModel {
         return null;
     }
 
+    public void cutSelection(IBoardScreenContext screen) {
+        removeSelection(screen, true);
+    }
+
     public void deleteSelection(IBoardScreenContext screen) {
+        removeSelection(screen, false);
+    }
+
+    private void removeSelection(IBoardScreenContext screen, boolean cut) {
         if (isEmpty()) return;
         FlowGraph graph = screen.getGraph();
         if (graph == null) return;
@@ -276,8 +284,10 @@ public class BoardSelectionModel {
         }
 
         List<BoardCommand> commands = new ArrayList<>();
-        var removal = prepareRemoval(screen, removedNodes, removedEdges, "Delete nodes");
+        String action = cut ? "Cut" : "Delete";
+        var removal = prepareRemoval(screen, removedNodes, removedEdges, action + " nodes");
         if (removal == null) return;
+        if (cut && !copyToClipboard(screen, graph, allTargetNodeIds)) return;
         if (!removedNodes.isEmpty() || !removedEdges.isEmpty()) {
             removal.redo(graph);
             commands.add(removal);
@@ -290,17 +300,17 @@ public class BoardSelectionModel {
         }
 
         if (!removedNotes.isEmpty()) {
-            commands.add(new BoardCommand.RemoveStickyNotesCommand(removedNotes, "Delete notes"));
+            commands.add(new BoardCommand.RemoveStickyNotesCommand(removedNotes, action + " notes"));
         }
         if (!removedFrames.isEmpty()) {
-            commands.add(new BoardCommand.RemoveFramesCommand(removedFrames, "Delete frames"));
+            commands.add(new BoardCommand.RemoveFramesCommand(removedFrames, action + " frames"));
         }
 
         if (!commands.isEmpty()) {
             if (commands.size() == 1) {
                 screen.recordCommand(commands.get(0));
             } else {
-                screen.recordCommand(new BoardCommand.CompoundCommand(commands, "Delete " + count + " components"));
+                screen.recordCommand(new BoardCommand.CompoundCommand(commands, action + " " + count + " components"));
             }
         }
 
@@ -308,6 +318,11 @@ public class BoardSelectionModel {
         screen.rebuildBoardWidgets();
         screen.markSummaryDirty();
 
+        if (cut) {
+            TutorialManager.getInstance().onCut();
+            screen.showToast(Component.literal("§6✂ ").append(Component.translatable("message.gtcalcboard.cut_components", String.valueOf(count))));
+            return;
+        }
         for (RecipeNode n : removedNodes) {
             TutorialManager.getInstance().onNodeRemoved(n);
         }
@@ -315,8 +330,8 @@ public class BoardSelectionModel {
         screen.showToast(Component.literal("§c✖ ").append(Component.translatable("message.gtcalcboard.deleted_components", String.valueOf(count))));
     }
 
-    private boolean copyToClipboard(IBoardScreenContext screen, FlowGraph graph) {
-        if (NodeClipboard.getInstance().tryCopy(graph, selectedNodeIds, selectedNoteIds, selectedFrameIds)) return true;
+    private boolean copyToClipboard(IBoardScreenContext screen, FlowGraph graph, Set<String> nodeIds) {
+        if (NodeClipboard.getInstance().tryCopy(graph, nodeIds, selectedNoteIds, selectedFrameIds)) return true;
         screen.showToast(Component.translatable("message.gtcalcboard.module_not_ready"));
         return false;
     }
@@ -330,7 +345,7 @@ public class BoardSelectionModel {
         if (graph == null) return;
 
         int count = size();
-        if (!copyToClipboard(screen, graph)) return;
+        if (!copyToClipboard(screen, graph, selectedNodeIds)) return;
         screen.showToast(Component.literal("§a✔ ").append(Component.translatable("message.gtcalcboard.copied_components", String.valueOf(count))));
     }
 
@@ -383,83 +398,12 @@ public class BoardSelectionModel {
         screen.showToast(Component.literal("§a✔ ").append(Component.translatable("message.gtcalcboard.pasted_components", String.valueOf(res.size()))));
     }
 
-    public void cutSelection(IBoardScreenContext screen) {
-        if (isEmpty()) return;
-        FlowGraph graph = screen.getGraph();
-        if (graph == null) return;
-
-        int count = size();
-
-        List<RecipeNode> removedNodes = new ArrayList<>();
-        List<FlowGraph.ConnectionEdge> removedEdges = new ArrayList<>();
-        List<CanvasStickyNote> removedNotes = new ArrayList<>();
-        List<CanvasGroupFrame> removedFrames = new ArrayList<>();
-
-        for (RecipeNode n : graph.getNodes()) {
-            if (selectedNodeIds.contains(n.getId())) {
-                removedNodes.add(n);
-            }
-        }
-        for (FlowGraph.ConnectionEdge e : graph.getConnections()) {
-            if (selectedNodeIds.contains(e.fromNodeId()) || selectedNodeIds.contains(e.toNodeId())) {
-                removedEdges.add(e);
-            }
-        }
-        for (CanvasStickyNote note : graph.getStickyNotes()) {
-            if (selectedNoteIds.contains(note.getId())) {
-                removedNotes.add(note);
-            }
-        }
-        for (CanvasGroupFrame frame : graph.getFrames()) {
-            if (selectedFrameIds.contains(frame.getId())) {
-                removedFrames.add(frame);
-            }
-        }
-
-        List<BoardCommand> commands = new ArrayList<>();
-        var removal = prepareRemoval(screen, removedNodes, removedEdges, "Cut nodes");
-        if (removal == null) return;
-        if (!copyToClipboard(screen, graph)) return;
-        if (!removedNodes.isEmpty() || !removedEdges.isEmpty()) {
-            removal.redo(graph);
-            commands.add(removal);
-        }
-        for (CanvasStickyNote note : removedNotes) {
-            graph.removeStickyNote(note);
-        }
-        for (CanvasGroupFrame frame : removedFrames) {
-            graph.removeFrame(frame);
-        }
-
-        if (!removedNotes.isEmpty()) {
-            commands.add(new BoardCommand.RemoveStickyNotesCommand(removedNotes, "Cut sticky notes"));
-        }
-        if (!removedFrames.isEmpty()) {
-            commands.add(new BoardCommand.RemoveFramesCommand(removedFrames, "Cut frames"));
-        }
-
-        if (!commands.isEmpty()) {
-            if (commands.size() == 1) {
-                screen.recordCommand(commands.get(0));
-            } else {
-                screen.recordCommand(new BoardCommand.CompoundCommand(commands, "Cut " + count + " components"));
-            }
-        }
-
-        clear();
-        screen.rebuildBoardWidgets();
-        screen.markSummaryDirty();
-        TutorialManager.getInstance().onCut();
-
-        screen.showToast(Component.literal("§6✂ ").append(Component.translatable("message.gtcalcboard.cut_components", String.valueOf(count))));
-    }
-
     public void duplicateSelection(IBoardScreenContext screen, double mouseX, double mouseY) {
         if (isEmpty()) return;
         FlowGraph graph = screen.getGraph();
         if (graph == null) return;
 
-        if (!copyToClipboard(screen, graph)) return;
+        if (!copyToClipboard(screen, graph, selectedNodeIds)) return;
         double canvasX = screen.toCanvasX(mouseX) + 30.0;
         double canvasY = screen.toCanvasY(mouseY) + 30.0;
         pasteSelection(screen, canvasX, canvasY);

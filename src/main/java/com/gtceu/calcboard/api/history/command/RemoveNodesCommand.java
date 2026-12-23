@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.api.history.command;
 
 import com.gtceu.calcboard.api.history.BoardCommand;
+import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 
@@ -15,6 +16,7 @@ import java.util.*;
 public class RemoveNodesCommand implements BoardCommand {
     private final List<RecipeNode> nodes;
     private final List<FlowGraph.ConnectionEdge> edges;
+    private final Map<CanvasGroupFrame, List<String>> frameMembers = new HashMap<>();
     private final String description;
     private final List<BoardPage> capturedSubPages;
 
@@ -66,6 +68,10 @@ public class RemoveNodesCommand implements BoardCommand {
                 graph.addNode(n);
             }
         }
+        frameMembers.forEach((frame, members) -> {
+            frame.getContainedNodeIds().clear();
+            members.forEach(frame::addNode);
+        });
         for (FlowGraph.ConnectionEdge e : edges) {
             graph.addConnection(e);
         }
@@ -77,6 +83,13 @@ public class RemoveNodesCommand implements BoardCommand {
 
     @Override
     public void redo(FlowGraph graph) {
+        // Removing a node also edits surviving frames. Preserve their member order.
+        frameMembers.clear();
+        for (CanvasGroupFrame frame : graph.getFrames()) {
+            if (nodes.stream().anyMatch(node -> frame.containsNode(node.getId()))) {
+                frameMembers.put(frame, List.copyOf(frame.getContainedNodeIds()));
+            }
+        }
         for (FlowGraph.ConnectionEdge e : edges) {
             graph.removeConnection(e);
         }

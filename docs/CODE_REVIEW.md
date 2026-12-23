@@ -126,6 +126,10 @@ Every team starts with `page_main`. When metadata changes directly from one none
 
 **Source review** · `client/gui/BoardSelectionModel.java:227–262,378–430`, `api/storage/NodeClipboard.java:79–90,156–173`, `api/model/FlowGraph.java:325–389`
 
+**Status · All 1,632 StarT/EMI tests passed. In-game and multiplayer checks pending.** Cut and Delete now collect the same layers, frames and incident wires before removal. Cutting the frame alone also copies all layers. Undo restores the ordered membership of affected frames.
+
+`SelectionRemovalTest` reproduced all three failures before the fix. It checks a layer cut with a weighted external wire on its sibling, a frame-only cut, clipboard contents, repeated undo and redo, and membership after removing an ordinary shared-pool node.
+
 Select one layer of a compound machine. Clipboard copy expands the selection to siblings, while Cut records only explicitly selected nodes, frames and wires. Removing one layer deletes the entire group. Undo can restore just one layer and omit connections on the others.
 
 - **Fix** Reuse Delete's expanded set of nodes, frames and incident edges for Cut. Capture surviving frame memberships too, since removal mutates those frames and adding a node alone does not restore membership.
@@ -287,6 +291,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8) and batch ingredient scaling (11) are complete in automated tests. Next, fix edit history (9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9) and batch ingredient scaling (11) are complete in automated tests. Next, preserve wire weights when endpoints change (10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.
