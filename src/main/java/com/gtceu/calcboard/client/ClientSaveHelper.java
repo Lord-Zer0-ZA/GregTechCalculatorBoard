@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -13,7 +14,7 @@ public final class ClientSaveHelper {
     private ClientSaveHelper() {}
 
     public static File getClientSaveFile(File defaultSaveDir) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc != null) {
             // Case 1: Singleplayer world
             var singleplayer = mc.getSingleplayerServer();

@@ -40,10 +40,8 @@ public class ReflectorHelper {
 
         if (item instanceof BlockItem blockItem) {
             Block block = blockItem.getBlock();
-            if (block != null) {
-                stats = inspectReflectorObject(block, 0);
-                if (stats != null) return stats;
-            }
+            stats = inspectReflectorObject(block, 0);
+            if (stats != null) return stats;
         }
 
         return null;

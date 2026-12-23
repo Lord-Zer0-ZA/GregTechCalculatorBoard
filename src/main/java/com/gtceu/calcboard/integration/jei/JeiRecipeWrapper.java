@@ -12,7 +12,7 @@ public record JeiRecipeWrapper<T>(
         T recipe
 ) {
     public ResourceLocation getCategoryId() {
-        if (category == null || category.getRecipeType() == null) return null;
+        if (category == null) return null;
         return category.getRecipeType().getUid();
     }
 

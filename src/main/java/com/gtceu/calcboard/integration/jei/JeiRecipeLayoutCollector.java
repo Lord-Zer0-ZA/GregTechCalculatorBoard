@@ -94,7 +94,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
         @Override
         public IRecipeSlotBuilder addItemStack(@Nonnull ItemStack stack) {
-            if (stack != null && !stack.isEmpty()) {
+            if (!stack.isEmpty()) {
                 this.itemStacks.add(stack);
             }
             return this;
@@ -102,11 +102,9 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
         @Override
         public IRecipeSlotBuilder addItemStacks(@Nonnull List<ItemStack> itemStacks) {
-            if (itemStacks != null) {
-                for (ItemStack is : itemStacks) {
-                    if (is != null && !is.isEmpty()) {
-                        this.itemStacks.add(is);
-                    }
+            for (ItemStack is : itemStacks) {
+                if (is != null && !is.isEmpty()) {
+                    this.itemStacks.add(is);
                 }
             }
             return this;
@@ -114,7 +112,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
         @Override
         public IRecipeSlotBuilder addFluidStack(@Nonnull Fluid fluid, long amount) {
-            if (fluid != null && fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
+            if (fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
                 this.fluidStacks.add(new FluidStack(fluid, (int) Math.max(1, amount)));
             }
             return this;
@@ -122,7 +120,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
         @Override
         public IRecipeSlotBuilder addFluidStack(@Nonnull Fluid fluid, long amount, @javax.annotation.Nullable CompoundTag tag) {
-            if (fluid != null && fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
+            if (fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
                 FluidStack fs = new FluidStack(fluid, (int) Math.max(1, amount));
                 if (tag != null) {
                     fs.setTag(tag);
@@ -134,7 +132,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
         @Override
         public IRecipeSlotBuilder addIngredients(@Nonnull Ingredient ingredient) {
-            if (ingredient == null || ingredient.isEmpty()) return this;
+            if (ingredient.isEmpty()) return this;
             ItemStack[] items = ingredient.getItems();
             for (ItemStack is : items) {
                 addItemStackIfValid(is);
@@ -254,7 +252,7 @@ public class JeiRecipeLayoutCollector implements IRecipeLayoutBuilder {
 
         @Override
         public IRecipeSlotBuilder setSlotName(@Nonnull String slotName) {
-            this.slotName = slotName != null ? slotName : "";
+            this.slotName = slotName;
             return this;
         }
     }

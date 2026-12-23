@@ -90,10 +90,8 @@ public class TutorialStepTest {
                 Assertions.assertTrue(json.has(step.getDescKey()), langFileName + " missing: " + step.getDescKey());
                 Assertions.assertFalse(json.get(step.getTitleKey()).getAsString().isEmpty(), langFileName + " empty value for: " + step.getTitleKey());
                 Assertions.assertFalse(json.get(step.getDescKey()).getAsString().isEmpty(), langFileName + " empty value for: " + step.getDescKey());
-                if (step.getResultKey() != null) {
-                    Assertions.assertTrue(json.has(step.getResultKey()), langFileName + " missing result key: " + step.getResultKey());
-                    Assertions.assertFalse(json.get(step.getResultKey()).getAsString().isEmpty(), langFileName + " empty value for result key: " + step.getResultKey());
-                }
+                Assertions.assertTrue(json.has(step.getResultKey()), langFileName + " missing result key: " + step.getResultKey());
+                Assertions.assertFalse(json.get(step.getResultKey()).getAsString().isEmpty(), langFileName + " empty value for result key: " + step.getResultKey());
             }
 
             for (String k : exitKeys) {

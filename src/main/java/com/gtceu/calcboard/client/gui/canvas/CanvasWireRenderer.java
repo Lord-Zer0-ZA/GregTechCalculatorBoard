@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.canvas;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -18,7 +19,6 @@ import net.minecraft.client.gui.screens.Screen;
 import com.gtceu.calcboard.client.gui.util.OklabColorUtil;
 
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 
 import java.util.ArrayList;
@@ -277,9 +277,8 @@ public class CanvasWireRenderer {
     }
 
     private static void renderPriorityBadges(GuiGraphics graphics, List<WirePriorityBadge> badges) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.font == null) return;
-        Font font = mc.font;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
+        if (font == null) return;
 
         for (WirePriorityBadge b : badges) {
             graphics.pose().pushPose();

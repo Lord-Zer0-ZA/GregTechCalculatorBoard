@@ -92,8 +92,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         this.outgoingScrollOffset = 0;
         this.visible = true;
 
-        Minecraft mc = Minecraft.getInstance();
-        Font font = mc != null ? mc.font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         int screenWidth = getScreenWidth();
         int screenHeight = getScreenHeight();
         int x = (screenWidth - DIALOG_WIDTH) / 2;
@@ -207,9 +206,8 @@ public class JunctionSupplyDialog implements IBoardModal {
     public void render(GuiGraphics graphics, int screenWidth, int screenHeight, int mouseX, int mouseY) {
         if (!visible || targetNode == null) return;
 
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.font == null) return;
-        Font font = mc.font;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
+        if (font == null) return;
         int x = (screenWidth - DIALOG_WIDTH) / 2;
         int y = (screenHeight - DIALOG_HEIGHT) / 2;
 
@@ -404,7 +402,7 @@ public class JunctionSupplyDialog implements IBoardModal {
         int pBtnRightX = x + SRC_SELECTOR_RIGHT_X;
         int pBoxW = pBtnRightX - (pBtnLeftX + 16) - 4;
         renderNavArrow(graphics, font, pBtnLeftX, row1Y, "◀", mouseX, mouseY);
-        String pName = curPage != null ? (curPage.getName() != null && !curPage.getName().isEmpty() ? curPage.getName() : curPage.getId()) : "None";
+        String pName = curPage != null ? (!curPage.getName().isEmpty() ? curPage.getName() : curPage.getId()) : "None";
         renderSelectorBox(graphics, font, pBtnLeftX + 16, row1Y, pBoxW, pName);
         renderNavArrow(graphics, font, pBtnRightX, row1Y, "▶", mouseX, mouseY);
 
@@ -866,7 +864,7 @@ public class JunctionSupplyDialog implements IBoardModal {
 
     private void renderExportTargetRow(GuiGraphics graphics, @Nonnull Font font, int x, int rowY, CrossPageExportTarget target, int mouseX, int mouseY) {
         BoardPage targetPage = ClientWorkspaceState.resolveActiveWorkspacePage(target.targetPageId());
-        String pageName = targetPage != null && targetPage.getName() != null && !targetPage.getName().isEmpty() ? targetPage.getName() : target.targetPageId();
+        String pageName = targetPage != null && !targetPage.getName().isEmpty() ? targetPage.getName() : target.targetPageId();
         String label = "\uD83D\uDD17 " + pageName;
         boolean labelHover = mouseX >= x + 14 && mouseX <= x + 99 && mouseY >= rowY && mouseY <= rowY + 14;
         int labelCol = labelHover ? 0xFF7DD3FC : 0xFF38BDF8;
@@ -971,10 +969,9 @@ public class JunctionSupplyDialog implements IBoardModal {
     private void removeExportTarget(int idx) {
         if (idx >= 0 && idx < exportTargets.size()) {
             exportTargets.remove(idx);
-            Minecraft mc = Minecraft.getInstance();
             int x = (getScreenWidth() - DIALOG_WIDTH) / 2;
             int y = (getScreenHeight() - DIALOG_HEIGHT) / 2;
-            initExportTargets(mc != null ? mc.font : null, x, y);
+            initExportTargets(ClientSafetyHelper.getFontIfAvailable(), x, y);
             playClickSound();
         }
     }
@@ -985,9 +982,8 @@ public class JunctionSupplyDialog implements IBoardModal {
         int btnW = 80;
         int btnH = 12;
         if (mouseX >= btnX && mouseX <= btnX + btnW && mouseY >= btnY && mouseY <= btnY + btnH) {
-            Minecraft mc = Minecraft.getInstance();
             int y = (getScreenHeight() - DIALOG_HEIGHT) / 2;
-            addExportTarget(mc != null ? mc.font : null, x, y);
+            addExportTarget(ClientSafetyHelper.getFontIfAvailable(), x, y);
             return true;
         }
         return false;
@@ -1493,8 +1489,8 @@ public class JunctionSupplyDialog implements IBoardModal {
     }
 
     private void playClickSound() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     }
@@ -1575,13 +1571,13 @@ public class JunctionSupplyDialog implements IBoardModal {
 
     private int getScreenWidth() {
         if (parent != null && parent.width > 0) return parent.width;
-        Minecraft mc = Minecraft.getInstance();
-        return (mc != null && mc.getWindow() != null) ? mc.getWindow().getGuiScaledWidth() : 800;
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        return mc != null ? mc.getWindow().getGuiScaledWidth() : 800;
     }
 
     private int getScreenHeight() {
         if (parent != null && parent.height > 0) return parent.height;
-        Minecraft mc = Minecraft.getInstance();
-        return (mc != null && mc.getWindow() != null) ? mc.getWindow().getGuiScaledHeight() : 600;
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        return mc != null ? mc.getWindow().getGuiScaledHeight() : 600;
     }
 }

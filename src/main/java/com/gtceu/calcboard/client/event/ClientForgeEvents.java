@@ -48,7 +48,7 @@ public class ClientForgeEvents {
     public static void onScreenMouseClicked(ScreenEvent.MouseButtonPressed.Pre event) {
         if (!(event.getScreen() instanceof net.minecraft.client.gui.screens.ChatScreen)) return;
         Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
-        if (mc == null || mc.gui == null) return;
+        if (mc == null) return;
 
         net.minecraft.network.chat.Style style = mc.gui.getChat().getClickedComponentStyleAt(event.getMouseX(), event.getMouseY());
         var clickEvent = style == null ? null : style.getClickEvent();
@@ -125,7 +125,7 @@ public class ClientForgeEvents {
     public static void onPlayerLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
         welcomeMessageDelayTicks = -1;
         updateMessageDelayTicks = -1;
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc != null && mc.screen instanceof BoardScreen) {
             mc.setScreen(null);
         }
@@ -194,7 +194,7 @@ public class ClientForgeEvents {
 
     @SubscribeEvent
     public static void onScreenKeyPressed(ScreenEvent.KeyPressed.Post event) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null || mc.screen == null || mc.player == null || mc.level == null) return;
 
         net.minecraft.client.gui.screens.Screen screen = event.getScreen();
@@ -324,7 +324,7 @@ public class ClientForgeEvents {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             IconPrewarmer.getInstance().tick();
-            Minecraft mc = Minecraft.getInstance();
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
             if (mc == null || mc.player == null || mc.level == null) {
                 while (KeyBindings.OPEN_BOARD.consumeClick()) {
                     // Drain clicks while outside world

@@ -287,7 +287,7 @@ public class RecipeSearchDialog implements IBoardModal {
             ResourceLocation catId = frame.getSharedRecipeCategoryId(graph);
             if (catId != null) {
                 prefill = "[" + catId.getPath() + "] ";
-            } else if (frame.getTitle() != null && !frame.getTitle().isEmpty()) {
+            } else if (!frame.getTitle().isEmpty()) {
                 prefill = "[" + frame.getTitle() + "] ";
             }
         }
@@ -481,8 +481,8 @@ public class RecipeSearchDialog implements IBoardModal {
             searchBox.setFocused(true);
             searchBox.setCursorPosition(searchBox.getValue().length());
         }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(
                 SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.get(), 1.2F)
             );

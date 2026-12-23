@@ -222,7 +222,7 @@ For VS Code's Java extension, add these entries to your workspace settings so it
 
 After running the tests, use `bash gradle/check-nulls.sh` from the repository root to check main and test sources with Eclipse's compiler. Set `JAVA_HOME` to JDK 17. The script uses the offline Gradle cache and the Java extension under `~/.vscode/extensions/redhat.java-*-linux-x64`. Set `JAVA_EXTENSION_DIR` to select another installation with a bundled runtime and compiler.
 
-The check fails on compilation errors, null type mismatches, unchecked null conversions and possible null dereferences. Review `build/nullcheck.log` for all diagnostics, including redundant comparisons. This optional check runs separately from the Gradle test suite.
+The check fails on compilation errors and Eclipse null warnings, including redundant checks, impossible comparisons, unchecked conversions and possible null dereferences. Review `build/nullcheck.log` for diagnostics. This optional check runs separately from the Gradle test suite.
 
 The compiled jar will be located in `build/libs/gtcalcboard-1.20.1-2.4.4.jar`.
 

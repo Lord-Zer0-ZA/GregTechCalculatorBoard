@@ -289,7 +289,7 @@ public final class GTCEuPatternScanner {
         }
         if (sp instanceof PredicateStates ps && ps.states != null) {
             for (BlockState state : ps.states) {
-                if (state != null && state.getBlock() != null) list.add(state.getBlock());
+                if (state != null) list.add(state.getBlock());
             }
             return list;
         }

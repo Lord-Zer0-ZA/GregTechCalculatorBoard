@@ -88,10 +88,10 @@ public class CommitLogEntry {
         if (authorUUID != null) {
             tag.putUUID("AuthorUUID", authorUUID);
         }
-        tag.putString("AuthorName", authorName != null ? authorName : "Unknown");
+        tag.putString("AuthorName", authorName);
         tag.putLong("Timestamp", timestamp);
-        tag.putString("PageId", pageId != null ? pageId : "default");
-        tag.putString("Message", message != null ? message : "");
+        tag.putString("PageId", pageId);
+        tag.putString("Message", message);
         tag.putInt("AddedNodes", addedNodes);
         tag.putInt("ModifiedNodes", modifiedNodes);
         tag.putInt("DeletedNodes", deletedNodes);
@@ -104,10 +104,10 @@ public class CommitLogEntry {
         if (authorUUID != null) {
             buf.writeUUID(authorUUID);
         }
-        buf.writeUtf(authorName != null ? authorName : "Unknown");
+        buf.writeUtf(authorName);
         buf.writeLong(timestamp);
-        buf.writeUtf(pageId != null ? pageId : "default");
-        buf.writeUtf(message != null ? message : "");
+        buf.writeUtf(pageId);
+        buf.writeUtf(message);
         buf.writeVarInt(addedNodes);
         buf.writeVarInt(modifiedNodes);
         buf.writeVarInt(deletedNodes);

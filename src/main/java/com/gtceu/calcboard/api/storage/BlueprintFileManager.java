@@ -122,7 +122,7 @@ public class BlueprintFileManager {
         if (file == null || !file.exists() || !file.isFile()) return null;
         try {
             CompoundTag tag = NbtIo.readCompressed(file);
-            if (tag != null && FolderBlueprintPackage.FORMAT.equals(tag.getString("format"))) {
+            if (FolderBlueprintPackage.FORMAT.equals(tag.getString("format"))) {
                 return FolderBlueprintPackage.deserializeNBT(tag);
             }
         } catch (Exception ignored) {
@@ -140,9 +140,7 @@ public class BlueprintFileManager {
         if (file == null || !file.exists() || !file.isFile()) return null;
         try {
             CompoundTag tag = NbtIo.readCompressed(file);
-            if (tag != null) {
-                return BlueprintPackage.deserializeNBT(tag);
-            }
+            return BlueprintPackage.deserializeNBT(tag);
         } catch (Exception ignored) {
             // If NBT compressed read fails, try reading as raw text (GTBOARD:... string)
             try {

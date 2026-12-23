@@ -195,7 +195,7 @@ public final class EmiSlotChanceExtractor {
         }
         if (inner instanceof net.minecraft.world.item.crafting.Ingredient ing) {
             net.minecraft.world.item.ItemStack[] items = ing.getItems();
-            if (items != null && items.length > 0 && !items[0].isEmpty()) {
+            if (items.length > 0 && !items[0].isEmpty()) {
                 return ForgeRegistries.ITEMS.getKey(items[0].getItem());
             }
         }

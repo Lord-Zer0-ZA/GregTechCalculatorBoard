@@ -99,7 +99,7 @@ public final class MicroIconRenderer {
         if (RenderSystem.isOnRenderThread()) {
             destroySharedTargetNow();
         } else {
-            Minecraft mc = Minecraft.getInstance();
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
             if (mc != null) {
                 mc.execute(MicroIconRenderer::destroySharedTargetNow);
             }

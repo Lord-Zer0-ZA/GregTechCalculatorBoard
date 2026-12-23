@@ -51,7 +51,7 @@ public final class PageBrowserTreeModel {
             boolean isModule = p.isModuleSubPage();
             String f = isModule
                     ? ("📦 " + net.minecraft.network.chat.Component.translatable("gui.gtcalcboard.subpage.module_section").getString())
-                    : (p.getFolderPath() != null ? p.getFolderPath().trim() : "");
+                    : p.getFolderPath().trim();
             if (!query.isEmpty() && !p.getName().toLowerCase().contains(query) && !f.toLowerCase().contains(query)) {
                 continue;
             }

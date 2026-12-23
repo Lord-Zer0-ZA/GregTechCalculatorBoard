@@ -233,7 +233,7 @@ public class DynamicAddonCrawler {
             return;
         }
         res = r.getResultItem(RegistryAccess.EMPTY);
-        if (res != null && !res.isEmpty()) {
+        if (!res.isEmpty()) {
             outputStacks.add(res);
         }
     }

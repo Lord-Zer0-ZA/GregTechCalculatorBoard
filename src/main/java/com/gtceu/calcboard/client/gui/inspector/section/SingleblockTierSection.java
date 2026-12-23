@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.inspector.section;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.NodeWorkstationResolver;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -202,8 +203,8 @@ public class SingleblockTierSection implements IInspectorSection {
             int cy = gridY + (i / cols) * (chipH + 4);
             if (mouseX >= cx && mouseX <= cx + chipW && mouseY >= cy && mouseY <= cy + chipH) {
                 applyTierSelection(t);
-                Minecraft mc = Minecraft.getInstance();
-                if (mc != null && mc.getSoundManager() != null) {
+                Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+                if (mc != null) {
                     mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 }
                 if (widget != null) widget.invalidateCache();

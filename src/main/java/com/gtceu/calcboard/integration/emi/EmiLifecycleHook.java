@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.integration.emi;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.GregTechCalcBoard;
 import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.recipe.EmiRecipeManager;
@@ -84,7 +85,7 @@ public class EmiLifecycleHook {
 
             CURRENT_POLL_TASK = getScheduler().scheduleAtFixedRate(() -> {
                 try {
-                    Minecraft mc = Minecraft.getInstance();
+                    Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
                     // If client is logged out or world is tearing down, abort watcher
                     if (mc == null || mc.level == null) {
                         if (attempts.incrementAndGet() > 20) { // Give 5 seconds before cancelling outside world

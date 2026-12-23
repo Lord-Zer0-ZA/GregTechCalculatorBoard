@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.render;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
 import net.minecraft.client.gui.GuiGraphics;
@@ -131,13 +132,13 @@ public final class IngredientRenderer {
             }
             if (item == null || item == Items.AIR) return null;
             ItemStack stack = new ItemStack(item);
-            var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc == null || mc.getItemRenderer() == null) {
+            var mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc == null) {
                 return new CachedItem(stack, null, 1.0f, 1.0f, 1.0f, 1.0f, false);
             }
             var itemRenderer = mc.getItemRenderer();
             var model = itemRenderer.getModel(stack, null, null, 0);
-            if (model == null || model.isGui3d() || model.isCustomRenderer()) {
+            if (model.isGui3d() || model.isCustomRenderer()) {
                 return new CachedItem(stack, null, 1.0f, 1.0f, 1.0f, 1.0f, false);
             }
             var modelData = java.util.Objects.requireNonNull(net.minecraftforge.client.model.data.ModelData.EMPTY);
@@ -147,10 +148,7 @@ public final class IngredientRenderer {
             if (hasMultipleTintLayers(quads)) {
                 return new CachedItem(stack, null, 1.0f, 1.0f, 1.0f, 1.0f, false);
             }
-            int tint = -1;
-            if (mc.getItemColors() != null) {
-                tint = mc.getItemColors().getColor(stack, 0);
-            }
+            int tint = mc.getItemColors().getColor(stack, 0);
             float r = 1.0f, g = 1.0f, b = 1.0f, a = 1.0f;
             if (tint != -1) {
                 a = Math.max(0.01f, ((tint >> 24) & 0xFF) / 255.0f);
@@ -214,8 +212,8 @@ public final class IngredientRenderer {
             }
             if (stillTexture == null) return null;
 
-            var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc == null || mc.getModelManager() == null) return null;
+            var mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc == null) return null;
 
             var atlas = mc.getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
             var sprite = atlas.apply(stillTexture);

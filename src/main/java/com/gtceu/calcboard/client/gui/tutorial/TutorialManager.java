@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.tutorial;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 
 import com.gtceu.calcboard.api.type.GTVoltageTier;
@@ -1268,8 +1269,8 @@ public class TutorialManager {
 
     private void playUiSound(int soundType, float pitch) {
         try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.getSoundManager() != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 net.minecraft.sounds.SoundEvent sound = switch (soundType) {
                     case 1 -> SoundEvents.EXPERIENCE_ORB_PICKUP;
                     case 2 -> SoundEvents.UI_TOAST_CHALLENGE_COMPLETE;

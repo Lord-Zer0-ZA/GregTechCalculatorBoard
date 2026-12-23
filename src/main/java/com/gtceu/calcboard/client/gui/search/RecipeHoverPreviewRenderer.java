@@ -63,7 +63,7 @@ public class RecipeHoverPreviewRenderer {
             }
         }
 
-        int extraWarningH = (sr != null && !sr.isSupported()) ? 24 : 0;
+        int extraWarningH = sr.isSupported() ? 0 : 24;
         int cardW = Math.max(140, contentW + 16);
         int cardH = contentH + 34 + extraWarningH;
 
@@ -362,13 +362,13 @@ public class RecipeHoverPreviewRenderer {
         }
 
         // Stats Footer (Duration & EU/t / RF/t / Heat)
-        int footerY = cardY + cardH - 16 - ((sr != null && !sr.isSupported()) ? 24 : 0);
+        int footerY = cardY + cardH - 16 - (sr.isSupported() ? 0 : 24);
         graphics.fill(cardX, footerY - 2, cardX + cardW, footerY - 1, 0xFF1E293B);
         IModAdapter adapter = ModAdapterRegistry.getAdapterForNode(rn);
         String statsStr = String.format("§b⏱ %.2fs  %s", rn.getBaseDurationTicks() / 20.0, adapter.formatEnergyStats(rn, com.gtceu.calcboard.api.storage.BoardManager.getInstance().getPowerDisplayMode()));
         graphics.drawString(font, font.plainSubstrByWidth(statsStr, cardW - 8), cardX + 6, footerY + 2, 0xFF94A3B8, false);
 
-        if (sr != null && !sr.isSupported()) {
+        if (!sr.isSupported()) {
             int warnY = cardY + cardH - 24;
             graphics.fill(cardX + 2, warnY, cardX + cardW - 2, cardY + cardH - 2, 0xEE3D2C1C);
             graphics.renderOutline(cardX + 2, warnY, cardW - 4, 22, 0xFFFB923C);
@@ -563,7 +563,7 @@ public class RecipeHoverPreviewRenderer {
             var holder = getOrCreateHolder(er);
             holder.render(graphics, originX, originY, mouseX, mouseY, partialTick);
 
-            if (sr != null && !sr.isSupported()) {
+            if (!sr.isSupported()) {
                 int warnY = cardY + cardH - 24;
                 graphics.fill(cardX + 2, warnY, cardX + cardW - 2, cardY + cardH - 2, 0xEE3D2C1C);
                 graphics.renderOutline(cardX + 2, warnY, cardW - 4, 22, 0xFFFB923C);

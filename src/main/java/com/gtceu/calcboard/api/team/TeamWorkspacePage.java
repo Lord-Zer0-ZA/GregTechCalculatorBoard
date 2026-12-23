@@ -114,7 +114,7 @@ public class TeamWorkspacePage {
     }
 
     public @Nonnull String getFolderPath() {
-        return folderPath != null ? folderPath : "";
+        return folderPath;
     }
 
     public void setFolderPath(String folderPath) {
@@ -154,7 +154,7 @@ public class TeamWorkspacePage {
      * @return the parent page id, or empty string if root page
      */
     public @Nonnull String getParentPageId() {
-        return parentPageId != null ? parentPageId : "";
+        return parentPageId;
     }
 
     /**
@@ -172,7 +172,7 @@ public class TeamWorkspacePage {
      * @return the parent module node id, or empty string
      */
     public @Nonnull String getParentModuleNodeId() {
-        return parentModuleNodeId != null ? parentModuleNodeId : "";
+        return parentModuleNodeId;
     }
 
     /**
@@ -215,14 +215,14 @@ public class TeamWorkspacePage {
         CompoundTag tag = new CompoundTag();
         tag.putString("PageId", java.util.Objects.requireNonNull(pageId));
         tag.putString("PageTitle", title != null ? title : "Page");
-        if (folderPath != null && !folderPath.isEmpty()) {
+        if (!folderPath.isEmpty()) {
             tag.putString("FolderPath", folderPath);
         }
         tag.putString("PageType", getPageType().name());
-        if (parentPageId != null && !parentPageId.isEmpty()) {
+        if (!parentPageId.isEmpty()) {
             tag.putString("ParentPageId", parentPageId);
         }
-        if (parentModuleNodeId != null && !parentModuleNodeId.isEmpty()) {
+        if (!parentModuleNodeId.isEmpty()) {
             tag.putString("ParentModuleNodeId", parentModuleNodeId);
         }
         tag.putInt("PageRevision", pageRevision);

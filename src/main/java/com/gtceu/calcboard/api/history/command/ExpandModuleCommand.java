@@ -38,7 +38,7 @@ public class ExpandModuleCommand implements BoardCommand {
         this.expandedFrames = expandedFrames != null ? new ArrayList<>(expandedFrames) : Collections.emptyList();
         this.expandedNotes = expandedNotes != null ? new ArrayList<>(expandedNotes) : Collections.emptyList();
         this.capturedSubPage = capturedSubPage != null ? capturedSubPage
-                : ((moduleNode != null && moduleNode.getSubPageId() != null)
+                : ((moduleNode != null && !moduleNode.getSubPageId().isEmpty())
                         ? com.gtceu.calcboard.api.storage.WorkspacePageRegistry.resolvePage(moduleNode.getSubPageId())
                         : null);
     }

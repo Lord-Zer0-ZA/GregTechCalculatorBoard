@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.interaction;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -230,12 +231,12 @@ public class CanvasContextMenuManager {
                     screen.rebuildWidgets();
                     screen.markSummaryDirty();
                 }
-                Minecraft mc = Minecraft.getInstance();
+                Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
                 if (nowBase) {
                     IngredientStack rStack = widget.getNode().getRerouteIngredient();
                     String name = rStack != null ? rStack.getDisplayName() : "Junction";
                     BoardToast.show(Component.literal("§6⌖ ").append(Component.translatable("message.gtcalcboard.base_set", name)));
-                    if (mc != null && mc.getSoundManager() != null) {
+                    if (mc != null) {
                         mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.2F));
                     }
                 } else {

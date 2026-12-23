@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog.config;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
@@ -313,8 +314,8 @@ public class MCFConfigView {
     }
 
     private void playClickSound() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     }

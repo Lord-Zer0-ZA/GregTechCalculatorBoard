@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog.config;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.GTThreadingHelix;
@@ -364,8 +365,7 @@ public class ThreadingHelixView {
 
             int actY = startY + height - 15;
             if (mouseY >= actY && mouseY <= actY + 14) {
-                net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-                Font font = mc != null ? mc.font : null;
+                Font font = ClientSafetyHelper.getFontIfAvailable();
                 String rText = Component.translatable("gui.gtcalcboard.threading.btn.reset").getString();
                 String sText = Component.translatable("gui.gtcalcboard.threading.btn.max_spd").getString();
                 String eText = Component.translatable("gui.gtcalcboard.threading.btn.max_eff").getString();

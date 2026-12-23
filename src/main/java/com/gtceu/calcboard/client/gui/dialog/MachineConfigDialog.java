@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
@@ -263,9 +264,9 @@ public class MachineConfigDialog implements IBoardModal {
     }
 
     private void initParallelBox() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.font == null) return;
-        this.parallelBox = new EditBox(mc.font, 0, 0, 48, 16, Component.translatable("gui.gtcalcboard.config.parallel"));
+        var font = ClientSafetyHelper.getFontIfAvailable();
+        if (font == null) return;
+        this.parallelBox = new EditBox(font, 0, 0, 48, 16, Component.translatable("gui.gtcalcboard.config.parallel"));
         this.parallelBox.setMaxLength(6);
         this.parallelBox.setResponder(text -> {
             if (this.isSyncingParallelBox || this.node == null) return;
@@ -1037,16 +1038,16 @@ public class MachineConfigDialog implements IBoardModal {
         if (parent != null && parent.width > 0) {
             return parent.width;
         }
-        Minecraft mc = Minecraft.getInstance();
-        return mc.getWindow() != null ? mc.getWindow().getGuiScaledWidth() : DIALOG_WIDTH;
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        return mc != null ? mc.getWindow().getGuiScaledWidth() : DIALOG_WIDTH;
     }
 
     private int getScreenHeight() {
         if (parent != null && parent.height > 0) {
             return parent.height;
         }
-        Minecraft mc = Minecraft.getInstance();
-        return mc.getWindow() != null ? mc.getWindow().getGuiScaledHeight() : DIALOG_HEIGHT;
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        return mc != null ? mc.getWindow().getGuiScaledHeight() : DIALOG_HEIGHT;
     }
 
     private void handlePresetButtonClick(int button, ResourceLocation catId) {

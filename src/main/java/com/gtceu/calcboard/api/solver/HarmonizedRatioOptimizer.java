@@ -91,7 +91,7 @@ public final class HarmonizedRatioOptimizer {
 
         double existingSupply = calculateAlternateIncomingSupply(graph, consumer, inPortIdx, producer.getId());
         double totalAvailableSupply = producedRate + existingSupply;
-        boolean isShared = (graph != null && graph.isNodeInSharedMachineFrame(consumer));
+        boolean isShared = graph.isNodeInSharedMachineFrame(consumer);
         return AutoRatioEngine.quantizeMachineCount(graph, consumer, totalAvailableSupply / singleInRate, FlowBalanceMatrixSolver.CountRoundingMode.FLOOR, !isShared);
     }
 
@@ -115,7 +115,7 @@ public final class HarmonizedRatioOptimizer {
         double singleOutRate = producer.calculateSingleMachineOutputRate(outStack) * prodEff;
         if (singleOutRate <= 0.0001) return 1.0;
 
-        boolean isShared = (graph != null && graph.isNodeInSharedMachineFrame(producer));
+        boolean isShared = graph.isNodeInSharedMachineFrame(producer);
         return AutoRatioEngine.quantizeMachineCount(graph, producer, remainingDemand / singleOutRate, FlowBalanceMatrixSolver.CountRoundingMode.CEIL, !isShared);
     }
 

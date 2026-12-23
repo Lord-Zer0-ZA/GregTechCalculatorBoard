@@ -6,7 +6,6 @@ import com.gtceu.calcboard.client.gui.editor.NodeCountEditor;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.client.gui.widget.NodeWidgetInteractionHandler;
 import com.gtceu.calcboard.client.util.ClientSafetyHelper;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -118,9 +117,9 @@ public class MachineCountSection implements IInspectorSection {
                 if (!widget.getCountEditor().isEditing()) {
                     widget.getCountEditor().startEditing();
                 } else {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc != null && mc.font != null) {
-                        widget.getCountEditor().onClick(mc.font, mouseX, boxX + 2, ClientSafetyHelper.isShiftDown());
+                    var font = ClientSafetyHelper.getFontIfAvailable();
+                    if (font != null) {
+                        widget.getCountEditor().onClick(font, mouseX, boxX + 2, ClientSafetyHelper.isShiftDown());
                     }
                 }
             }

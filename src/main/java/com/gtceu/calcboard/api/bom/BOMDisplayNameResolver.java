@@ -27,11 +27,9 @@ public final class BOMDisplayNameResolver {
             }
         } catch (Throwable ignored) {}
         try {
-            if (net.minecraft.core.registries.BuiltInRegistries.ITEM != null) {
-                var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId);
-                if (item != null && item != net.minecraft.world.item.Items.AIR) {
-                    return new ItemStack(item);
-                }
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId);
+            if (item != net.minecraft.world.item.Items.AIR) {
+                return new ItemStack(item);
             }
         } catch (Throwable ignored) {}
         return ItemStack.EMPTY;

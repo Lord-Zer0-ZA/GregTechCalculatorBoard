@@ -1,11 +1,11 @@
 package com.gtceu.calcboard.client.gui.dialog.config;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -24,9 +24,9 @@ public class CustomAddonBuilderView {
     }
 
     public void init() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.font != null) {
-            this.customNameBox = new EditBox(mc.font, 0, 0, 160, 14, Component.translatable("gui.gtcalcboard.config.custom_name_hint"));
+        var font = ClientSafetyHelper.getFontIfAvailable();
+        if (font != null) {
+            this.customNameBox = new EditBox(font, 0, 0, 160, 14, Component.translatable("gui.gtcalcboard.config.custom_name_hint"));
             this.customNameBox.setMaxLength(64);
             this.customNameBox.setValue(Component.translatable("gui.gtcalcboard.config.custom_name_default").getString());
         }

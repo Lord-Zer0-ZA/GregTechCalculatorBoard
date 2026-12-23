@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.compat.greate;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import static com.gtceu.calcboard.client.util.ClientSafetyHelper.safeFontWidth;
 
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -10,7 +11,6 @@ import com.gtceu.calcboard.client.gui.render.NodeCardRenderer;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.compat.create.CreateProperties;
 import com.gtceu.calcboard.compat.greate.GreateProperties;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -143,8 +143,8 @@ public class GreateModGuiHandler implements IModGuiHandler {
 
     private static void playClickSound(float pitch) {
         try {
-            var mc = Minecraft.getInstance();
-            if (mc != null && mc.getSoundManager() != null) {
+            var mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.get(), pitch));
             }
         } catch (Throwable ignored) {}

@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.integration.vanilla;
 
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeFingerprint;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -39,7 +40,7 @@ public class VanillaRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     @Override
     public boolean isRecipeBakingComplete() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         return mc != null && mc.level != null;
     }
 
@@ -52,7 +53,7 @@ public class VanillaRecipeViewerAdapter implements IRecipeViewerAdapter {
 
     @Override
     public RecipeFingerprint computeFingerprint() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         var level = mc == null ? null : mc.level;
         if (level == null) return RecipeFingerprint.EMPTY;
         try {
@@ -60,7 +61,7 @@ public class VanillaRecipeViewerAdapter implements IRecipeViewerAdapter {
             int size = recipes.size();
             long hash = 1125899906842597L;
             for (var r : recipes) {
-                if (r != null && r.getId() != null) {
+                if (r != null) {
                     hash = hash * 31L + r.getId().hashCode();
                 }
             }
@@ -127,7 +128,7 @@ public class VanillaRecipeViewerAdapter implements IRecipeViewerAdapter {
     public boolean handleHoveredIngredientClick(Object hoveredIngredient, EditBox searchBox) {
         if (hoveredIngredient instanceof IngredientStack is) {
             String name = is.getDisplayName();
-            if (searchBox != null && name != null && !name.isEmpty()) {
+            if (searchBox != null && !name.isEmpty()) {
                 searchBox.setValue(com.gtceu.calcboard.client.gui.search.RecipeSearchEngine.stripFormatting(name).trim());
                 searchBox.setFocused(true);
                 return true;

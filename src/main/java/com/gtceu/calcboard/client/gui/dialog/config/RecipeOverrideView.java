@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog.config;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
@@ -46,12 +47,12 @@ public class RecipeOverrideView {
         this.node = node;
         this.inputScroll = 0;
         this.outputScroll = 0;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.font == null) return;
+        var font = ClientSafetyHelper.getFontIfAvailable();
+        if (font == null) return;
 
-        initDurationBox(mc.font);
-        initPowerBox(mc.font);
-        initAmountBox(mc.font);
+        initDurationBox(font);
+        initPowerBox(font);
+        initAmountBox(font);
 
         selectDefaultIngredient();
         syncBoxesFromNode();

@@ -13,6 +13,8 @@ public class ClientSafetyHelperTest {
             boolean shift = ClientSafetyHelper.isShiftDown();
             Assertions.assertFalse(shift);
 
+            Assertions.assertFalse(ClientSafetyHelper.isAltDown());
+
             boolean ctrl = ClientSafetyHelper.isControlDown();
             Assertions.assertFalse(ctrl);
 

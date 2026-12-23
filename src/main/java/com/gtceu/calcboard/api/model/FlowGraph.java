@@ -237,7 +237,7 @@ public class FlowGraph {
 
     public void removeFrame(CanvasGroupFrame frame) {
         if (frame != null) {
-            if (frame.isCompoundFrame() && frame.getCompoundGroupId() != null && !frame.getCompoundGroupId().isEmpty()) {
+            if (frame.isCompoundFrame() && !frame.getCompoundGroupId().isEmpty()) {
                 deleteCompoundGroup(frame.getCompoundGroupId());
             } else {
                 frames.remove(frame);

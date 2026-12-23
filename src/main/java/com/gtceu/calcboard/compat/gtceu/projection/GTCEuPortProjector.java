@@ -63,7 +63,7 @@ public final class GTCEuPortProjector implements IPortProjectionProvider {
         }
         List<IngredientStack> baseOutputs = (baseSpec != null && baseSpec.baseOutputs() != null && !baseSpec.baseOutputs().isEmpty())
                 ? baseSpec.baseOutputs()
-                : (node != null ? node.getOutputs() : Collections.emptyList());
+                : node.getOutputs();
         if (baseOutputs == null || baseOutputs.isEmpty()) {
             return Collections.emptyList();
         }

@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.inspector.section;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
 import com.gtceu.calcboard.client.gui.dialog.config.BacteriaStatsConfigView;
@@ -179,8 +180,8 @@ public class BacteriaStatsSection implements IInspectorSection {
     }
 
     private static void playClickSound() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     }

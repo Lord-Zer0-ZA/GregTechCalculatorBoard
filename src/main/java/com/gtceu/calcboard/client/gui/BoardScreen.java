@@ -59,7 +59,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     private static long lastBoardScreenActiveTime = 0;
 
     public static boolean isBoardContext() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null || mc.screen == null) return false;
         if (mc.screen instanceof BoardScreen) return true;
         if (RecipeViewerRegistry.isAnyViewerScreen(mc.screen)) {
@@ -123,7 +123,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     private static Inventory screenInventory() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         var player = mc == null ? null : mc.player;
         if (player != null) return player.getInventory();
         // Headless screens only need the inventory title in AbstractContainerScreen.
@@ -190,7 +190,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     public static void openScreen() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         openScreen(mc != null ? mc.screen : null);
     }
 
@@ -456,7 +456,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     }
 
     public static BoardViewportTransform getCurrentTransform() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc != null && mc.screen instanceof BoardScreen bs) {
             return bs.getViewportTransform();
         }

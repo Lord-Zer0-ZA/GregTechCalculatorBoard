@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.network.NetworkHandler;
@@ -21,7 +22,7 @@ public class BoardTeamSyncCoordinator {
     private int presencePingTicks = 0;
 
     public void initNetworkPresence() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null || mc.getConnection() == null) return;
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
         UUID teamId = state.getCurrentTeamId();

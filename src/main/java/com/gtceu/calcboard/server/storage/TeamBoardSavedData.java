@@ -47,7 +47,7 @@ public class TeamBoardSavedData extends SavedData {
     }
 
     public static TeamBoardSavedData get(ServerLevel level) {
-        if (level == null || level.getServer() == null) return null;
+        if (level == null) return null;
         ServerLevel overworld = level.getServer().overworld();
         return overworld.getDataStorage().computeIfAbsent(
                 TeamBoardSavedData::load,

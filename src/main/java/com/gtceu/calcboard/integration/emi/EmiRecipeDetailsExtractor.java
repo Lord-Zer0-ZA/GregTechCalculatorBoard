@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.integration.emi;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.compat.gtceu.GTCEuRecipeHandler;
@@ -159,7 +160,7 @@ public final class EmiRecipeDetailsExtractor {
         if (id == null) return null;
 
         try {
-            Minecraft mc = Minecraft.getInstance();
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
             var level = mc == null ? null : mc.level;
             if (level == null) return null;
             RecipeManager rm = level.getRecipeManager();

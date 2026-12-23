@@ -36,7 +36,7 @@ public class ImportFolderDialog implements IBoardModal {
         Minecraft mc = Minecraft.getInstance();
         String clipboard = mc.keyboardHandler.getClipboard();
         FolderBlueprintPackage pkg = null;
-        if (clipboard != null && !clipboard.trim().isEmpty()) {
+        if (!clipboard.trim().isEmpty()) {
             pkg = FolderBlueprintCodec.importPackageFromString(clipboard.trim());
         }
         open(pkg);

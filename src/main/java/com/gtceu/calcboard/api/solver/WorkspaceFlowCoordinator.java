@@ -204,7 +204,7 @@ public final class WorkspaceFlowCoordinator {
 
         Map<String, BoardPage> pageMap = new LinkedHashMap<>();
         for (BoardPage page : pages) {
-            if (page != null && page.getId() != null) {
+            if (page != null) {
                 pageMap.put(page.getId(), page);
             }
         }

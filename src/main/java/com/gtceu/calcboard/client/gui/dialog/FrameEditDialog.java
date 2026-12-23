@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.FlowGraph;
@@ -55,14 +56,13 @@ public class FrameEditDialog implements IBoardModal {
         this.targetFrame = frame;
         this.selectedColor = frame.getColor();
         this.sharedMachineMode = frame.isSharedMachineFrame();
-        this.initialTitle = frame.getTitle() != null ? frame.getTitle() : "";
+        this.initialTitle = frame.getTitle();
         this.initialColor = frame.getColor();
         this.initialSharedMode = frame.isSharedMachineFrame();
         this.initialTargetCapacity = frame.getTargetPoolCapacity();
         this.visible = true;
 
-        Minecraft mc = Minecraft.getInstance();
-        Font font = mc != null ? mc.font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         int dialogW = 300;
         int dialogH = sharedMachineMode ? 186 : 158;
         int x = (parent.width - dialogW) / 2;
@@ -72,7 +72,7 @@ public class FrameEditDialog implements IBoardModal {
             this.titleInput = new EditBox(font, x + 16, y + 42, dialogW - 32, 18, Component.literal("Title"));
             this.titleInput.setMaxLength(64);
             this.titleInput.setCanLoseFocus(true);
-            this.titleInput.setValue(frame.getTitle() != null ? frame.getTitle() : "");
+            this.titleInput.setValue(frame.getTitle());
 
             this.targetCapacityInput = new EditBox(font, x + 120, y + 124, 45, 16, Component.literal("Capacity"));
             this.targetCapacityInput.setMaxLength(8);
@@ -261,7 +261,7 @@ public class FrameEditDialog implements IBoardModal {
         // Target Capacity Input and Auto Ratio Button Click
         if (sharedMachineMode && targetCapacityInput != null) {
             int capY = y + 124;
-            Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
+            Font font = ClientSafetyHelper.getFontIfAvailable();
             String capLabel = Component.translatable("gui.gtcalcboard.frame.target_capacity").getString();
             int labelW = font != null ? font.width(capLabel) : 90;
             int capInputX = Math.max(x + 16 + labelW + 6, x + 120);

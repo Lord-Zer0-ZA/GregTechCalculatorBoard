@@ -12,7 +12,6 @@ import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.c2s.C2SCommitWorkspacePacket;
 import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Operation;
 import com.gtceu.calcboard.network.packet.c2s.C2SDeleteTeamPagePacket;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -413,7 +412,7 @@ public class PageBrowserDrawer {
                 searchBox.setFocused(true);
                 if (button == 1) {
                     searchBox.setValue("");
-                } else if (Minecraft.getInstance() != null) {
+                } else if (ClientSafetyHelper.getMinecraftIfAvailable() != null) {
                     searchBox.mouseClicked(mouseX, mouseY, button);
                 }
                 return true;
@@ -643,7 +642,7 @@ public class PageBrowserDrawer {
         }
 
         BoardPage page = ip.page();
-        Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         if (!ClientWorkspaceState.getInstance().isTeamMode() && font != null) {
             GTVoltageTier vTier = page.getDefaultVoltageTier();
             String badgeText = (vTier != null) ? (vTier.getFormatCode() + "⚡" + vTier.getName()) : "⚡Auto";
@@ -1014,8 +1013,9 @@ public class PageBrowserDrawer {
     }
 
     private void playClickSound() {
-        if (Minecraft.getInstance() != null && Minecraft.getInstance().getSoundManager() != null) {
-            Minecraft.getInstance().getSoundManager().play(
+        var mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
+            mc.getSoundManager().play(
                     net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
             );
         }

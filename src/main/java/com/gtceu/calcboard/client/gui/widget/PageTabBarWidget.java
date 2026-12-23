@@ -11,7 +11,6 @@ import com.gtceu.calcboard.client.gui.util.BoardScissorHelper;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Operation;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -223,7 +222,7 @@ public class PageTabBarWidget {
             return handleBreadcrumbClick(activePage, mouseX, mouseY, button, tabY, browserBtnW);
         }
 
-        Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         List<String> pageTitles = getPageTitles(teamState, isTeam);
         int activeIdx = getActivePageIndex(teamState, isTeam);
 
@@ -353,7 +352,7 @@ public class PageTabBarWidget {
         }
 
         if (!isTeam && editingPageIndex != index) {
-            Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
+            Font font = ClientSafetyHelper.getFontIfAvailable();
             int badgeW = getBadgeWidth(font, vTier);
             boolean hasClose = pageCount > 1;
             int badgeX = hasClose ? (curX + tabW - 14 - badgeW) : (curX + tabW - 4 - badgeW);
@@ -799,7 +798,7 @@ public class PageTabBarWidget {
             return true;
         }
 
-        Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         int curX = screen.getDynamicLeftMargin() + browserBtnW + 6;
         String backLabel = "⮌ " + Component.translatable("gui.gtcalcboard.subpage.back").getString();
         int backW = ClientSafetyHelper.getStringWidth(font, backLabel) + 10;
@@ -835,7 +834,7 @@ public class PageTabBarWidget {
         boolean isTeam = teamState.isTeamMode();
         if (isTeam) return -1;
 
-        Font font = Minecraft.getInstance() != null ? Minecraft.getInstance().font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         List<String> pageTitles = getPageTitles(teamState, isTeam);
         int activeIdx = getActivePageIndex(teamState, isTeam);
         int browserBtnW = 22;

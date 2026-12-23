@@ -258,8 +258,8 @@ public class CanvasWireInteractionHandler {
     private void notifyDisconnect(@Nonnull String translatableKey, BoardScreen screen) {
         screen.markSummaryDirty();
         BoardToast.show(Component.literal("§c✕ ").append(Component.translatable(translatableKey)));
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_BREAK, 1.2F));
         }
     }
@@ -301,8 +301,8 @@ public class CanvasWireInteractionHandler {
     }
 
     private void playPriorityChangeFeedback(int newPri) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             float pitch = (float) Math.min(2.0, 1.0 + (newPri * 0.05));
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch));
         }

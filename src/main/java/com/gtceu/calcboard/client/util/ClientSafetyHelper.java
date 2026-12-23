@@ -48,9 +48,19 @@ public final class ClientSafetyHelper {
         }
     }
 
+    public static boolean isAltDown() {
+        Minecraft mc = getMinecraftIfAvailable();
+        if (mc == null) return false;
+        try {
+            return Screen.hasAltDown();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public static long getWindowHandleSafely() {
         Minecraft mc = getMinecraftIfAvailable();
-        if (mc == null || mc.getWindow() == null) return 0L;
+        if (mc == null) return 0L;
         try {
             return mc.getWindow().getWindow();
         } catch (Throwable ignored) {

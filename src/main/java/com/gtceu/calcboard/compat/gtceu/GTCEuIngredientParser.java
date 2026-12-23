@@ -363,7 +363,7 @@ public final class GTCEuIngredientParser {
 
     private static IngredientStack convertCraftingIngredient(Object inner, net.minecraft.world.item.crafting.Ingredient ing, double chance) {
         ItemStack[] items = ing.getItems();
-        if (items == null || items.length == 0 || items[0].isEmpty()) return null;
+        if (items.length == 0 || items[0].isEmpty()) return null;
 
         ItemStack first = items[0];
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(first.getItem());
@@ -411,7 +411,7 @@ public final class GTCEuIngredientParser {
         try {
             name = first.getDisplayName().getString();
         } catch (Throwable ignored) {}
-        if ((name == null || name.isEmpty()) && id != null) {
+        if (name.isEmpty() && id != null) {
             name = formatFallbackName(id);
         }
         IngredientStack is = IngredientStack.fluid(id, name, first.getAmount(), chance);

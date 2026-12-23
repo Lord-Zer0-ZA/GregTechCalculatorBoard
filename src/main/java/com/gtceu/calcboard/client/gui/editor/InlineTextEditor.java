@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.editor;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
@@ -351,8 +352,8 @@ public class InlineTextEditor {
     public static void setClipboard(String text) {
         if (text == null) return;
         try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.keyboardHandler != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 mc.keyboardHandler.setClipboard(text);
                 return;
             }
@@ -362,8 +363,8 @@ public class InlineTextEditor {
 
     public static String getClipboard() {
         try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.keyboardHandler != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 return mc.keyboardHandler.getClipboard();
             }
         } catch (Throwable ignored) {}

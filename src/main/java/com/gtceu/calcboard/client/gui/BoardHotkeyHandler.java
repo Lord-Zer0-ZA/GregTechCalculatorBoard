@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.client.gui.util.FormatUtil;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
@@ -11,7 +12,6 @@ import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import com.gtceu.calcboard.client.key.KeyBindings;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
@@ -296,20 +296,17 @@ public final class BoardHotkeyHandler {
 
     private static boolean isControlDown(int modifiers) {
         if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0) return true;
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getWindow() != null && Screen.hasControlDown();
+        return ClientSafetyHelper.isControlDown();
     }
 
     private static boolean isAltDown(int modifiers) {
         if ((modifiers & GLFW.GLFW_MOD_ALT) != 0) return true;
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getWindow() != null && Screen.hasAltDown();
+        return ClientSafetyHelper.isAltDown();
     }
 
     private static boolean isShiftDown(int modifiers) {
         if ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0) return true;
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getWindow() != null && Screen.hasShiftDown();
+        return ClientSafetyHelper.isShiftDown();
     }
 
     private static boolean handleControlHotkeys(BoardScreen screen, int keyCode, int modifiers, double lastMouseX, double lastMouseY) {
@@ -403,8 +400,8 @@ public final class BoardHotkeyHandler {
     }
 
     private static void playUiSound(SoundEvent sound, float pitch) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null && sound != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null && sound != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch));
         }
     }

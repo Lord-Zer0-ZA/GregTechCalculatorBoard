@@ -108,9 +108,9 @@ public class NodeWidget {
         if (isLayoutDirty(slim, targetBatchEditing, countText)) {
             int fontW = 20;
             try {
-                var mc = Minecraft.getInstance();
-                if (mc != null && mc.font != null) {
-                    fontW = mc.font.width(countText);
+                var font = ClientSafetyHelper.getFontIfAvailable();
+                if (font != null) {
+                    fontW = font.width(countText);
                 }
             } catch (Throwable ignored) {}
             this.layoutBounds = com.gtceu.calcboard.client.gui.layout.NodeLayoutCalculator.compute(node, slim, fontW, targetBatchEditing);
@@ -286,8 +286,7 @@ public class NodeWidget {
             return false;
         }
         if (nameEditor != null && nameEditor.isEditing() && node.isBoundaryPin()) {
-            var mc = Minecraft.getInstance();
-            var font = mc != null ? mc.font : null;
+            var font = ClientSafetyHelper.getFontIfAvailable();
             int editW = Math.max(48, (font != null ? font.width(nameEditor.getDisplayText()) : 40) + 8);
             int editX = (int) node.getPosX() + 16 - editW / 2;
             int editY = (int) node.getPosY() - 24;

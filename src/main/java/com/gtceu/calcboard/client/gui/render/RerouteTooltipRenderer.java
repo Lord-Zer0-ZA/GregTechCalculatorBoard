@@ -266,7 +266,7 @@ public final class RerouteTooltipRenderer {
         tooltipLines.add(Component.literal("§6── " + Component.translatable("gui.gtcalcboard.junction.export_targets_header").getString() + " ──"));
         for (CrossPageExportTarget target : rNode.getExportTargets()) {
             BoardPage targetPage = ClientWorkspaceState.resolveActiveWorkspacePage(target.targetPageId());
-            String pName = targetPage != null && targetPage.getName() != null ? targetPage.getName() : target.targetPageId();
+            String pName = targetPage != null ? targetPage.getName() : target.targetPageId();
             String capStr = target.fixedLimit() > 0 ? String.format(java.util.Locale.ROOT, " (Cap: %.1f)", target.fixedLimit()) : "";
             tooltipLines.add(Component.literal("§7→ §f" + pName + " §e[P" + target.priority() + "]" + capStr));
         }

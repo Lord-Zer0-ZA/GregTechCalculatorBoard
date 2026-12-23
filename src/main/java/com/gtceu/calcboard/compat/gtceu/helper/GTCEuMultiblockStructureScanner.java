@@ -296,7 +296,7 @@ public class GTCEuMultiblockStructureScanner {
         if (cached != null) return cached;
         try {
             Item itm = block.asItem();
-            if (itm != null && itm != net.minecraft.world.item.Items.AIR) {
+            if (itm != net.minecraft.world.item.Items.AIR) {
                 String hn = new ItemStack(itm).getHoverName().getString();
                 if (isValidDisplayName(hn)) {
                     BLOCK_NAME_CACHE.put(block, hn);

@@ -40,8 +40,8 @@ public class NoteEditDialog implements IBoardModal {
         if (note == null) return;
         this.targetNote = note;
         this.selectedColor = note.getColor();
-        this.initialTitle = note.getTitle() != null ? note.getTitle() : "";
-        this.initialContent = note.getContent() != null ? note.getContent() : "";
+        this.initialTitle = note.getTitle();
+        this.initialContent = note.getContent();
         this.initialColor = note.getColor();
         this.visible = true;
 
@@ -54,12 +54,12 @@ public class NoteEditDialog implements IBoardModal {
         this.titleInput = new EditBox(font, x + 16, y + 42, dialogW - 32, 18, Component.literal("Title"));
         this.titleInput.setMaxLength(64);
         this.titleInput.setCanLoseFocus(true);
-        this.titleInput.setValue(note.getTitle() != null ? note.getTitle() : "");
+        this.titleInput.setValue(note.getTitle());
         this.titleInput.setFocused(false);
 
         this.contentInput = new BoardMultiLineEditBox(font, x + 16, y + 82, dialogW - 32, 90, Component.literal(""), Component.literal("Content"));
         this.contentInput.setCharacterLimit(1024);
-        this.contentInput.setValue(note.getContent() != null ? note.getContent() : "");
+        this.contentInput.setValue(note.getContent());
         this.contentInput.setFocused(true);
     }
 

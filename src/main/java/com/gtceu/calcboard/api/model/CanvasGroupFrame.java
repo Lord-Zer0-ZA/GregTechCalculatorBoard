@@ -314,10 +314,10 @@ public class CanvasGroupFrame {
         tag.putDouble("posY", posY);
         tag.putDouble("width", width);
         tag.putDouble("height", height);
-        tag.putString("note", note != null ? note : "");
+        tag.putString("note", note);
         if (isCompoundFrame) {
             tag.putBoolean("isCompoundFrame", true);
-            if (compoundGroupId != null && !compoundGroupId.isEmpty()) {
+            if (!compoundGroupId.isEmpty()) {
                 tag.putString("compoundGroupId", compoundGroupId);
             }
         }

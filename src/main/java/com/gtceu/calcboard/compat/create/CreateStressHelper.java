@@ -94,7 +94,7 @@ public final class CreateStressHelper {
     public static Block findBlock(ResourceLocation id) {
         if (id == null) return null;
         try {
-            if (BuiltInRegistries.BLOCK != null && BuiltInRegistries.BLOCK.containsKey(id)) {
+            if (BuiltInRegistries.BLOCK.containsKey(id)) {
                 return BuiltInRegistries.BLOCK.get(id);
             }
         } catch (Throwable ignored) {

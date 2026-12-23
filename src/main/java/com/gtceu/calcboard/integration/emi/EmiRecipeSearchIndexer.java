@@ -204,10 +204,8 @@ public final class EmiRecipeSearchIndexer {
     ) {
         if (stack == null || stack.getId() == null) return;
         ids.add(stack.getId());
-        if (stack.getDisplayName() != null) {
-            names.add(stack.getDisplayName());
-            sb.append(' ').append(stack.getDisplayName().toLowerCase(Locale.ROOT));
-        }
+        names.add(stack.getDisplayName());
+        sb.append(' ').append(stack.getDisplayName().toLowerCase(Locale.ROOT));
         sb.append(' ').append(stack.getId().toString().toLowerCase(Locale.ROOT));
         sb.append(' ').append(stack.getId().getPath().toLowerCase(Locale.ROOT));
     }

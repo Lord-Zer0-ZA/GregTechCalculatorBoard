@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.web;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
@@ -50,7 +51,7 @@ public final class WebSyncEventBus {
 
         try {
             if (!java.awt.GraphicsEnvironment.isHeadless()) {
-                net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                net.minecraft.client.Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
                 if (mc != null && mc.screen instanceof com.gtceu.calcboard.client.gui.BoardScreen bs) {
                     String pageId;
                     String pageTitle;
@@ -90,7 +91,7 @@ public final class WebSyncEventBus {
         if (json == null || json.isEmpty() || "{}".equals(json)) {
             try {
                 if (!java.awt.GraphicsEnvironment.isHeadless()) {
-                    net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                    net.minecraft.client.Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
                     if (mc != null && !mc.isSameThread()) {
                         mc.submit(WebSyncEventBus::publishCurrentBoard).get(500, TimeUnit.MILLISECONDS);
                         return currentSnapshot.get();

@@ -13,7 +13,6 @@ import com.gtceu.calcboard.integration.spi.RecipeViewerRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
@@ -80,8 +79,7 @@ public class BoardNavigationHandler {
     }
 
     public boolean isSmoothPanBlocked() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getWindow() != null && (Screen.hasControlDown() || Screen.hasAltDown())) {
+        if (ClientSafetyHelper.isControlDown() || ClientSafetyHelper.isAltDown()) {
             return true;
         }
         if (screen.isAnyModalOpen()) return true;
@@ -132,11 +130,11 @@ public class BoardNavigationHandler {
         if (transform != null && transform.isScaled()) {
             return getNextNodeCenterPosition(transform.getVirtualWidth(), transform.getVirtualHeight());
         }
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc != null && mc.screen instanceof BoardScreen bs) {
             return getNextNodeCenterPosition(bs.width, bs.height);
         }
-        if (mc != null && mc.getWindow() != null) {
+        if (mc != null) {
             BoardGuiScale pref = BoardManager.getInstance().getBoardGuiScale();
             int gameGuiScale = Math.max(1, (int) Math.round(mc.getWindow().getGuiScale()));
             int eff = pref.resolveEffectiveScale(gameGuiScale, mc.getWindow().getWidth(), mc.getWindow().getHeight());
@@ -176,7 +174,7 @@ public class BoardNavigationHandler {
     public void openModuleSubPage(RecipeNode moduleNode) {
         if (moduleNode == null || !moduleNode.isModule()) return;
         String subPageId = moduleNode.getSubPageId();
-        if (subPageId == null || subPageId.isEmpty()) return;
+        if (subPageId.isEmpty()) return;
 
         if (screen.getCanvasHandler() != null) {
             screen.getCanvasHandler().getStateMachine().returnToIdle();
@@ -237,7 +235,7 @@ public class BoardNavigationHandler {
         String parentModuleNodeId = current.getParentModuleNodeId();
 
         if (isTeam) {
-            if (parentPageId == null || parentPageId.isEmpty() || teamState.getRemotePage(parentPageId) == null) {
+            if (parentPageId.isEmpty() || teamState.getRemotePage(parentPageId) == null) {
                 screen.rebuildWidgets();
                 screen.markSummaryDirty();
                 return;
@@ -261,7 +259,7 @@ public class BoardNavigationHandler {
             return;
         }
 
-        if (parentPageId == null || parentPageId.isEmpty() || !BoardManager.getInstance().openPage(parentPageId)) {
+        if (parentPageId.isEmpty() || !BoardManager.getInstance().openPage(parentPageId)) {
             BoardManager.getInstance().cleanupOrphanSubpages();
             screen.rebuildWidgets();
             screen.markSummaryDirty();

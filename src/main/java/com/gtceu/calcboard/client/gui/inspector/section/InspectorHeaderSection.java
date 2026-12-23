@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.inspector.section;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
@@ -90,8 +91,8 @@ public class InspectorHeaderSection implements IInspectorSection {
             if (screen != null && screen.getNodeInspectorPanel() != null) {
                 screen.getNodeInspectorPanel().close();
             }
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.getSoundManager() != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
             return true;

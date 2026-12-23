@@ -78,15 +78,13 @@ public class BlueprintCodec {
         try {
             ByteArrayInputStream bais = new ByteArrayInputStream(bytes);
             CompoundTag tag = NbtIo.readCompressed(bais);
-            if (tag != null) {
-                BlueprintPackage pkg = BlueprintPackage.deserializeNBT(tag);
-                if (pkg != null && prefixTitle != null && !prefixTitle.isEmpty()) {
-                    if (pkg.getMetadata() != null && (pkg.getMetadata().getTitle() == null || pkg.getMetadata().getTitle().isEmpty() || "Imported Factory".equals(pkg.getMetadata().getTitle()))) {
-                        pkg.getMetadata().setTitle(prefixTitle);
-                    }
+            BlueprintPackage pkg = BlueprintPackage.deserializeNBT(tag);
+            if (pkg != null && prefixTitle != null && !prefixTitle.isEmpty()) {
+                if (pkg.getMetadata() != null && (pkg.getMetadata().getTitle() == null || pkg.getMetadata().getTitle().isEmpty() || "Imported Factory".equals(pkg.getMetadata().getTitle()))) {
+                    pkg.getMetadata().setTitle(prefixTitle);
                 }
-                return pkg;
             }
+            return pkg;
         } catch (Exception e) {
             // Silently return null for invalid code
         }

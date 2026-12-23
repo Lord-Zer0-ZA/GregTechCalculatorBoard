@@ -204,7 +204,7 @@ public class StarTOrderedChemistryReproductionTest {
         Font mockFont = new Font(loc -> null, false) {
             @Override
             public int width(@Nonnull String text) {
-                return text != null ? Math.min(36, text.length() * 5) : 0;
+                return Math.min(36, text.length() * 5);
             }
         };
 

@@ -53,7 +53,7 @@ public class ExportBlueprintDialog implements IBoardModal {
         int y = (screenHeight - dialogH) / 2;
 
         BoardPage page = BoardManager.getInstance().getActivePage();
-        String defaultTitle = (page != null && page.getName() != null && !page.getName().isEmpty())
+        String defaultTitle = (page != null && !page.getName().isEmpty())
                 ? page.getName() : "Factory Blueprint";
 
         String author = mc.player != null ? mc.player.getScoreboardName() : "Player";

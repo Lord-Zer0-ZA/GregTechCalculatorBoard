@@ -22,7 +22,7 @@ public class FolderBlueprintCodec {
         List<BoardPage> allPages = BoardManager.getInstance().getPages();
 
         for (BoardPage page : allPages) {
-            String pFolder = page.getFolderPath() != null ? page.getFolderPath().trim() : "";
+            String pFolder = page.getFolderPath().trim();
             boolean matches = false;
             String relativePath = "";
 
@@ -115,15 +115,13 @@ public class FolderBlueprintCodec {
         try {
             ByteArrayInputStream bais = new ByteArrayInputStream(bytes);
             CompoundTag tag = NbtIo.readCompressed(bais);
-            if (tag != null) {
-                FolderBlueprintPackage pkg = FolderBlueprintPackage.deserializeNBT(tag);
-                if (pkg != null && prefixTitle != null && !prefixTitle.isEmpty()) {
-                    if (pkg.getRootFolderName() == null || pkg.getRootFolderName().isEmpty() || "Folder".equals(pkg.getRootFolderName())) {
-                        pkg.setRootFolderName(prefixTitle);
-                    }
+            FolderBlueprintPackage pkg = FolderBlueprintPackage.deserializeNBT(tag);
+            if (pkg != null && prefixTitle != null && !prefixTitle.isEmpty()) {
+                if (pkg.getRootFolderName().isEmpty() || "Folder".equals(pkg.getRootFolderName())) {
+                    pkg.setRootFolderName(prefixTitle);
                 }
-                return pkg;
             }
+            return pkg;
         } catch (Exception ignored) {}
         return null;
     }

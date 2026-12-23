@@ -31,7 +31,7 @@ public final class StarTProperties {
                     tag -> {
                         NodeThreadingConfig cfg = new NodeThreadingConfig();
                         String jsonStr = tag.contains("threading_config") ? tag.getString("threading_config") : tag.getString("threadingJson");
-                        if (jsonStr != null && !jsonStr.isEmpty()) {
+                        if (!jsonStr.isEmpty()) {
                             try {
                                 JsonObject json = JsonParser.parseString(jsonStr).getAsJsonObject();
                                 cfg.fromJson(json);

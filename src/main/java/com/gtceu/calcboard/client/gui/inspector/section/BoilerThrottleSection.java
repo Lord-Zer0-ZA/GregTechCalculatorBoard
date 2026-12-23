@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.inspector.section;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.api.type.GTBoilerTier;
@@ -106,8 +107,8 @@ public class BoilerThrottleSection implements IInspectorSection {
         int tierY = y + 12;
         if (mouseX >= x && mouseX <= x + w && mouseY >= tierY && mouseY <= tierY + 20) {
             NodeTierChangeHandler.changeTier(widget, node, screen, 1);
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.getSoundManager() != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
             return true;
@@ -132,8 +133,8 @@ public class BoilerThrottleSection implements IInspectorSection {
     private void applyThrottle(int throttle) {
         node.setBoilerThrottle(throttle);
         TFGBoilerPhysics.syncDynamicPorts(node);
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
         if (widget != null) widget.invalidateCache();

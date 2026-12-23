@@ -257,7 +257,7 @@ public class GTCEuRecipeHandler {
 
         Object cur = backing;
         Set<Object> visited = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (int i = 0; i < 8 && cur != null && visited.add(cur); i++) {
+        for (int i = 0; i < 8 && visited.add(cur); i++) {
             if (matchesGTRecipeShape(cur)) return cur;
 
             Object next = readRecipeBackingField(cur);

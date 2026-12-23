@@ -335,7 +335,7 @@ public class SysteamsRecipeHandler {
             var fluid = net.minecraftforge.registries.ForgeRegistries.FLUIDS.getValue(fluidId);
             if (fluid != null && fluid != Fluids.EMPTY) {
                 String name = fluid.getFluidType().getDescription().getString();
-                if (name != null && !name.isEmpty()) {
+                if (!name.isEmpty()) {
                     return name;
                 }
             }

@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.web;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -128,7 +129,7 @@ public final class IconPrewarmer {
             return;
         }
         if (queue.isEmpty() || !MicroIconRenderer.isClientRenderAvailable()) return;
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null || mc.level == null || mc.player == null) return;
 
         int processed = 0;

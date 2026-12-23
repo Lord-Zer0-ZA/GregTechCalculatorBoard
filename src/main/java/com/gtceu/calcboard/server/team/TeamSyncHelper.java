@@ -22,7 +22,7 @@ public final class TeamSyncHelper {
     private TeamSyncHelper() {}
 
     public static void syncPlayer(ServerPlayer player) {
-        if (player == null || player.serverLevel() == null) {
+        if (player == null) {
             return;
         }
 

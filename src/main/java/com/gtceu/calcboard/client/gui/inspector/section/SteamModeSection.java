@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.inspector.section;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.SteamMode;
@@ -119,8 +120,8 @@ public class SteamModeSection implements IInspectorSection {
 
     private void applySteamMode(SteamMode mode) {
         node.setSteamMode(mode);
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
         if (widget != null) widget.invalidateCache();

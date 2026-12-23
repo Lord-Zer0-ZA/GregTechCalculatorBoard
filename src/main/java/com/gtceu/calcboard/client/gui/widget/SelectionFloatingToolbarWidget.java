@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.widget;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.CanvasStickyNote;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -322,12 +323,10 @@ public class SelectionFloatingToolbarWidget {
     }
 
     private void playClickSound() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             SoundEvent sound = SoundEvents.UI_BUTTON_CLICK.get();
-            if (sound != null) {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0F));
-            }
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0F));
         }
     }
 }

@@ -113,7 +113,7 @@ public class CanvasGroupFrameRenderer {
 
         // Header Title
         String title = frame.getTitle();
-        if (title == null || title.isBlank()) {
+        if (title.isBlank()) {
             title = frame.isSharedMachineFrame()
                     ? Component.translatable("gui.gtcalcboard.default_shared_frame_name").getString()
                     : Component.translatable("gui.gtcalcboard.default_frame_name").getString();

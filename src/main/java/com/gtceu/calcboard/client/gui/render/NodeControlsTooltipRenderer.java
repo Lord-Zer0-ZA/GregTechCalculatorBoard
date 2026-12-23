@@ -71,7 +71,7 @@ public final class NodeControlsTooltipRenderer {
     public static boolean renderNodeBadgeTooltip(GuiGraphics graphics, @Nonnull Font font, BoardScreen screen, NodeWidget widget, double canvasMouseX, double canvasMouseY, int mouseX, int mouseY) {
         RecipeNode node = widget.getNode();
         if (node == null || node.isReroute()) return false;
-        FlowGraph graph = screen != null ? screen.getGraph() : (widget != null && widget.getParent() != null ? widget.getParent().getGraph() : (node != null ? node.getParentGraph() : null));
+        FlowGraph graph = screen != null ? screen.getGraph() : (widget.getParent() != null ? widget.getParent().getGraph() : node.getParentGraph());
         List<NodeBadge> badges = NodeBadgeRegistry.getBadgesForNode(node, graph);
         if (badges.isEmpty()) return false;
 

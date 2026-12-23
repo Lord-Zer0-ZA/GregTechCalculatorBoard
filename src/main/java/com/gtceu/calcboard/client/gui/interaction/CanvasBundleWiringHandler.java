@@ -441,8 +441,8 @@ public final class CanvasBundleWiringHandler {
             BoardToast.show(Component.literal("§a🔗 ").append(
                     Component.translatable("gui.gtcalcboard.toast.bundle_frame_connected", connectedCount, frame.getTitle())
             ));
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.getSoundManager() != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.2F));
             }
         }

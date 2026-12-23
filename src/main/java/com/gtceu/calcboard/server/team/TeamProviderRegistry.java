@@ -96,7 +96,7 @@ public class TeamProviderRegistry {
 
     public boolean canPlayerAdministerTeam(ServerPlayer player, UUID teamId) {
         if (player == null || teamId == null) return false;
-        if (player.server != null && player.server.isSingleplayer()) {
+        if (player.server.isSingleplayer()) {
             if (player.server.isSingleplayerOwner(player.getGameProfile())) {
                 return true;
             }

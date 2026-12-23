@@ -139,7 +139,7 @@ public class CreateNewAgeAddonCrawler {
 
     private static int parseForceFromTag(TagKey<Block> tag) {
         ResourceLocation tagLoc = tag.location();
-        if (tagLoc == null || !MOD_ID.equals(tagLoc.getNamespace())) return 0;
+        if (!MOD_ID.equals(tagLoc.getNamespace())) return 0;
         String path = tagLoc.getPath();
         if (!path.startsWith("magnets/strength_")) return 0;
         try {

@@ -125,7 +125,7 @@ public class ImportBlueprintDialog implements IBoardModal {
         graphics.renderOutline(x + 14, cardY, dialogW - 28, cardH, 0xFF353E50);
 
         int nodeCount = meta != null ? meta.getNodeCount() : currentPackage.getGraph().getNodes().size();
-        int machineCount = meta != null ? meta.getMachineCount() : (meta != null ? meta.getNodeCount() : currentPackage.getGraph().getNodes().size());
+        int machineCount = meta != null ? meta.getMachineCount() : nodeCount;
         int connCount = meta != null ? meta.getConnectionCount() : currentPackage.getGraph().getConnections().size();
         String statsStr;
         if (machineCount > 0 && machineCount != nodeCount) {

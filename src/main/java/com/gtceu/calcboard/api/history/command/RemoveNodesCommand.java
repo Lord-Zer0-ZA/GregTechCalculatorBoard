@@ -33,7 +33,7 @@ public class RemoveNodesCommand implements BoardCommand {
         List<BoardPage> pages = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (RecipeNode node : nodes) {
-            if (!node.isModule() || node.getSubPageId() == null) continue;
+            if (!node.isModule() || node.getSubPageId().isEmpty()) continue;
             BoardPage child = workspace.resolvePage(node.getSubPageId());
             if (child == null || !child.isModuleSubPage() || !node.getId().equals(child.getParentModuleNodeId())) continue;
             if (seen.add(child.getId())) pages.add(child);

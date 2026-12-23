@@ -25,7 +25,7 @@ public class GTCEuCleanroomExtractor implements IRecipePropertyExtractor {
     public void extract(Object backingRecipe, CompoundTag recipeDataTag, ResourceLocation categoryId, NodePropertyStore store) {
         if (recipeDataTag != null && recipeDataTag.contains("cleanroom")) {
             String cleanroom = recipeDataTag.getString("cleanroom");
-            if (cleanroom != null && !cleanroom.isEmpty()) {
+            if (!cleanroom.isEmpty()) {
                 store.setById("cleanroom_type", cleanroom);
             }
         }

@@ -78,9 +78,7 @@ public class JeiPlusPlusHelper {
             IRecipeCategory<?> primaryCategory = null;
             try {
                 var rm = jeiRuntime.getRecipeManager();
-                if (rm != null) {
-                    primaryCategory = rm.createRecipeCategoryLookup().get().findFirst().orElse(null);
-                }
+                primaryCategory = rm.createRecipeCategoryLookup().get().findFirst().orElse(null);
             } catch (Throwable ignored) {}
 
             Constructor<?> refCtor = recipeRefCls.getConstructor(

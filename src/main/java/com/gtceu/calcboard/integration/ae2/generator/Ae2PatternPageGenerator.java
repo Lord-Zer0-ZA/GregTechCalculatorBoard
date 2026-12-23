@@ -150,7 +150,7 @@ public final class Ae2PatternPageGenerator {
 
     private static String deriveBaseName(PatternId patternId, List<IngredientStack> outputs) {
         String name = patternId.getDisplayName();
-        if (name != null && !name.isEmpty() && !name.equals("AE2 Pattern")) {
+        if (!name.isEmpty() && !name.equals("AE2 Pattern")) {
             return name;
         }
         return !outputs.isEmpty() ? outputs.get(0).getDisplayName() : "Pattern";

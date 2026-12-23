@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.team;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 
 import com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator;
@@ -86,7 +87,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (serverSupported) {
             return true;
         }
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.client.Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc != null && (mc.getCurrentServer() != null || (mc.getConnection() != null && !mc.hasSingleplayerServer()))) {
             return true;
         }
@@ -250,7 +251,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     public @Nonnull UUID resolvePacketTeamId() {
         UUID teamId = getCurrentTeamId();
         if (teamId != null) return teamId;
-        var mc = net.minecraft.client.Minecraft.getInstance();
+        var mc = ClientSafetyHelper.getMinecraftIfAvailable();
         var player = mc == null ? null : mc.player;
         return player != null ? player.getUUID() : UUID.randomUUID();
     }
@@ -410,7 +411,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         bp.setAutoEquipEnergyHatches(tp.isAutoEquipEnergyHatches());
         String folder = tp.getFolderPath();
         String title = tp.getTitle();
-        if ((folder == null || folder.isEmpty()) && title != null && title.contains("/")) {
+        if (folder.isEmpty() && title != null && title.contains("/")) {
             int lastSlash = title.lastIndexOf('/');
             folder = title.substring(0, lastSlash).trim();
             String simpleName = title.substring(lastSlash + 1).trim();
@@ -418,7 +419,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             bp.setFolderPath(folder);
         } else {
             bp.setName(title);
-            bp.setFolderPath(folder != null ? folder : "");
+            bp.setFolderPath(folder);
         }
         return bp;
     }
@@ -599,7 +600,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         teamGraphs.put(pageId, graph);
         cachedRevisions.put(pageId, revision);
 
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.client.Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc != null && mc.screen instanceof BoardScreen bs) {
             if (pageId.equals(activeTeamPageId)) {
                 bs.rebuildWidgets();
@@ -749,7 +750,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     public String resolvePlayerName(UUID uuid) {
         if (uuid == null) return "Teammate";
         for (S2CBroadcastPresencePacket.MemberPresence m : activePresence) {
-            if (uuid.equals(m.getPlayerUUID()) && m.getPlayerName() != null && !m.getPlayerName().isEmpty()) {
+            if (uuid.equals(m.getPlayerUUID()) && !m.getPlayerName().isEmpty()) {
                 return m.getPlayerName();
             }
         }
@@ -761,11 +762,11 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             return false;
         }
         try {
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            net.minecraft.client.Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
             var player = mc == null ? null : mc.player;
             if (player != null) {
                 UUID myUUID = player.getUUID();
-                if (myUUID != null && myUUID.equals(lockHolderUUID)) {
+                if (myUUID.equals(lockHolderUUID)) {
                     return true;
                 }
                 String myName = player.getGameProfile().getName();

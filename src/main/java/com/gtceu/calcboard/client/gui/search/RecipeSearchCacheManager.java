@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.search;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.RecipeFingerprint;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
 import com.gtceu.calcboard.client.gui.widget.FavoritesDockWidget;
@@ -168,7 +169,7 @@ public final class RecipeSearchCacheManager {
 
         if (IS_CACHING) return;
 
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc != null && mc.level == null) {
             return;
         }

@@ -339,7 +339,7 @@ public final class GTCombustionHelper {
         node.setGenerator(true);
 
         String resolvedName = com.gtceu.calcboard.api.bom.BOMDisplayNameResolver.resolve(targetMachine, null);
-        if (resolvedName != null && !resolvedName.isBlank()) {
+        if (!resolvedName.isBlank()) {
             node.setName(resolvedName);
         }
 

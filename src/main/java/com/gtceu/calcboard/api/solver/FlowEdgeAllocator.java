@@ -186,7 +186,7 @@ public final class FlowEdgeAllocator {
             return allocations;
         }
 
-        FlowSplitMode splitMode = (producer != null && producer.isReroute())
+        FlowSplitMode splitMode = producer.isReroute()
                 ? producer.getJunctionSplitMode()
                 : FlowSplitMode.PROPORTIONAL;
         if (splitMode == null) {

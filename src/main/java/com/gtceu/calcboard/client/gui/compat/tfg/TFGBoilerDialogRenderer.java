@@ -1,11 +1,11 @@
 package com.gtceu.calcboard.client.gui.compat.tfg;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
 import com.gtceu.calcboard.compat.tfg.TFGBoilerPhysics;
 import com.gtceu.calcboard.compat.tfg.TFGBoilerProperties;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -223,8 +223,7 @@ public final class TFGBoilerDialogRenderer {
         int curThrottle = node.getBoilerThrottle();
         int thrX = x + dialogW - 215;
         String thrTitle = "§e⚡ Thr:";
-        int titleW = (Minecraft.getInstance() != null && Minecraft.getInstance().font != null)
-                ? Minecraft.getInstance().font.width(thrTitle) : 40;
+        int titleW = ClientSafetyHelper.safeFontWidth(thrTitle, 40);
         int minusX = thrX + titleW + 4;
 
         if (mouseX >= minusX && mouseX <= minusX + 14 && mouseY >= y + 28 && mouseY <= y + 42) {
@@ -263,8 +262,9 @@ public final class TFGBoilerDialogRenderer {
             parent.markSummaryDirty();
         }
         try {
-            if (Minecraft.getInstance() != null && Minecraft.getInstance().getSoundManager() != null) {
-                Minecraft.getInstance().getSoundManager().play(
+            var mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
+                mc.getSoundManager().play(
                         SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.get(), 1.0F)
                 );
             }

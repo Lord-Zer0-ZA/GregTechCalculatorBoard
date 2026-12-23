@@ -267,10 +267,8 @@ public final class RecipeSearchQueryEngine {
         StringBuilder inSb = new StringBuilder();
 
         for (IngredientStack in : template.getInputs()) {
-            if (in.getDisplayName() != null) {
-                inputNames.add(in.getDisplayName());
-                inSb.append(in.getDisplayName().toLowerCase(Locale.ROOT)).append(" ");
-            }
+            inputNames.add(in.getDisplayName());
+            inSb.append(in.getDisplayName().toLowerCase(Locale.ROOT)).append(" ");
             if (in.getId() != null) {
                 inputIds.add(in.getId());
                 inSb.append(in.getId().toString().toLowerCase(Locale.ROOT)).append(" ")
@@ -279,10 +277,8 @@ public final class RecipeSearchQueryEngine {
         }
 
         for (IngredientStack out : template.getOutputs()) {
-            if (out.getDisplayName() != null) {
-                outputNames.add(out.getDisplayName());
-                outSb.append(out.getDisplayName().toLowerCase(Locale.ROOT)).append(" ");
-            }
+            outputNames.add(out.getDisplayName());
+            outSb.append(out.getDisplayName().toLowerCase(Locale.ROOT)).append(" ");
             if (out.getId() != null) {
                 outputIds.add(out.getId());
                 outSb.append(out.getId().toString().toLowerCase(Locale.ROOT)).append(" ")

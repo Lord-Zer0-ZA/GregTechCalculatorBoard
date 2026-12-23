@@ -179,7 +179,7 @@ public class EmiPreviewWidgetHolder implements WidgetHolder {
         }
         var player = Minecraft.getInstance().player;
         var lines = itemStack.getTooltipLines(player, TooltipFlag.Default.NORMAL);
-        if (lines != null && !lines.isEmpty()) {
+        if (!lines.isEmpty()) {
             out.addAll(lines);
         }
     }

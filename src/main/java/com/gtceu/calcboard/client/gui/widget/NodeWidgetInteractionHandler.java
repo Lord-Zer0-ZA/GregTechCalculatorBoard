@@ -143,7 +143,7 @@ public final class NodeWidgetInteractionHandler {
         List<com.gtceu.calcboard.api.model.CanvasGroupFrame> subFrames = node.getSubGraph() != null ? new ArrayList<>(node.getSubGraph().getFrames()) : Collections.emptyList();
         List<com.gtceu.calcboard.api.model.CanvasStickyNote> subNotes = node.getSubGraph() != null ? new ArrayList<>(node.getSubGraph().getStickyNotes()) : Collections.emptyList();
 
-        com.gtceu.calcboard.api.storage.BoardPage subPage = (node.getSubPageId() != null)
+        com.gtceu.calcboard.api.storage.BoardPage subPage = !node.getSubPageId().isEmpty()
                 ? com.gtceu.calcboard.api.storage.BoardManager.getInstance().getPage(node.getSubPageId()).orElse(null)
                 : null;
 
@@ -214,9 +214,9 @@ public final class NodeWidgetInteractionHandler {
             if (!widget.getCountEditor().isEditing()) {
                 widget.getCountEditor().startEditing();
             } else {
-                var mc = Minecraft.getInstance();
-                if (mc != null && mc.font != null) {
-                    widget.getCountEditor().onClick(mc.font, mouseX, bounds.getCountBoxBounds().x() + 2, ClientSafetyHelper.isShiftDown());
+                var font = ClientSafetyHelper.getFontIfAvailable();
+                if (font != null) {
+                    widget.getCountEditor().onClick(font, mouseX, bounds.getCountBoxBounds().x() + 2, ClientSafetyHelper.isShiftDown());
                 }
             }
             return true;
@@ -243,16 +243,16 @@ public final class NodeWidgetInteractionHandler {
     }
 
     private static boolean handleNameEditorClick(NodeWidget widget, RecipeNode node, double mouseX, double mouseY, int x) {
-        var mc = Minecraft.getInstance();
-        if (mc == null || mc.font == null) {
+        var font = ClientSafetyHelper.getFontIfAvailable();
+        if (font == null) {
             return false;
         }
         if (node.isBoundaryPin()) {
-            return handleBoundaryPinNameEditorClick(widget, node, mouseX, mouseY, x, mc.font);
+            return handleBoundaryPinNameEditorClick(widget, node, mouseX, mouseY, x, font);
         }
         if (widget.isHeaderHovered(mouseX, mouseY)) {
             int titleX = x + (node.getMachineIcon() != null ? 22 : 6);
-            widget.getNameEditor().onClick(mc.font, mouseX, titleX + 2, net.minecraft.client.gui.screens.Screen.hasShiftDown());
+            widget.getNameEditor().onClick(font, mouseX, titleX + 2, net.minecraft.client.gui.screens.Screen.hasShiftDown());
             return true;
         }
         return false;
@@ -423,8 +423,8 @@ public final class NodeWidgetInteractionHandler {
 
     private static void playClickSound(float pitch) {
         try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.getSoundManager() != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 mc.getSoundManager().play(
                     SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch)
                 );

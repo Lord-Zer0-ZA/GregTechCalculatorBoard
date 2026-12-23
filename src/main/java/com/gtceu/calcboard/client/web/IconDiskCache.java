@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.web;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import net.minecraft.client.Minecraft;
 
 import javax.imageio.ImageIO;
@@ -213,8 +214,8 @@ public final class IconDiskCache {
 
     private Path resolveDefaultCacheDir() {
         try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.gameDirectory != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 return mc.gameDirectory.toPath().resolve("calcboard_cache").resolve("icons_v2");
             }
         } catch (Throwable ignored) {}

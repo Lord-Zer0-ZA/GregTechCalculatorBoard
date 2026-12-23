@@ -60,7 +60,7 @@ public class GenericModGuiHandler implements IModGuiHandler {
         buttons.add(new com.gtceu.calcboard.client.gui.render.NodeCardTextCache.Row2Button(6, tierBtnW, tierName, tierTextW, tierColor, false, false, com.gtceu.calcboard.client.gui.render.NodeCardTextCache.Row2Button.ButtonRole.TIER, null));
 
         int nextRelX = 6 + tierBtnW + 4;
-        FlowGraph graph = (widget != null && widget.getParent() != null) ? widget.getParent().getGraph() : (node != null ? node.getParentGraph() : null);
+        FlowGraph graph = (widget != null && widget.getParent() != null) ? widget.getParent().getGraph() : node.getParentGraph();
         List<com.gtceu.calcboard.api.property.NodeBadge> badges = com.gtceu.calcboard.api.property.NodeBadgeRegistry.getBadgesForNode(node, graph);
         for (com.gtceu.calcboard.api.property.NodeBadge badge : badges) {
             int textW = font.width(badge.text());

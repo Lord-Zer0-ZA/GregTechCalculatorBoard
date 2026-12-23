@@ -1,9 +1,9 @@
 package com.gtceu.calcboard.client.gui.tutorial;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import static java.util.Objects.requireNonNull;
 
 import com.gtceu.calcboard.client.gui.BoardScreen;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -57,7 +57,7 @@ public class TutorialOverlay {
         TutorialStep step = mgr.getCurrentStep();
         Font font = (screen != null && screen.getMinecraftFont() != null)
                 ? screen.getMinecraftFont()
-                : (Minecraft.getInstance() != null ? Minecraft.getInstance().font : null);
+                : ClientSafetyHelper.getFontIfAvailable();
         if (font == null) return false;
         CardLayout layout = computeLayout(font, step, screenW, screenH);
 

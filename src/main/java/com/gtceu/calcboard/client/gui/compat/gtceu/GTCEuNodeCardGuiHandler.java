@@ -161,7 +161,7 @@ public class GTCEuNodeCardGuiHandler {
             nextRelX += btnW + 4;
         }
 
-        FlowGraph graph = (widget != null && widget.getParent() != null) ? widget.getParent().getGraph() : (node != null ? node.getParentGraph() : null);
+        FlowGraph graph = (widget != null && widget.getParent() != null) ? widget.getParent().getGraph() : node.getParentGraph();
         List<NodeBadge> badges = NodeBadgeRegistry.getBadgesForNode(node, graph);
         for (NodeBadge badge : badges) {
             int textW = font.width(badge.text());

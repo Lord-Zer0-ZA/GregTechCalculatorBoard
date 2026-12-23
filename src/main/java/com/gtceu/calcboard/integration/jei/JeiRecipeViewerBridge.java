@@ -53,7 +53,7 @@ public final class JeiRecipeViewerBridge implements IRecipeViewerBridge {
 
 
             for (IRecipeCategory<?> cat : categoryLookup.get().toList()) {
-                if (cat == null || cat.getRecipeType() == null) continue;
+                if (cat == null) continue;
                 ResourceLocation catId = cat.getRecipeType().getUid();
                 IRecipeCatalystLookup catalystLookup = recipeManager.createRecipeCatalystLookup(cat.getRecipeType());
 

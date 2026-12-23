@@ -127,13 +127,11 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
             int totalCount = 0;
             long hash = 1125899906842597L;
             for (var cat : categoryLookup.get().toList()) {
-                if (cat == null || cat.getRecipeType() == null) continue;
+                if (cat == null) continue;
                 var lookup = recipeManager.createRecipeLookup(cat.getRecipeType());
-                if (lookup != null) {
-                    var list = lookup.get().toList();
-                    totalCount += list.size();
-                    hash = hash * 31L + cat.getRecipeType().getUid().hashCode();
-                }
+                var list = lookup.get().toList();
+                totalCount += list.size();
+                hash = hash * 31L + cat.getRecipeType().getUid().hashCode();
             }
             return new RecipeFingerprint(getViewerId(), totalCount, hash);
         } catch (Throwable t) {
@@ -148,12 +146,10 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
         try {
             var recipeManager = jeiRuntime.getRecipeManager();
             var categoryLookup = recipeManager.createRecipeCategoryLookup();
-            if (categoryLookup != null) {
-                var categories = categoryLookup.get().toList();
-                com.gtceu.calcboard.GregTechCalcBoard.LOGGER.info("[GTCalcBoard] [JEI] Discovered {} recipe categories in JEI.", categories.size());
-                for (var category : categories) {
-                    collectCategoryRecipes(recipeManager, category, jeiRuntime, list);
-                }
+            var categories = categoryLookup.get().toList();
+            com.gtceu.calcboard.GregTechCalcBoard.LOGGER.info("[GTCalcBoard] [JEI] Discovered {} recipe categories in JEI.", categories.size());
+            for (var category : categories) {
+                collectCategoryRecipes(recipeManager, category, jeiRuntime, list);
             }
         } catch (Throwable t) {
             com.mojang.logging.LogUtils.getLogger().error("Failed to collect searchable recipes from JEI", t);
@@ -261,7 +257,7 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
     public boolean handleHoveredIngredientClick(Object hoveredIngredient, EditBox searchBox) {
         if (hoveredIngredient instanceof IngredientStack is) {
             String name = is.getDisplayName();
-            if (searchBox != null && name != null && !name.isEmpty()) {
+            if (searchBox != null && !name.isEmpty()) {
                 searchBox.setValue(RecipeSearchEngine.stripFormatting(name).trim());
                 searchBox.setFocused(true);
                 return true;
@@ -341,12 +337,10 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
         ensureFocusMethodsResolved();
         try {
             var overlay = jeiRuntime.getIngredientListOverlay();
-            if (overlay != null) {
-                if (ingredientHasKeyboardFocusMethod != null && Boolean.TRUE.equals(ingredientHasKeyboardFocusMethod.invoke(overlay))) return true;
-                if (ingredientIsFilterFocusedMethod != null && Boolean.TRUE.equals(ingredientIsFilterFocusedMethod.invoke(overlay))) return true;
-            }
+            if (ingredientHasKeyboardFocusMethod != null && Boolean.TRUE.equals(ingredientHasKeyboardFocusMethod.invoke(overlay))) return true;
+            if (ingredientIsFilterFocusedMethod != null && Boolean.TRUE.equals(ingredientIsFilterFocusedMethod.invoke(overlay))) return true;
             var bookmarkOverlay = jeiRuntime.getBookmarkOverlay();
-            if (bookmarkOverlay != null && bookmarkHasKeyboardFocusMethod != null) {
+            if (bookmarkHasKeyboardFocusMethod != null) {
                 if (Boolean.TRUE.equals(bookmarkHasKeyboardFocusMethod.invoke(bookmarkOverlay))) return true;
             }
         } catch (Throwable ignored) {}
@@ -406,7 +400,6 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
     private <T> boolean importLayout(mezz.jei.api.gui.IRecipeLayoutDrawable<T> layout) {
         var category = layout.getRecipeCategory();
         T recipe = layout.getRecipe();
-        if (category == null || recipe == null) return false;
 
         RecipeNode node = JeiRecipeConverter.convert(new JeiRecipeWrapper<>(category, recipe));
         if (node == null) return false;
@@ -480,7 +473,7 @@ public class JeiRecipeViewerAdapter implements IRecipeViewerAdapter {
             IJeiRuntime jeiRuntime,
             List<SearchableRecipe> list
     ) {
-        if (category == null || category.getRecipeType() == null) return;
+        if (category == null) return;
         try {
             var recipeLookup = recipeManager.createRecipeLookup(category.getRecipeType());
 

@@ -143,7 +143,7 @@ public class BoardPageManager {
         if (activePageIndex >= pages.size()) {
             activePageIndex = pages.size() - 1;
         }
-        if (removed.isModuleSubPage() && removed.getParentPageId() != null) {
+        if (removed.isModuleSubPage()) {
             getPage(removed.getParentPageId()).ifPresent(parent -> {
                 int pIdx = pages.indexOf(parent);
                 if (pIdx >= 0) {
@@ -197,7 +197,7 @@ public class BoardPageManager {
                 continue;
             }
             String parentId = p.getParentPageId();
-            if (parentId != null && !parentId.isEmpty() && validPageIds.contains(parentId)) {
+            if (!parentId.isEmpty() && validPageIds.contains(parentId)) {
                 validPageIds.add(p.getId());
                 expanded = true;
             }
@@ -424,7 +424,7 @@ public class BoardPageManager {
         Set<String> folders = new TreeSet<>();
         for (BoardPage page : pages) {
             String fp = page.getFolderPath();
-            if (fp != null && !fp.trim().isEmpty()) {
+            if (!fp.trim().isEmpty()) {
                 folders.add(fp.trim());
             }
         }

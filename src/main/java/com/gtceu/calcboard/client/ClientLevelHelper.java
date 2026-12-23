@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.client;
 
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
@@ -23,14 +24,14 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
 
     @Override
     public boolean isRecipeBakingComplete() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc == null || mc.level == null) return false;
         return com.gtceu.calcboard.integration.spi.RecipeViewerRegistry.getActiveAdapter().isRecipeBakingComplete();
     }
 
     @Override
     public void collectClientRecipes(Consumer<ItemStack> collector) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         var level = mc == null ? null : mc.level;
         if (level == null) return;
         RecipeManager recipeManager = level.getRecipeManager();
@@ -56,7 +57,7 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
 
     private void addFallbackRecipeResult(Recipe<?> r, @Nonnull RegistryAccess access, List<ItemStack> temp) {
         ItemStack res = r.getResultItem(access);
-        if (res != null && !res.isEmpty()) {
+        if (!res.isEmpty()) {
             temp.add(res);
         }
     }
@@ -70,7 +71,7 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
     @Override
     public ItemStack getRecipeResultItem(Recipe<?> r) {
         if (r == null) return ItemStack.EMPTY;
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         try {
             return mc != null && mc.level != null ? r.getResultItem(mc.level.registryAccess()) : r.getResultItem(RegistryAccess.EMPTY);
         } catch (Throwable ignored) {
@@ -84,8 +85,8 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
 
     @Override
     public String getSelectedLanguage() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getLanguageManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             return mc.getLanguageManager().getSelected();
         }
         return null;
@@ -93,7 +94,7 @@ public final class ClientLevelHelper implements com.gtceu.calcboard.api.catalog.
 
     @Override
     public RegistryAccess getRegistryAccess() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
         if (mc != null && mc.level != null) {
             return mc.level.registryAccess();
         }

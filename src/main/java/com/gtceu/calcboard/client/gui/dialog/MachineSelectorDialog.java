@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.NodeWorkstationResolver;
 import com.gtceu.calcboard.api.model.RecipeNode;
@@ -166,10 +167,10 @@ public class MachineSelectorDialog implements IBoardModal {
         int dialogX = getDialogX(screenWidth);
         int dialogY = getDialogY(screenHeight);
 
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.font != null) {
+        var font = ClientSafetyHelper.getFontIfAvailable();
+        if (font != null) {
             this.searchBox = new EditBox(
-                    mc.font,
+                    font,
                     getSearchBoxX(dialogX),
                     getSearchBoxY(dialogY),
                     SEARCH_BOX_WIDTH,
@@ -351,9 +352,8 @@ public class MachineSelectorDialog implements IBoardModal {
     public void render(GuiGraphics graphics, int screenWidth, int screenHeight, int mouseX, int mouseY) {
         if (!visible || node == null) return;
 
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.font == null) return;
-        Font font = mc.font;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
+        if (font == null) return;
         int dialogX = getDialogX(screenWidth);
         int dialogY = getDialogY(screenHeight);
 
@@ -610,8 +610,8 @@ public class MachineSelectorDialog implements IBoardModal {
         if (mouseX >= closeBtnX && mouseX <= closeBtnX + CLOSE_BUTTON_SIZE
                 && mouseY >= closeBtnY && mouseY <= closeBtnY + CLOSE_BUTTON_SIZE) {
             close();
-            Minecraft mc = Minecraft.getInstance();
-            if (mc != null && mc.getSoundManager() != null) {
+            Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+            if (mc != null) {
                 mc.getSoundManager().play(
                         net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.9F)
                 );

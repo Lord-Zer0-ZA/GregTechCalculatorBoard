@@ -26,7 +26,7 @@ public final class FlowGraphModuleHandler {
         Set<String> visited = new HashSet<>();
         visited.add(page.getId());
         String curParentId = page.getParentPageId();
-        while (curParentId != null && !curParentId.isEmpty() && !visited.contains(curParentId)) {
+        while (!curParentId.isEmpty() && !visited.contains(curParentId)) {
             visited.add(curParentId);
             depth++;
             BoardPage parent = com.gtceu.calcboard.api.storage.WorkspacePageRegistry.resolvePage(curParentId);
@@ -786,7 +786,7 @@ public final class FlowGraphModuleHandler {
         if (subGraph.getNodes().isEmpty()) return false;
 
         String subPageId = moduleNode.getSubPageId();
-        if (subPageId != null && !subPageId.isEmpty()) {
+        if (!subPageId.isEmpty()) {
             removeModuleSubPageSafely(subPageId);
         }
 

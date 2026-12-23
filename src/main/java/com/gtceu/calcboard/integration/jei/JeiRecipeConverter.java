@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.integration.jei;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.CategoryCapabilityMatrix;
 import com.gtceu.calcboard.api.catalog.MultiblockDetector;
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -62,7 +63,7 @@ public class JeiRecipeConverter {
             return rn.copy();
         }
 
-        ResourceLocation catId = (category != null && category.getRecipeType() != null)
+        ResourceLocation catId = category != null
                 ? category.getRecipeType().getUid()
                 : null;
 
@@ -70,7 +71,7 @@ public class JeiRecipeConverter {
         if (category != null) {
             try {
                 Component comp = category.getTitle();
-                if (comp != null) catName = comp.getString();
+                catName = comp.getString();
             } catch (Throwable ignored) {}
         }
         if (catName.isEmpty() && catId != null) {
@@ -188,7 +189,7 @@ public class JeiRecipeConverter {
         }
 
         IJeiRuntime runtime = JeiRecipeViewerAdapter.getJeiRuntime();
-        if (runtime != null && category != null && category.getRecipeType() != null) {
+        if (runtime != null && category != null) {
             populateCatalystWorkstations(runtime, category, node);
         }
 
@@ -196,7 +197,7 @@ public class JeiRecipeConverter {
         if (recipe instanceof Recipe<?> vanillaRecipe) {
             try {
                 ItemStack toast = vanillaRecipe.getToastSymbol();
-                if (toast != null && !toast.isEmpty()) {
+                if (!toast.isEmpty()) {
                     ResourceLocation tId = ForgeRegistries.ITEMS.getKey(toast.getItem());
                     if (tId != null && !node.getAvailableWorkstations().contains(tId)) {
                         node.getAvailableWorkstations().add(tId);
@@ -361,7 +362,7 @@ public class JeiRecipeConverter {
     private static void addVanillaIngredient(net.minecraft.world.item.crafting.Ingredient ing, List<IngredientStack> inputs) {
         if (ing == null || ing.isEmpty()) return;
         ItemStack[] items = ing.getItems();
-        if (items == null || items.length == 0) return;
+        if (items.length == 0) return;
         IngredientStack stack = createIngredientStackFromItems(items);
         if (stack != null) {
             inputs.add(stack);
@@ -400,7 +401,7 @@ public class JeiRecipeConverter {
     private static ItemStack resolveVanillaResultItem(Recipe<?> vanillaRecipe) {
         ItemStack result = ItemStack.EMPTY;
         try {
-            var mc = net.minecraft.client.Minecraft.getInstance();
+            var mc = ClientSafetyHelper.getMinecraftIfAvailable();
             if (mc != null && mc.level != null) {
                 result = vanillaRecipe.getResultItem(mc.level.registryAccess());
             }

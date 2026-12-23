@@ -176,7 +176,7 @@ public final class BoardJsonSerializer {
     }
 
     private static String resolvePageName(BoardPage page, String fallbackId) {
-        if (page != null && page.getName() != null && !page.getName().isEmpty()) {
+        if (page != null && !page.getName().isEmpty()) {
             return page.getName();
         }
         return fallbackId != null ? fallbackId : "";
@@ -262,7 +262,7 @@ public final class BoardJsonSerializer {
             portObj.addProperty("portId", "in_" + i);
             portObj.addProperty("type", stack.isFluid() ? "FLUID" : (stack.isStressUnit() ? "STRESS" : "ITEM"));
             portObj.addProperty("id", stack.getId() != null ? stack.getId().toString() : "");
-            portObj.addProperty("displayName", stack.getDisplayName() != null ? stack.getDisplayName() : "");
+            portObj.addProperty("displayName", stack.getDisplayName());
             portObj.addProperty("amount", node.getIngredientCycleAmount(stack));
             portObj.addProperty("ratePerSec", roundThreeDecimals(NodeRateCalculator.getInputSlotRate(node, i, true)));
             array.add(portObj);
@@ -278,7 +278,7 @@ public final class BoardJsonSerializer {
             portObj.addProperty("portId", "out_" + i);
             portObj.addProperty("type", stack.isFluid() ? "FLUID" : (stack.isStressUnit() ? "STRESS" : "ITEM"));
             portObj.addProperty("id", stack.getId() != null ? stack.getId().toString() : "");
-            portObj.addProperty("displayName", stack.getDisplayName() != null ? stack.getDisplayName() : "");
+            portObj.addProperty("displayName", stack.getDisplayName());
             portObj.addProperty("amount", node.getIngredientCycleAmount(stack));
             portObj.addProperty("ratePerSec", roundThreeDecimals(NodeRateCalculator.getOutputSlotRate(node, i, true)));
             array.add(portObj);
@@ -404,7 +404,7 @@ public final class BoardJsonSerializer {
         IngredientStack is = port.ingredient();
         p.addProperty("type", is.isFluid() ? "FLUID" : (is.isStressUnit() ? "STRESS" : "ITEM"));
         p.addProperty("id", is.getId() != null ? is.getId().toString() : "");
-        p.addProperty("displayName", is.getDisplayName() != null ? is.getDisplayName() : "");
+        p.addProperty("displayName", is.getDisplayName());
         p.addProperty("amount", is.getAmount());
         p.addProperty("ratePerSec", roundThreeDecimals(port.actualRate()));
         return p;

@@ -85,7 +85,7 @@ public class CreateNewAgeRecipeHandler {
                 var item = ForgeRegistries.ITEMS.getValue(itemId);
                 if (item != null && item != net.minecraft.world.item.Items.AIR) {
                     String name = new ItemStack(item).getHoverName().getString();
-                    if (name != null && !name.isEmpty()) {
+                    if (!name.isEmpty()) {
                         return name;
                     }
                 }
@@ -191,7 +191,7 @@ public class CreateNewAgeRecipeHandler {
                 if (item == null || item == net.minecraft.world.item.Items.AIR) continue;
                 if (DynamicAddonCrawler.isItemDisabledOrHidden(item, null)) continue;
                 String hover = new ItemStack(item).getHoverName().getString();
-                if (hover != null && !hover.isEmpty()) {
+                if (!hover.isEmpty()) {
                     name = hover;
                 }
             }

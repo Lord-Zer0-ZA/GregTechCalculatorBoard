@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.widget;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.client.gui.render.BoardTooltipRenderer;
 import com.gtceu.calcboard.client.gui.render.IngredientRenderer;
 import com.gtceu.calcboard.client.gui.render.NodeCardRenderer;
@@ -17,7 +18,6 @@ import com.gtceu.calcboard.integration.spi.RecipeViewerRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
@@ -563,14 +563,12 @@ public class SummaryOverlay {
 
     private static boolean isControlDown(int modifiers) {
         if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0) return true;
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getWindow() != null && Screen.hasControlDown();
+        return ClientSafetyHelper.isControlDown();
     }
 
     private static boolean isAltDown(int modifiers) {
         if ((modifiers & GLFW.GLFW_MOD_ALT) != 0) return true;
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getWindow() != null && Screen.hasAltDown();
+        return ClientSafetyHelper.isAltDown();
     }
 
     private void executeVoidAction(IngredientStack stack, boolean restore) {

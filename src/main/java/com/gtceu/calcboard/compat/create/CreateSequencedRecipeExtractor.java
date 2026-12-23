@@ -313,7 +313,7 @@ public final class CreateSequencedRecipeExtractor {
                 if (ForgeRegistries.RECIPE_SERIALIZERS != null) {
                     sId = ForgeRegistries.RECIPE_SERIALIZERS.getKey(serializer);
                 }
-                if (sId == null && BuiltInRegistries.RECIPE_SERIALIZER != null) {
+                if (sId == null) {
                     sId = BuiltInRegistries.RECIPE_SERIALIZER.getKey(serializer);
                 }
                 if (sId != null) {

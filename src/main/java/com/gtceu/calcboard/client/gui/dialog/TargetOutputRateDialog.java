@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import static java.util.Objects.requireNonNull;
 
 import com.gtceu.calcboard.api.history.BoardCommand;
@@ -52,8 +53,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         this.outputIndex = outputIndex;
         this.visible = true;
 
-        Minecraft mc = Minecraft.getInstance();
-        Font font = mc != null ? mc.font : null;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
         int screenWidth = parent != null ? parent.width : 400;
         int screenHeight = parent != null ? parent.height : 300;
         int x = (screenWidth - DIALOG_WIDTH) / 2;
@@ -256,8 +256,8 @@ public class TargetOutputRateDialog implements IBoardModal {
             parent.markSummaryDirty();
         }
 
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.2F));
         }
 

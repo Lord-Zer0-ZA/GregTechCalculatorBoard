@@ -42,21 +42,15 @@ public final class JeiRecipeSearchIndexer {
     public static <T> SearchableRecipe buildIndex(IRecipeCategory<T> category, T recipe, IJeiRuntime jeiRuntime) {
         if (category == null || recipe == null) return null;
 
-        ResourceLocation catResId = (category.getRecipeType() != null) ? category.getRecipeType().getUid() : null;
-        String modId = "";
-        String categoryId = "";
+        ResourceLocation catResId = category.getRecipeType().getUid();
         String categoryName = "";
 
-        if (catResId != null) {
-            categoryId = catResId.getPath().toLowerCase(Locale.ROOT).intern();
-            modId = catResId.getNamespace().toLowerCase(Locale.ROOT).intern();
-        }
+        String categoryId = catResId.getPath().toLowerCase(Locale.ROOT).intern();
+        String modId = catResId.getNamespace().toLowerCase(Locale.ROOT).intern();
 
         try {
             Component catComp = category.getTitle();
-            if (catComp != null) {
-                categoryName = catComp.getString().intern();
-            }
+            categoryName = catComp.getString().intern();
         } catch (Throwable ignored) {}
 
         ResourceLocation recipeId = null;
@@ -80,7 +74,7 @@ public final class JeiRecipeSearchIndexer {
         List<IngredientStack> inputs = new ArrayList<>();
         List<IngredientStack> outputs = new ArrayList<>();
 
-        boolean isGT = GTCEuRecipeHandler.isGTRecipe(recipe) || (catResId != null && GTCEuRecipeHandler.isGTCategoryNamespace(catResId.getNamespace()));
+        boolean isGT = GTCEuRecipeHandler.isGTRecipe(recipe) || GTCEuRecipeHandler.isGTCategoryNamespace(catResId.getNamespace());
         if (isGT) {
             List<IngredientStack> gtIns = GTCEuRecipeHandler.extractGTRecipeContents(recipe, "inputs");
             List<IngredientStack> gtOuts = GTCEuRecipeHandler.extractGTRecipeContents(recipe, "outputs");
@@ -115,12 +109,12 @@ public final class JeiRecipeSearchIndexer {
             indexIngredientStack(in, inSb, inputIds, inputNames);
         }
 
-        String wsText = (catResId != null) ? getCategoryCatalystText(category, jeiRuntime) : "";
+        String wsText = getCategoryCatalystText(category, jeiRuntime);
         if (!wsText.isEmpty()) {
             inSb.append(wsText);
         }
 
-        if (catResId != null && com.gtceu.calcboard.api.util.ModCompatHelper.isCreateFamilyNamespace(catResId.getNamespace())) {
+        if (com.gtceu.calcboard.api.util.ModCompatHelper.isCreateFamilyNamespace(catResId.getNamespace())) {
             inSb.append(" create:stress_units stress_units stress units su kinetic 스트레스");
             inputNames.add("stress units");
             inputNames.add("Stress Units");
@@ -160,7 +154,7 @@ public final class JeiRecipeSearchIndexer {
     }
 
     private static String getCategoryCatalystText(IRecipeCategory<?> category, IJeiRuntime jeiRuntime) {
-        if (category == null || category.getRecipeType() == null) return "";
+        if (category == null) return "";
         ResourceLocation catId = category.getRecipeType().getUid();
         return CATEGORY_CATALYST_TEXT_CACHE.computeIfAbsent(catId, id -> {
             StringBuilder sb = new StringBuilder();
@@ -221,7 +215,7 @@ public final class JeiRecipeSearchIndexer {
 
         StackSearchData data = STACK_DATA_CACHE.get(id);
         if (data == null) {
-            String n = stack.getDisplayName() != null ? stack.getDisplayName() : "";
+            String n = stack.getDisplayName();
             StringBuilder ssb = new StringBuilder();
             ssb.append(' ').append(id.toString().toLowerCase(Locale.ROOT));
             ssb.append(' ').append(id.getPath().toLowerCase(Locale.ROOT));

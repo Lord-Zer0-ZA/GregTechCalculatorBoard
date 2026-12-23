@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.render;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import static java.util.Objects.requireNonNull;
 
 import com.gtceu.calcboard.api.type.WireAnimationMode;
@@ -8,7 +9,6 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -284,9 +284,8 @@ public class ConnectionRenderer {
 
     private static void renderBadges(GuiGraphics graphics, List<float[]> positions, List<String> texts) {
         if (positions.isEmpty()) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.font == null) return;
-        Font font = mc.font;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
+        if (font == null) return;
         for (int i = 0; i < positions.size(); i++) {
             float[] pos = positions.get(i);
             graphics.pose().pushPose();

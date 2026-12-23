@@ -129,7 +129,7 @@ public class ToolbarWidget {
 
     private int renderPageTitleButton(GuiGraphics graphics, Font font, int x, int mouseX, int mouseY) {
         BoardPage activePage = getActivePage();
-        String title = (activePage != null && activePage.getName() != null && !activePage.getName().isEmpty())
+        String title = (activePage != null && !activePage.getName().isEmpty())
                 ? activePage.getName() : "Untitled Page";
         String pageTxt = font.plainSubstrByWidth(title, 120) + " ▼";
 

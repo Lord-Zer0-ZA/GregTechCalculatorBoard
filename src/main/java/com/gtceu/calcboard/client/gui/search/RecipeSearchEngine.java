@@ -614,7 +614,7 @@ public class RecipeSearchEngine {
         for (IngredientStack out : currentOutputs) {
             if (out != null) {
                 if (out.getId() != null) outIds.add(out.getId());
-                if (out.getDisplayName() != null) outNames.add(out.getDisplayName().toLowerCase(Locale.ROOT));
+                outNames.add(out.getDisplayName().toLowerCase(Locale.ROOT));
             }
         }
 

@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog.config;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;
@@ -8,7 +9,6 @@ import com.gtceu.calcboard.api.spi.IModAdapter;
 import com.gtceu.calcboard.api.spi.ModAdapterRegistry;
 import com.gtceu.calcboard.client.gui.dialog.MachineConfigDialog;
 import com.gtceu.calcboard.client.gui.util.BoardScissorHelper;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -72,9 +72,8 @@ public final class AddonCategoryChipRenderer {
         if (node == null) return currentScrollX;
         int targetIdx = allCats.indexOf(targetCat);
         if (targetIdx < 0) return currentScrollX;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.font == null) return currentScrollX;
-        Font font = mc.font;
+        Font font = ClientSafetyHelper.getFontIfAvailable();
+        if (font == null) return currentScrollX;
         int chipLeft = 0;
         for (int i = 0; i < targetIdx; i++) {
             chipLeft += font.width(getCategoryLabel(allCats.get(i))) + 12 + 4;

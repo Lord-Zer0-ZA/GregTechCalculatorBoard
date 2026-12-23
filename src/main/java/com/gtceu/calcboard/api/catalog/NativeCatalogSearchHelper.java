@@ -83,7 +83,7 @@ public final class NativeCatalogSearchHelper {
         for (IngredientStack stack : stacks) {
             if (stack == null) continue;
             if (stack.getId() != null) ids.add(stack.getId());
-            if (stack.getDisplayName() != null && !stack.getDisplayName().isEmpty()) {
+            if (!stack.getDisplayName().isEmpty()) {
                 names.add(stack.getDisplayName().toLowerCase(Locale.ROOT));
             }
             if (stack.isStressUnit()) {

@@ -32,7 +32,7 @@ public class BoardViewportTransform {
     }
 
     public void update(Minecraft mc) {
-        if (mc == null || mc.getWindow() == null) return;
+        if (mc == null) return;
         this.windowPhysW = mc.getWindow().getWidth();
         this.windowPhysH = mc.getWindow().getHeight();
         this.gameGuiScale = Math.max(1, (int) Math.round(mc.getWindow().getGuiScale()));

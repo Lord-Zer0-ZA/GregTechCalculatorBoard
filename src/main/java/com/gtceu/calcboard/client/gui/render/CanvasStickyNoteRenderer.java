@@ -92,7 +92,7 @@ public class CanvasStickyNoteRenderer {
         drawColorCycleButton(graphics, curBtnX, btnY, BTN_SIZE, BTN_SIZE, colorHover, color);
 
         // 5. Multi-line note content
-        if (note.getContent() != null && !note.getContent().isEmpty()) {
+        if (!note.getContent().isEmpty()) {
             List<FormattedCharSequence> lines = font.split(FormattedText.of(note.getContent()), w - 12);
             int textY = y + headerH + 5;
             for (FormattedCharSequence line : lines) {

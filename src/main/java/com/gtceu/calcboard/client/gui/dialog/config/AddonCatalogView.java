@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog.config;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.catalog.MachineAddonCatalog;
@@ -50,9 +51,9 @@ public class AddonCatalogView {
     }
 
     public void init() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.font != null) {
-            this.searchBox = new EditBox(mc.font, 0, 0, 160, 14, Component.translatable("gui.gtcalcboard.config.search_hint"));
+        var font = ClientSafetyHelper.getFontIfAvailable();
+        if (font != null) {
+            this.searchBox = new EditBox(font, 0, 0, 160, 14, Component.translatable("gui.gtcalcboard.config.search_hint"));
             this.searchBox.setMaxLength(256);
             this.searchBox.setHint(Component.literal("§8").append(Component.translatable("gui.gtcalcboard.config.search_hint")));
             this.searchBox.setValue("");

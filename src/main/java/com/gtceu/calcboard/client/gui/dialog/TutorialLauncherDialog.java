@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import static java.util.Objects.requireNonNull;
 
 import com.gtceu.calcboard.client.gui.BoardScreen;
@@ -181,8 +182,9 @@ public class TutorialLauncherDialog implements IBoardModal {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int w = screen != null ? screen.width : (Minecraft.getInstance() != null && Minecraft.getInstance().getWindow() != null ? Minecraft.getInstance().getWindow().getGuiScaledWidth() : 800);
-        int h = screen != null ? screen.height : (Minecraft.getInstance() != null && Minecraft.getInstance().getWindow() != null ? Minecraft.getInstance().getWindow().getGuiScaledHeight() : 600);
+        var mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        int w = screen != null ? screen.width : (mc != null ? mc.getWindow().getGuiScaledWidth() : 800);
+        int h = screen != null ? screen.height : (mc != null ? mc.getWindow().getGuiScaledHeight() : 600);
         return mouseClicked(mouseX, mouseY, button, w, h);
     }
 

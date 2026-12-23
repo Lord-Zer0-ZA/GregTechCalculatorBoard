@@ -5,7 +5,6 @@ import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.integration.spi.RecipeViewerRegistry;
-import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -43,10 +42,6 @@ public class BoardKeybindDispatcher {
         }
         if (BoardHotkeyHandler.handleKeyPressed(screen, keyCode, scanCode, modifiers, lastMouseX, lastMouseY)) {
             return true;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.options != null && mc.options.keyInventory.matches(keyCode, scanCode)) {
-            return false;
         }
         return false;
     }

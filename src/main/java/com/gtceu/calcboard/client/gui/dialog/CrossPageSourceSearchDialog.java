@@ -165,17 +165,17 @@ public class CrossPageSourceSearchDialog implements IBoardModal {
         if (query.isEmpty()) return true;
 
         String pageName = candidate.page().getName();
-        if (pageName != null && pageName.toLowerCase(Locale.ROOT).contains(query)) return true;
+        if (pageName.toLowerCase(Locale.ROOT).contains(query)) return true;
 
         String folder = candidate.page().getFolderPath();
-        if (folder != null && folder.toLowerCase(Locale.ROOT).contains(query)) return true;
+        if (folder.toLowerCase(Locale.ROOT).contains(query)) return true;
 
         String junctionName = candidate.junctionNode().getName();
         if (junctionName != null && junctionName.toLowerCase(Locale.ROOT).contains(query)) return true;
 
         if (candidate.resource() != null) {
             String resourceName = candidate.resource().getDisplayName();
-            if (resourceName != null && resourceName.toLowerCase(Locale.ROOT).contains(query)) return true;
+            if (resourceName.toLowerCase(Locale.ROOT).contains(query)) return true;
         }
 
         return false;
@@ -266,7 +266,7 @@ public class CrossPageSourceSearchDialog implements IBoardModal {
         String resName = resource != null ? resource.getDisplayName() : Component.translatable("gui.gtcalcboard.cross_page_search.any_resource").getString();
         graphics.drawString(font, "§f" + font.plainSubstrByWidth(resName, 130), listX + 26, rowY + 3, 0xFFFFFFFF, false);
 
-        String pageName = candidate.page().getName() != null && !candidate.page().getName().isEmpty() ? candidate.page().getName() : candidate.page().getId();
+        String pageName = !candidate.page().getName().isEmpty() ? candidate.page().getName() : candidate.page().getId();
         String jName = candidate.junctionNode().getName() != null ? candidate.junctionNode().getName() : candidate.junctionNode().getId();
         String pathStr = "§8" + pageName + " §7> §b" + jName;
         graphics.drawString(font, font.plainSubstrByWidth(pathStr, 170), listX + 26, rowY + 13, 0xFFCBD5E1, false);
@@ -401,8 +401,8 @@ public class CrossPageSourceSearchDialog implements IBoardModal {
     }
 
     private void playClickSound() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     }

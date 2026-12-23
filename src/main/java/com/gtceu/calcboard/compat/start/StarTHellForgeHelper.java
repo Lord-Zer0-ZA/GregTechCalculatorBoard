@@ -322,7 +322,7 @@ public final class StarTHellForgeHelper {
             FluidStack stack = new FluidStack(fluid, 1000);
             if (stack.isEmpty()) return null;
             String name = stack.getDisplayName().getString();
-            if (name == null || name.isBlank() || name.startsWith("fluid.") || name.startsWith("block.")) {
+            if (name.isBlank() || name.startsWith("fluid.") || name.startsWith("block.")) {
                 return null;
             }
             return name.replaceAll("§[0-9a-fk-or]", "").trim();

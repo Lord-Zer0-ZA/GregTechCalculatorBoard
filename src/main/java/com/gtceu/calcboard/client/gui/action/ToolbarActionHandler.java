@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.action;
 
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -14,7 +15,6 @@ import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
 import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -33,26 +33,16 @@ public class ToolbarActionHandler {
         this.screen = screen;
     }
 
-    private static boolean isShiftDownSafe() {
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getWindow() != null && Screen.hasShiftDown();
-    }
-
-    private static boolean isAltDownSafe() {
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.getWindow() != null && Screen.hasAltDown();
-    }
-
     private static void playUiSound(SoundEvent sound, float pitch) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.getSoundManager() != null && sound != null) {
+        Minecraft mc = ClientSafetyHelper.getMinecraftIfAvailable();
+        if (mc != null && sound != null) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch));
         }
     }
 
     public void performAutoConnect() {
         if (!screen.ensureEditPermission()) return;
-        if (isShiftDownSafe()) {
+        if (ClientSafetyHelper.isShiftDown()) {
             performAutoConnectWithFilter(screen, null);
         } else {
             screen.openAutoConnectDialog();
@@ -332,8 +322,8 @@ public class ToolbarActionHandler {
     }
 
     public void performAutoRatio() {
-        boolean isShift = isShiftDownSafe();
-        boolean isAlt = isAltDownSafe();
+        boolean isShift = ClientSafetyHelper.isShiftDown();
+        boolean isAlt = ClientSafetyHelper.isAltDown();
         boolean isFractionalDefault = BoardManager.getInstance().isAutoRatioFractionalDefault();
         if (isAlt) {
             performAutoRatio(false, true);
@@ -563,7 +553,7 @@ public class ToolbarActionHandler {
     public void importBlueprintFromClipboard() {
         Minecraft mc = Minecraft.getInstance();
         String clip = mc.keyboardHandler.getClipboard();
-        if (clip != null && !clip.trim().isEmpty()) {
+        if (!clip.trim().isEmpty()) {
             var pkg = BlueprintCodec.importPackageFromString(clip);
             if (pkg != null && screen.getImportBlueprintDialog() != null) {
                 screen.getImportBlueprintDialog().open(pkg);

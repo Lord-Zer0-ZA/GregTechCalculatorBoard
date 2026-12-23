@@ -944,7 +944,7 @@ public class NodeCardRenderer {
             String text = "\u26A0 " + allocStr + " / " + demandStr;
             return new LinkedBadgeVisual(text, 0xFFF97316, 0xEE431407, 0xFFFED7AA);
         }
-        String pageName = srcPage.getName() != null && !srcPage.getName().isEmpty() ? srcPage.getName() : "Page";
+        String pageName = !srcPage.getName().isEmpty() ? srcPage.getName() : "Page";
         return new LinkedBadgeVisual("\uD83D\uDD17 " + pageName, 0xFF38BDF8, 0xEE082F49, 0xFFBAE6FD);
     }
 

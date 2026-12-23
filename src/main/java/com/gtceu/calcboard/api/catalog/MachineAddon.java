@@ -154,7 +154,7 @@ public class MachineAddon {
         }
         try {
             String stackName = itemStackSample.getHoverName().getString();
-            if (stackName != null && !stackName.isEmpty() && !stackName.contains("%s")) {
+            if (!stackName.isEmpty() && !stackName.contains("%s")) {
                 if (itemStackSample.getCount() > 1 && !stackName.startsWith(itemStackSample.getCount() + "x") && !stackName.startsWith(itemStackSample.getCount() + " ")) {
                     return itemStackSample.getCount() + "x " + stackName;
                 }
@@ -243,7 +243,7 @@ public class MachineAddon {
         if (stack == null || stack.isEmpty()) return null;
         try {
             var lines = stack.getTooltipLines(null, TooltipFlag.Default.NORMAL);
-            if (lines == null || lines.size() <= 1) return null;
+            if (lines.size() <= 1) return null;
             return formatTooltipLines(lines);
         } catch (Throwable ignored) {
             return null;
