@@ -39,7 +39,7 @@ class WireRemappingTest {
     }
 
     private void checkSplit(FlowGraph board) {
-        var source = board.getNodes().stream().filter(RecipeNode::isReroute).findFirst().orElseThrow();
+        var source = board.getNodes().stream().filter(n -> n.isReroute()).findFirst().orElseThrow();
         var rates = FlowBalanceMatrixSolver.calculateOutgoingEdgeAllocations(board, source, 0, 2);
         for (double weight : weights) {
             var target = board.getNodes().stream().filter(n -> n.getName().equals("Machine " + weight)).findFirst().orElseThrow();
@@ -55,7 +55,7 @@ class WireRemappingTest {
         var copy = new FlowGraph();
         var clipboard = NodeClipboard.getInstance();
         try {
-            clipboard.copy(graph, graph.getNodes().stream().map(RecipeNode::getId).collect(Collectors.toSet()));
+            clipboard.copy(graph, graph.getNodes().stream().map(n -> n.getId()).collect(Collectors.toSet()));
             new BoardSelectionModel().pasteSelection(SubPageModuleUndoRedoBugTest.contextFor(copy), 0, 0);
             checkSplit(copy);
             copy.getHistoryManager().undo(copy);
@@ -81,7 +81,7 @@ class WireRemappingTest {
         checkSplit(graph);
         assertTrue(graph.getConnections().contains(new FlowGraph.ConnectionEdge(module.getId(), 0, sink.getId(), 0, 5, 6, 7)));
         assertEquals(Set.of(3.0, 7.0), module.getSubGraph().getConnections().stream()
-                .map(FlowGraph.ConnectionEdge::weight).collect(Collectors.toSet()));
+                .map(edge -> edge.weight()).collect(Collectors.toSet()));
         assertTrue(graph.expandModule(module));
         assertEquals(original, Set.copyOf(graph.getConnections()));
         checkSplit(graph);

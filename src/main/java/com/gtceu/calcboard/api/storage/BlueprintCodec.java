@@ -106,7 +106,7 @@ public class BlueprintCodec {
         return null;
     }
 
-    public static byte[] compressTag(CompoundTag tag) {
+    public static byte[] compressTag(@Nonnull CompoundTag tag) {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             NbtIo.writeCompressed(tag, baos);

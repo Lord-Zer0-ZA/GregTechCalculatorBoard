@@ -29,7 +29,7 @@ class CreateSequencedRecipeExtractorTest {
         int[] weights = {120, 8, 8, 5, 3, 2, 2, 1, 1};
         var recipe = assembly();
         for (int i = 0; i < weights.length; i++) {
-            recipe.resultPool.add(result(new ItemStack(items.get(i)), weights[i]));
+            recipe.resultPool.add(result(items.get(i).getDefaultInstance(), weights[i]));
         }
 
         var results = finalOutputs(recipe);

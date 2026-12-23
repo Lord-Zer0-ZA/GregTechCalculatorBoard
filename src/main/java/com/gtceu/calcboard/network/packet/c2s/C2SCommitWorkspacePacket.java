@@ -17,6 +17,8 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 
+import static java.util.Objects.requireNonNull;
+
 public class C2SCommitWorkspacePacket {
 
     private final UUID requestId;
@@ -81,7 +83,7 @@ public class C2SCommitWorkspacePacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(requestId);
+        buf.writeUUID(requireNonNull(requestId));
         buf.writeUUID(teamId);
         buf.writeUtf(pageId != null ? pageId : "default");
         buf.writeUtf(pageTitle != null ? pageTitle : "Page");

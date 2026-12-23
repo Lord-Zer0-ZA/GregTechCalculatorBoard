@@ -242,7 +242,7 @@ public class BoardPage {
         return clone;
     }
 
-    public CompoundTag serializeNBT() {
+    public @Nonnull CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", id);
         tag.putString("name", name);

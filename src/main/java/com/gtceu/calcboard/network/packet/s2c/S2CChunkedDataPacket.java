@@ -10,6 +10,8 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 
+import static java.util.Objects.requireNonNull;
+
 /**
  * S2C chunked packet for streaming large payloads (> 512 KB) safely across the Netty pipeline.
  */
@@ -44,7 +46,7 @@ public class S2CChunkedDataPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(teamId);
+        buf.writeUUID(requireNonNull(teamId));
         buf.writeUUID(transferId);
         buf.writeUtf(pageId);
         buf.writeVarInt(revision);

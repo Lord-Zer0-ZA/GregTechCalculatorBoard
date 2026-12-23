@@ -8,6 +8,8 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import static java.util.Objects.requireNonNull;
+
 public class S2CLockResultPacket {
     private final UUID teamId;
 
@@ -37,7 +39,7 @@ public class S2CLockResultPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(teamId);
+        buf.writeUUID(requireNonNull(teamId));
         buf.writeUtf(pageId != null ? pageId : "default");
         buf.writeBoolean(success);
         buf.writeBoolean(lockHolderUUID != null);

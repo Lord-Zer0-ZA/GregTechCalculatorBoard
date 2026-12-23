@@ -99,7 +99,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
 
     private record PageKey(UUID team, String page) {}
     private record Submission(UUID id, byte[] bytes) {}
-    private record SaveNotice(PageKey page, String message, String title) {}
+    private record SaveNotice(PageKey page, @Nonnull String message, String title) {}
 
     // Drafts outlive remote cache invalidation. Only a matching acknowledgement advances the base.
     private static final class Draft {
@@ -118,7 +118,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     private final Map<PageKey, Draft> drafts = new HashMap<>();
     private final Map<UUID, SaveNotice> saveNotices = new HashMap<>();
 
-    public void saveToTeam(String id, String title, FlowGraph graph, String message, String successKey) {
+    public void saveToTeam(String id, String title, FlowGraph graph, String message, @Nonnull String successKey) {
         TeamWorkspacePage page = getRemotePage(id);
         if (currentTeamId == null) {
             BoardToast.show("gui.gtcalcboard.error.access_denied");

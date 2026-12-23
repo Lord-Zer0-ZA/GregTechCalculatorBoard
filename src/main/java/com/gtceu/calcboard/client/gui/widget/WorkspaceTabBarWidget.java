@@ -10,6 +10,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
+import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +27,7 @@ public class WorkspaceTabBarWidget {
         this.screen = screen;
     }
 
-    private static String teamTabLabel(ClientWorkspaceState state) {
+    private static @Nonnull String teamTabLabel(ClientWorkspaceState state) {
         if (state.isTeamMode() && state.hasPageLoadFailed(state.getActiveTeamPageId())) {
             return "§c" + Component.translatable("gui.gtcalcboard.save_load_failed.retry").getString();
         }

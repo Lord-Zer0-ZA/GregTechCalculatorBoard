@@ -10,6 +10,8 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 
+import static java.util.Objects.requireNonNull;
+
 /**
  * S2C packet carrying a single page's compressed NBT payload (<= 512 KB).
  */
@@ -35,7 +37,7 @@ public class S2CSyncPageDataPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(teamId);
+        buf.writeUUID(requireNonNull(teamId));
         buf.writeUtf(pageId);
         buf.writeVarInt(revision);
         buf.writeByteArray(compressedNBT);

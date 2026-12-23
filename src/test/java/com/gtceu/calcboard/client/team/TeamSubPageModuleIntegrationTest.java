@@ -123,7 +123,7 @@ public class TeamSubPageModuleIntegrationTest {
         Assertions.assertNotEquals(first.getSubPageId(), second.getSubPageId());
         var firstChild = manager.getPage(first.getSubPageId()).orElseThrow();
         Assertions.assertSame(firstChild.getGraph(), first.getSubGraph());
-        var nested = firstChild.getGraph().getNodes().stream().filter(RecipeNode::isModule).findFirst().orElseThrow();
+        var nested = firstChild.getGraph().getNodes().stream().filter(n -> n.isModule()).findFirst().orElseThrow();
         Assertions.assertNotEquals(inner.getId(), nested.getId());
         Assertions.assertNotEquals(inner.getSubPageId(), nested.getSubPageId());
         var machine = nested.getSubGraph().getNodes().stream().filter(n -> n.getName().equals("Distillation Tower")).findFirst().orElseThrow();
@@ -141,7 +141,7 @@ public class TeamSubPageModuleIntegrationTest {
             var page = manager.getPage(module.getSubPageId()).orElseThrow();
             Assertions.assertEquals(root.getId(), page.getParentPageId());
             Assertions.assertEquals(module.getId(), page.getParentModuleNodeId());
-            var sub = page.getGraph().getNodes().stream().filter(RecipeNode::isModule).findFirst().orElseThrow();
+            var sub = page.getGraph().getNodes().stream().filter(n -> n.isModule()).findFirst().orElseThrow();
             var leaf = manager.getPage(sub.getSubPageId()).orElseThrow();
             Assertions.assertEquals(page.getId(), leaf.getParentPageId());
             Assertions.assertEquals(sub.getId(), leaf.getParentModuleNodeId());
@@ -214,7 +214,7 @@ public class TeamSubPageModuleIntegrationTest {
         Assertions.assertNotNull(graph.findNodeById(origin.internalNodeId()));
         Assertions.assertTrue(teamMainGraph.expandModule(duplicate));
         Assertions.assertTrue(teamMainGraph.expandModule(original));
-        Assertions.assertEquals(3, teamMainGraph.getNodes().stream().map(RecipeNode::getId).distinct().count());
+        Assertions.assertEquals(3, teamMainGraph.getNodes().stream().map(n -> n.getId()).distinct().count());
         Assertions.assertSame(nodes[1], teamMainGraph.findNodeById(nodes[1].getId()));
     }
 

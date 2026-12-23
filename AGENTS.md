@@ -11,6 +11,10 @@ This fork of [Amvermain's mod](https://github.com/Amvermain/GregTechCalculatorBo
 
 ## Before committing and pushing code
 
+For Java changes, run `JAVA_HOME="$PWD/.gradle/jdk17" bash gradle/check-nulls.sh` after the tests when VS Code's Java extension is available. Check production and test callers when adding null annotations. Report if the check was unavailable. See [Building from Source](README.md#building-from-source).
+
+The first run reproduced 31 unchecked null conversions and one possible null access in the junction tooltip. After the fixes, all 32 cleared and all 1,641 StarT/EMI tests passed. The batch compiler also reported 354 redundant checks or comparisons outside this check. No live client or multiplayer verification.
+
 Always update `AGENTS.md` and the relevant project documentation before committing code changes. Record what changed, what was verified and any remaining limitations. Include the documentation in the same commit as the code. Before pushing, check that the outgoing commits include those updates.
 
 ## Where to start tracing a change

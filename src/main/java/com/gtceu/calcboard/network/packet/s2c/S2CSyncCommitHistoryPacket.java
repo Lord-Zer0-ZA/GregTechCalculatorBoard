@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import static java.util.Objects.requireNonNull;
+
 /**
  * S2C response packet containing paginated commit history.
  */
@@ -37,7 +39,7 @@ public class S2CSyncCommitHistoryPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(teamId);
+        buf.writeUUID(requireNonNull(teamId));
         buf.writeVarInt(totalCount);
         buf.writeVarInt(commits.size());
         for (CommitLogEntry entry : commits) {

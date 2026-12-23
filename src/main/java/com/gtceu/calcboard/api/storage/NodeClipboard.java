@@ -11,7 +11,10 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.StringTag;
 
+import javax.annotation.Nonnull;
 import java.util.*;
+
+import static java.util.Objects.requireNonNull;
 
 public class NodeClipboard {
     private static final NodeClipboard INSTANCE = new NodeClipboard();
@@ -218,7 +221,8 @@ public class NodeClipboard {
             CompoundTag props = nodes.getCompound(i).getCompound("properties");
             String group = props.getString(NodeProperties.COMPOUND_GROUP_ID.getId());
             if (group.isEmpty()) continue;
-            props.putString(NodeProperties.COMPOUND_GROUP_ID.getId(), groups.computeIfAbsent(group, key -> UUID.randomUUID().toString()));
+            String newGroup = groups.computeIfAbsent(group, key -> UUID.randomUUID().toString());
+            props.putString(NodeProperties.COMPOUND_GROUP_ID.getId(), requireNonNull(newGroup));
             remapId(props, NodeProperties.COMPOUND_MASTER_NODE_ID.getId(), ids);
         }
         ListTag edges = graph.getList("connections", Tag.TAG_COMPOUND);
@@ -234,7 +238,8 @@ public class NodeClipboard {
             ListTag members = frame.getList("nodes", Tag.TAG_STRING);
             for (int j = 0; j < members.size(); j++) {
                 String old = members.getString(j);
-                members.set(j, StringTag.valueOf(ids.getOrDefault(old, old)));
+                String mapped = ids.get(old);
+                if (mapped != null) members.set(j, StringTag.valueOf(mapped));
             }
         }
         ListTag notes = graph.getList("stickyNotes", Tag.TAG_COMPOUND);
@@ -243,12 +248,15 @@ public class NodeClipboard {
         module.getOutputPinNodeIds().replaceAll(id -> ids.getOrDefault(id, id));
         for (var origins : List.of(module.getModuleInputOrigins(), module.getModuleOutputOrigins())) {
             for (var ports : origins) {
-                ports.replaceAll(p -> new RecipeNode.PortOrigin(ids.getOrDefault(p.internalNodeId(), p.internalNodeId()), p.internalPortIndex()));
+                ports.replaceAll(p -> {
+                    String mapped = ids.get(p.internalNodeId());
+                    return mapped == null ? p : new RecipeNode.PortOrigin(mapped, p.internalPortIndex());
+                });
             }
         }
     }
 
-    private static void remapId(CompoundTag tag, String key, Map<String, String> ids) {
+    private static void remapId(CompoundTag tag, @Nonnull String key, Map<String, String> ids) {
         String id = ids.get(tag.getString(key));
         if (id != null) tag.putString(key, id);
     }

@@ -218,10 +218,10 @@ public final class RerouteTooltipRenderer {
         BoardPage srcPage = (srcPageId != null && !srcPageId.isEmpty()) ? ClientWorkspaceState.resolveActiveWorkspacePage(srcPageId) : null;
         RecipeNode srcNode = (srcPage != null && srcNodeId != null) ? srcPage.getGraph().findNodeById(srcNodeId) : null;
 
-        if (srcNode == null || !srcNode.isReroute()) {
+        if (srcPage == null || srcNode == null || !srcNode.isReroute()) {
             tooltipLines.add(Component.literal("§c\u26A0 " + Component.translatable("gui.gtcalcboard.junction.badge_broken_link").getString()));
         } else {
-            String pageName = srcPage.getName() != null && !srcPage.getName().isEmpty() ? srcPage.getName() : srcPageId;
+            String pageName = !srcPage.getName().isEmpty() ? srcPage.getName() : srcPageId;
             String nodeName = srcNode.getName() != null && !srcNode.getName().isEmpty() ? srcNode.getName() : srcNodeId;
             tooltipLines.add(Component.literal("§b\uD83D\uDD17 " + Component.translatable("gui.gtcalcboard.junction.source_page_label").getString() + ": §f" + pageName));
             tooltipLines.add(Component.literal("§7   " + Component.translatable("gui.gtcalcboard.junction.source_junction_label").getString() + ": §f" + nodeName));

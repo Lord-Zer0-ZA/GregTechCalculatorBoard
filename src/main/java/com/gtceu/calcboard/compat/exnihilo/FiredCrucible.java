@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import javax.annotation.Nonnull;
 import java.util.*;
 
 public final class FiredCrucible implements IModAdapter {
@@ -25,7 +26,7 @@ public final class FiredCrucible implements IModAdapter {
     public static final NodePropertyKey<String> SOURCE = NodeProperties.register(NodePropertyKey.ofString("crucible_heat_source", ""));
     public static final String UNHEATED = "none";
 
-    public record Heat(String translationKey, int amount) {}
+    public record Heat(@Nonnull String translationKey, int amount) {}
     record Melt(ResourceLocation input, ResourceLocation fluid) {}
     record Recipes(int interval, Map<String, Heat> sources, Map<Melt, Integer> yields) {}
     static volatile Recipes recipes = new Recipes(0, Map.of(), Map.of());

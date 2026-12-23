@@ -19,6 +19,8 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
 
+import static java.util.Objects.requireNonNull;
+
 /**
  * Bidirectional packet synchronizing page settings with sender authorization, lock validation, and targeted broadcast.
  */
@@ -62,7 +64,7 @@ public class UpdatePageSettingsPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(requestId);
+        buf.writeUUID(requireNonNull(requestId));
         buf.writeBoolean(teamId != null);
         if (teamId != null) {
             buf.writeUUID(teamId);
@@ -109,7 +111,7 @@ public class UpdatePageSettingsPacket {
         ctx.setPacketHandled(true);
     }
 
-    private void reject(ServerPlayer sender, String key) {
+    private void reject(ServerPlayer sender, @Nonnull String key) {
         NetworkHandler.sendToPlayer(sender, new S2CWorkspaceWriteResult(
                 teamId != null ? teamId : new UUID(0, 0), pageId, requestId, 0, key));
     }

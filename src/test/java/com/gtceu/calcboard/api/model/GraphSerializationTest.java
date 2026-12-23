@@ -295,9 +295,9 @@ public class GraphSerializationTest {
                 for (var stack : List.of(a, b, c)) {
                     var rows = global.getContributionsFor(stack);
                     Assertions.assertEquals(global.totalProduction().getOrDefault(stack, 0.0),
-                            rows.stream().mapToDouble(GlobalBalanceSummary.PageContribution::producedRate).sum());
+                            rows.stream().mapToDouble(row -> row.producedRate()).sum());
                     Assertions.assertEquals(global.totalConsumption().getOrDefault(stack, 0.0),
-                            rows.stream().mapToDouble(GlobalBalanceSummary.PageContribution::consumedRate).sum());
+                            rows.stream().mapToDouble(row -> row.consumedRate()).sum());
                 }
             }
         }
