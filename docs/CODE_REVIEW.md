@@ -224,6 +224,10 @@ The board multiplies cycles by batches per tick. AE2 divides duration by paralle
 
 ### 17. Keep the current page selected when another page is deleted
 
+**Fixed in automated tests.** Personal page deletion and orphan cleanup preserve the current page as earlier entries disappear. Deleting the active module reopens its parent when available. Otherwise the manager prefers the next open tab, then the previous one. The confirmation dialog captures the target ID when opened and restores the camera only when the active page changes.
+
+Five new `OpenTabsManagerTest` cases failed before the fix and now pass, covering repeated deletions, stored pan and zoom, nested modules, orphan cleanup, closed neighbors and a closed parent. All 1,649 StarT/EMI tests passed with none skipped. Eclipse null analysis passed. Live camera and multiplayer checks remain pending.
+
 **Reproduced** · `api/storage/BoardPageManager.java:126–174,206–224`, `client/gui/dialog/DeletePageConfirmDialog.java:193–215`
 
 With pages A, B and C and B active, removing A selected C. The old index remains in range but now identifies a different page. Removing an unrelated module can also force navigation to its parent. The next edit can land on the wrong board.
@@ -309,6 +313,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14) web dashboard allocations (15) and AE2 throughput (16) are complete in automated tests. Next, address page selection after deletion (17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16) and page selection after deletion (17) are complete in automated tests. Next, measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

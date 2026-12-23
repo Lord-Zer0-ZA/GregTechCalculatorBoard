@@ -116,6 +116,89 @@ public class OpenTabsManagerTest {
     }
 
     @Test
+    void deletingOtherPagesKeepsTheActiveTabAndViewport() {
+        BoardPage first = boardManager.getActivePage();
+        BoardPage second = boardManager.addPage("Second");
+        BoardPage active = boardManager.addPage("Active");
+        BoardPage last = boardManager.addPage("Last");
+        boardManager.openPage(active.getId());
+        active.setPanX(42);
+        active.setPanY(-12);
+        active.setZoom(1.5);
+
+        for (BoardPage other : List.of(first, second, last)) {
+            boardManager.removePage(other.getId());
+            Assertions.assertSame(active, boardManager.getActivePage());
+            Assertions.assertTrue(boardManager.isTabOpen(active.getId()));
+            Assertions.assertEquals(42, boardManager.getActivePage().getPanX());
+            Assertions.assertEquals(-12, boardManager.getActivePage().getPanY());
+            Assertions.assertEquals(1.5, boardManager.getActivePage().getZoom());
+        }
+    }
+
+    @Test
+    void removingModuleAndItsDescendantsKeepsUnrelatedSelection() {
+        BoardPage parent = boardManager.getActivePage();
+        BoardPage child = addModule(parent);
+        BoardPage nested = addModule(child);
+        BoardPage active = boardManager.addPage("Active");
+        boardManager.addPage("Last");
+        boardManager.openPage(active.getId());
+
+        boardManager.removePage(child);
+
+        Assertions.assertSame(active, boardManager.getActivePage());
+        Assertions.assertFalse(boardManager.isTabOpen(nested.getId()));
+    }
+
+    @Test
+    void pruningEarlierOrphanKeepsActivePage() {
+        BoardPage child = addModule(boardManager.getActivePage());
+        BoardPage active = boardManager.addPage("Active");
+        boardManager.addPage("Last");
+        boardManager.openPage(active.getId());
+        child.setParentPageId("missing");
+
+        boardManager.cleanupOrphanSubpages();
+
+        Assertions.assertSame(active, boardManager.getActivePage());
+    }
+
+    @Test
+    void deletingActiveModuleReopensItsParent() {
+        BoardPage parent = boardManager.getActivePage();
+        boardManager.addPage("Other");
+        BoardPage child = addModule(parent);
+        boardManager.closeTab(parent.getId());
+
+        boardManager.removePage(child);
+
+        Assertions.assertSame(parent, boardManager.getActivePage());
+        Assertions.assertTrue(boardManager.isTabOpen(parent.getId()));
+    }
+
+    @Test
+    void deletingActivePageSkipsClosedNeighbors() {
+        BoardPage first = boardManager.getActivePage();
+        BoardPage closed = boardManager.addPage("Closed");
+        BoardPage next = boardManager.addPage("Next");
+        boardManager.closeTab(closed.getId());
+        boardManager.openPage(first.getId());
+
+        boardManager.removePage(first);
+
+        Assertions.assertSame(next, boardManager.getActivePage());
+        Assertions.assertFalse(boardManager.isTabOpen(closed.getId()));
+    }
+
+    private BoardPage addModule(BoardPage parent) {
+        BoardPage child = boardManager.addPage("Module");
+        child.setPageType(PageType.MODULE);
+        child.setParentPageId(parent.getId());
+        return child;
+    }
+
+    @Test
     public void testNbtPersistenceForOpenTabs() throws IOException {
         BoardPage page1 = boardManager.getActivePage();
         BoardPage page2 = boardManager.addPage("Page 2", "ae2");

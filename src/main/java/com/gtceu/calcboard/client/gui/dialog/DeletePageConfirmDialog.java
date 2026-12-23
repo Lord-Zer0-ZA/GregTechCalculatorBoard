@@ -5,6 +5,7 @@ import static java.util.Objects.requireNonNull;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
+import com.gtceu.calcboard.api.storage.BoardPage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,7 +28,6 @@ import javax.annotation.Nonnull;
 public class DeletePageConfirmDialog implements IBoardModal {
     private final BoardScreen parent;
     private boolean visible = false;
-    private int targetPageIndex = -1;
     private String targetPageId = null;
     private String targetPageName = "";
     private List<String> targetMultiplePageIds = null;
@@ -38,8 +38,8 @@ public class DeletePageConfirmDialog implements IBoardModal {
     }
 
     public void open(int pageIndex, String pageName) {
-        this.targetPageIndex = pageIndex;
-        this.targetPageId = null;
+        List<BoardPage> pages = BoardManager.getInstance().getPages();
+        this.targetPageId = pageIndex >= 0 && pageIndex < pages.size() ? pages.get(pageIndex).getId() : null;
         this.targetPageName = pageName != null ? pageName : "Page " + (pageIndex + 1);
         this.targetMultiplePageIds = null;
         this.isTeamPage = false;
@@ -47,7 +47,6 @@ public class DeletePageConfirmDialog implements IBoardModal {
     }
 
     public void openMultiple(List<String> pageIds) {
-        this.targetPageIndex = -1;
         this.targetPageId = null;
         this.targetPageName = "";
         this.targetMultiplePageIds = pageIds != null ? new java.util.ArrayList<>(pageIds) : null;
@@ -56,7 +55,6 @@ public class DeletePageConfirmDialog implements IBoardModal {
     }
 
     public void openTeamPage(String pageId, String pageName) {
-        this.targetPageIndex = -1;
         this.targetPageId = pageId;
         this.targetPageName = pageName != null ? pageName : "Team Page";
         this.targetMultiplePageIds = null;
@@ -66,7 +64,6 @@ public class DeletePageConfirmDialog implements IBoardModal {
 
     public void close() {
         this.visible = false;
-        this.targetPageIndex = -1;
         this.targetPageId = null;
         this.targetPageName = "";
         this.targetMultiplePageIds = null;
@@ -193,25 +190,21 @@ public class DeletePageConfirmDialog implements IBoardModal {
             if (parent.getPageBrowserDrawer() != null) {
                 parent.getPageBrowserDrawer().onPageDeleted(targetPageId);
             }
-        } else if (targetMultiplePageIds != null && !targetMultiplePageIds.isEmpty()) {
-            for (String pid : targetMultiplePageIds) {
-                BoardManager.getInstance().removePage(pid);
+        } else if (targetMultiplePageIds != null || targetPageId != null) {
+            BoardManager board = BoardManager.getInstance();
+            BoardPage previous = board.getActivePage();
+            List<String> ids = targetMultiplePageIds != null ? targetMultiplePageIds : List.of(targetPageId);
+            for (String id : ids) {
+                board.removePage(id);
             }
-            BoardManager.getInstance().cleanupOrphanSubpages();
-            int activeIdx = Math.max(0, Math.min(BoardManager.getInstance().getActivePageIndex(), BoardManager.getInstance().getPages().size() - 1));
-            BoardManager.getInstance().switchPage(activeIdx);
-            syncCameraToActivePage();
             if (parent.getPageBrowserDrawer() != null) {
-                parent.getPageBrowserDrawer().onMultiplePagesDeleted(targetMultiplePageIds);
+                parent.getPageBrowserDrawer().onMultiplePagesDeleted(ids);
             }
-            parent.rebuildWidgets();
-        } else if (targetPageIndex >= 0) {
-            List<com.gtceu.calcboard.api.storage.BoardPage> pages = BoardManager.getInstance().getPages();
-            String removedId = (targetPageIndex < pages.size()) ? pages.get(targetPageIndex).getId() : null;
-            BoardManager.getInstance().removePage(targetPageIndex);
-            syncCameraToActivePage();
-            if (removedId != null && parent.getPageBrowserDrawer() != null) {
-                parent.getPageBrowserDrawer().onPageDeleted(removedId);
+            BoardPage active = board.getActivePage();
+            if (active != previous) {
+                parent.setPanX(active.getPanX());
+                parent.setPanY(active.getPanY());
+                parent.setZoom(active.getZoom());
             }
             parent.rebuildWidgets();
         }
@@ -219,18 +212,6 @@ public class DeletePageConfirmDialog implements IBoardModal {
         Minecraft.getInstance().getSoundManager().play(
             net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.ITEM_BREAK, 1.0F)
         );
-    }
-
-    private void syncCameraToActivePage() {
-        com.gtceu.calcboard.api.storage.BoardPage active = BoardManager.getInstance().getActivePage();
-        if (active != null) {
-            parent.setPanX(active.getPanX());
-            parent.setPanY(active.getPanY());
-            parent.setZoom(active.getZoom());
-            BoardScreen.lastPanX = active.getPanX();
-            BoardScreen.lastPanY = active.getPanY();
-            BoardScreen.lastZoom = active.getZoom();
-        }
     }
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {

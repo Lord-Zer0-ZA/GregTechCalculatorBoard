@@ -29,6 +29,7 @@ Perform these 12 critical manual checks in a test world before publishing a new 
 ### 1. Canvas Rendering & Viewport Navigation
 - [ ] **Board Open & Fit**: Press `B` (or configured hotkey) to open board screen. Press `Home` or `F`; camera smoothly centers and bounds all placed nodes.
 - [ ] **Pan & Zoom Smoothness**: Right-click drag pans smoothly. Mouse wheel zooms smoothly between $25\% \sim 200\%$ without font artifacts or visual bleeding.
+- [ ] **Personal page deletion (17)** — Pan and zoom a middle page. Delete tabs on either side, then delete several earlier pages together, including a module tree. Check the same tab and view stay active and the next edit lands there. Delete the active child and check its parent's view returns.
 - [ ] **Scissor & Visual Bleeding**: Open subpage modules or dialogs; confirm widgets and wires do not render outside their clipping boundaries.
 
 ### 2. Interactive Wiring & Core FSM

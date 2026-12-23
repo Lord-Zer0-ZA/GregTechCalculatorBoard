@@ -138,31 +138,39 @@ public class BoardPageManager {
             return false;
         }
 
+        removePageAt(index);
+        cleanupOrphanSubpages();
+        return true;
+    }
+
+    private void removePageAt(int index) {
         BoardPage removed = pages.remove(index);
-        openPageIds.remove(removed.getId());
-        if (activePageIndex >= pages.size()) {
-            activePageIndex = pages.size() - 1;
+        int tab = openPageIds.indexOf(removed.getId());
+        if (tab >= 0) openPageIds.remove(tab);
+
+        if (index < activePageIndex) {
+            activePageIndex--;
+        } else if (index == activePageIndex && !pages.isEmpty()) {
+            Optional<BoardPage> next = removed.isModuleSubPage()
+                    ? getPage(removed.getParentPageId()) : Optional.empty();
+            if (next.isEmpty() && !openPageIds.isEmpty()) {
+                int neighbor = Math.max(0, Math.min(tab, openPageIds.size() - 1));
+                next = getPage(openPageIds.get(neighbor));
+            }
+            BoardPage active = next.orElseGet(() -> pages.stream()
+                    .filter(page -> !page.isModuleSubPage()).findFirst().orElse(pages.get(0)));
+            activePageIndex = pages.indexOf(active);
+            if (!openPageIds.contains(active.getId())) {
+                openPageIds.add(active.getId());
+            }
         }
-        if (removed.isModuleSubPage()) {
-            getPage(removed.getParentPageId()).ifPresent(parent -> {
-                int pIdx = pages.indexOf(parent);
-                if (pIdx >= 0) {
-                    activePageIndex = pIdx;
-                }
-            });
-        }
-        if (openPageIds.isEmpty() && !pages.isEmpty()) {
-            openPageIds.add(getActivePage().getId());
-        }
+
         if (pageRemovalListener != null) {
             pageRemovalListener.accept(removed);
         }
         for (IPageLifecycleListener l : pageLifecycleListeners) {
             dispatchPageRemoved(l, removed, index);
         }
-
-        cleanupOrphanSubpages();
-        return true;
     }
 
     public void cleanupOrphanSubpages() {
@@ -213,19 +221,7 @@ public class BoardPageManager {
             }
         }
         for (BoardPage orphan : orphans) {
-            removeOrphanPage(orphan);
-        }
-    }
-
-    private void removeOrphanPage(BoardPage orphan) {
-        int idx = pages.indexOf(orphan);
-        pages.remove(orphan);
-        openPageIds.remove(orphan.getId());
-        if (pageRemovalListener != null) {
-            pageRemovalListener.accept(orphan);
-        }
-        for (IPageLifecycleListener l : pageLifecycleListeners) {
-            dispatchPageRemoved(l, orphan, idx);
+            removePageAt(pages.indexOf(orphan));
         }
     }
 
