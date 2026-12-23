@@ -40,7 +40,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
 - **Save priorities** — Start with rejected or delayed team commits (3), damaged graph data and membership changes (7–8), then module ownership and edit history (4–6, 9–10). Check the review's recommended order for updates.
-- **Next calculation issue** — Fired Crucible heat sources (22) were documented only in the local `docs/CODE_REVIEW.md` diff. Preserve those notes when staging other fixes. The reported cobblestone recipe shows 1 s and 50 mB/t of lava, consistent with a generic 20-tick default. Check the pack's heating recipes and melting rules against two heat sources and an unheated crucible. Expect zero EU/t throughout. Distinguish an unknown heat source from a confirmed unheated crucible, which produces no lava.
+- **Next calculation issue** — See [review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) for Fired Crucible heat source support. The reported cobblestone recipe shows 1 s and 50 mB/t of lava, consistent with a generic 20-tick default. Check the pack's heating recipes and melting rules against two heat sources and an unheated crucible. Expect zero EU/t throughout. Distinguish an unknown heat source from a confirmed unheated crucible, which produces no lava.
 
 ## Verification
 

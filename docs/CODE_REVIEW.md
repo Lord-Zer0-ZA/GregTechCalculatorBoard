@@ -243,6 +243,17 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 - **Fix** Import all results with each probability normalized against the total weight.
 - **Check** Verify 0.8 expected mechanisms per cycle and the other weighted outcomes on the final layer. Check a single-result recipe for a guaranteed output.
 
+### 22. Account for the heat source when calculating Fired Crucible rates
+
+**Status: Open.** The reported `Fired Melting (Cobblestone)` node shows 0 EU/t, a 1.00 s cycle and 50 mB/t of lava. The crucible uses no electricity, but the block beneath it supplies heat and determines melting speed. The node shows no heat source.
+
+**Source review** · `api/model/RecipeDetails.java:14`, `integration/jei/JeiRecipeConverter.java:96–171`
+
+The displayed duration matches the generic 20-tick default. The actual rate for the reported setup remains unverified.
+
+- **Fix** Let users select a heat source from the pack's heating recipes. Use its heat value and the pack's melting rules to calculate duration, cobblestone consumption and lava output. Flag unknown rates when the heat source is unspecified.
+- **Check** Compare the board with in-game measurements for two heat sources of different strengths. Verify that an unheated crucible produces no lava and that all setups draw 0 EU/t.
+
 ### 23. Keep board shortcuts out of sign editors
 
 **Fixed and verified in-game on 23 December 2026.** Regular and hanging signs handle text without a focused `EditBox`. `ClientForgeEvents.isScreenTypingActive` now recognizes their shared `AbstractSignEditScreen` base class. In both editors, typing `B` and `Shift+A` entered text without triggering board shortcuts.
@@ -251,4 +262,4 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 Local save protection (1), team rename and move protection (2), and batch ingredient scaling (11) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
-GTCEu chance normalization (19), per-tick ingredient rates (20) and Create's weighted result pool (21) are complete.
+GTCEu chance normalization (19), per-tick ingredient rates (20) and Create's weighted result pool (21) are complete. Fired Crucible heat source support (22) remains open.
