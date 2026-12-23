@@ -43,7 +43,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Start with damaged graph data and membership changes (7–8), then module ownership and edit history (4–6, 9–10). Check the review's recommended order for updates.
+- **Save priorities** — Start with membership changes (8), then module ownership and edit history (4–6, 9–10). Check the review's recommended order for updates.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -67,6 +67,8 @@ Use `./gradlew build` to package the mod and `./gradlew build -Pgtceu_variant=of
 Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `TeamWorkspaceData`, load separate client graphs from compressed bytes and deliver replies in the desired order without sleeps. Check both node IDs and dirty flags. Reset the client singleton between cases. For server-side checks, `WorkspaceMetadataUpdateTest` shows how to exercise a packet's decision logic with a supplied lock check.
 
 [Review item 3](docs/CODE_REVIEW.md#3-keep-unsaved-edits-through-a-rejected-or-delayed-commit) now runs in the default suite. All 1,603 tests passed on StarT/EMI. Match graph replies and settings changes by team, page and request ID. Keep a rejected draft's original revision so a retry cannot overwrite another player's graph. Drafts survive refreshes in memory until disconnect. Use blueprint export for recovery. Protocol `2.3.0` requires matching modded clients and servers. Headless sends skip the Forge channel. Verify actual delivery and locks separately with two connected players.
+
+[Review item 7](docs/CODE_REVIEW.md#7-separate-damaged-graph-data-from-an-intentionally-empty-page) keeps the last decoded graph available during a failed refresh and blocks edits until a successful retry. Only a zero-length payload deliberately loads an empty page without decoding. Keep `WorkspaceGraphRecoveryTest` in the default suite. All 1,610 tests passed on StarT/EMI. Run the [combined two-player checks](docs/TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) for items 3 and 7 later. The retry UI has not been tested in game.
 
 ### Reproducing the Create check
 

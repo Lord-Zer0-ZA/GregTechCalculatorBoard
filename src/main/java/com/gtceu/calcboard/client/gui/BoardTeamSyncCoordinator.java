@@ -55,7 +55,7 @@ public class BoardTeamSyncCoordinator {
         if (!state.isTeamMode()) return true;
 
         String activePageId = state.getActiveTeamPageId();
-        if (state.isPageLoading(activePageId)) return false;
+        if (state.isPageLoading(activePageId) || state.hasPageLoadFailed(activePageId)) return false;
         if (state.doesHoldLock(activePageId)) {
             state.markPageDirty(activePageId);
             return true;

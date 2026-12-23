@@ -88,7 +88,9 @@ Creation passes the module type and both parent IDs. Autosave uses an overload t
 
 **Source review** · `api/storage/BlueprintCodec.java` methods `compressTag` and `decompressTag`, `client/team/ClientWorkspaceState.java:125–134,362–384`
 
-**Partial coverage from item 3** · Draft and export sends now stop on empty compression output. Incoming decode failures still need handling.
+**Status · Automated tests passed on StarT/EMI, 23 December 2026. Awaiting live multiplayer verification.** Team graph decoding now checks the gzip trailer, NBT root and graph lists before replacing the cached graph. Zero-length payloads still represent intentional empty pages. A metadata update invalidates the old compressed data while keeping the previous graph under its original revision. Failed loads block edits and uploads. Click **Retry Load** on the team tab to fetch the full payload again. Encoding failures leave the draft dirty and send nothing.
+
+**Verification** · All 1,610 tests passed. The seven cases in `WorkspaceGraphRecoveryTest` cover truncated payloads, full sync, malformed graph tags, failed serialization, metadata arriving first, initial load failure and dirty drafts. The four translation files have matching keys. The retry UI and two-player delivery still need the [multiplayer smoke test](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety). Retrying cannot repair damaged server storage.
 
 A compression failure returns empty bytes. A decompression failure returns an empty tag. The client can cache a blank graph as current even when decoding failed, so a subsequent request for that revision is skipped. An edit made on the blank graph can replace the real contents.
 
@@ -271,6 +273,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), and batch ingredient scaling (11) are complete in automated tests. Next, address damaged data and team isolation (7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), graph recovery (7), and batch ingredient scaling (11) are complete in automated tests. Next, address team isolation (8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

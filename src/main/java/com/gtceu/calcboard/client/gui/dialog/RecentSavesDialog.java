@@ -5,7 +5,6 @@ import com.gtceu.calcboard.client.gui.widget.BoardToast;
 
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
-import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.api.team.CommitLogEntry;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
@@ -204,31 +203,13 @@ public class RecentSavesDialog implements IBoardModal {
                 ? remotePage.getTitle() : "Team Design";
         String newPageName = baseTitle + " (Rev#" + entry.getRevision() + ")";
 
+        if (!state.isPageLoaded(entry.getPageId()) && !state.isPageDirty(entry.getPageId())) {
+            state.requestPageDataIfNeeded(entry.getPageId());
+            BoardToast.show("gui.gtcalcboard.status.syncing_page_data");
+            return;
+        }
         BoardPage newPage = new BoardPage(newPageName);
-        com.gtceu.calcboard.api.model.FlowGraph sourceGraph = state.getTeamGraph(entry.getPageId());
-
-        if (sourceGraph == null || sourceGraph.getNodes().isEmpty()) {
-            if (remotePage != null && remotePage.getCompressedGraphData() != null && remotePage.getCompressedGraphData().length > 0) {
-                try {
-                    net.minecraft.nbt.CompoundTag tag = BlueprintCodec.decompressTag(remotePage.getCompressedGraphData());
-                    sourceGraph = com.gtceu.calcboard.api.model.FlowGraph.deserializeNBT(tag);
-                } catch (Exception ignored) {}
-            }
-        }
-
-        if (sourceGraph == null || sourceGraph.getNodes().isEmpty()) {
-            sourceGraph = screen.getGraph();
-        }
-
-        if (sourceGraph != null) {
-            com.gtceu.calcboard.api.model.FlowGraph copiedGraph = sourceGraph.copy();
-            for (com.gtceu.calcboard.api.model.RecipeNode n : copiedGraph.getNodes()) {
-                newPage.getGraph().addNode(n);
-            }
-            for (com.gtceu.calcboard.api.model.FlowGraph.ConnectionEdge e : copiedGraph.getConnections()) {
-                newPage.getGraph().addConnection(e);
-            }
-        }
+        newPage.getGraph().copyFrom(state.getTeamGraph(entry.getPageId()).copy());
 
         newPage.setPanX(screen.getPanX());
         newPage.setPanY(screen.getPanY());

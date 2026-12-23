@@ -26,6 +26,15 @@ public class WorkspaceTabBarWidget {
         this.screen = screen;
     }
 
+    private static String teamTabLabel(ClientWorkspaceState state) {
+        if (state.isTeamMode() && state.hasPageLoadFailed(state.getActiveTeamPageId())) {
+            return "§c" + Component.translatable("gui.gtcalcboard.save_load_failed.retry").getString();
+        }
+        return state.getCurrentTeamId() != null
+                ? "■ " + Component.translatable("gui.gtcalcboard.workspace.team", state.getCurrentTeamName()).getString()
+                : "■ " + Component.translatable("gui.gtcalcboard.workspace.team_no_party").getString();
+    }
+
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
         if (!state.isCollaborationEnabled()) return;
@@ -52,11 +61,8 @@ public class WorkspaceTabBarWidget {
 
         // 2. [Team Board] Tab
         boolean isTeam = state.isTeamMode();
-        String teamName = state.getCurrentTeamName();
         boolean hasTeam = state.getCurrentTeamId() != null;
-        String teamTxt = hasTeam
-                ? "■ " + Component.translatable("gui.gtcalcboard.workspace.team", teamName).getString()
-                : "■ " + Component.translatable("gui.gtcalcboard.workspace.team_no_party").getString();
+        String teamTxt = teamTabLabel(state);
         int teamW = font.width(teamTxt) + 14;
         boolean teamHover = mouseX >= curX && mouseX <= curX + teamW && mouseY >= barY && mouseY <= barY + BAR_HEIGHT - 2;
 
@@ -205,14 +211,14 @@ public class WorkspaceTabBarWidget {
         curX += persW + 4;
 
         // 2. [Team Board] Tab Click
-        boolean hasTeam = state.getCurrentTeamId() != null;
-        String teamName = state.getCurrentTeamName();
-        String teamTxt = hasTeam
-                ? "■ " + Component.translatable("gui.gtcalcboard.workspace.team", teamName).getString()
-                : "■ " + Component.translatable("gui.gtcalcboard.workspace.team_no_party").getString();
+        String teamTxt = teamTabLabel(state);
         int teamW = font.width(teamTxt) + 14;
         if (mouseX >= curX && mouseX <= curX + teamW && mouseY >= barY && mouseY <= barY + BAR_HEIGHT - 2) {
-            screen.switchToWorkspaceMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+            if (state.isTeamMode() && state.hasPageLoadFailed(state.getActiveTeamPageId())) {
+                state.requestPageDataIfNeeded(state.getActiveTeamPageId());
+            } else {
+                screen.switchToWorkspaceMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+            }
             return true;
         }
 

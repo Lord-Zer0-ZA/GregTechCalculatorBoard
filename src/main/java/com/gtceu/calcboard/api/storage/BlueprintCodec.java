@@ -7,7 +7,12 @@ import net.minecraft.nbt.NbtIo;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Base64;
+import java.util.zip.GZIPInputStream;
 
 import javax.annotation.Nonnull;
 
@@ -102,27 +107,23 @@ public class BlueprintCodec {
     }
 
     public static byte[] compressTag(CompoundTag tag) {
-        if (tag == null) return new byte[0];
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             NbtIo.writeCompressed(tag, baos);
             return baos.toByteArray();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new byte[0];
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to compress NBT", e);
         }
     }
 
     public static CompoundTag decompressTag(byte[] bytes) {
-        if (bytes == null || bytes.length == 0) return new CompoundTag();
-        try {
-            ByteArrayInputStream bais = new ByteArrayInputStream(bytes);
-            return NbtIo.readCompressed(bais);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new CompoundTag();
+        try (var input = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(bytes))))) {
+            CompoundTag tag = NbtIo.read(input);
+            // Reading past the NBT root forces gzip to verify its checksum and trailer.
+            if (input.read() != -1) throw new IOException("Trailing data after NBT root");
+            return tag;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to decompress NBT", e);
         }
     }
 }
-
-

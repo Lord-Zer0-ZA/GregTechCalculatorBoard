@@ -692,6 +692,7 @@
   "gui.gtcalcboard.error.access_denied": "Доступ к командному пространству запрещен.",
   "gui.gtcalcboard.error.locked_by_other": "Эта страница редактируется другим участником команды. Пожалуйста, подождите.",
   "gui.gtcalcboard.toast.draft_retained": "Черновик %s сохранён в памяти. Экспортируйте чертёж до отключения.",
+  "gui.gtcalcboard.error.team_page_load": "Не удалось загрузить страницу %s. Повторите загрузку на вкладке команды.",
   "gui.gtcalcboard.error.revision_conflict": "Конфликт версий! Другой участник уже сохранил изменения. Пожалуйста, обновите страницу.",
   "gui.gtcalcboard.error.delete_no_permission": "Только владелец команды или администратор сервера может удалять командные страницы.",
   "gui.gtcalcboard.error.cannot_delete_last_page": "Нельзя удалить последнюю оставшуюся страницу в рабочем пространстве.",
