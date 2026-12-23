@@ -4,6 +4,8 @@ import com.gtceu.calcboard.api.history.HistoryManager;
 import com.gtceu.calcboard.api.history.command.ExpandModuleCommand;
 import com.gtceu.calcboard.api.history.command.GroupModuleCommand;
 import com.gtceu.calcboard.api.model.BoundaryPinNode;
+import com.gtceu.calcboard.api.model.CanvasGroupFrame;
+import com.gtceu.calcboard.api.model.CanvasStickyNote;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.SubPageModuleUndoRedoBugTest;
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -14,6 +16,9 @@ import com.gtceu.calcboard.api.solver.FlowGraphModuleHandler;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.storage.PageType;
+import com.gtceu.calcboard.api.storage.NodeClipboard;
+import com.gtceu.calcboard.client.gui.BoardSelectionModel;
+import net.minecraft.nbt.CompoundTag;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import net.minecraft.resources.ResourceLocation;
@@ -53,6 +58,7 @@ public class TeamSubPageModuleIntegrationTest {
 
     @AfterEach
     public void tearDown() {
+        NodeClipboard.getInstance().copy(null, Set.of());
         state.clear();
         BoardManager.getInstance().getPageManager().resetToDefault();
     }
@@ -90,6 +96,176 @@ public class TeamSubPageModuleIntegrationTest {
         state.resolvePage(mainPageId).getHistoryManager().undo(teamMainGraph);
         Assertions.assertNotNull(state.resolvePage(module.getSubPageId()));
         Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
+    }
+
+    @Test
+    void cutNestedTeamModuleAndPasteTwiceOnPersonalPage() {
+        var nodes = createTwoConnectedNodes();
+        var outer = teamMainGraph.groupIntoModule(Set.of(nodes[0].getId(), nodes[1].getId()), "Outer");
+        var child = state.resolvePage(outer.getSubPageId());
+        var inner = child.getGraph().groupIntoModule(Set.of(nodes[0].getId(), nodes[1].getId()), "Inner");
+        var selection = new BoardSelectionModel();
+        selection.select(outer.getId(), false);
+        selection.cutSelection(SubPageModuleUndoRedoBugTest.contextFor(teamMainGraph));
+        Assertions.assertEquals(1, state.getRemotePages().size());
+
+        state.setCurrentMode(ClientWorkspaceState.WorkspaceMode.LOCAL);
+        var manager = BoardManager.getInstance().getPageManager();
+        var root = manager.getActivePage();
+        var graph = root.getGraph();
+        var screen = SubPageModuleUndoRedoBugTest.contextFor(graph);
+        selection.pasteSelection(screen, 100, 100);
+        selection.pasteSelection(screen, 200, 200);
+        Assertions.assertEquals(5, manager.getPages().size());
+        var first = graph.getNodes().get(0);
+        var second = graph.getNodes().get(1);
+        Assertions.assertNotEquals(outer.getSubPageId(), first.getSubPageId());
+        Assertions.assertNotEquals(first.getSubPageId(), second.getSubPageId());
+        var firstChild = manager.getPage(first.getSubPageId()).orElseThrow();
+        Assertions.assertSame(firstChild.getGraph(), first.getSubGraph());
+        var nested = firstChild.getGraph().getNodes().stream().filter(RecipeNode::isModule).findFirst().orElseThrow();
+        Assertions.assertNotEquals(inner.getId(), nested.getId());
+        Assertions.assertNotEquals(inner.getSubPageId(), nested.getSubPageId());
+        var machine = nested.getSubGraph().getNodes().stream().filter(n -> n.getName().equals("Distillation Tower")).findFirst().orElseThrow();
+        Assertions.assertNotEquals(nodes[0].getId(), machine.getId());
+        machine.setName("Edited");
+        graph.getHistoryManager().undo(graph);
+        Assertions.assertEquals(3, manager.getPages().size());
+        Assertions.assertTrue(manager.getPage(second.getSubPageId()).isEmpty());
+        graph.getHistoryManager().redo(graph);
+        var saved = new CompoundTag();
+        manager.serializeNBT(saved);
+        manager.deserializeNBT(saved);
+        Assertions.assertEquals(5, manager.getPages().size());
+        for (var module : manager.getActiveGraph().getNodes()) {
+            var page = manager.getPage(module.getSubPageId()).orElseThrow();
+            Assertions.assertEquals(root.getId(), page.getParentPageId());
+            Assertions.assertEquals(module.getId(), page.getParentModuleNodeId());
+            var sub = page.getGraph().getNodes().stream().filter(RecipeNode::isModule).findFirst().orElseThrow();
+            var leaf = manager.getPage(sub.getSubPageId()).orElseThrow();
+            Assertions.assertEquals(page.getId(), leaf.getParentPageId());
+            Assertions.assertEquals(sub.getId(), leaf.getParentModuleNodeId());
+            String expected = module.getId().equals(first.getId()) ? "Edited" : "Distillation Tower";
+            Assertions.assertTrue(leaf.getGraph().getNodes().stream().anyMatch(n -> n.getName().equals(expected)));
+            Assertions.assertFalse(leaf.getGraph().getConnections().isEmpty());
+            for (var edge : leaf.getGraph().getConnections()) {
+                Assertions.assertNotNull(leaf.getGraph().findNodeById(edge.fromNodeId()));
+                Assertions.assertNotNull(leaf.getGraph().findNodeById(edge.toNodeId()));
+            }
+        }
+    }
+
+    @Test
+    void pasteOnAnotherTeamPageSurvivesDeletingOriginal() {
+        var nodes = createTwoConnectedNodes();
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[0].getId(), nodes[1].getId()), "Module");
+        var selection = new BoardSelectionModel();
+        selection.select(module.getId(), false);
+        var source = SubPageModuleUndoRedoBugTest.contextFor(teamMainGraph);
+        selection.copySelection(source);
+        state.getTeamGraph(module.getSubPageId()).findNodeById(nodes[0].getId()).setName("Changed after copy");
+        var target = new FlowGraph();
+        state.addTeamPage(new TeamWorkspacePage("target", "Target"), target);
+        selection.pasteSelection(SubPageModuleUndoRedoBugTest.contextFor(target), 100, 100);
+        var pasted = target.getNodes().get(0);
+        SubPageModuleUndoRedoBugTest.removeSelection(teamMainGraph, module, false);
+        var page = state.resolvePage(pasted.getSubPageId());
+        Assertions.assertNotNull(page);
+        Assertions.assertEquals("target", page.getParentPageId());
+        Assertions.assertEquals(pasted.getId(), page.getParentModuleNodeId());
+        Assertions.assertTrue(page.getGraph().getNodes().stream().anyMatch(n -> n.getName().equals("Distillation Tower")));
+        target.getHistoryManager().undo(target);
+        Assertions.assertNull(state.getRemotePage(page.getId()));
+        target.getHistoryManager().redo(target);
+        Assertions.assertSame(page.getGraph(), state.getTeamGraph(page.getId()));
+        Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
+    }
+
+    @Test
+    void missingModulePageBlocksCutAndKeepsClipboard() {
+        var nodes = createTwoConnectedNodes();
+        NodeClipboard.getInstance().copy(teamMainGraph, Set.of(nodes[0].getId()));
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[0].getId(), nodes[1].getId()), "Missing");
+        state.removeTeamPage(module.getSubPageId());
+        var selection = new BoardSelectionModel();
+        selection.select(module.getId(), false);
+        selection.cutSelection(SubPageModuleUndoRedoBugTest.contextFor(teamMainGraph));
+        Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
+        Assertions.assertFalse(teamMainGraph.getHistoryManager().canUndo());
+        var result = NodeClipboard.getInstance().paste(teamMainGraph, 0, 0);
+        Assertions.assertEquals("Distillation Tower", result.nodes().get(0).getName());
+    }
+
+    @Test
+    void duplicateAndExpandKeepsMachinesAndPortOriginsDistinct() {
+        var nodes = createTwoConnectedNodes();
+        var original = teamMainGraph.groupIntoModule(Set.of(nodes[1].getId()), "Cracking");
+        var selection = new BoardSelectionModel();
+        selection.select(original.getId(), false);
+        selection.duplicateSelection(SubPageModuleUndoRedoBugTest.contextFor(teamMainGraph), 300, 100);
+        var duplicate = teamMainGraph.getNodes().get(teamMainGraph.getNodes().size() - 1);
+        Assertions.assertNotEquals(original.getSubPageId(), duplicate.getSubPageId());
+        var graph = state.getTeamGraph(duplicate.getSubPageId());
+        Assertions.assertFalse(duplicate.getInputPinNodeIds().isEmpty());
+        for (String id : duplicate.getInputPinNodeIds()) {
+            Assertions.assertInstanceOf(BoundaryPinNode.class, graph.findNodeById(id));
+        }
+        var origin = duplicate.getModuleInputOrigins().get(0).get(0);
+        Assertions.assertNotNull(graph.findNodeById(origin.internalNodeId()));
+        Assertions.assertTrue(teamMainGraph.expandModule(duplicate));
+        Assertions.assertTrue(teamMainGraph.expandModule(original));
+        Assertions.assertEquals(3, teamMainGraph.getNodes().stream().map(RecipeNode::getId).distinct().count());
+        Assertions.assertSame(nodes[1], teamMainGraph.findNodeById(nodes[1].getId()));
+    }
+
+    @Test
+    void personalModulePastedIntoTeamKeepsCompoundMembership() {
+        state.setCurrentMode(ClientWorkspaceState.WorkspaceMode.LOCAL);
+        var local = BoardManager.getInstance().getActiveGraph();
+        var top = RecipeNode.create("Top", 20, 10, GTVoltageTier.LV);
+        var bottom = RecipeNode.create("Bottom", 20, 10, GTVoltageTier.LV);
+        local.addNode(top);
+        local.addNode(bottom);
+        var module = local.groupIntoModule(Set.of(top.getId(), bottom.getId()), "Layers");
+        var child = module.getSubGraph();
+        top.setCompoundMetadata("layers", 0, 2, top.getId());
+        bottom.setCompoundMetadata("layers", 1, 2, top.getId());
+        var frame = new CanvasGroupFrame("frame", "Layers", 0, 0, 0, 300, 300);
+        frame.setCompoundFrame(true);
+        frame.setCompoundGroupId("layers");
+        frame.addNode(top.getId());
+        frame.addNode(bottom.getId());
+        child.addFrame(frame);
+        child.addStickyNote(new CanvasStickyNote("note", "Title", "Reminder", 0, 0, 0, 100, 100));
+        NodeClipboard.getInstance().copy(local, Set.of(module.getId()));
+        state.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+        var result = NodeClipboard.getInstance().paste(teamMainGraph, 0, 0);
+        var copy = state.getTeamGraph(result.nodes().get(0).getSubPageId());
+        var copiedFrame = copy.getFrames().get(0);
+        Assertions.assertNotEquals("frame", copiedFrame.getId());
+        Assertions.assertNotEquals("layers", copiedFrame.getCompoundGroupId());
+        Assertions.assertEquals(2, copiedFrame.getContainedNodeIds().size());
+        for (String id : copiedFrame.getContainedNodeIds()) {
+            var layer = copy.findNodeById(id);
+            Assertions.assertEquals(copiedFrame.getCompoundGroupId(), layer.getCompoundGroupId());
+            Assertions.assertEquals("Top", copy.findNodeById(layer.getCompoundMasterNodeId()).getName());
+        }
+        Assertions.assertNotEquals("note", copy.getStickyNotes().get(0).getId());
+        Assertions.assertEquals("Reminder", copy.getStickyNotes().get(0).getContent());
+    }
+
+    @Test
+    void cyclicModuleReferenceStopsCut() {
+        var nodes = createTwoConnectedNodes();
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[0].getId(), nodes[1].getId()), "Cycle");
+        var loop = RecipeNode.create("Loop", 20, 10, GTVoltageTier.LV);
+        loop.setModule(true);
+        loop.setSubPageId(module.getSubPageId());
+        module.getSubGraph().addNode(loop);
+        SubPageModuleUndoRedoBugTest.removeSelection(teamMainGraph, module, true);
+        Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
+        Assertions.assertEquals(2, state.getRemotePages().size());
+        Assertions.assertFalse(teamMainGraph.getHistoryManager().canUndo());
     }
 
     private RecipeNode[] createTwoConnectedNodes() {

@@ -2,7 +2,7 @@
 
 Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the in-progress compound generator changes. The findings below preserve the original review evidence and record fixes as they land.
 
-**Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3, 4, 7 and 8 await live multiplayer verification. Module paste and autosave (5–6) remain open.
+**Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–5, 7 and 8 await live multiplayer verification. Team module autosave (6) needs verification against the current commit paths.
 
 ## Scope and evidence
 
@@ -61,7 +61,7 @@ The client keeps the live draft, submitted bytes and base revision until the mat
 
 **Status · Automated tests passed on StarT/EMI. In-game and live multiplayer checks pending.** Delete and Cut now capture owned module pages before removing nodes. Undo restores parents first and redo removes descendants first. History belongs to the edited graph so switching between team and personal boards keeps their undo stacks separate. When team data is stale or unavailable, the operation stops before changing the selection or clipboard.
 
-**Verification** — Four new selection tests reproduced the original failures. Local undo left only the root and team deletion left a grandchild behind. Both workspaces now pass Delete and Cut followed by undo, redo and undo. Two more tests cover stale child data and team history across page wrappers. All 1,621 tests passed. Server deletes and restores still travel as separate requests. Check delivery with two players. Pasting a cut module remains item 5.
+**Verification** — Four new selection tests reproduced the original failures. Local undo left only the root and team deletion left a grandchild behind. Both workspaces now pass Delete and Cut followed by undo, redo and undo. Two more tests cover stale child data and team history across page wrappers. All 1,621 tests passed. Server deletes and restores still travel as separate requests. Check delivery with two players.
 
 **Reproduced** · `client/gui/BoardSelectionModel.java:270–288,412–430`, `client/gui/action/BoardActionHandler.java:175–191,242`, `api/history/command/RemoveNodesCommand.java:28–76`
 
@@ -71,6 +71,10 @@ The UI removes the subpage before constructing the command that looks it up. Rep
 - **Check** Extend `SubPageModuleUndoRedoBugTest` and `TeamSubPageModuleIntegrationTest` with Delete and Cut followed by undo, redo and undo. Open the child and grandchild and check their contents, parent links and page counts. Existing grouping tests exercise a different command.
 
 ### 5. Give pasted modules their own pages
+
+**Status · Automated tests passed on StarT/EMI. In-game and live multiplayer checks pending.** Copy and Cut snapshot the registered module tree. Missing, stale or cyclic page references stop the operation before Cut removes anything. Each paste or duplicate creates independent pages in the destination workspace. Undo removes those pages and redo restores them. Existing saves with shared page IDs are unchanged.
+
+**Verification** — Six new tests in `TeamSubPageModuleIntegrationTest` cover repeated nested paste after Cut, personal board serialization and reload, editing and deleting the original, cross-workspace paste in both directions, missing and cyclic links, compound frames and expansion of two copies. The expansion regression originally found only two distinct IDs for three machines. All 1,627 tests passed. Team page writes still use separate requests. Check persistence on a second client after reconnecting.
 
 **Reproduced** · `api/storage/NodeClipboard.java:120–152,195–226`, `api/model/role/SubPageModuleNodeRole.java:353–370`, `client/gui/BoardNavigationHandler.java:176–216`
 
@@ -279,6 +283,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal history (4), graph recovery (7), team isolation (8) and batch ingredient scaling (11) are complete in automated tests. Next, fix module ownership and history (5–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal and paste (4–5), graph recovery (7), team isolation (8) and batch ingredient scaling (11) are complete in automated tests. Next, check team module autosave (6) and fix edit history (9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

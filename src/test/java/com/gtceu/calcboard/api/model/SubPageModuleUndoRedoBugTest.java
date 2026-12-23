@@ -66,19 +66,23 @@ public class SubPageModuleUndoRedoBugTest {
     }
 
     public static void removeSelection(FlowGraph graph, RecipeNode outer, boolean cut) {
-        var context = (IBoardScreenContext) Proxy.newProxyInstance(IBoardScreenContext.class.getClassLoader(),
-                new Class<?>[]{IBoardScreenContext.class}, (proxy, method, args) -> {
-                    if (method.getName().equals("getGraph")) return graph;
-                    if (method.getName().equals("recordCommand")) graph.getHistoryManager().record((BoardCommand) args[0]);
-                    return null;
-                });
+        var context = contextFor(graph);
         var selection = new BoardSelectionModel();
         selection.select(outer.getId(), false);
         if (cut) {
             selection.cutSelection(context);
             com.gtceu.calcboard.api.storage.NodeClipboard.getInstance().copy(null, Set.of());
-        }
-        else selection.deleteSelection(context);
+        } else selection.deleteSelection(context);
+    }
+
+    public static IBoardScreenContext contextFor(FlowGraph graph) {
+        return (IBoardScreenContext) Proxy.newProxyInstance(IBoardScreenContext.class.getClassLoader(),
+                new Class<?>[]{IBoardScreenContext.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("getGraph")) return graph;
+                    if (method.getName().equals("toCanvasX") || method.getName().equals("toCanvasY")) return args[0];
+                    if (method.getName().equals("recordCommand")) graph.getHistoryManager().record((BoardCommand) args[0]);
+                    return null;
+                });
     }
 
     @Test

@@ -4,10 +4,12 @@ import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.CanvasStickyNote;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
+import com.gtceu.calcboard.api.property.NodeProperties;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.StringTag;
 
 import java.util.*;
 
@@ -22,8 +24,16 @@ public class NodeClipboard {
             List<RecipeNode> nodes,
             List<CanvasStickyNote> notes,
             List<CanvasGroupFrame> frames,
-            List<FlowGraph.ConnectionEdge> edges
+            List<FlowGraph.ConnectionEdge> edges,
+            List<BoardPage> pages
     ) {
+        private static final PasteResult EMPTY = new PasteResult(List.of(), List.of(), List.of(), List.of());
+
+        public PasteResult(List<RecipeNode> nodes, List<CanvasStickyNote> notes, List<CanvasGroupFrame> frames,
+                           List<FlowGraph.ConnectionEdge> edges) {
+            this(nodes, notes, frames, edges, List.of());
+        }
+
         public boolean isEmpty() {
             return nodes.isEmpty() && notes.isEmpty() && frames.isEmpty();
         }
@@ -49,9 +59,13 @@ public class NodeClipboard {
     }
 
     public void copy(FlowGraph graph, Set<String> selectedNodeIds, Set<String> selectedNoteIds, Set<String> selectedFrameIds) {
+        tryCopy(graph, selectedNodeIds, selectedNoteIds, selectedFrameIds);
+    }
+
+    public boolean tryCopy(FlowGraph graph, Set<String> selectedNodeIds, Set<String> selectedNoteIds, Set<String> selectedFrameIds) {
         if (graph == null) {
             clipboardData = null;
-            return;
+            return false;
         }
 
         List<RecipeNode> selectedNodes = new ArrayList<>();
@@ -93,7 +107,7 @@ public class NodeClipboard {
 
         if (selectedNodes.isEmpty() && selectedNotes.isEmpty() && selectedFrames.isEmpty()) {
             clipboardData = null;
-            return;
+            return false;
         }
 
         double sumX = 0, sumY = 0;
@@ -120,6 +134,10 @@ public class NodeClipboard {
         CompoundTag tag = new CompoundTag();
         tag.putDouble("centerX", centerX);
         tag.putDouble("centerY", centerY);
+
+        CompoundTag pages = new CompoundTag();
+        if (!capturePages(selectedNodes, WorkspacePageRegistry.getHandler(graph), pages, new HashSet<>())) return false;
+        tag.put("pages", pages);
 
         ListTag nodeList = new ListTag();
         for (RecipeNode n : selectedNodes) {
@@ -150,6 +168,89 @@ public class NodeClipboard {
         tag.put("connections", edgeList);
 
         this.clipboardData = tag;
+        return true;
+    }
+
+    private static boolean capturePages(List<RecipeNode> nodes, IWorkspacePageHandler workspace,
+                                        CompoundTag pages, Set<String> path) {
+        for (RecipeNode node : nodes) {
+            String id = node.getSubPageId();
+            if (id.isEmpty() || pages.contains(id)) continue;
+            if (!path.add(id)) return false;
+            BoardPage page = workspace.resolvePage(id);
+            if (page == null || !page.isModuleSubPage() || !workspace.readyForRemoval(id)) return false;
+            if (!capturePages(page.getGraph().getNodes(), workspace, pages, path)) return false;
+            pages.put(id, page.serializeNBT());
+            path.remove(id);
+        }
+        return true;
+    }
+
+    private static void clonePages(List<RecipeNode> nodes, String parentId, CompoundTag snapshots, List<BoardPage> pages) {
+        for (RecipeNode node : nodes) {
+            String id = node.getSubPageId();
+            if (id.isEmpty()) continue;
+            CompoundTag tag = snapshots.getCompound(id).copy();
+            tag.putString("id", UUID.randomUUID().toString());
+            remapContents(tag.getCompound("graph"), node);
+            BoardPage page = BoardPage.deserializeNBT(tag);
+            page.setParentPageId(parentId);
+            page.setParentModuleNodeId(node.getId());
+            node.setSubPageId(page.getId());
+            node.setSubGraph(page.getGraph());
+            pages.add(page);
+            clonePages(page.getGraph().getNodes(), page.getId(), snapshots, pages);
+        }
+    }
+
+    // Expansion moves these objects into the parent graph alongside the original machines.
+    private static void remapContents(CompoundTag graph, RecipeNode module) {
+        Map<String, String> ids = new HashMap<>();
+        Map<String, String> groups = new HashMap<>();
+        ListTag nodes = graph.getList("nodes", Tag.TAG_COMPOUND);
+        for (int i = 0; i < nodes.size(); i++) {
+            CompoundTag node = nodes.getCompound(i);
+            String id = UUID.randomUUID().toString();
+            ids.put(node.getString("id"), id);
+            node.putString("id", id);
+        }
+        for (int i = 0; i < nodes.size(); i++) {
+            CompoundTag props = nodes.getCompound(i).getCompound("properties");
+            String group = props.getString(NodeProperties.COMPOUND_GROUP_ID.getId());
+            if (group.isEmpty()) continue;
+            props.putString(NodeProperties.COMPOUND_GROUP_ID.getId(), groups.computeIfAbsent(group, key -> UUID.randomUUID().toString()));
+            remapId(props, NodeProperties.COMPOUND_MASTER_NODE_ID.getId(), ids);
+        }
+        ListTag edges = graph.getList("connections", Tag.TAG_COMPOUND);
+        for (int i = 0; i < edges.size(); i++) {
+            remapId(edges.getCompound(i), "fromNode", ids);
+            remapId(edges.getCompound(i), "toNode", ids);
+        }
+        ListTag frames = graph.getList("frames", Tag.TAG_COMPOUND);
+        for (int i = 0; i < frames.size(); i++) {
+            CompoundTag frame = frames.getCompound(i);
+            frame.putString("id", UUID.randomUUID().toString());
+            remapId(frame, "compoundGroupId", groups);
+            ListTag members = frame.getList("nodes", Tag.TAG_STRING);
+            for (int j = 0; j < members.size(); j++) {
+                String old = members.getString(j);
+                members.set(j, StringTag.valueOf(ids.getOrDefault(old, old)));
+            }
+        }
+        ListTag notes = graph.getList("stickyNotes", Tag.TAG_COMPOUND);
+        for (int i = 0; i < notes.size(); i++) notes.getCompound(i).putString("id", UUID.randomUUID().toString());
+        module.getInputPinNodeIds().replaceAll(id -> ids.getOrDefault(id, id));
+        module.getOutputPinNodeIds().replaceAll(id -> ids.getOrDefault(id, id));
+        for (var origins : List.of(module.getModuleInputOrigins(), module.getModuleOutputOrigins())) {
+            for (var ports : origins) {
+                ports.replaceAll(p -> new RecipeNode.PortOrigin(ids.getOrDefault(p.internalNodeId(), p.internalNodeId()), p.internalPortIndex()));
+            }
+        }
+    }
+
+    private static void remapId(CompoundTag tag, String key, Map<String, String> ids) {
+        String id = ids.get(tag.getString(key));
+        if (id != null) tag.putString(key, id);
     }
 
     private Set<String> collectEffectiveNodeIds(FlowGraph graph, Set<String> selectedNodeIds) {
@@ -174,7 +275,7 @@ public class NodeClipboard {
 
     public PasteResult paste(FlowGraph graph, double targetCanvasX, double targetCanvasY) {
         if (graph == null || !hasContent()) {
-            return new PasteResult(Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
+            return PasteResult.EMPTY;
         }
 
         double origCenterX = clipboardData.getDouble("centerX");
@@ -213,6 +314,16 @@ public class NodeClipboard {
 
             idMap.put(oldId, newNode);
             newNodes.add(newNode);
+        }
+
+        List<BoardPage> pages = new ArrayList<>();
+        CompoundTag snapshots = clipboardData.getCompound("pages");
+        if (!snapshots.isEmpty()) {
+            var workspace = WorkspacePageRegistry.getHandler(graph);
+            BoardPage parent = workspace.findPageForGraph(graph);
+            if (parent == null || parent.getGraph() != graph) return PasteResult.EMPTY;
+            clonePages(newNodes, parent.getId(), snapshots, pages);
+            pages.forEach(workspace::restoreModuleSubPage);
         }
 
         for (RecipeNode newNode : newNodes) {
@@ -283,7 +394,7 @@ public class NodeClipboard {
             }
         }
 
-        return new PasteResult(newNodes, newNotes, newFrames, newEdges);
+        return new PasteResult(newNodes, newNotes, newFrames, newEdges, pages);
     }
 }
 

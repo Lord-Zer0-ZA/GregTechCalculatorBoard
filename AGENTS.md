@@ -43,7 +43,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Continue with module paste and autosave (5–6), then edit history (9–10). Check the review's recommended order for updates.
+- **Save priorities** — Continue with team module autosave (6), then edit history (9–10). Check the review's recommended order for updates.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -72,7 +72,9 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 
 [Review item 8](docs/CODE_REVIEW.md#8-keep-team-state-separate-when-membership-changes) isolates team changes. Set the client team before loading pages in tests. Keep drafts keyed by team and page, clear partial downloads on switches and verify the packet team before assembly. All 1,615 StarT/EMI tests passed. Live membership changes, heartbeat refresh and dialog cleanup still need two-player verification.
 
-[Review item 4](docs/CODE_REVIEW.md#4-capture-the-module-page-tree-before-delete-or-cut) passed all 1,621 StarT/EMI tests. Capture module descendants before mutation and keep history on the edited graph. Run `SubPageModuleUndoRedoBugTest` and `TeamSubPageModuleIntegrationTest` for Delete and Cut. Check in-game controls and two-player persistence later with items 3, 7 and 8. Page deletions and restores use separate server requests. Clipboard page cloning remains item 5.
+[Review item 4](docs/CODE_REVIEW.md#4-capture-the-module-page-tree-before-delete-or-cut) passed all 1,621 StarT/EMI tests. Capture module descendants before mutation and keep history on the edited graph. Run `SubPageModuleUndoRedoBugTest` and `TeamSubPageModuleIntegrationTest` for Delete and Cut. Check in-game controls and two-player persistence later with items 3, 7 and 8. Page deletions and restores use separate server requests.
+
+[Review item 5](docs/CODE_REVIEW.md#5-give-pasted-modules-their-own-pages) passed all 1,627 StarT/EMI tests. Capture the registered pages before Cut and remap their contents for every paste, including Duplicate. Keep wires, frame members, compound masters, pins and port origins aligned with the cloned nodes. Run `TeamSubPageModuleIntegrationTest` for both workspace directions and local save reload. Existing shared references are unchanged. In-game controls and two-player delivery still need verification.
 
 ### Reproducing the Create check
 

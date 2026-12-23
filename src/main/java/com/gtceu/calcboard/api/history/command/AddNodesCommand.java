@@ -3,6 +3,7 @@ package com.gtceu.calcboard.api.history.command;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
+import com.gtceu.calcboard.api.storage.BoardPage;
 
 import java.util.*;
 
@@ -10,14 +11,15 @@ import java.util.*;
  * Addition of one or more recipe nodes and their internal connections.
  */
 public class AddNodesCommand implements BoardCommand {
-    private final List<RecipeNode> nodes;
-    private final List<FlowGraph.ConnectionEdge> edges;
-    private final String description;
+    private final RemoveNodesCommand removal;
 
     public AddNodesCommand(List<RecipeNode> nodes, List<FlowGraph.ConnectionEdge> edges, String description) {
-        this.nodes = new ArrayList<>(nodes);
-        this.edges = edges != null ? new ArrayList<>(edges) : Collections.emptyList();
-        this.description = description;
+        this(nodes, edges, description, List.of());
+    }
+
+    public AddNodesCommand(List<RecipeNode> nodes, List<FlowGraph.ConnectionEdge> edges, String description, List<BoardPage> pages) {
+        removal = new RemoveNodesCommand(nodes, edges != null ? edges : List.of(),
+                description != null ? description : "Add " + nodes.size() + " components", pages);
     }
 
     public AddNodesCommand(RecipeNode node, String description) {
@@ -26,28 +28,16 @@ public class AddNodesCommand implements BoardCommand {
 
     @Override
     public void undo(FlowGraph graph) {
-        for (FlowGraph.ConnectionEdge e : edges) {
-            graph.removeConnection(e);
-        }
-        for (RecipeNode n : nodes) {
-            graph.removeNode(n);
-        }
+        removal.redo(graph);
     }
 
     @Override
     public void redo(FlowGraph graph) {
-        for (RecipeNode n : nodes) {
-            if (!graph.getNodes().contains(n)) {
-                graph.addNode(n);
-            }
-        }
-        for (FlowGraph.ConnectionEdge e : edges) {
-            graph.addConnection(e);
-        }
+        removal.undo(graph);
     }
 
     @Override
     public String getDescription() {
-        return description != null ? description : "Add " + nodes.size() + " components";
+        return removal.getDescription();
     }
 }

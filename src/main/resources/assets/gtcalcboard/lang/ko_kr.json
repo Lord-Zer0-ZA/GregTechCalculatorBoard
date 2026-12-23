@@ -432,7 +432,7 @@
   "message.gtcalcboard.recipe_added": "[%s] 레시피를 계산기 보드에 추가했습니다!",
   "message.gtcalcboard.undo": "실행 취소: %s",
   "message.gtcalcboard.redo": "다시 실행: %s",
-  "message.gtcalcboard.module_not_ready": "모듈 페이지를 사용할 수 없습니다. 삭제하거나 잘라내기 전에 먼저 불러오세요.",
+  "message.gtcalcboard.module_not_ready": "모듈 페이지를 사용할 수 없습니다. 불러온 후 다시 시도하세요.",
   "message.gtcalcboard.deleted_components": "%s개 컴포넌트를 삭제했습니다",
   "message.gtcalcboard.copied_components": "%s개 컴포넌트를 클립보드에 복사했습니다",
   "message.gtcalcboard.pasted_components": "%s개 컴포넌트를 붙여넣었습니다",

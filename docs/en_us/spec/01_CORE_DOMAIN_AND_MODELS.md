@@ -416,8 +416,8 @@ $$\text{Blueprint String} = \text{"GTBOARD:"} + [\text{Title} + \text{":"}] + \t
 * **Key Features**: Individual blueprint disk persistence, directory scanning with metadata extraction, file deletion, and native OS file explorer integration.
 
 ### 4.3 `NodeClipboard`
-* Copies (`Ctrl+C`) / cuts (`Ctrl+X`) selected nodes and internal edges.
-* Pastes (`Ctrl+V`) with new UUIDs and a $+20\text{px}$ offset relative to the cursor or canvas center.
+* Copy and Cut snapshot the selection, internal wires and linked module pages. If any linked page is missing, stale or cyclic, the selection and prior clipboard stay intact.
+* Paste centers the selection at the target coordinates. Paste and Duplicate assign new page and component IDs, update parent links and register the pages in the destination workspace. The paste history command owns the cloned pages for undo and redo.
 
 ---
 

@@ -8,6 +8,7 @@ import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.storage.NodeClipboard;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.history.BoardCommand;
+import com.gtceu.calcboard.api.history.command.AddNodesCommand;
 import com.gtceu.calcboard.client.gui.tutorial.TutorialManager;
 import net.minecraft.network.chat.Component;
 
@@ -314,6 +315,12 @@ public class BoardSelectionModel {
         screen.showToast(Component.literal("§c✖ ").append(Component.translatable("message.gtcalcboard.deleted_components", String.valueOf(count))));
     }
 
+    private boolean copyToClipboard(IBoardScreenContext screen, FlowGraph graph) {
+        if (NodeClipboard.getInstance().tryCopy(graph, selectedNodeIds, selectedNoteIds, selectedFrameIds)) return true;
+        screen.showToast(Component.translatable("message.gtcalcboard.module_not_ready"));
+        return false;
+    }
+
     public void copySelection(IBoardScreenContext screen) {
         if (isEmpty()) {
             screen.getToolbarWidget().copyBlueprintToClipboard();
@@ -323,7 +330,7 @@ public class BoardSelectionModel {
         if (graph == null) return;
 
         int count = size();
-        NodeClipboard.getInstance().copy(graph, selectedNodeIds, selectedNoteIds, selectedFrameIds);
+        if (!copyToClipboard(screen, graph)) return;
         screen.showToast(Component.literal("§a✔ ").append(Component.translatable("message.gtcalcboard.copied_components", String.valueOf(count))));
     }
 
@@ -341,7 +348,7 @@ public class BoardSelectionModel {
 
         List<BoardCommand> commands = new ArrayList<>();
         if (!res.nodes().isEmpty() || !res.edges().isEmpty()) {
-            commands.add(new BoardCommand.AddNodesCommand(res.nodes(), res.edges(), "Paste nodes"));
+            commands.add(new AddNodesCommand(res.nodes(), res.edges(), "Paste nodes", res.pages()));
         }
         if (!res.notes().isEmpty()) {
             commands.add(new BoardCommand.AddStickyNotesCommand(res.notes(), "Paste sticky notes"));
@@ -412,7 +419,7 @@ public class BoardSelectionModel {
         List<BoardCommand> commands = new ArrayList<>();
         var removal = prepareRemoval(screen, removedNodes, removedEdges, "Cut nodes");
         if (removal == null) return;
-        NodeClipboard.getInstance().copy(graph, selectedNodeIds, selectedNoteIds, selectedFrameIds);
+        if (!copyToClipboard(screen, graph)) return;
         if (!removedNodes.isEmpty() || !removedEdges.isEmpty()) {
             removal.redo(graph);
             commands.add(removal);
@@ -452,7 +459,7 @@ public class BoardSelectionModel {
         FlowGraph graph = screen.getGraph();
         if (graph == null) return;
 
-        NodeClipboard.getInstance().copy(graph, selectedNodeIds, selectedNoteIds, selectedFrameIds);
+        if (!copyToClipboard(screen, graph)) return;
         double canvasX = screen.toCanvasX(mouseX) + 30.0;
         double canvasY = screen.toCanvasY(mouseY) + 30.0;
         pasteSelection(screen, canvasX, canvasY);
