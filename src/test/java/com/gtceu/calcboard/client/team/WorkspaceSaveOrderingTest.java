@@ -7,6 +7,7 @@ import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.network.packet.c2s.UpdatePageSettingsPacket;
 import com.gtceu.calcboard.network.packet.s2c.ClientPacketHandler;
+import com.gtceu.calcboard.network.packet.s2c.S2CSyncWorkspaceMetaPacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
 import io.netty.buffer.Unpooled;
@@ -50,6 +51,52 @@ class WorkspaceSaveOrderingTest {
         client.getTeamGraph(page).addNode(node);
         client.markPageDirty(page);
         return node;
+    }
+
+    @Test
+    void lateJoinLoadsSavedSettingsAndLegacyDefaultsBeforeOpeningPages() {
+        server.getPage("B").applySettings((byte) GTVoltageTier.HV.ordinal(), false);
+        var legacy = server.getPage("page_main").toNBT();
+        legacy.remove("DefaultVoltageTier");
+        legacy.remove("AutoEquipEnergyHatches");
+        server.addOrUpdatePage(TeamWorkspacePage.fromNBT(legacy));
+        var restarted = TeamWorkspaceData.fromNBT(server.toNBT());
+        client.clear();
+        client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            restarted.buildMetaPacket().encode(buffer);
+            client.updateWorkspaceMeta(new S2CSyncWorkspaceMetaPacket(buffer));
+            assertFalse(buffer.isReadable());
+        } finally {
+            buffer.release();
+        }
+
+        var main = client.getTeamPageAsBoardPage("page_main");
+        assertNull(main.getDefaultVoltageTier());
+        assertTrue(main.isAutoEquipEnergyHatches());
+        client.applyPageData("B", 1, restarted.getPage("B").getCompressedGraphData());
+        var other = client.getTeamPageAsBoardPage("B");
+        assertEquals(GTVoltageTier.HV, other.getDefaultVoltageTier());
+        assertFalse(other.isAutoEquipEnergyHatches());
+    }
+
+    @Test
+    void metadataRefreshPreservesPendingSettingsAndUpdatesRollback() {
+        var stale = server.buildMetaPacket();
+        var page = client.getTeamPageAsBoardPage("B");
+        page.setDefaultVoltageTier(GTVoltageTier.LV);
+        client.syncPageSettingsIfTeamMode(page);
+        UUID request = client.pendingSettingsId("B");
+        server.getPage("B").applySettings((byte) GTVoltageTier.HV.ordinal(), false);
+        server.getPage("B").setPageRevision(2);
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        assertEquals(GTVoltageTier.LV, client.getTeamPageAsBoardPage("B").getDefaultVoltageTier());
+        client.rejectSettings(new S2CWorkspaceWriteResult(server.getTeamId(), "B", request,
+                0, "gui.gtcalcboard.error.revision_conflict"));
+        client.updateWorkspaceMeta(stale);
+        assertEquals(GTVoltageTier.HV, client.getTeamPageAsBoardPage("B").getDefaultVoltageTier());
+        assertFalse(client.getTeamPageAsBoardPage("B").isAutoEquipEnergyHatches());
     }
 
     @Test

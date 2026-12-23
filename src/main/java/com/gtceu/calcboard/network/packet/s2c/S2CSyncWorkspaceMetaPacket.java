@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.network.packet.s2c;
 
+import com.gtceu.calcboard.api.team.TeamWorkspacePage.Settings;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -28,6 +29,15 @@ public class S2CSyncWorkspaceMetaPacket {
         private String pageType;
         private String parentPageId;
         private String parentModuleNodeId;
+        private Settings settings;
+
+        public Settings getSettings() {
+            return settings;
+        }
+
+        public void setSettings(Settings settings) {
+            this.settings = settings;
+        }
 
         public PageMeta(String pageId, String title, int revision, UUID lockHolderUUID, String lockHolderName, long lockExpiresTimestamp, String folderPath, String pageType, String parentPageId, String parentModuleNodeId) {
             this.pageId = pageId != null ? pageId : "default";
@@ -169,6 +179,11 @@ public class S2CSyncWorkspaceMetaPacket {
                 this.pages.get(i).setParentModuleNodeId(buf.readUtf(256));
             }
         }
+        if (buf.isReadable()) {
+            for (PageMeta page : pages) {
+                page.setSettings(new Settings(buf.readByte(), buf.readBoolean()));
+            }
+        }
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -186,6 +201,11 @@ public class S2CSyncWorkspaceMetaPacket {
             buf.writeUtf(pm.getPageType());
             buf.writeUtf(pm.getParentPageId());
             buf.writeUtf(pm.getParentModuleNodeId());
+        }
+        for (PageMeta pm : pages) {
+            Settings settings = pm.getSettings();
+            buf.writeByte(settings == null ? -1 : settings.tier());
+            buf.writeBoolean(settings == null || settings.hatches());
         }
     }
 

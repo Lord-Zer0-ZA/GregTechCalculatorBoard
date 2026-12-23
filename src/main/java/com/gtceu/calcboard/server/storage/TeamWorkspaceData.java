@@ -139,7 +139,7 @@ public class TeamWorkspaceData {
             String lockName = lock != null ? lock.getHolderName() : "";
             long lockExpires = lock != null ? lock.getExpiresTimestamp() : 0L;
 
-            metaList.add(new com.gtceu.calcboard.network.packet.s2c.S2CSyncWorkspaceMetaPacket.PageMeta(
+            var meta = new com.gtceu.calcboard.network.packet.s2c.S2CSyncWorkspaceMetaPacket.PageMeta(
                     p.getPageId(),
                     p.getTitle(),
                     p.getPageRevision(),
@@ -150,7 +150,9 @@ public class TeamWorkspaceData {
                     p.getPageType().name(),
                     p.getParentPageId(),
                     p.getParentModuleNodeId()
-            ));
+            );
+            meta.setSettings(TeamWorkspacePage.Settings.of(p));
+            metaList.add(meta);
         }
 
         return new com.gtceu.calcboard.network.packet.s2c.S2CSyncWorkspaceMetaPacket(

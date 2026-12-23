@@ -59,6 +59,7 @@ Perform these 12 critical manual checks in a test world before publishing a new 
 
 ### 5. Dedicated Server & Multiplayer Safety
 
+- [ ] **Late join settings (review item 14)** — Have player A set one page to HV and disable automatic energy hatches. Leave another page at its defaults. Have player B join and inspect both pages without editing. Restart the server and have B reconnect first. Verify both pages still show their original settings.
 - [ ] **Team junction loading (review item 13)** — Join on a consumer page with a linked producer on another page. During transfer check the badge, tooltip and web view for a pending state. Without opening the producer, verify the allocation and summary settle to the same values as a producer-first visit. Have the second player delete the source junction and save. Confirm the broken-link warning appears after the updated graph arrives.
 - [ ] **Dedicated Server Boot**: Start a dedicated server environment with the mod installed; confirm clean startup with **zero `NoClassDefFoundError` or client class references**.
 Use a disposable world and two clients with matching protocol `2.4.0` builds for the following checks. Simulate delays and damaged replies on the test connection only. Leave the saved graphs intact.

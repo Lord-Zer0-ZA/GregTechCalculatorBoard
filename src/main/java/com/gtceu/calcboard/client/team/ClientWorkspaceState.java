@@ -15,6 +15,7 @@ import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CBroadcastPresencePacket;
 import com.gtceu.calcboard.api.team.CommitLogEntry;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
+import com.gtceu.calcboard.api.team.TeamWorkspacePage.Settings;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -57,11 +58,6 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     private boolean serverSupported = false;
 
     public record TeamPageViewport(double panX, double panY, double zoom) {}
-    private record Settings(byte tier, boolean hatches) {
-        static Settings of(TeamWorkspacePage page) {
-            return new Settings(page.getDefaultVoltageTierOrdinal(), page.isAutoEquipEnergyHatches());
-        }
-    }
     private record PendingSettings(UUID id, Settings previous, Settings submitted) {}
 
     private final Consumer<C2SChunkedCommitPacket> sendChunk;
@@ -471,12 +467,18 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (draft != null && draft.base == revision - 1) draft.base = revision;
 
         Settings confirmed = new Settings((byte) packet.getDefaultVoltageTierOrdinal(), packet.isAutoEquipEnergyHatches());
+        if (ours) finishSettings(id, confirmed);
+        else applyRemoteSettings(page, confirmed);
+    }
+
+    private void applyRemoteSettings(TeamWorkspacePage page, Settings confirmed) {
+        String id = page.getPageId();
         PendingSettings pending = pendingSettings.get(id);
-        if (pending != null && !ours) {
+        if (pending != null) {
             pendingSettings.put(id, new PendingSettings(pending.id(), confirmed, pending.submitted()));
             return;
         }
-        finishSettings(id, confirmed);
+        page.applySettings(confirmed.tier(), confirmed.hatches());
     }
 
     private void finishSettings(String id, Settings confirmed) {
@@ -645,6 +647,9 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                         page.setCompressedGraphData(null);
                     }
                     page.setPageRevision(Math.max(page.getPageRevision(), pm.getRevision()));
+                }
+                if (pm.getSettings() != null && pm.getRevision() == page.getPageRevision()) {
+                    applyRemoteSettings(page, pm.getSettings());
                 }
                 page.setLockHolderUUID(pm.getLockHolderUUID());
                 page.setLockHolderName(pm.getLockHolderName());

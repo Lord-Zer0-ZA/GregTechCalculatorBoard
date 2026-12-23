@@ -187,6 +187,8 @@ On a fresh connection, metadata can describe every page while only the active gr
 
 ### 14. Send team page settings to late joiners
 
+**Status · All 1,639 StarT/EMI tests passed. Live multiplayer pending.** Workspace metadata now carries each page’s voltage tier and automatic hatch setting. `WorkspaceSaveOrderingTest` reproduced the missing tier and verifies a save reload, packet round trip and legacy defaults. Current metadata updates the rollback values for a pending edit without replacing the local selection. Older revisions cannot reset either setting.
+
 **Source review** · `api/team/TeamWorkspacePage.java:222–231`, `server/storage/TeamWorkspaceData.java:113–142`, `network/packet/c2s/C2SRequestWorkspacePacket.java:60–78`, `client/team/ClientWorkspaceState.java:230–242,414–433`
 
 The server persists voltage tier and automatic hatch selection. Live changes are broadcast separately. Initial metadata omits both fields and the page stream contains the graph. A new client can therefore create the page with default settings even after another player saved different values.
@@ -299,6 +301,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11) global material balance (12) and team junction loading (13) are complete in automated tests. Next, address synchronization and navigation correctness (14–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13) and late join settings (14) are complete in automated tests. Next, address web dashboard allocations (15), then items 16–17. Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

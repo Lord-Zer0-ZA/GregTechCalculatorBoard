@@ -43,7 +43,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Continue with team page settings for late joiners (14). Check the review's recommended order for updates.
+- **Save priorities** — Continue with web dashboard wire allocations (15). Check the review's recommended order for updates.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -85,6 +85,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 12](docs/CODE_REVIEW.md#12-account-for-every-material-in-the-global-balance) passed all 1,636 StarT/EMI tests. Keep global totals, dashboard rows and contribution lookups keyed by selected ingredient type and ID. Apply the balance tolerance after summing pages. Run `GraphSerializationTest` for overlapping alternatives and small rates. Dashboard rendering and multiplayer remain unverified.
 
 [Review item 13](docs/CODE_REVIEW.md#13-distinguish-unloaded-team-pages-from-broken-junctions) passed all 1,637 StarT/EMI tests. Use `ClientWorkspaceState.coordinateTeamFlow` for team junctions. Keep pending sources out of allocations until the current revision arrives. Run `CrossPageJunctionFlowTest` for both load orders, delayed replies and confirmed removal. Live multiplayer and the in-game and web displays remain unverified.
+
+[Review item 14](docs/CODE_REVIEW.md#14-send-team-page-settings-to-late-joiners) passed all 1,639 StarT/EMI tests. Keep the optional settings block after the module fields in workspace metadata. Run `WorkspaceSaveOrderingTest` for late joins, older saves, pending edits and stale refreshes. A live two-player restart check remains pending.
 
 ### Reproducing the Create check
 

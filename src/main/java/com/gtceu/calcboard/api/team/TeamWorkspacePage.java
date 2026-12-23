@@ -200,6 +200,12 @@ public class TeamWorkspacePage {
         this.autoEquipEnergyHatches = autoEquipEnergyHatches;
     }
 
+    public record Settings(byte tier, boolean hatches) {
+        public static Settings of(TeamWorkspacePage page) {
+            return new Settings(page.getDefaultVoltageTierOrdinal(), page.isAutoEquipEnergyHatches());
+        }
+    }
+
     public void applySettings(byte defaultVoltageTierOrdinal, boolean autoEquipEnergyHatches) {
         this.defaultVoltageTierOrdinal = defaultVoltageTierOrdinal;
         this.autoEquipEnergyHatches = autoEquipEnergyHatches;
