@@ -236,6 +236,8 @@ public class ClientForgeEvents {
 
     private static boolean isScreenTypingActive(net.minecraft.client.gui.screens.Screen screen) {
         if (screen == null) return false;
+        // Both sign editors handle text directly without a focused EditBox.
+        if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen) return true;
         if (isWidgetFocusedAndTyping(screen.getFocused(), 0)) {
             return true;
         }

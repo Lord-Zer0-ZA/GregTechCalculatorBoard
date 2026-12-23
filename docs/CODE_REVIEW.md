@@ -230,6 +230,12 @@ The temporary Electrolyzer test datapack was removed from the development world 
 
 ### 21. Import the full Create Sequenced Assembly result pool
 
+**Status: Fixed and verified by automated tests and in the development client.** The importer divides each outcome's weight by the total pool weight, preserves stack counts and adds the results only to the final step of the last loop. Re-import existing assemblies to refresh their saved outputs.
+
+**Verification.** All 1,589 Gradle tests passed. `CreateSequencedRecipeExtractorTest` uses Create's recipe and output classes with vanilla item stand-ins for all nine Precision Mechanism outcomes. It verifies 0.8 expected mechanisms per assembly, each remaining probability, and a guaranteed two-item stack for a single weighted result.
+
+**In-game check (23 December 2026).** The development client with Create 6.0.8 displayed all nine Precision Mechanism outcomes. At 0.067 assemblies/s, the board showed 0.053 mechanisms/s, consistent with the expected 80% yield. The eight byproduct rates also matched the recipe weights at the displayed precision. The Star Technology crafting-table recipe is a separate recipe and does not exercise this importer.
+
 **Source review and bundled recipe** · `compat/create/CreateSequencedRecipeExtractor.java:37–43,83–92,141–144`, Create 6.0.8 `data/create/recipes/sequenced_assembly/precision_mechanism.json`
 
 The extractor reads `getResultItem`, which returns the first entry, and imports it at 100%. Create rolls one outcome from the weighted pool. Precision Mechanism has weight 120 out of 150, so 100 completed assemblies yield 80 mechanisms and 20 other results on average. The board projects 100 mechanisms and omits the other outcomes.
@@ -237,8 +243,12 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 - **Fix** Import all results with each probability normalized against the total weight.
 - **Check** Verify 0.8 expected mechanisms per cycle and the other weighted outcomes on the final layer. Check a single-result recipe for a guaranteed output.
 
+### 23. Keep board shortcuts out of sign editors
+
+**Fixed and verified in-game on 23 December 2026.** Regular and hanging signs handle text without a focused `EditBox`. `ClientForgeEvents.isScreenTypingActive` now recognizes their shared `AbstractSignEditScreen` base class. In both editors, typing `B` and `Shift+A` entered text without triggering board shortcuts.
+
 ## Recommended order
 
 Local save protection (1), team rename and move protection (2), and batch ingredient scaling (11) are complete. Next, address team drafts and cache integrity (3 and 7–8). Then fix module ownership and history (4–6 and 9–10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
-GTCEu chance normalization (19) and per-tick ingredient rates (20) are complete. For recipe and calculation work, address Create's weighted result pool (21) next.
+GTCEu chance normalization (19), per-tick ingredient rates (20) and Create's weighted result pool (21) are complete.

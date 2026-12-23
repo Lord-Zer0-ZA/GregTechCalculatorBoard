@@ -43,6 +43,43 @@ public final class CreateSequencedRecipeExtractor {
         return result instanceof ItemStack stack ? stack : ItemStack.EMPTY;
     }
 
+    private record WeightedResult(ItemStack stack, double weight) {}
+
+    private static List<IngredientStack> getAssemblyOutputs(Object recipe) throws ReflectiveOperationException {
+        List<?> pool;
+        try {
+            pool = (List<?>) recipe.getClass().getField("resultPool").get(recipe);
+        } catch (NoSuchFieldException legacyRecipe) {
+            pool = List.of();
+        }
+        if (pool.isEmpty()) {
+            ItemStack result = getAssemblyResult(recipe);
+            return result.isEmpty() ? List.of() : List.of(output(result, 1.0));
+        }
+
+        // Create rolls once across the pool. ProcessingOutput chances here are relative weights.
+        List<WeightedResult> results = new ArrayList<>();
+        double totalWeight = 0;
+        for (Object entry : pool) {
+            double weight = ((Number) entry.getClass().getMethod("getChance").invoke(entry)).doubleValue();
+            if (!Double.isFinite(weight) || weight <= 0) continue;
+            totalWeight += weight;
+            ItemStack stack = (ItemStack) entry.getClass().getMethod("getStack").invoke(entry);
+            if (!stack.isEmpty()) results.add(new WeightedResult(stack, weight));
+        }
+
+        List<IngredientStack> outputs = new ArrayList<>(results.size());
+        for (WeightedResult result : results) {
+            outputs.add(output(result.stack(), result.weight() / totalWeight));
+        }
+        return outputs;
+    }
+
+    private static IngredientStack output(ItemStack stack, double chance) {
+        return IngredientStack.item(stack.getItemHolder().unwrapKey().orElseThrow().location(),
+                stack.getHoverName().getString(), stack.getCount(), chance);
+    }
+
     public static CompoundRecipeBuilder.CompoundCluster buildCompoundCluster(
             Object backingRecipe,
             String defaultMachineName,
@@ -80,16 +117,7 @@ public final class CreateSequencedRecipeExtractor {
                 }
             } catch (Throwable ignored) {}
 
-            List<IngredientStack> finalOutputs = new ArrayList<>();
-            try {
-                ItemStack result = getAssemblyResult(backingRecipe);
-                if (!result.isEmpty()) {
-                    ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(result.getItem());
-                    if (itemId != null) {
-                        finalOutputs.add(IngredientStack.item(itemId, result.getHoverName().getString(), result.getCount()));
-                    }
-                }
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {}
+            List<IngredientStack> finalOutputs = getAssemblyOutputs(backingRecipe);
 
             List<CompoundRecipeBuilder.LayerSpec> layers = new ArrayList<>();
             double totalDurationTicks = 0.0;
@@ -97,7 +125,8 @@ public final class CreateSequencedRecipeExtractor {
 
             int globalStepNumber = 1;
             for (int loop = 0; loop < loops; loop++) {
-                for (Object stepObj : rawSteps) {
+                for (int step = 0; step < rawSteps.size(); step++) {
+                    Object stepObj = rawSteps.get(step);
                     if (stepObj == null) continue;
 
                     Object subRecipe = null;
@@ -138,7 +167,7 @@ public final class CreateSequencedRecipeExtractor {
                         stepTitle += " (Loop " + (loop + 1) + "/" + loops + ")";
                     }
 
-                    boolean isLastStep = (loop == loops - 1) && (stepObj == rawSteps.get(rawSteps.size() - 1));
+                    boolean isLastStep = loop == loops - 1 && step == rawSteps.size() - 1;
                     if (isLastStep) {
                         stepOutputs.addAll(finalOutputs);
                     }
