@@ -43,7 +43,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Continue with wire weights (10). Check the review's recommended order for updates.
+- **Save priorities** — Continue with global material balance (12). Check the review's recommended order for updates.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -79,6 +79,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 6](docs/CODE_REVIEW.md#6-preserve-module-identity-during-team-autosave) passed all 1,629 StarT/EMI tests. Route manual and automatic graph uploads through `ClientWorkspaceState.sendGraph`. Keep the draft base revision separate from current page metadata. `WorkspaceMetadataUpdateTest` captures one and two chunks with `RecordingWorkspace` and checks both outgoing metadata and reloaded pages. Live return navigation and delivery remain unverified.
 
 [Review item 9](docs/CODE_REVIEW.md#9-keep-the-complete-compound-machine-in-cut-history) passed all 1,632 StarT/EMI tests. Keep Cut and Delete on the same selection expansion path. Capture ordered frame membership before removing nodes. Run `SelectionRemovalTest` for layer and frame cuts, sibling wires and shared pools. In-game controls and multiplayer remain unverified.
+
+[Review item 10](docs/CODE_REVIEW.md#10-preserve-wire-weights-when-endpoints-change) passed all 1,634 StarT/EMI tests. Use `ConnectionEdge.withSource` and `withTarget` to keep wire settings when changing one endpoint. Keep paste history aligned with the inserted edge. Run `WireRemappingTest` for weighted and zero-weight branches through paste, undo, redo, grouping and expansion. Double-click junction insertion and multiplayer still need live checks.
 
 ### Reproducing the Create check
 

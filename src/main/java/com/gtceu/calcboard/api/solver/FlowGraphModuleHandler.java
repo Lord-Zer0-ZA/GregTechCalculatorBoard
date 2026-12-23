@@ -366,7 +366,7 @@ public final class FlowGraphModuleHandler {
         } else {
             modulePortIdx = inPortMap.get(key);
         }
-        externalEdges.add(new FlowGraph.ConnectionEdge(edge.fromNodeId(), edge.outputIndex(), moduleNode.getId(), modulePortIdx, edge.fixedFlowLimit(), edge.priority()));
+        externalEdges.add(edge.withTarget(moduleNode.getId(), modulePortIdx));
     }
 
     private static int createModuleInputPortAndPin(
@@ -395,7 +395,7 @@ public final class FlowGraphModuleHandler {
         ModuleInputPin inPin = new ModuleInputPin(UUID.randomUUID().toString(), orig.getDisplayName(), portStack.copy());
         inPin.setPos(minX - 80, minY + modulePortIdx * 48);
         subGraph.addNode(inPin);
-        subGraph.addConnection(new FlowGraph.ConnectionEdge(inPin.getId(), 0, edge.toNodeId(), edge.inputIndex(), edge.fixedFlowLimit(), edge.priority()));
+        subGraph.addConnection(edge.withSource(inPin.getId(), 0));
         moduleNode.getInputPinNodeIds().add(inPin.getId());
         return modulePortIdx;
     }
@@ -452,7 +452,7 @@ public final class FlowGraphModuleHandler {
         } else {
             modulePortIdx = outPortMap.get(key);
         }
-        externalEdges.add(new FlowGraph.ConnectionEdge(moduleNode.getId(), modulePortIdx, edge.toNodeId(), edge.inputIndex(), edge.fixedFlowLimit(), edge.priority()));
+        externalEdges.add(edge.withSource(moduleNode.getId(), modulePortIdx));
     }
 
     private static int createModuleOutputPortAndPin(
@@ -481,7 +481,7 @@ public final class FlowGraphModuleHandler {
         ModuleOutputPin outPin = new ModuleOutputPin(UUID.randomUUID().toString(), orig.getDisplayName(), portStack.copy());
         outPin.setPos(maxX + 48, minY + modulePortIdx * 48);
         subGraph.addNode(outPin);
-        subGraph.addConnection(new FlowGraph.ConnectionEdge(edge.fromNodeId(), edge.outputIndex(), outPin.getId(), 0, edge.fixedFlowLimit(), edge.priority()));
+        subGraph.addConnection(edge.withTarget(outPin.getId(), 0));
         moduleNode.getOutputPinNodeIds().add(outPin.getId());
         return modulePortIdx;
     }
@@ -857,7 +857,7 @@ public final class FlowGraphModuleHandler {
         if (mInIdx >= moduleNode.getModuleInputOrigins().size()) return;
         List<RecipeNode.PortOrigin> origins = moduleNode.getModuleInputOrigins().get(mInIdx);
         for (RecipeNode.PortOrigin orig : origins) {
-            rewiredEdges.add(new FlowGraph.ConnectionEdge(edge.fromNodeId(), edge.outputIndex(), orig.internalNodeId(), orig.internalPortIndex(), edge.fixedFlowLimit(), edge.priority()));
+            rewiredEdges.add(edge.withTarget(orig.internalNodeId(), orig.internalPortIndex()));
         }
     }
 
@@ -866,7 +866,7 @@ public final class FlowGraphModuleHandler {
         if (mOutIdx >= moduleNode.getModuleOutputOrigins().size()) return;
         List<RecipeNode.PortOrigin> origins = moduleNode.getModuleOutputOrigins().get(mOutIdx);
         for (RecipeNode.PortOrigin orig : origins) {
-            rewiredEdges.add(new FlowGraph.ConnectionEdge(orig.internalNodeId(), orig.internalPortIndex(), edge.toNodeId(), edge.inputIndex(), edge.fixedFlowLimit(), edge.priority()));
+            rewiredEdges.add(edge.withSource(orig.internalNodeId(), orig.internalPortIndex()));
         }
     }
 }

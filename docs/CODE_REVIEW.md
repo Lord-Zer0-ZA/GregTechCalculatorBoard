@@ -139,6 +139,10 @@ Select one layer of a compound machine. Clipboard copy expands the selection to 
 
 **Reproduced for paste** · `api/storage/NodeClipboard.java:275–286`, `api/solver/FlowGraphModuleHandler.java:371,400,457,486,862,871`, `api/model/FlowGraph.java:110–133,565–568`
 
+**Status · All 1,634 StarT/EMI tests passed. In-game and multiplayer checks pending.** Paste now uses the same remapped wire for graph insertion and history. Module grouping, expansion and double-click junction insertion preserve the wire settings when either endpoint changes. Previously lost weights cannot be inferred from existing saves.
+
+`WireRemappingTest` reproduced the paste and grouping failures. It verifies limits, priorities, weights and allocations of 1.5, 0.5 and 0 from a supply of 2 after paste and redo, while grouped and after expansion. It also checks incoming and outgoing module pins. Verify double-click insertion in game.
+
 A copied wire with limit 2, priority 4 and weight 3 came back with weight 1. The six-argument constructor supplies that default. Module boundary rewiring uses the same overload. Weighted branches can change throughput when the user rearranges the board.
 
 - **Fix** Construct one remapped edge with all seven fields and use it for both graph insertion and history. Carry weight through grouping and expansion. The recipe-switch remapping in `api/model/FlowGraph.java:1023,1039` already preserves it.
@@ -291,6 +295,6 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Recommended order
 
-Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9) and batch ingredient scaling (11) are complete in automated tests. Next, preserve wire weights when endpoints change (10). Follow with dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
+Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10) and batch ingredient scaling (11) are complete in automated tests. Next, address dashboard, synchronization and navigation correctness (12–17). Measure 18 before changing the graph mutation path.
 
 GTCEu chance normalization (19), per-tick ingredient rates (20), Create's weighted result pool (21) and Fired Crucible support (22) are complete.

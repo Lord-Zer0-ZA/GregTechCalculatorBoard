@@ -206,7 +206,7 @@ public class CanvasWireInteractionHandler {
         long now = System.currentTimeMillis();
         if (now - lastWireClickTime < 350 && clickedEdge.equals(lastClickedEdge)) {
             if (screen.ensureEditPermission()) {
-                insertJunctionNode(clickedEdge, fromNode, toNode, canvasMouseX, canvasMouseY, screen);
+                insertJunctionNode(clickedEdge, fromNode, canvasMouseX, canvasMouseY, screen);
                 lastWireClickTime = 0;
                 lastClickedEdge = null;
                 return true;
@@ -220,7 +220,6 @@ public class CanvasWireInteractionHandler {
     private void insertJunctionNode(
             FlowGraph.ConnectionEdge clickedEdge,
             RecipeNode fromNode,
-            RecipeNode toNode,
             double canvasMouseX,
             double canvasMouseY,
             BoardScreen screen
@@ -232,8 +231,8 @@ public class CanvasWireInteractionHandler {
         }
         graph.addNode(reroute);
         graph.removeConnection(clickedEdge);
-        graph.addConnection(fromNode.getId(), clickedEdge.outputIndex(), reroute.getId(), 0, clickedEdge.fixedFlowLimit(), clickedEdge.priority());
-        graph.addConnection(reroute.getId(), 0, toNode.getId(), clickedEdge.inputIndex(), clickedEdge.fixedFlowLimit(), clickedEdge.priority());
+        graph.addConnection(clickedEdge.withTarget(reroute.getId(), 0));
+        graph.addConnection(clickedEdge.withSource(reroute.getId(), 0));
 
         screen.rebuildWidgets();
         screen.markSummaryDirty();

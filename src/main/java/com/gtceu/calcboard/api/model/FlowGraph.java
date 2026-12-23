@@ -139,6 +139,14 @@ public class FlowGraph {
             return fixedFlowLimit > 0.0001;
         }
 
+        public ConnectionEdge withSource(String nodeId, int port) {
+            return new ConnectionEdge(nodeId, port, toNodeId, inputIndex, fixedFlowLimit, priority, weight);
+        }
+
+        public ConnectionEdge withTarget(String nodeId, int port) {
+            return new ConnectionEdge(fromNodeId, outputIndex, nodeId, port, fixedFlowLimit, priority, weight);
+        }
+
         public ConnectionEdge withFixedLimit(double limit) {
             return new ConnectionEdge(fromNodeId, outputIndex, toNodeId, inputIndex, Math.max(0.0, limit), priority, weight);
         }

@@ -389,8 +389,10 @@ public class NodeClipboard {
             RecipeNode newFrom = idMap.get(origEdge.fromNodeId());
             RecipeNode newTo = idMap.get(origEdge.toNodeId());
             if (newFrom != null && newTo != null) {
-                graph.addConnection(newFrom.getId(), origEdge.outputIndex(), newTo.getId(), origEdge.inputIndex(), origEdge.fixedFlowLimit(), origEdge.priority());
-                newEdges.add(new FlowGraph.ConnectionEdge(newFrom.getId(), origEdge.outputIndex(), newTo.getId(), origEdge.inputIndex(), origEdge.fixedFlowLimit(), origEdge.priority()));
+                var edge = new FlowGraph.ConnectionEdge(newFrom.getId(), origEdge.outputIndex(),
+                        newTo.getId(), origEdge.inputIndex(), origEdge.fixedFlowLimit(), origEdge.priority(), origEdge.weight());
+                graph.addConnection(edge);
+                newEdges.add(edge);
             }
         }
 
