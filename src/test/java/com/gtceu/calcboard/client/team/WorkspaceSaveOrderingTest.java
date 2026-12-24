@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.team;
 
+import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
@@ -51,6 +52,32 @@ class WorkspaceSaveOrderingTest {
         client.getTeamGraph(page).addNode(node);
         client.markPageDirty(page);
         return node;
+    }
+
+    @Test
+    void confirmedGraphEchoPreservesUndoUntilThePayloadChanges() {
+        RecipeNode node = edit("page_main");
+        FlowGraph graph = client.getTeamGraph("page_main");
+        graph.getHistoryManager().record(new BoardCommand.AddNodesCommand(node, "Add"));
+        client.autoCommitAndRelease();
+        assertTrue(client.finishCommit(new S2CWorkspaceWriteResult(server.getTeamId(), "page_main",
+                client.pendingCommitId("page_main"), 2, "")));
+        byte[] saved = client.getRemotePage("page_main").getCompressedGraphData().clone();
+        server.addOrUpdatePage(new TeamWorkspacePage("page_main", "Main", 2, saved));
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        client.applyPageData("page_main", 2, saved);
+
+        assertFalse(client.isPageDirty("page_main"));
+        assertSame(graph, client.getTeamGraph("page_main"));
+        assertNotNull(graph.getHistoryManager().undo(graph));
+        assertNull(graph.getNode(node.getId()));
+        assertNotNull(graph.getHistoryManager().redo(graph));
+        assertNotNull(graph.getNode(node.getId()));
+
+        client.applyPageData("page_main", 2, new byte[0]);
+        FlowGraph replacement = client.getTeamGraph("page_main");
+        assertNull(replacement.getNode(node.getId()));
+        assertFalse(replacement.getHistoryManager().canUndo());
     }
 
     @Test

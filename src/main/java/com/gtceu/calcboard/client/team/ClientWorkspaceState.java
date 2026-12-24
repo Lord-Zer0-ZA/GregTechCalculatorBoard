@@ -632,6 +632,9 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (revision < failedRevisions.getOrDefault(pageId, 0)) return;
         loadingPages.remove(pageId);
         if (isPageDirty(pageId)) return;
+        // The graph retained on save acknowledgment owns the local undo and redo stacks.
+        if (page != null && revision == page.getPageRevision() && isPageLoaded(pageId)
+                && Arrays.equals(page.getCompressedGraphData(), compressedNBT)) return;
         FlowGraph graph = decodePage(pageId, revision, compressedNBT);
         if (graph == null) return;
         failedRevisions.remove(pageId);
