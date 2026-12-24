@@ -1,7 +1,6 @@
 package com.gtceu.calcboard.client.team;
 
 import com.gtceu.calcboard.api.history.HistoryManager;
-import com.gtceu.calcboard.api.history.command.ExpandModuleCommand;
 import com.gtceu.calcboard.api.history.command.GroupModuleCommand;
 import com.gtceu.calcboard.api.model.BoundaryPinNode;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
@@ -13,11 +12,13 @@ import com.gtceu.calcboard.api.model.ModuleInputPin;
 import com.gtceu.calcboard.api.model.ModuleOutputPin;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.solver.FlowGraphModuleHandler;
+import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.api.storage.NodeClipboard;
 import com.gtceu.calcboard.client.gui.BoardSelectionModel;
+import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import net.minecraft.nbt.CompoundTag;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
@@ -215,7 +216,10 @@ public class TeamSubPageModuleIntegrationTest {
         Assertions.assertTrue(teamMainGraph.expandModule(duplicate));
         Assertions.assertTrue(teamMainGraph.expandModule(original));
         Assertions.assertEquals(3, teamMainGraph.getNodes().stream().map(n -> n.getId()).distinct().count());
-        Assertions.assertSame(nodes[1], teamMainGraph.findNodeById(nodes[1].getId()));
+        var expanded = teamMainGraph.findNodeById(nodes[1].getId());
+        Assertions.assertNotNull(expanded);
+        Assertions.assertNotSame(nodes[1], expanded);
+        Assertions.assertSame(nodes[1], state.getTeamGraph(original.getSubPageId()).findNodeById(nodes[1].getId()));
     }
 
     @Test
@@ -346,8 +350,13 @@ public class TeamSubPageModuleIntegrationTest {
         String subPageId = moduleNode.getSubPageId();
         Assertions.assertNotNull(state.getRemotePage(subPageId));
 
+        finish(subPageId, 1, "");
+        finish(mainPageId, 1, "");
         boolean expanded = FlowGraphModuleHandler.expandModule(teamMainGraph, moduleNode);
         Assertions.assertTrue(expanded);
+        Assertions.assertNotNull(state.getRemotePage(subPageId));
+        state.autoCommitAndRelease();
+        finish(mainPageId, 2, "");
 
         Assertions.assertNull(state.getRemotePage(subPageId));
         Assertions.assertNull(state.getTeamPageAsBoardPage(subPageId));
@@ -407,45 +416,109 @@ public class TeamSubPageModuleIntegrationTest {
         Assertions.assertTrue(teamMainGraph.getNodes().contains(moduleNode));
     }
 
+    private void finish(String id, int revision, @javax.annotation.Nonnull String error) {
+        var request = state.pendingCommitId(id);
+        Assertions.assertNotNull(request);
+        Assertions.assertTrue(state.finishCommit(new S2CWorkspaceWriteResult(
+                state.getCurrentTeamId(), id, request, revision, error)));
+    }
+
+    private boolean expand(RecipeNode module) {
+        var screen = SubPageModuleUndoRedoBugTest.contextFor(teamMainGraph);
+        return FlowGraphModuleHandler.expandModule(teamMainGraph, module, screen::recordCommand);
+    }
+
     @Test
-    public void testUndoRedoExpandModuleInTeamMode() {
-        RecipeNode[] nodes = createTwoConnectedNodes();
-        HistoryManager historyManager = new HistoryManager();
+    void staleExpansionWaitsForCurrentChildAndRejectionKeepsItRecoverable() {
+        var nodes = createTwoConnectedNodes();
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[1].getId()), "Outer");
+        String id = module.getSubPageId();
+        finish(id, 1, "");
+        finish(mainPageId, 1, "");
+        var latest = FlowGraph.deserializeNBT(module.getSubGraph().serializeNBT());
+        var added = RecipeNode.create("New machine", 20, 10, GTVoltageTier.LV);
+        latest.addNode(added);
+        state.getRemotePage(id).incrementRevision();
+        Assertions.assertFalse(expand(module));
+        Assertions.assertTrue(state.isPageLoading(id));
+        Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
+        Assertions.assertFalse(teamMainGraph.getHistoryManager().canUndo());
 
-        RecipeNode moduleNode = FlowGraphModuleHandler.groupIntoModule(
-                teamMainGraph,
-                Set.of(nodes[0].getId(), nodes[1].getId()),
-                "Hydrocarbon Module"
-        );
-        Assertions.assertNotNull(moduleNode);
-        String subPageId = moduleNode.getSubPageId();
-        BoardPage capturedSubPage = state.getTeamPageAsBoardPage(subPageId);
+        state.applyPageData(id, 2, BlueprintCodec.compressTag(latest.serializeNBT()));
+        var before = state.getTeamGraph(id).serializeNBT();
+        Assertions.assertTrue(expand(module));
+        Assertions.assertNotNull(teamMainGraph.findNodeById(added.getId()));
+        state.autoCommitAndRelease();
+        finish(mainPageId, 2, "conflict");
+        Assertions.assertTrue(state.isPageDirty(mainPageId));
+        Assertions.assertEquals(before, state.resolvePage(id).getGraph().serializeNBT());
+        teamMainGraph.getHistoryManager().undo(teamMainGraph);
+        Assertions.assertNotNull(module.getSubGraph().findNodeById(added.getId()));
+        Assertions.assertNull(teamMainGraph.findNodeById(added.getId()));
+    }
 
-        List<FlowGraph.ConnectionEdge> moduleEdges = new ArrayList<>(teamMainGraph.getConnections());
+    @Test
+    void undoRedoExpansionRestoresNestedPageAndKeepsPinsOffParent() {
+        var nodes = createTwoConnectedNodes();
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[1].getId()), "Outer");
+        String id = module.getSubPageId();
+        var child = state.getTeamGraph(id);
+        var inner = child.groupIntoModule(Set.of(nodes[1].getId()), "Inner");
+        finish(mainPageId, 1, "");
+        finish(id, 1, "");
+        state.setActiveTeamPageId(id);
+        state.autoCommitAndRelease();
+        finish(id, 2, "");
+        state.setActiveTeamPageId(mainPageId);
+        Assertions.assertTrue(expand(module));
+        state.autoCommitAndRelease();
+        finish(mainPageId, 2, "");
+        Assertions.assertNull(state.getRemotePage(id));
+        Assertions.assertEquals(mainPageId, state.resolvePage(inner.getSubPageId()).getParentPageId());
 
-        FlowGraphModuleHandler.expandModule(teamMainGraph, moduleNode);
-        Assertions.assertNull(state.getRemotePage(subPageId));
-
-        List<RecipeNode> expandedNodes = new ArrayList<>(teamMainGraph.getNodes());
-        List<FlowGraph.ConnectionEdge> restoredEdges = new ArrayList<>(teamMainGraph.getConnections());
-
-        historyManager.record(new ExpandModuleCommand(
-                moduleNode, expandedNodes, restoredEdges, moduleEdges,
-                Collections.emptyList(), Collections.emptyList(), capturedSubPage
-        ));
-
-        historyManager.undo(teamMainGraph);
-
-        Assertions.assertTrue(teamMainGraph.getNodes().contains(moduleNode));
-        Assertions.assertNotNull(state.getRemotePage(subPageId));
-        Assertions.assertEquals(PageType.MODULE, state.getRemotePage(subPageId).getPageType());
+        var history = teamMainGraph.getHistoryManager();
+        history.undo(teamMainGraph);
+        var reopened = state.resolvePage(id);
+        Assertions.assertSame(inner, reopened.getGraph().findNodeById(inner.getId()));
+        Assertions.assertEquals(id, state.resolvePage(inner.getSubPageId()).getParentPageId());
+        Assertions.assertTrue(reopened.getGraph().getNodes().stream().anyMatch(n -> n.isBoundaryPin()));
         Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
+        finish(id, 3, "");
+        history.redo(teamMainGraph);
+        Assertions.assertFalse(teamMainGraph.getNodes().stream().anyMatch(n -> n.isBoundaryPin()));
+        Assertions.assertNotNull(teamMainGraph.findNodeById(inner.getId()));
+        Assertions.assertTrue(teamMainGraph.getConnections().stream().anyMatch(e ->
+                e.fromNodeId().equals(nodes[0].getId()) && e.toNodeId().equals(inner.getId())));
+        state.autoCommitAndRelease();
+        finish(mainPageId, 3, "");
+        Assertions.assertNull(state.getRemotePage(id));
+    }
 
-        historyManager.redo(teamMainGraph);
+    @Test
+    void newerChildSurvivesDelayedParentAcknowledgement() {
+        var nodes = createTwoConnectedNodes();
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[1].getId()), "Outer");
+        String id = module.getSubPageId();
+        finish(id, 1, "");
+        finish(mainPageId, 1, "");
+        Assertions.assertTrue(expand(module));
+        state.autoCommitAndRelease();
+        var newer = new FlowGraph();
+        var added = RecipeNode.create("Another player's edit", 20, 10, GTVoltageTier.LV);
+        newer.addNode(added);
+        state.applyPageData(id, 2, BlueprintCodec.compressTag(newer.serializeNBT()));
+        finish(mainPageId, 2, "");
+        Assertions.assertNotNull(state.resolvePage(id).getGraph().findNodeById(added.getId()));
+    }
 
-        Assertions.assertFalse(teamMainGraph.getNodes().contains(moduleNode));
-        Assertions.assertNull(state.getRemotePage(subPageId));
-        Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
+    @Test
+    void standaloneExpansionNeedsNoRegisteredPage() {
+        var nodes = createTwoConnectedNodes();
+        var module = FlowGraphModuleHandler.compressToVirtualModule(teamMainGraph, Set.of(nodes[1].getId()), "Virtual");
+        Assertions.assertTrue(expand(module));
+        teamMainGraph.getHistoryManager().undo(teamMainGraph);
+        Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
+        Assertions.assertEquals(1, state.getRemotePages().size());
     }
 
     @Test

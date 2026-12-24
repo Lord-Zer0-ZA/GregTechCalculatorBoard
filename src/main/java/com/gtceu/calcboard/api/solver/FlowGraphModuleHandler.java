@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.api.solver;
 
+import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.BoundaryPinNode;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.CanvasStickyNote;
@@ -9,9 +10,11 @@ import com.gtceu.calcboard.api.model.ModuleInputPin;
 import com.gtceu.calcboard.api.model.ModuleOutputPin;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BoardPage;
+import com.gtceu.calcboard.api.storage.WorkspacePageRegistry;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 /**
  * Handles Compound Module packing, external wire rewiring, and sub-graph expansion for FlowGraph.
@@ -778,18 +781,24 @@ public final class FlowGraphModuleHandler {
      * Expands a Compound Module back into its constituent sub-graph nodes, frames, and N:N connections.
      */
     public static boolean expandModule(FlowGraph graph, RecipeNode moduleNode) {
-        if (graph == null || moduleNode == null || !moduleNode.isModule() || moduleNode.getSubGraph() == null) {
+        return expandModule(graph, moduleNode, null);
+    }
+
+    public static boolean expandModule(FlowGraph graph, RecipeNode moduleNode, Consumer<BoardCommand> record) {
+        if (graph == null || moduleNode == null || !moduleNode.isModule() || !graph.getNodes().contains(moduleNode)) {
             return false;
         }
+        var workspace = WorkspacePageRegistry.getHandler(graph);
+        String id = moduleNode.getSubPageId();
+        BoardPage child = id.isEmpty() ? null : workspace.resolvePage(id);
+        if (child != null && (!child.isModuleSubPage() || !moduleNode.getId().equals(child.getParentModuleNodeId())
+                || !workspace.readyForRemoval(id))) return false;
+        FlowGraph source = child == null ? moduleNode.getSubGraph() : child.getGraph();
+        if (source == null || source == graph || source.getNodes().isEmpty()) return false;
 
-        FlowGraph subGraph = moduleNode.getSubGraph();
-        if (subGraph.getNodes().isEmpty()) return false;
-
-        String subPageId = moduleNode.getSubPageId();
-        if (!subPageId.isEmpty()) {
-            removeModuleSubPageSafely(subPageId);
-        }
-
+        moduleNode.setSubGraph(source);
+        // Expansion moves and scales machines. Keep the original child intact for undo and rejected saves.
+        FlowGraph subGraph = record == null && !isTeamContext(graph) ? source : source.copy();
         double sumX = 0, sumY = 0;
         int nonPinCount = 0;
         for (RecipeNode n : subGraph.getNodes()) {
@@ -810,9 +819,9 @@ public final class FlowGraphModuleHandler {
 
         for (FlowGraph.ConnectionEdge edge : currentEdges) {
             if (edge.toNodeId().equals(moduleNode.getId())) {
-                rewireModuleIncomingEdge(edge, moduleNode, rewiredEdges);
+                rewireModuleEdge(edge, moduleNode, true, rewiredEdges);
             } else if (edge.fromNodeId().equals(moduleNode.getId())) {
-                rewireModuleOutgoingEdge(edge, moduleNode, rewiredEdges);
+                rewireModuleEdge(edge, moduleNode, false, rewiredEdges);
             } else {
                 rewiredEdges.add(edge);
             }
@@ -849,26 +858,43 @@ public final class FlowGraphModuleHandler {
             graph.addStickyNote(note);
         }
 
+        if (child != null) workspace.removeExpandedPage(graph, child);
+        if (record != null) {
+            var nodes = subGraph.getNodes().stream().filter(n -> !(n instanceof BoundaryPinNode)).toList();
+            var moduleEdges = currentEdges.stream().filter(e -> e.fromNodeId().equals(moduleNode.getId())
+                    || e.toNodeId().equals(moduleNode.getId())).toList();
+            var restored = rewiredEdges.stream().filter(e -> subGraph.findNodeById(e.fromNodeId()) != null
+                    || subGraph.findNodeById(e.toNodeId()) != null).toList();
+            record.accept(new BoardCommand.ExpandModuleCommand(moduleNode, nodes, restored, moduleEdges,
+                    subGraph.getFrames(), subGraph.getStickyNotes(), child));
+        }
         return true;
     }
 
-    private static void rewireModuleIncomingEdge(FlowGraph.ConnectionEdge edge, RecipeNode moduleNode, List<FlowGraph.ConnectionEdge> rewiredEdges) {
-        int mInIdx = edge.inputIndex();
-        if (mInIdx >= moduleNode.getModuleInputOrigins().size()) return;
-        List<RecipeNode.PortOrigin> origins = moduleNode.getModuleInputOrigins().get(mInIdx);
-        for (RecipeNode.PortOrigin orig : origins) {
-            rewiredEdges.add(edge.withTarget(orig.internalNodeId(), orig.internalPortIndex()));
+    private static void rewireModuleEdge(FlowGraph.ConnectionEdge edge, RecipeNode module, boolean incoming,
+                                         List<FlowGraph.ConnectionEdge> rewired) {
+        int index = incoming ? edge.inputIndex() : edge.outputIndex();
+        if (index < 0) return;
+        var pins = incoming ? module.getInputPinNodeIds() : module.getOutputPinNodeIds();
+        FlowGraph child = module.getSubGraph();
+        // The child may have been rewired since the parent recorded its port origins.
+        if (index < pins.size()) {
+            String pin = pins.get(index);
+            if (!(child.findNodeById(pin) instanceof BoundaryPinNode)) return;
+            for (var wire : child.getConnections()) {
+                if (incoming && wire.fromNodeId().equals(pin) && !(child.findNodeById(wire.toNodeId()) instanceof BoundaryPinNode)) {
+                    rewired.add(edge.withTarget(wire.toNodeId(), wire.inputIndex()));
+                } else if (!incoming && wire.toNodeId().equals(pin) && !(child.findNodeById(wire.fromNodeId()) instanceof BoundaryPinNode)) {
+                    rewired.add(edge.withSource(wire.fromNodeId(), wire.outputIndex()));
+                }
+            }
+            return;
         }
-    }
-
-    private static void rewireModuleOutgoingEdge(FlowGraph.ConnectionEdge edge, RecipeNode moduleNode, List<FlowGraph.ConnectionEdge> rewiredEdges) {
-        int mOutIdx = edge.outputIndex();
-        if (mOutIdx >= moduleNode.getModuleOutputOrigins().size()) return;
-        List<RecipeNode.PortOrigin> origins = moduleNode.getModuleOutputOrigins().get(mOutIdx);
-        for (RecipeNode.PortOrigin orig : origins) {
-            rewiredEdges.add(edge.withSource(orig.internalNodeId(), orig.internalPortIndex()));
+        var origins = incoming ? module.getModuleInputOrigins() : module.getModuleOutputOrigins();
+        if (index >= origins.size()) return;
+        for (var origin : origins.get(index)) {
+            rewired.add(incoming ? edge.withTarget(origin.internalNodeId(), origin.internalPortIndex())
+                    : edge.withSource(origin.internalNodeId(), origin.internalPortIndex()));
         }
     }
 }
-
-

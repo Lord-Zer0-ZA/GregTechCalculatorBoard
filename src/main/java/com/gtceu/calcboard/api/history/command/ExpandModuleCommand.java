@@ -7,6 +7,7 @@ import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 
 import com.gtceu.calcboard.api.storage.BoardPage;
+import com.gtceu.calcboard.api.storage.WorkspacePageRegistry;
 
 import java.util.*;
 
@@ -37,10 +38,7 @@ public class ExpandModuleCommand implements BoardCommand {
         this.moduleEdges = new ArrayList<>(moduleEdges);
         this.expandedFrames = expandedFrames != null ? new ArrayList<>(expandedFrames) : Collections.emptyList();
         this.expandedNotes = expandedNotes != null ? new ArrayList<>(expandedNotes) : Collections.emptyList();
-        this.capturedSubPage = capturedSubPage != null ? capturedSubPage
-                : ((moduleNode != null && !moduleNode.getSubPageId().isEmpty())
-                        ? com.gtceu.calcboard.api.storage.WorkspacePageRegistry.resolvePage(moduleNode.getSubPageId())
-                        : null);
+        this.capturedSubPage = capturedSubPage;
     }
 
     public ExpandModuleCommand(
@@ -81,7 +79,7 @@ public class ExpandModuleCommand implements BoardCommand {
         for (FlowGraph.ConnectionEdge e : moduleEdges) {
             graph.addConnection(e);
         }
-        restoreSubPage();
+        if (capturedSubPage != null) WorkspacePageRegistry.getHandler(graph).restoreModuleSubPage(capturedSubPage);
     }
 
     @Override
@@ -108,19 +106,7 @@ public class ExpandModuleCommand implements BoardCommand {
                 graph.addStickyNote(note);
             }
         }
-        cleanUpSubPage();
-    }
-
-    private void restoreSubPage() {
-        if (capturedSubPage == null) return;
-        com.gtceu.calcboard.api.storage.WorkspacePageRegistry.restoreModuleSubPage(capturedSubPage);
-    }
-
-    private void cleanUpSubPage() {
-        String subPageId = capturedSubPage != null ? capturedSubPage.getId() : (moduleNode != null ? moduleNode.getSubPageId() : null);
-        if (subPageId != null) {
-            com.gtceu.calcboard.api.storage.WorkspacePageRegistry.removeModuleSubPage(subPageId);
-        }
+        if (capturedSubPage != null) WorkspacePageRegistry.getHandler(graph).removeExpandedPage(graph, capturedSubPage);
     }
 
     @Override

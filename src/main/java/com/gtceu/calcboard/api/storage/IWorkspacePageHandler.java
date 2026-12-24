@@ -56,6 +56,10 @@ public interface IWorkspacePageHandler {
      */
     void removeModuleSubPage(String subPageId);
 
+    default void removeExpandedPage(FlowGraph parent, BoardPage child) {
+        removeModuleSubPage(child.getId());
+    }
+
     /**
      * Restores a previously removed composite module subpage (e.g. for undo operations).
      *

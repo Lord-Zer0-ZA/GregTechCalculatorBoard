@@ -327,7 +327,7 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Follow-up review on 23 December 2026
 
-Reviewed `5cf2675` on the StarT/EMI profile. Items 25 and 28–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
+Reviewed `5cf2675` on the StarT/EMI profile. Items 28–29 and 31–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
 
 **Reproduced** means a temporary JUnit probe against the current classes. Eight checks reproduced eight findings. The normal suite passed all 1,650 tests with none skipped, and Eclipse null analysis passed. The export and import probes replayed the calls made by the dialogs. The expansion probes invoked the widget handler with the test screen context. Network checks used in-memory packets and workspace data. The probes were kept outside the default suite. **Source review** indicates a remaining runtime check.
 
@@ -343,7 +343,9 @@ Reviewed `5cf2675` on the StarT/EMI profile. Items 25 and 28–33 remain open. T
 
 **High · Reproduced.** `api/solver/FlowGraphModuleHandler.java:780–791` takes the embedded graph and removes the registered page before expanding. Incrementing only the child revision left the embedded graph stale. The widget still removed the team child and expanded the old contents. Item 26 now checks the deletion revision, but expansion can still use stale embedded contents.
 
-Resolve the registered child in the owning workspace before taking snapshots. Wait for current data as Delete and Cut do. Test with a unique new machine on the server, then retry expansion after fetching it. Preserve standalone embedded modules. Verify that a rejected parent save leaves the child recoverable.
+**Fixed on 24 December.** Expansion waits for the owning workspace’s current child. Retry after the download. The command uses a copy so moving and scaling machines leaves the recovery graph intact. External wires follow the current boundary pins. Embedded modules without a registered page still expand.
+
+Team cleanup waits for a successful acknowledgment matching the expanded parent graph. Rejected saves keep the child. A dirty or newer child is retained. Deletion remains a separate revision-checked request, so a conflict or disconnect can leave an unreferenced page. `TeamSubPageModuleIntegrationTest` covers stale data, retry with a new machine, rejection and delayed acknowledgment. Live delivery remains unverified.
 
 ### 26. Team deletion can erase a newer or locked page
 
@@ -377,7 +379,9 @@ Make the destination explicit. Check edit permission before overwriting and regi
 
 **High · Reproduced.** The actual widget path removed the child. Undo restored the node but the child remained absent. `client/gui/widget/NodeWidgetInteractionHandler.java:142–160` looks up the child in the personal BoardManager. `api/history/command/ExpandModuleCommand.java:114–117` skips restoration for a null snapshot. `TeamSubPageModuleIntegrationTest.java:422–435` supplies the correct team page manually, bypassing the bug.
 
-Capture from the owning workspace alongside item 25. Run the UI command creation path, undo, reopen the child and redo. Include nested modules and boundary pins.
+**Fixed on 24 December.** The widget now records the command created by the expansion code using the same registered page. Undo restores the original page and redo keeps boundary pins off the parent. Personal expansion moves nested pages before orphan cleanup. For team pages whose former parent is gone, return navigation resolves the containing module from cached graphs. This does not rewrite nested server metadata.
+
+`TeamSubPageModuleIntegrationTest` and `SubPageModuleUndoRedoBugTest` exercise expansion, undo, nested page lookup and redo. Check live navigation and packet delivery separately. Items 31 and 32 still affect history after a graph echo and settings after restoration.
 
 ### 31. An identical team graph reply clears undo history
 
@@ -431,7 +435,7 @@ Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the h
 
 ## Recommended order
 
-Fix module expansion and undo (25 and 30). Follow with personal recovery (28), import (29), history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
+Start with personal recovery (28), then import (29), history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 

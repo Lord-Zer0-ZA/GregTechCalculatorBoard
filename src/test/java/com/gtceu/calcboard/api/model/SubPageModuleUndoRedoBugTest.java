@@ -28,6 +28,27 @@ public class SubPageModuleUndoRedoBugTest {
     }
 
     @Test
+    void expandingOuterPageKeepsNestedPageRegisteredThroughUndoAndRedo() {
+        var root = BoardManager.getInstance().getActivePage();
+        var graph = root.getGraph();
+        var workspace = WorkspacePageRegistry.getHandler(graph);
+        var machine = RecipeNode.create("Reactor", 100, 20, GTVoltageTier.MV);
+        graph.addNode(machine);
+        var outer = graph.groupIntoModule(Set.of(machine.getId()), "Outer");
+        var child = workspace.resolvePage(outer.getSubPageId());
+        var inner = child.getGraph().groupIntoModule(Set.of(machine.getId()), "Inner");
+        var history = graph.getHistoryManager();
+        Assertions.assertTrue(com.gtceu.calcboard.api.solver.FlowGraphModuleHandler.expandModule(graph, outer, history::record));
+        Assertions.assertEquals(root.getId(), workspace.resolvePage(inner.getSubPageId()).getParentPageId());
+        history.undo(graph);
+        Assertions.assertEquals(child.getId(), workspace.resolvePage(inner.getSubPageId()).getParentPageId());
+        history.redo(graph);
+        var nested = workspace.resolvePage(inner.getSubPageId());
+        Assertions.assertEquals(root.getId(), nested.getParentPageId());
+        Assertions.assertNotNull(nested.getGraph().findNodeById(machine.getId()));
+    }
+
+    @Test
     void deleteNestedModule() {
         checkRemoval(BoardManager.getInstance().getActivePage(), false, () -> BoardManager.getInstance().getPages().size());
     }

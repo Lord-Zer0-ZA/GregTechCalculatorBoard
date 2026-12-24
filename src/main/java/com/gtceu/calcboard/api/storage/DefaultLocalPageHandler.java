@@ -55,10 +55,26 @@ public class DefaultLocalPageHandler implements IWorkspacePageHandler {
     }
 
     @Override
+    public void removeExpandedPage(FlowGraph parent, BoardPage child) {
+        // Removing a personal page also prunes descendants with missing parents.
+        for (String id : moduleChildren(child.getId())) {
+            resolvePage(id).setParentPageId(child.getParentPageId());
+        }
+        removeModuleSubPage(child.getId());
+    }
+
+    @Override
     public void restoreModuleSubPage(BoardPage page) {
         if (page == null) return;
         if (BoardManager.getInstance().getPage(page.getId()).isEmpty()) {
             BoardManager.getInstance().getPageManager().addPage(page);
+            for (var module : page.getGraph().getNodes()) {
+                if (module.getSubPageId().isEmpty()) continue;
+                var nested = resolvePage(module.getSubPageId());
+                if (nested != null && module.getId().equals(nested.getParentModuleNodeId())) {
+                    nested.setParentPageId(page.getId());
+                }
+            }
         }
     }
 }

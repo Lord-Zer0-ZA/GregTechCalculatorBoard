@@ -1,7 +1,7 @@
 package com.gtceu.calcboard.client.gui.widget;
 
 import com.gtceu.calcboard.api.history.BoardCommand;
-import com.gtceu.calcboard.api.model.FlowGraph;
+import com.gtceu.calcboard.api.solver.FlowGraphModuleHandler;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.client.gui.api.IBoardScreenContext;
@@ -14,12 +14,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 public final class NodeWidgetInteractionHandler {
 
@@ -133,35 +127,13 @@ public final class NodeWidgetInteractionHandler {
 
     private static boolean handleExpandModule(IBoardScreenContext parent, RecipeNode node) {
         if (parent == null || parent.getGraph() == null) return true;
-        List<FlowGraph.ConnectionEdge> moduleEdges = new ArrayList<>();
-        for (FlowGraph.ConnectionEdge e : parent.getGraph().getConnections()) {
-            if (e.fromNodeId().equals(node.getId()) || e.toNodeId().equals(node.getId())) {
-                moduleEdges.add(e);
-            }
-        }
-        List<RecipeNode> subNodes = node.getSubGraph() != null ? new ArrayList<>(node.getSubGraph().getNodes()) : Collections.emptyList();
-        List<com.gtceu.calcboard.api.model.CanvasGroupFrame> subFrames = node.getSubGraph() != null ? new ArrayList<>(node.getSubGraph().getFrames()) : Collections.emptyList();
-        List<com.gtceu.calcboard.api.model.CanvasStickyNote> subNotes = node.getSubGraph() != null ? new ArrayList<>(node.getSubGraph().getStickyNotes()) : Collections.emptyList();
-
-        com.gtceu.calcboard.api.storage.BoardPage subPage = !node.getSubPageId().isEmpty()
-                ? com.gtceu.calcboard.api.storage.BoardManager.getInstance().getPage(node.getSubPageId()).orElse(null)
-                : null;
-
-        boolean expanded = parent.getGraph().expandModule(node);
-        if (expanded) {
-            Set<String> subNodeIds = new HashSet<>();
-            for (RecipeNode sn : subNodes) subNodeIds.add(sn.getId());
-            List<FlowGraph.ConnectionEdge> restoredEdges = new ArrayList<>();
-            for (FlowGraph.ConnectionEdge e : parent.getGraph().getConnections()) {
-                if (subNodeIds.contains(e.fromNodeId()) || subNodeIds.contains(e.toNodeId())) {
-                    restoredEdges.add(e);
-                }
-            }
-            parent.recordCommand(new BoardCommand.ExpandModuleCommand(node, subNodes, restoredEdges, moduleEdges, subFrames, subNotes, subPage));
+        if (FlowGraphModuleHandler.expandModule(parent.getGraph(), node, parent::recordCommand)) {
             parent.rebuildBoardWidgets();
             parent.markSummaryDirty();
             TutorialManager.getInstance().onModuleExpanded();
             ClientSafetyHelper.playSoundSafely(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1.2F));
+        } else {
+            parent.showToast(Component.translatable("message.gtcalcboard.module_not_ready"));
         }
         return true;
     }
