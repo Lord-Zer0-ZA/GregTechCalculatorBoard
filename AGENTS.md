@@ -49,7 +49,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Review items 1–23 have fixes. The [follow-up review](docs/CODE_REVIEW.md#follow-up-review-on-23-december-2026) found open items 24–33. Start with 24, which can overwrite Main when another team page is active. Eight temporary headless probes reproduced issues on `5cf2675`. Items 26 and 33 have source evidence only. All 1,650 regular StarT/EMI tests and Eclipse null analysis passed. Live two-player verification is still pending.
+- **Save priorities** — Review items 1–24 have fixes. The [follow-up review](docs/CODE_REVIEW.md#follow-up-review-on-23-december-2026) has open items 25–33. Protect team deletion and delayed saves together next (26–27). Eight temporary headless probes reproduced issues on `5cf2675`. Items 26 and 33 have source evidence only. All 1,650 regular StarT/EMI tests and Eclipse null analysis passed. Live two-player verification is still pending.
 - **Solver comparison** — [Items 34–36](docs/CODE_REVIEW.md#solver-comparison-with-diaehajib-on-23-december-2026) reproduced on our build using temporary checks. After save protection, check the ten-sweep limit (35) before diagnosing Diesel scaling (36). Keep the bauxite loop (34) separate from startup inventory. All 1,650 regular StarT/EMI tests and Eclipse null analysis passed. No in-game measurements or external code changes.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
@@ -102,6 +102,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 17](docs/CODE_REVIEW.md#17-keep-the-current-page-selected-when-another-page-is-deleted) passed all 1,649 StarT/EMI tests and Eclipse null analysis. Keep direct removal and orphan cleanup on the same selection path. Run `OpenTabsManagerTest` for tab order, parent fallback and stored viewport. The live camera and multiplayer remain unverified.
 
 [Review item 18](docs/CODE_REVIEW.md#18-invalidate-graph-caches-once-during-bulk-reconstruction) passed all 1,650 StarT/EMI tests and Eclipse null analysis. Keep interactive additions immediate and invalidate once after bulk attachment. Run `GraphSerializationTest` for first-solve and folded compound checks. The 1,000-node median NBT load fell from 4.385 to 3.187 ms in memory. Live frame times and multiplayer remain unverified.
+
+[Review item 24](docs/CODE_REVIEW.md#24-overwrite-can-replace-the-wrong-team-page) passed all 1,652 StarT/EMI tests and Eclipse null analysis. Capture `activeOverwriteTarget()` at dialog open and confirm through `overwriteTeamPage`. Run `WorkspaceMetadataUpdateTest` and `WorkspaceSaveOrderingTest` for changed destinations, personal exports and team drafts. Live UI and two-player verification remain pending.
 
 ### Reproducing the Create check
 

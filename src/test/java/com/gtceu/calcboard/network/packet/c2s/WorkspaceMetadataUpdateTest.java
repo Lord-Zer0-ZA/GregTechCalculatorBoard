@@ -30,6 +30,73 @@ import static org.junit.jupiter.api.Assertions.*;
 class WorkspaceMetadataUpdateTest {
 
     @Test
+    void personalExportOverwritesOnlyTheSelectedTeamPage() {
+        var server = new TeamWorkspaceData(UUID.randomUUID(), "Team");
+        var main = server.getPage("page_main");
+        var original = RecipeNode.create("Main", 20, 10, GTVoltageTier.LV);
+        var graph = new FlowGraph();
+        graph.addNode(original);
+        main.setCompressedGraphData(BlueprintCodec.compressTag(graph.serializeNBT()));
+        var page = new TeamWorkspacePage("B", "Steel", "Factory", 5, new byte[0]);
+        server.addOrUpdatePage(page);
+        var uploads = new ArrayList<C2SChunkedCommitPacket>();
+        var client = new RecordingWorkspace(uploads);
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+        client.setActiveTeamPageId("B");
+        client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.LOCAL);
+        var target = client.activeOverwriteTarget();
+        assertEquals("Steel", target.title());
+        var personal = new FlowGraph();
+        var furnace = RecipeNode.create("Furnace", 20, 10, GTVoltageTier.LV);
+        personal.addNode(furnace);
+        client.overwriteTeamPage(target, personal, "export", "saved");
+        assertEquals("", receive(uploads).applyGraph(server).errorKey());
+        assertEquals(6, page.getPageRevision());
+        client.overwriteTeamPage(target, personal, "retry", "saved");
+        assertEquals("gui.gtcalcboard.error.revision_conflict", receive(uploads).applyGraph(server).errorKey());
+        assertEquals("Steel", page.getTitle());
+        assertEquals("Factory", page.getFolderPath());
+        assertNotNull(FlowGraph.deserializeNBT(BlueprintCodec.decompressTag(page.getCompressedGraphData())).getNode(furnace.getId()));
+        assertNotNull(FlowGraph.deserializeNBT(BlueprintCodec.decompressTag(main.getCompressedGraphData())).getNode(original.getId()));
+    }
+
+    @Test
+    void overwriteCannotFollowAChangedDestination() {
+        var server = new TeamWorkspaceData(UUID.randomUUID(), "Team");
+        var page = new TeamWorkspacePage("B", "Steel", 5, new byte[0]);
+        server.addOrUpdatePage(page);
+        var uploads = new ArrayList<C2SChunkedCommitPacket>();
+        var client = new RecordingWorkspace(uploads);
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        client.setActiveTeamPageId("B");
+        var target = client.activeOverwriteTarget();
+        var graph = new FlowGraph();
+        page.setTitle("Renamed");
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        client.overwriteTeamPage(target, graph, "export", "saved");
+        target = client.activeOverwriteTarget();
+        page.incrementRevision();
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        client.overwriteTeamPage(target, graph, "export", "saved");
+        target = client.activeOverwriteTarget();
+        client.setActiveTeamPageId("page_main");
+        client.overwriteTeamPage(target, graph, "export", "saved");
+        client.setActiveTeamPageId("B");
+        client.setCurrentTeamId(UUID.randomUUID());
+        client.updateRemotePages(List.of(page));
+        client.setActiveTeamPageId("B");
+        client.overwriteTeamPage(target, graph, "export", "saved");
+        target = client.activeOverwriteTarget();
+        client.markPageDirty("B");
+        client.overwriteTeamPage(target, graph, "export", "saved");
+        assertTrue(client.isPageDirty("B"));
+        client.removeTeamPage("B");
+        client.overwriteTeamPage(target, graph, "export", "saved");
+        assertTrue(uploads.isEmpty());
+    }
+
+    @Test
     void staleClientCanRenameWithoutReplacingNewerGraphOrInvalidatingFreshCache() {
         UUID teamId = UUID.randomUUID();
         UUID alice = UUID.randomUUID();

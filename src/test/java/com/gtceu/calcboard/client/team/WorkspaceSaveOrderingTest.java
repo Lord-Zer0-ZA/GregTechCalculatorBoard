@@ -231,7 +231,7 @@ class WorkspaceSaveOrderingTest {
     @Test
     void manualSaveUsesTheSameDraftAndIgnoresRepliesForAnotherPage() {
         RecipeNode node = edit("page_main");
-        client.saveToTeam("page_main", "Main", client.getActiveTeamGraph(), "save", "gui.gtcalcboard.toast.saved_to_team");
+        client.overwriteTeamPage(client.activeOverwriteTarget(), client.getActiveTeamGraph(), "save", "gui.gtcalcboard.toast.saved_to_team");
         UUID request = client.pendingCommitId("page_main");
         assertNotNull(request);
         ClientPacketHandler.handleWriteResult(new S2CWorkspaceWriteResult(server.getTeamId(), "B", request, 2, ""));

@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 23 December.** Items 1–23 have fixes. See the [follow-up review](#follow-up-review-on-23-december-2026) for ten open findings, starting with a wrong-page overwrite. The [solver comparison](#solver-comparison-with-diaehajib-on-23-december-2026) adds items 34–36.
+**Update on 24 December.** Items 1–24 have fixes. The [follow-up review](#follow-up-review-on-23-december-2026) has nine open findings. The [solver comparison](#solver-comparison-with-diaehajib-on-23-december-2026) adds items 34–36.
 
 ## Scope and evidence
 
@@ -327,7 +327,7 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Follow-up review on 23 December 2026
 
-Reviewed `5cf2675` on the StarT/EMI profile. Items 24–33 are open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
+Reviewed `5cf2675` on the StarT/EMI profile. Items 25–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
 
 **Reproduced** means a temporary JUnit probe against the current classes. Eight checks reproduced eight findings. The normal suite passed all 1,650 tests with none skipped, and Eclipse null analysis passed. The export and import probes replayed the calls made by the dialogs. The expansion probes invoked the widget handler with the test screen context. Network checks used in-memory packets and workspace data. The probes were kept outside the default suite. **Source review** indicates a remaining runtime check.
 
@@ -335,7 +335,9 @@ Reviewed `5cf2675` on the StarT/EMI profile. Items 24–33 are open. This pass f
 
 **High · Reproduced.** `client/gui/dialog/ExportToTeamDialog.java:152–159` labels the action “Overwrite Active Team Page” but always passes `page_main`. With B selected before switching to Personal, the resulting upload replaced Main's unique node and left B untouched. `client/team/ClientWorkspaceState.java:122–144` supplies Main's current revision, so the server's conflict check accepts the write.
 
-Show the destination name and bind confirmation to that team, page and revision. Abort if the destination disappears or changes. Test two distinct graphs, a rename and a concurrent save while the dialog is open. Until fixed, use **Add as New Page to Team Board**.
+**Fixed on 24 December.** Both dialogs display the selected team page and capture its team, ID, title, folder, revision and workspace mode when opened. Confirmation cancels if the client sees a different destination or a personal export would replace an unsaved team draft. Team saves retain the draft’s base revision.
+
+`WorkspaceMetadataUpdateTest` checks the uploaded graph, unchanged Main, stale confirmations and server rejection after a concurrent write. `WorkspaceSaveOrderingTest` covers team draft acknowledgements. Live UI and multiplayer checks remain pending. A deletion that has not reached the client can still race the upload (item 27).
 
 ### 25. Expanding a stale module can discard newer child edits
 
@@ -425,7 +427,7 @@ Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the h
 
 ## Recommended order
 
-Start with the wrong export destination (24). Protect team deletes and delayed saves together (26–27), then fix module expansion and undo (25 and 30). Follow with personal recovery (28), import (29), history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
+Protect team deletes and delayed saves together (26–27), then fix module expansion and undo (25 and 30). Follow with personal recovery (28), import (29), history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 

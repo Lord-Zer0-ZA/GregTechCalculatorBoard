@@ -63,6 +63,7 @@ Perform these 12 critical manual checks in a test world before publishing a new 
 
 ### 5. Dedicated Server & Multiplayer Safety
 
+- [ ] **Team overwrite (review item 24)** — Give Main and Steel distinct nodes. Select Steel, switch to Personal and open Export to Team. Confirm the button names Steel. Have another player rename Steel or save a change and wait for the refresh. Confirm the old dialog cancels. Reopen and overwrite Steel, then reconnect and check that only Steel received the personal graph. Try Add as New Page separately.
 - [ ] **Late join settings (review item 14)** — Have player A set one page to HV and disable automatic energy hatches. Leave another page at its defaults. Have player B join and inspect both pages without editing. Restart the server and have B reconnect first. Verify both pages still show their original settings.
 - [ ] **Team junction loading (review item 13)** — Join on a consumer page with a linked producer on another page. During transfer check the badge, tooltip and web view for a pending state. Without opening the producer, verify the allocation and summary settle to the same values as a producer-first visit. Have the second player delete the source junction and save. Confirm the broken-link warning appears after the updated graph arrives.
 - [ ] **Dedicated Server Boot**: Start a dedicated server environment with the mod installed; confirm clean startup with **zero `NoClassDefFoundError` or client class references**.

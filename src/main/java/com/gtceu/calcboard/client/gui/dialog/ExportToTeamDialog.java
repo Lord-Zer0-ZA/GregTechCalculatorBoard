@@ -2,7 +2,6 @@ package com.gtceu.calcboard.client.gui.dialog;
 
 import com.gtceu.calcboard.client.gui.BoardScreen;
 
-import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import net.minecraft.client.Minecraft;
@@ -20,16 +19,19 @@ public class ExportToTeamDialog implements IBoardModal {
 
     private final BoardScreen screen;
     private boolean visible = false;
+    private ClientWorkspaceState.OverwriteTarget target;
 
     public ExportToTeamDialog(BoardScreen screen) {
         this.screen = screen;
     }
 
     public void open() {
+        target = ClientWorkspaceState.getInstance().activeOverwriteTarget();
         this.visible = true;
     }
 
     public void close() {
+        target = null;
         this.visible = false;
     }
 
@@ -86,7 +88,10 @@ public class ExportToTeamDialog implements IBoardModal {
         boolean h2 = mouseX >= btn1X && mouseX <= btn1X + btnW && mouseY >= btn2Y && mouseY <= btn2Y + btnH;
         graphics.fill(btn1X, btn2Y, btn1X + btnW, btn2Y + btnH, h2 ? 0xFF3D4558 : 0xFF282D3B);
         graphics.renderOutline(btn1X, btn2Y, btnW, btnH, 0xFF4F5B73);
-        graphics.drawCenteredString(font, "▪ " + Component.translatable("gui.gtcalcboard.dialog.btn_export_overwrite").getString(), btn1X + btnW / 2, btn2Y + 7, 0xFFE0E6F0);
+        String overwrite = Component.translatable("gui.gtcalcboard.dialog.btn_export_overwrite",
+                target == null ? "—" : target.title()).getString();
+        graphics.drawCenteredString(font, font.plainSubstrByWidth(overwrite, btnW - 8),
+                btn1X + btnW / 2, btn2Y + 7, target == null ? 0xFF888888 : 0xFFE0E6F0);
 
         // Cancel
         int cancelY = btn2Y + 26;
@@ -151,12 +156,15 @@ public class ExportToTeamDialog implements IBoardModal {
 
     private void exportToTeam(boolean asNewPage) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
-        BoardPage activePersonalPage = BoardManager.getInstance().getActivePage();
-        String pageTitle = activePersonalPage != null ? activePersonalPage.getName() : "Exported Factory";
-        String pageId = asNewPage ? ("page_" + System.currentTimeMillis()) : "page_main";
-
-        String commitMsg = "Exported from personal board: " + pageTitle;
-        state.saveToTeam(pageId, pageTitle, screen.getGraph(), commitMsg, "gui.gtcalcboard.toast.exported_to_team");
+        BoardPage source = state.getActiveBoardPage();
+        String title = source != null ? source.getName() : "Exported Factory";
+        String message = "Exported from " + (state.isTeamMode() ? "team" : "personal") + " board: " + title;
+        if (asNewPage) {
+            state.saveToTeam("page_" + System.currentTimeMillis(), title, screen.getGraph(), message,
+                    "gui.gtcalcboard.toast.exported_to_team");
+        } else {
+            state.overwriteTeamPage(target, screen.getGraph(), message, "gui.gtcalcboard.toast.exported_to_team");
+        }
     }
 
     private int getScreenWidth() {

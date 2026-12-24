@@ -19,6 +19,7 @@ public class SaveToTeamDialog implements IBoardModal {
 
     private final BoardScreen screen;
     private boolean visible = false;
+    private ClientWorkspaceState.OverwriteTarget target;
     private EditBox messageBox;
 
     public SaveToTeamDialog(BoardScreen screen) {
@@ -26,6 +27,7 @@ public class SaveToTeamDialog implements IBoardModal {
     }
 
     public void open() {
+        target = ClientWorkspaceState.getInstance().activeOverwriteTarget();
         this.visible = true;
         Minecraft mc = Minecraft.getInstance();
         int screenWidth = getScreenWidth();
@@ -42,6 +44,7 @@ public class SaveToTeamDialog implements IBoardModal {
     }
 
     public void close() {
+        target = null;
         this.visible = false;
         this.messageBox = null;
     }
@@ -81,8 +84,8 @@ public class SaveToTeamDialog implements IBoardModal {
         String title = "✓ " + Component.translatable("gui.gtcalcboard.dialog.save_to_team_title").getString();
         graphics.drawString(font, title, x + 12, y + 10, 0xFFFFFFFF, false);
 
-        String subtitle = Component.translatable("gui.gtcalcboard.dialog.save_to_team_sub").getString();
-        graphics.drawString(font, "§7" + subtitle, x + 12, y + 26, 0xFFAAAAAA, false);
+        String subtitle = Component.translatable("gui.gtcalcboard.dialog.btn_export_overwrite", target == null ? "—" : target.title()).getString();
+        graphics.drawString(font, font.plainSubstrByWidth(subtitle, dialogW - 24), x + 12, y + 26, 0xFFAAAAAA, false);
 
         if (messageBox != null) {
             messageBox.render(graphics, mouseX, mouseY, partialTicks);
@@ -172,13 +175,11 @@ public class SaveToTeamDialog implements IBoardModal {
 
     private void performSave() {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
-        String pageId = "page_main";
-        String pageTitle = "Main Workspace";
 
         String msg = messageBox != null ? messageBox.getValue().trim() : "";
         if (msg.isEmpty()) msg = "Updated factory layout";
 
-        state.saveToTeam(pageId, pageTitle, screen.getGraph(), msg, "gui.gtcalcboard.toast.saved_to_team");
+        state.overwriteTeamPage(target, screen.getGraph(), msg, "gui.gtcalcboard.toast.saved_to_team");
     }
 
     private int getScreenWidth() {

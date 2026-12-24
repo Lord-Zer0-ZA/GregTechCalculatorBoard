@@ -119,6 +119,26 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     private final Map<PageKey, Draft> drafts = new HashMap<>();
     private final Map<UUID, SaveNotice> saveNotices = new HashMap<>();
 
+    public record OverwriteTarget(UUID team, String id, String title, String folder, int revision, WorkspaceMode mode) {}
+
+    public OverwriteTarget activeOverwriteTarget() {
+        TeamWorkspacePage page = getRemotePage(getActiveTeamPageId());
+        if (currentTeamId == null || page == null) return null;
+        return new OverwriteTarget(currentTeamId, page.getPageId(), page.getTitle(), page.getFolderPath(),
+                page.getPageRevision(), currentMode);
+    }
+
+    public void overwriteTeamPage(OverwriteTarget target, FlowGraph graph, String message, @Nonnull String successKey) {
+        // Metadata refreshes mutate the page in place, including renames without a revision bump.
+        if (target == null || !target.equals(activeOverwriteTarget())
+                || (!isTeamMode() && isPageDirty(target.id()))
+                || (isTeamMode() && !isPageDirty(target.id()) && !isPageLoaded(target.id()))) {
+            BoardToast.show("gui.gtcalcboard.toast.overwrite_cancelled");
+            return;
+        }
+        saveToTeam(target.id(), target.title(), graph, message, successKey);
+    }
+
     public void saveToTeam(String id, String title, FlowGraph graph, String message, @Nonnull String successKey) {
         TeamWorkspacePage page = getRemotePage(id);
         if (currentTeamId == null) {
