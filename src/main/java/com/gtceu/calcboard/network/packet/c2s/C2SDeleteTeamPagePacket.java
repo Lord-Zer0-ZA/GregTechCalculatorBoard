@@ -22,8 +22,10 @@ public class C2SDeleteTeamPagePacket {
 
     private final @Nonnull UUID teamId;
     private final String pageId;
+    private final int expectedRevision;
 
-    public C2SDeleteTeamPagePacket(UUID teamId, String pageId) {
+    public C2SDeleteTeamPagePacket(UUID teamId, String pageId, int expectedRevision) {
+        this.expectedRevision = expectedRevision;
         this.teamId = teamId != null ? teamId : new UUID(0L, 0L);
         this.pageId = pageId != null ? pageId : "default";
     }
@@ -31,11 +33,28 @@ public class C2SDeleteTeamPagePacket {
     public C2SDeleteTeamPagePacket(FriendlyByteBuf buf) {
         this.teamId = buf.readUUID();
         this.pageId = buf.readUtf(256);
+        this.expectedRevision = buf.readVarInt();
     }
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeUUID(teamId);
         buf.writeUtf(pageId != null ? pageId : "default");
+        buf.writeVarInt(expectedRevision);
+    }
+
+    String delete(TeamWorkspaceData workspace, UUID player) {
+        TeamWorkspacePage page = workspace.getPage(pageId);
+        if (page == null || expectedRevision <= 0 || page.getPageRevision() != expectedRevision) {
+            return "gui.gtcalcboard.error.revision_conflict";
+        }
+        WorkspaceLockManager locks = WorkspaceLockManager.getInstance();
+        if (!locks.canCommit(teamId, pageId, player)) return "gui.gtcalcboard.error.locked_by_other";
+        if (!page.isModuleSubPage() && workspace.getPages().stream().noneMatch(p -> p != page && !p.isModuleSubPage())) {
+            return "gui.gtcalcboard.error.cannot_delete_last_page";
+        }
+        workspace.removePage(pageId);
+        locks.releaseLock(teamId, pageId, player);
+        return "";
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctxSupplier) {
@@ -68,24 +87,21 @@ public class C2SDeleteTeamPagePacket {
                 return;
             }
 
-            if (ws.getPages().size() <= 1) {
-                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(400, "gui.gtcalcboard.error.cannot_delete_last_page"));
+            String error = delete(ws, player.getUUID());
+            if (!error.isEmpty()) {
+                NetworkHandler.sendToPlayer(player, new S2CWorkspaceErrorPacket(409, error));
+                NetworkHandler.sendToPlayer(player, ws.buildMetaPacket());
                 return;
             }
 
-            TeamWorkspacePage removed = ws.removePage(pageId);
-            if (removed != null) {
-                // Force release lock if held
-                WorkspaceLockManager.getInstance().forceReleaseLock(playerTeamId, pageId);
-
-                // Commit log entry
+            if (targetPage != null) {
                 CommitLogEntry commit = new CommitLogEntry(
                         ws.getGlobalRevision(),
                         player.getUUID(),
                         player.getGameProfile().getName(),
                         System.currentTimeMillis(),
                         pageId,
-                        "Deleted page: " + removed.getTitle(),
+                        "Deleted page: " + targetPage.getTitle(),
                         0, 0, 0
                 );
                 ws.addCommit(commit);

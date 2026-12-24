@@ -10,6 +10,7 @@ import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.c2s.C2SChunkedCommitPacket;
+import com.gtceu.calcboard.network.packet.c2s.C2SDeleteTeamPagePacket;
 import com.gtceu.calcboard.network.packet.c2s.UpdatePageSettingsPacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket;
@@ -690,12 +691,17 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             cachedRevisions.keySet().retainAll(newPageIds);
             failedRevisions.keySet().retainAll(newPageIds);
 
-            if (!remotePages.containsKey(activeTeamPageId) && !remotePages.isEmpty()) {
-                activeTeamPageId = remotePages.keySet().iterator().next();
-            }
+            selectVisiblePageIfMissing();
 
             // Auto fetch active page data if not cached
             requestPageDataIfNeeded(activeTeamPageId);
+        }
+    }
+
+    private void selectVisiblePageIfMissing() {
+        if (!remotePages.containsKey(activeTeamPageId)) {
+            activeTeamPageId = remotePages.values().stream().filter(page -> !page.isModuleSubPage())
+                    .map(page -> page.getPageId()).findFirst().orElse("page_main");
         }
     }
 
@@ -730,9 +736,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             teamGraphs.keySet().retainAll(remotePages.keySet());
             cachedRevisions.keySet().retainAll(remotePages.keySet());
             failedRevisions.keySet().retainAll(remotePages.keySet());
-            if (!remotePages.containsKey(activeTeamPageId)) {
-                activeTeamPageId = remotePages.keySet().iterator().next();
-            }
+            selectVisiblePageIfMissing();
         } else {
             loadingPages.clear();
             teamGraphs.clear();
@@ -823,14 +827,24 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (graph != null) {
             teamGraphs.put(page.getPageId(), graph);
             cachedRevisions.put(page.getPageId(), page.getPageRevision());
+            drafts.put(key(page.getPageId()), new Draft(graph, 0));
+        } else {
+            markPageDirty(page.getPageId());
         }
-        markPageDirty(page.getPageId());
 
         if (isCollaborationEnabled()) submitDraft(page.getPageId(), "Created " + page.getTitle());
     }
 
+    public C2SDeleteTeamPagePacket captureDelete(String pageId) {
+        TeamWorkspacePage page = getRemotePage(pageId);
+        Draft draft = drafts.get(key(pageId));
+        int revision = page == null ? -1 : page.getPageRevision();
+        return new C2SDeleteTeamPagePacket(resolvePacketTeamId(), pageId, draft == null ? revision : draft.base);
+    }
+
     public void removeTeamPage(String pageId) {
         if (pageId == null) return;
+        var request = captureDelete(pageId);
         remotePages.remove(pageId);
         teamGraphs.remove(pageId);
         loadingPages.remove(pageId);
@@ -841,12 +855,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         myHeldLocks.remove(pageId);
         pageViewports.remove(pageId);
 
-        if (isCollaborationEnabled()) {
-            UUID teamId = resolvePacketTeamId();
-            com.gtceu.calcboard.network.NetworkHandler.sendToServer(
-                    new com.gtceu.calcboard.network.packet.c2s.C2SDeleteTeamPagePacket(teamId, pageId)
-            );
-        }
+        if (isCollaborationEnabled()) NetworkHandler.sendToServer(request);
     }
 
     @Override

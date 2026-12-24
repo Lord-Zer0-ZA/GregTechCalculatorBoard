@@ -84,7 +84,7 @@ public class TeamWorkspaceData {
                                              String parentPageId, String parentModuleNodeId, byte[] graphData) {
         TeamWorkspacePage page = getPage(pageId);
         if (page == null) {
-            page = new TeamWorkspacePage(pageId, title, folderPath, 1, graphData);
+            page = new TeamWorkspacePage(pageId, title, folderPath, globalRevision + 1, graphData);
             page.setPageType(pageType);
             page.setParentPageId(parentPageId);
             page.setParentModuleNodeId(parentModuleNodeId);
@@ -101,6 +101,8 @@ public class TeamWorkspaceData {
     public TeamWorkspacePage removePage(String pageId) {
         TeamWorkspacePage removed = pages.remove(pageId);
         if (removed != null) {
+            // Settings can advance a page beyond the workspace clock. Never reuse its revisions on restore.
+            globalRevision = Math.max(globalRevision, removed.getPageRevision());
             incrementGlobalRevision();
         }
         return removed;

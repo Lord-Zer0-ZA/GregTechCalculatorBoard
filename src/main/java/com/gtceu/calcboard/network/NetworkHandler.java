@@ -21,7 +21,7 @@ import java.util.UUID;
  */
 public class NetworkHandler {
 
-    private static final String PROTOCOL_VERSION = "2.4.0";
+    private static final String PROTOCOL_VERSION = "2.5.0";
     private static int packetId = 0;
 
     public static final SimpleChannel CHANNEL = initChannel();

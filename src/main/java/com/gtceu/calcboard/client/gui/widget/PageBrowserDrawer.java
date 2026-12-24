@@ -11,7 +11,6 @@ import com.gtceu.calcboard.client.team.ClientWorkspaceState;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.c2s.C2SCommitWorkspacePacket;
 import com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Operation;
-import com.gtceu.calcboard.network.packet.c2s.C2SDeleteTeamPagePacket;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -222,9 +221,7 @@ public class PageBrowserDrawer {
                 }));
             }
 
-            items.add(new ContextMenuItem("§c✕ " + Component.translatable("gui.gtcalcboard.browser.delete_multiple_pages", String.valueOf(totalSelected)).getString(), () -> {
-                deleteSelectedItems(isTeam);
-            }));
+            items.add(new ContextMenuItem("§c✕ " + Component.translatable("gui.gtcalcboard.browser.delete_multiple_pages", String.valueOf(totalSelected)).getString(), this::deleteSelectedItems));
         } else if (contextPage != null) {
             if (!isTeam) {
                 String pinKey = contextPage.isPinned() ? "gui.gtcalcboard.browser.unpin" : "gui.gtcalcboard.browser.pin";
@@ -294,19 +291,12 @@ public class PageBrowserDrawer {
         return items;
     }
 
-    private void deleteSelectedItems(boolean isTeam) {
+    private void deleteSelectedItems() {
         for (String f : new ArrayList<>(selectedFolderPaths)) {
             deleteFolder(f);
         }
         if (!selectedPageIds.isEmpty()) {
-            if (isTeam) {
-                ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
-                for (String pid : new ArrayList<>(selectedPageIds)) {
-                    NetworkHandler.sendToServer(new C2SDeleteTeamPagePacket(teamState.getCurrentTeamId(), pid));
-                }
-            } else {
-                screen.openDeleteMultiplePagesDialog(new ArrayList<>(selectedPageIds));
-            }
+            screen.openDeleteMultiplePagesDialog(new ArrayList<>(selectedPageIds));
             selectedPageIds.clear();
         }
         selectedFolderPaths.clear();

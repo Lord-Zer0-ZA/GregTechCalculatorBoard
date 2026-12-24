@@ -13,6 +13,7 @@ import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceErrorPacket;
 import com.gtceu.calcboard.server.storage.ServerChunkedPayloadAssembler;
 import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
+import com.gtceu.calcboard.server.storage.WorkspaceLockManager;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
@@ -183,7 +184,9 @@ class WorkspaceMetadataUpdateTest {
         module.setParentPageId("page_main");
         module.setParentModuleNodeId("steel-node");
         client.addTeamPage(module, new FlowGraph());
-        assertTrue(client.finishCommit(receive(uploads).applyGraph(server)));
+        var created = receive(uploads).applyGraph(server);
+        assertEquals("", created.errorKey());
+        assertTrue(client.finishCommit(created));
         client.setActiveTeamPageId("module");
         FlowGraph graph = client.getActiveTeamGraph();
         var edit = RecipeNode.create("Furnace", 20, 10, GTVoltageTier.LV);
@@ -202,15 +205,14 @@ class WorkspaceMetadataUpdateTest {
         client.setActiveTeamPageId("page_main");
         assertEquals(split ? 2 : 1, uploads.size());
         var commit = receive(uploads);
-        assertModuleMetadata(server.getTeamId(), commit);
         assertTrue(client.finishCommit(commit.applyGraph(server)));
         assertFalse(client.isPageDirty("module"));
 
         server = TeamWorkspaceData.fromNBT(server.toNBT());
         client.clear();
         client.updateWorkspaceMeta(server.buildMetaPacket());
-        assertEquals(2, server.getPage("module").getPageRevision());
-        client.applyPageData("module", 2, server.getPage("module").getCompressedGraphData());
+        assertEquals(created.revision() + 1, server.getPage("module").getPageRevision());
+        client.applyPageData("module", created.revision() + 1, server.getPage("module").getCompressedGraphData());
         var page = client.getTeamPageAsBoardPage("module");
         assertEquals(PageType.MODULE, page.getPageType());
         assertEquals("Factory", page.getFolderPath());
@@ -219,18 +221,114 @@ class WorkspaceMetadataUpdateTest {
         assertNotNull(client.getTeamGraph("module").getNode(edit.getId()));
 
         client.saveToTeam("module", "Steel", client.getTeamGraph("module"), "save", "saved");
-        assertModuleMetadata(server.getTeamId(), receive(uploads));
+        assertEquals("", receive(uploads).applyGraph(server).errorKey());
     }
 
-    private static void assertModuleMetadata(UUID teamId, C2SCommitWorkspacePacket commit) {
-        // An existing server page would mask missing metadata on the wire.
-        var fresh = new TeamWorkspaceData(teamId, "Team");
-        assertEquals("", commit.applyGraph(fresh).errorKey());
-        var page = fresh.getPage("module");
-        assertEquals(PageType.MODULE, page.getPageType());
-        assertEquals("Factory", page.getFolderPath());
-        assertEquals("page_main", page.getParentPageId());
-        assertEquals("steel-node", page.getParentModuleNodeId());
+    @Test
+    void deleteChecksSnapshotAndLockForEachPageAndKeepsOneVisiblePage() {
+        UUID team = UUID.randomUUID(), admin = UUID.randomUUID(), editor = UUID.randomUUID();
+        var server = new TeamWorkspaceData(team, "Team");
+        var b = new TeamWorkspacePage("B", "Steel");
+        var module = new TeamWorkspacePage("child", "Module");
+        module.setPageType(PageType.MODULE);
+        server.addOrUpdatePage(b);
+        server.addOrUpdatePage(module);
+        var client = new RecordingWorkspace(new ArrayList<>());
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        var stale = client.captureDelete("B");
+        b.incrementRevision();
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            stale.encode(buf);
+            assertEquals("gui.gtcalcboard.error.revision_conflict", new C2SDeleteTeamPagePacket(buf).delete(server, admin));
+        } finally {
+            buf.release();
+        }
+
+        var selection = List.of(client.captureDelete("B"), client.captureDelete("page_main"));
+        var locks = WorkspaceLockManager.getInstance();
+        assertTrue(locks.acquireLock(team, "B", editor, "Editor"));
+        try {
+            assertEquals("gui.gtcalcboard.error.locked_by_other", selection.get(0).delete(server, admin));
+            assertSame(b, server.getPage("B"));
+            assertEquals(editor, locks.getLock(team, "B").getHolderUUID());
+            assertEquals("", selection.get(1).delete(server, admin));
+            assertNull(server.getPage("page_main"));
+            client.updateWorkspaceMeta(server.buildMetaPacket());
+            assertEquals("B", client.getActiveTeamPageId());
+            assertEquals("gui.gtcalcboard.error.cannot_delete_last_page", selection.get(0).delete(server, editor));
+            assertEquals("", client.captureDelete("child").delete(server, editor));
+        } finally {
+            locks.releaseLock(team, "B", editor);
+        }
+    }
+
+    @Test
+    void undoRestoresDeletedModuleWithoutReusingItsRevision() {
+        var server = new TeamWorkspaceData(UUID.randomUUID(), "Team");
+        var module = new TeamWorkspacePage("child", "Steel", 1, new byte[0]);
+        module.setPageType(PageType.MODULE);
+        module.setParentPageId("page_main");
+        module.setParentModuleNodeId("steel-node");
+        server.addOrUpdatePage(module);
+        var uploads = new ArrayList<C2SChunkedCommitPacket>();
+        var client = new RecordingWorkspace(uploads);
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        client.applyPageData("child", 1, new byte[0]);
+        var snapshot = client.getTeamPageAsBoardPage("child");
+        var deletion = client.captureDelete("child");
+        client.removeModuleSubPage("child");
+        assertEquals("", deletion.delete(server, UUID.randomUUID()));
+        client.restoreModuleSubPage(snapshot);
+        assertEquals(0, uploads.get(0).getRevision());
+        var result = receive(uploads).applyGraph(server);
+        assertTrue(result.revision() > 1);
+        assertTrue(client.finishCommit(result));
+        assertFalse(client.isPageDirty("child"));
+        var restored = server.getPage("child");
+        assertTrue(restored.isModuleSubPage());
+        assertEquals("page_main", restored.getParentPageId());
+        assertEquals("steel-node", restored.getParentModuleNodeId());
+    }
+
+    @Test
+    void delayedSavesCannotRecreateDeletedPageOrOverwriteRestoredCopy() {
+        UUID team = UUID.randomUUID();
+        var server = new TeamWorkspaceData(team, "Team");
+        server.addOrUpdatePage(new TeamWorkspacePage("B", "Steel", 5, new byte[0]));
+        var uploads = new ArrayList<C2SChunkedCommitPacket>();
+        var client = new RecordingWorkspace(uploads);
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+        client.setActiveTeamPageId("B");
+        client.applyPageData("B", 5, new byte[0]);
+        var edit = RecipeNode.create("Furnace", 20, 10, GTVoltageTier.LV);
+        client.getTeamGraph("B").addNode(edit);
+        client.markPageDirty("B");
+        client.autoCommitAndRelease();
+        var delayed = receive(uploads);
+        var direct = new C2SCommitWorkspacePacket(team, "B", "Steel", 5, "save", new byte[]{1}, 0, 0, 0);
+        var delete = client.captureDelete("B");
+        assertEquals("", delete.delete(server, UUID.randomUUID()));
+        client.updateWorkspaceMeta(server.buildMetaPacket());
+        String conflict = "gui.gtcalcboard.error.revision_conflict";
+        assertEquals(conflict, direct.applyGraph(server).errorKey());
+        var rejection = delayed.applyGraph(server);
+        assertEquals(conflict, rejection.errorKey());
+        assertTrue(client.finishCommit(rejection));
+        assertTrue(client.isPageDirty("B"));
+        assertNotNull(client.getTeamGraph("B").getNode(edit.getId()));
+        assertNull(server.getPage("B"));
+
+        server = TeamWorkspaceData.fromNBT(server.toNBT());
+        var restore = new C2SCommitWorkspacePacket(team, "B", "Steel", 0, "restore", new byte[]{2}, 0, 0, 0);
+        assertTrue(restore.applyGraph(server).revision() > 5);
+        assertEquals(conflict, restore.applyGraph(server).errorKey());
+        assertEquals(conflict, direct.applyGraph(server).errorKey());
+        assertEquals(conflict, delayed.applyGraph(server).errorKey());
+        assertEquals(conflict, delete.delete(server, UUID.randomUUID()));
+        assertArrayEquals(new byte[]{2}, server.getPage("B").getCompressedGraphData());
     }
 
     private static C2SCommitWorkspacePacket receive(List<C2SChunkedCommitPacket> uploads) {

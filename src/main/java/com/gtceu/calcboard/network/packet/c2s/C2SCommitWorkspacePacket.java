@@ -183,7 +183,8 @@ public class C2SCommitWorkspacePacket {
 
     S2CWorkspaceWriteResult applyGraph(TeamWorkspaceData workspace) {
         TeamWorkspacePage page = workspace.getPage(pageId);
-        if (page != null && page.getPageRevision() != revision) {
+        // Zero is create-only, including intentional module restores.
+        if (page == null ? revision != 0 : revision <= 0 || page.getPageRevision() != revision) {
             return new S2CWorkspaceWriteResult(teamId, pageId, requestId, 0, "gui.gtcalcboard.error.revision_conflict");
         }
         page = workspace.commitPageGraph(pageId, pageTitle, folderPath, PageType.fromNameSafe(pageType, PageType.STANDARD),

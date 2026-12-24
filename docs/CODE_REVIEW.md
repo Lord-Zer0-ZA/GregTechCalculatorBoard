@@ -327,7 +327,7 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Follow-up review on 23 December 2026
 
-Reviewed `5cf2675` on the StarT/EMI profile. Items 25–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
+Reviewed `5cf2675` on the StarT/EMI profile. Items 25 and 28–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
 
 **Reproduced** means a temporary JUnit probe against the current classes. Eight checks reproduced eight findings. The normal suite passed all 1,650 tests with none skipped, and Eclipse null analysis passed. The export and import probes replayed the calls made by the dialogs. The expansion probes invoked the widget handler with the test screen context. Network checks used in-memory packets and workspace data. The probes were kept outside the default suite. **Source review** indicates a remaining runtime check.
 
@@ -337,11 +337,11 @@ Reviewed `5cf2675` on the StarT/EMI profile. Items 25–33 remain open. This pas
 
 **Fixed on 24 December.** Both dialogs display the selected team page and capture its team, ID, title, folder, revision and workspace mode when opened. Confirmation cancels if the client sees a different destination or a personal export would replace an unsaved team draft. Team saves retain the draft’s base revision.
 
-`WorkspaceMetadataUpdateTest` checks the uploaded graph, unchanged Main, stale confirmations and server rejection after a concurrent write. `WorkspaceSaveOrderingTest` covers team draft acknowledgements. Live UI and multiplayer checks remain pending. A deletion that has not reached the client can still race the upload (item 27).
+`WorkspaceMetadataUpdateTest` checks the uploaded graph, unchanged Main, stale confirmations and server rejection after a concurrent write. `WorkspaceSaveOrderingTest` covers team draft acknowledgements. Live UI and multiplayer checks remain pending. Item 27 now protects the upload if deletion reaches the server first.
 
 ### 25. Expanding a stale module can discard newer child edits
 
-**High · Reproduced.** `api/solver/FlowGraphModuleHandler.java:780–791` takes the embedded graph and removes the registered page before expanding. Incrementing only the child revision left the embedded graph stale. The widget still removed the team child and expanded the old contents. The server delete path in item 26 has no revision check.
+**High · Reproduced.** `api/solver/FlowGraphModuleHandler.java:780–791` takes the embedded graph and removes the registered page before expanding. Incrementing only the child revision left the embedded graph stale. The widget still removed the team child and expanded the old contents. Item 26 now checks the deletion revision, but expansion can still use stale embedded contents.
 
 Resolve the registered child in the owning workspace before taking snapshots. Wait for current data as Delete and Cut do. Test with a unique new machine on the server, then retry expansion after fetching it. Preserve standalone embedded modules. Verify that a rejected parent save leaves the child recoverable.
 
@@ -349,13 +349,17 @@ Resolve the registered child in the owning workspace before taking snapshots. Wa
 
 **High · Source review.** `network/packet/c2s/C2SDeleteTeamPagePacket.java:23–79` carries only team and page IDs. It checks permissions and total page count, then removes the page and force releases its lock. A teammate can commit while the confirmation is open or hold a live lock when deletion arrives. `client/gui/widget/PageBrowserDrawer.java:297–308` sends team bulk deletions immediately, bypassing the single-page confirmation.
 
-Capture expected revisions at selection, check locks and revisions on the server, and report rejection to the caller. Test a delayed single delete and a mixed bulk selection with one locked page. Include a main page with a module child since counting all pages can leave only the child.
+**Fixed on 24 December.** Single and bulk page confirmations capture the team, ID and expected revision before sending. The server checks each page independently, respects another editor’s lock, preserves the last non-module page and sends an error and refreshed metadata on conflict. After deletion the client prefers a visible page. Protocol `2.5.0` requires matching modded clients and servers.
+
+`WorkspaceMetadataUpdateTest` covers a stale confirmation through packet serialization, a mixed selection, lock retention and a hidden child. Live confirmation and two-player checks remain pending.
 
 ### 27. A delayed save can resurrect a deleted page
 
 **High · Reproduced.** Sent a revision 5 edit for B, removed B, then delivered the assembled upload. The server accepted it and recreated B at revision 1. `network/packet/c2s/C2SCommitWorkspacePacket.java:184–191` compares revisions only for existing pages. `server/storage/TeamWorkspaceData.java:83–98` creates any missing page. Unlocked pages allow commits.
 
-Distinguish creation and intentional undo restoration from updates. Reject missing update targets and retain the draft for export. Check both packet paths and delete followed by restore with the same ID. A simple revision-zero rule would break current module creation and restoration, which can send revision 1.
+**Fixed on 24 December.** Both upload paths reserve revision zero for creation, including module undo. Updates require an existing page at the expected positive revision. Deletion advances the saved workspace clock beyond the removed page’s revision, so a restored ID cannot match the previous copy’s pending updates or deletes.
+
+`WorkspaceMetadataUpdateTest` covers direct and assembled saves, draft recovery after deletion, a workspace reload and module restore. Export rejected drafts before disconnecting. Parent and child requests are still separate. Live delivery remains unverified.
 
 ### 28. Personal save recovery accepts malformed graph lists
 
@@ -427,7 +431,7 @@ Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the h
 
 ## Recommended order
 
-Protect team deletes and delayed saves together (26–27), then fix module expansion and undo (25 and 30). Follow with personal recovery (28), import (29), history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
+Fix module expansion and undo (25 and 30). Follow with personal recovery (28), import (29), history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 
