@@ -327,7 +327,7 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Follow-up review on 23 December 2026
 
-Reviewed `5cf2675` on the StarT/EMI profile. Items 29 and 31–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
+Reviewed `5cf2675` on the StarT/EMI profile. Items 31–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
 
 **Reproduced** means a temporary JUnit probe against the current classes. Eight checks reproduced eight findings. The normal suite passed all 1,650 tests with none skipped, and Eclipse null analysis passed. The export and import probes replayed the calls made by the dialogs. The expansion probes invoked the widget handler with the test screen context. Network checks used in-memory packets and workspace data. The probes were kept outside the default suite. **Source review** indicates a remaining runtime check.
 
@@ -375,7 +375,9 @@ Team cleanup waits for a successful acknowledgment matching the expanded parent 
 
 **High · Reproduced for overwrite.** `client/gui/action/ToolbarActionHandler.java:553–560` opens the dialog directly. `client/gui/dialog/ImportBlueprintDialog.java:317–358` copies into the displayed graph and refreshes rendering. Starting with a clean team page, this left zero uploads on close. `BoardScreen.markSummaryDirty` only refreshes caches. The new-page branch always adds a personal page even in team mode.
 
-Make the destination explicit. Check edit permission before overwriting and register the team draft. Test toolbar import separately from keyboard paste, including a locked page, an initially clean page and a fresh client reload.
+**Fixed on 24 December.** Toolbar and disk imports now label the destination and cancel if the graph or team target changed during preview. Overwrite checks edit permission before replacing the graph and clearing its previous undo history. The normal team draft path saves the import on close. New Page and Enter open a personal copy, preserving the team viewport.
+
+`WorkspaceMetadataUpdateTest` exercises the dialog with a foreign lock, a changed revision and a clean team page. It applies the captured upload to the server model and reloads the imported node on a fresh client. A separate test covers Enter from team mode. All 1,662 StarT/EMI tests and Eclipse null analysis passed. Live UI and two-player checks remain pending.
 
 ### 30. Undo after team expansion restores a module without its page
 
@@ -437,7 +439,7 @@ Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the h
 
 ## Recommended order
 
-Start with import (29), then history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
+Continue with history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 

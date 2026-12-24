@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.gui.dialog;
 
+import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
@@ -9,6 +10,8 @@ import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.render.BoardTooltipRenderer;
 import com.gtceu.calcboard.client.gui.render.IngredientRenderer;
 import com.gtceu.calcboard.client.gui.widget.BoardToast;
+import com.gtceu.calcboard.client.team.ClientWorkspaceState;
+import com.gtceu.calcboard.client.util.ClientSafetyHelper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -30,6 +33,8 @@ public class ImportBlueprintDialog implements IBoardModal {
     private final BoardScreen screen;
     private boolean visible = false;
     private BlueprintPackage currentPackage;
+    private FlowGraph destination;
+    private ClientWorkspaceState.OverwriteTarget teamTarget;
 
     public ImportBlueprintDialog(BoardScreen screen) {
         this.screen = screen;
@@ -38,12 +43,17 @@ public class ImportBlueprintDialog implements IBoardModal {
     public void open(BlueprintPackage pkg) {
         if (pkg == null) return;
         this.currentPackage = pkg;
+        destination = screen.getGraph();
+        var state = ClientWorkspaceState.getInstance();
+        teamTarget = state.isTeamMode() ? state.activeOverwriteTarget() : null;
         this.visible = true;
     }
 
     public void close() {
         this.visible = false;
         this.currentPackage = null;
+        destination = null;
+        teamTarget = null;
     }
 
     public boolean isVisible() {
@@ -225,7 +235,8 @@ public class ImportBlueprintDialog implements IBoardModal {
         boolean h2 = mouseX >= btn2X && mouseX <= btn2X + btnW && mouseY >= btn1Y && mouseY <= btn1Y + btnH;
         graphics.fill(btn2X, btn1Y, btn2X + btnW, btn1Y + btnH, h2 ? 0xFF3D4558 : 0xFF282D3B);
         graphics.renderOutline(btn2X, btn1Y, btnW, btnH, 0xFF4F5B73);
-        graphics.drawCenteredString(font, "▪ " + Component.translatable("gui.gtcalcboard.dialog.btn_import_overwrite").getString(), btn2X + btnW / 2, btn1Y + 7, 0xFFE0E6F0);
+        graphics.drawCenteredString(font, "▪ " + Component.translatable(teamTarget == null
+                ? "gui.gtcalcboard.dialog.btn_import_overwrite" : "gui.gtcalcboard.dialog.btn_import_team").getString(), btn2X + btnW / 2, btn1Y + 7, 0xFFE0E6F0);
 
         // Cancel button
         int cancelY = btn1Y + 26;
@@ -320,39 +331,35 @@ public class ImportBlueprintDialog implements IBoardModal {
             return;
         }
 
-        Minecraft mc = Minecraft.getInstance();
-        BoardManager bm = BoardManager.getInstance();
-        BlueprintMetadata meta = currentPackage.getMetadata();
-        String title = meta != null && meta.getTitle() != null && !meta.getTitle().isEmpty()
-                ? meta.getTitle() : "Imported Factory";
-
         if (asNewPage) {
+            BlueprintMetadata meta = currentPackage.getMetadata();
+            String title = meta != null && meta.getTitle() != null && !meta.getTitle().isEmpty()
+                    ? meta.getTitle() : "Imported Factory";
             BoardPage newPage = new BoardPage(title);
             newPage.getGraph().copyFrom(currentPackage.getGraph());
-            newPage.setPanX(currentPackage.getPanX());
-            newPage.setPanY(currentPackage.getPanY());
-            newPage.setZoom(currentPackage.getZoom());
-
-            bm.addPage(newPage);
-            bm.setActivePageIndex(bm.getPages().size() - 1);
-            screen.setPanX(currentPackage.getPanX());
-            screen.setPanY(currentPackage.getPanY());
-            screen.setZoom(currentPackage.getZoom());
+            screen.switchToWorkspaceMode(ClientWorkspaceState.WorkspaceMode.LOCAL);
+            BoardManager.getInstance().addPage(newPage);
         } else {
-            screen.getGraph().copyFrom(currentPackage.getGraph());
-            screen.setPanX(currentPackage.getPanX());
-            screen.setPanY(currentPackage.getPanY());
-            screen.setZoom(currentPackage.getZoom());
-            BoardScreen.lastPanX = screen.getPanX();
-            BoardScreen.lastPanY = screen.getPanY();
-            BoardScreen.lastZoom = screen.getZoom();
+            var state = ClientWorkspaceState.getInstance();
+            if (destination != screen.getGraph() || state.isTeamMode() != (teamTarget != null)
+                    || (teamTarget != null && !state.isOverwriteTargetCurrent(teamTarget))) {
+                BoardToast.show("gui.gtcalcboard.toast.overwrite_cancelled");
+                close();
+                return;
+            }
+            // The edit check also registers the active graph as a team draft.
+            if (!screen.ensureEditPermission()) return;
+            destination.copyFrom(currentPackage.getGraph());
+            destination.getHistoryManager().clear();
         }
 
+        screen.setPanX(currentPackage.getPanX());
+        screen.setPanY(currentPackage.getPanY());
+        screen.setZoom(currentPackage.getZoom());
         screen.rebuildWidgets();
-        screen.markSummaryDirty();
 
         BoardToast.show(Component.literal("§a✔ ").append(Component.translatable("message.gtcalcboard.import_success", String.valueOf(currentPackage.getGraph().getNodes().size()))));
-        mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.1F));
+        ClientSafetyHelper.playSoundSafely(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.1F));
         close();
     }
 

@@ -3,7 +3,14 @@ package com.gtceu.calcboard.network.packet.c2s;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
+import com.gtceu.calcboard.api.storage.BlueprintPackage;
+import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.PageType;
+import com.gtceu.calcboard.client.gui.BoardScreen;
+import com.gtceu.calcboard.client.gui.BoardTeamSyncCoordinator;
+import com.gtceu.calcboard.client.gui.dialog.ImportBlueprintDialog;
+import com.gtceu.calcboard.testutil.MinecraftBootstrapExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.client.team.ClientWorkspaceState;
@@ -29,6 +36,92 @@ import static com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataP
 import static org.junit.jupiter.api.Assertions.*;
 
 class WorkspaceMetadataUpdateTest {
+
+    @Test
+    @ExtendWith(MinecraftBootstrapExtension.class)
+    void toolbarOverwriteRequiresPermissionAndSurvivesCloseAndReload() throws ReflectiveOperationException {
+        var server = new TeamWorkspaceData(UUID.randomUUID(), "Team");
+        var page = server.getPage("page_main");
+        var uploads = new ArrayList<C2SChunkedCommitPacket>();
+        var client = new RecordingWorkspace(uploads);
+        var previous = ClientWorkspaceState.getInstance();
+        var singleton = ClientWorkspaceState.class.getDeclaredField("instance");
+        singleton.setAccessible(true);
+        singleton.set(null, client);
+        try {
+            client.updateWorkspaceMeta(server.buildMetaPacket());
+            client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+            client.applyPageData("page_main", page.getPageRevision(), new byte[0]);
+            var screen = new BoardScreen();
+            screen.width = 330;
+            screen.height = 225;
+            var dialog = new ImportBlueprintDialog(screen);
+            var graph = new FlowGraph();
+            var node = RecipeNode.create("Imported", 20, 10, GTVoltageTier.LV);
+            graph.addNode(node);
+            var blueprint = new BlueprintPackage(null, graph, 12, 34, 1);
+            var remote = client.getRemotePage("page_main");
+            remote.setLockHolderUUID(UUID.randomUUID());
+            remote.setLockHolderName("Other");
+            remote.setLockExpiresTimestamp(Long.MAX_VALUE);
+            dialog.open(blueprint);
+            assertTrue(dialog.mouseClicked(200, 165, 0));
+            assertFalse(client.isPageDirty("page_main"));
+            assertTrue(screen.getGraph().getNodes().isEmpty());
+
+            remote.setLockExpiresTimestamp(0);
+            dialog.open(blueprint);
+            remote.incrementRevision();
+            dialog.mouseClicked(200, 165, 0);
+            assertFalse(client.isPageDirty("page_main"));
+            assertTrue(screen.getGraph().getNodes().isEmpty());
+
+            remote.setPageRevision(page.getPageRevision());
+            dialog.open(blueprint);
+            dialog.mouseClicked(200, 165, 0);
+            assertTrue(client.isPageDirty("page_main"));
+            new BoardTeamSyncCoordinator().onScreenClosed();
+            assertEquals("", receive(uploads).applyGraph(server).errorKey());
+            var fresh = new RecordingWorkspace(new ArrayList<>());
+            fresh.updateWorkspaceMeta(server.buildMetaPacket());
+            fresh.applyPageData("page_main", page.getPageRevision(), page.getCompressedGraphData());
+            assertNotNull(fresh.getActiveTeamGraph().getNode(node.getId()));
+        } finally {
+            singleton.set(null, previous);
+        }
+    }
+
+    @Test
+    @ExtendWith(MinecraftBootstrapExtension.class)
+    void toolbarNewPageOpensAPersonalCopyWithoutChangingTeamViewport() {
+        var client = ClientWorkspaceState.getInstance();
+        var boards = BoardManager.getInstance();
+        var original = boards.getActivePage();
+        client.clear();
+        try {
+            client.updateWorkspaceMeta(new TeamWorkspaceData(UUID.randomUUID(), "Team").buildMetaPacket());
+            client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+            var screen = new BoardScreen();
+            screen.setPanX(42);
+            var dialog = new ImportBlueprintDialog(screen);
+            var graph = new FlowGraph();
+            var node = RecipeNode.create("Imported", 20, 10, GTVoltageTier.LV);
+            graph.addNode(node);
+            dialog.open(new BlueprintPackage(null, graph, 12, 34, 1));
+            dialog.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0);
+            assertFalse(client.isTeamMode());
+            assertNotSame(original, boards.getActivePage());
+            assertNotNull(screen.getGraph().getNode(node.getId()));
+            assertEquals(12, boards.getActivePage().getPanX());
+            assertEquals(42, client.getPageViewport("page_main").panX());
+            assertFalse(client.isPageDirty("page_main"));
+            assertTrue(client.getActiveTeamGraph().getNodes().isEmpty());
+        } finally {
+            client.clear();
+            if (boards.getActivePage() != original) boards.removePage(boards.getActivePage());
+            boards.openPage(original);
+        }
+    }
 
     @Test
     void personalExportOverwritesOnlyTheSelectedTeamPage() {

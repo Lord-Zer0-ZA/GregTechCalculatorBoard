@@ -128,11 +128,14 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                 page.getPageRevision(), currentMode);
     }
 
-    public void overwriteTeamPage(OverwriteTarget target, FlowGraph graph, String message, @Nonnull String successKey) {
+    public boolean isOverwriteTargetCurrent(OverwriteTarget target) {
         // Metadata refreshes mutate the page in place, including renames without a revision bump.
-        if (target == null || !target.equals(activeOverwriteTarget())
-                || (!isTeamMode() && isPageDirty(target.id()))
-                || (isTeamMode() && !isPageDirty(target.id()) && !isPageLoaded(target.id()))) {
+        if (target == null || !target.equals(activeOverwriteTarget())) return false;
+        return isTeamMode() ? isPageDirty(target.id()) || isPageLoaded(target.id()) : !isPageDirty(target.id());
+    }
+
+    public void overwriteTeamPage(OverwriteTarget target, FlowGraph graph, String message, @Nonnull String successKey) {
+        if (!isOverwriteTargetCurrent(target)) {
             BoardToast.show("gui.gtcalcboard.toast.overwrite_cancelled");
             return;
         }
