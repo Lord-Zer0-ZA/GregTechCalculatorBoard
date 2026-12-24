@@ -327,7 +327,7 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Follow-up review on 23 December 2026
 
-Reviewed `5cf2675` on the StarT/EMI profile. Items 28–29 and 31–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
+Reviewed `5cf2675` on the StarT/EMI profile. Items 29 and 31–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
 
 **Reproduced** means a temporary JUnit probe against the current classes. Eight checks reproduced eight findings. The normal suite passed all 1,650 tests with none skipped, and Eclipse null analysis passed. The export and import probes replayed the calls made by the dialogs. The expansion probes invoked the widget handler with the test screen context. Network checks used in-memory packets and workspace data. The probes were kept outside the default suite. **Source review** indicates a remaining runtime check.
 
@@ -367,7 +367,9 @@ Team cleanup waits for a successful acknowledgment matching the expanded parent 
 
 **High · Reproduced.** In a disposable compressed board, replacing the graph's nodes list with a string let both load and save to the same file succeed. `api/storage/BoardPageManager.java:576–595` checks the enclosing compound. `api/model/FlowGraph.java:904–929` skips incorrectly typed lists, so the next save can replace damaged data with empty collections.
 
-Validate present graph lists and element types before installing pages. Reuse the structural checks in `ClientWorkspaceState.decodePage` where compatible with legacy saves. Extend `BoardSaveRecoveryTest` to compare original bytes after close and logout, including a damaged second page and a valid legacy graph.
+**Fixed on 24 December.** The shared graph reader rejects malformed nodes, connections, frames and sticky notes before the page manager replaces live pages. Legacy personal graphs can omit lists or use empty lists. Nonempty team payloads still require nodes and connections.
+
+`BoardSaveRecoveryTest` reproduced the original failure and now checks a damaged second page, wrong element types in legacy graphs, byte preservation through close and logout save calls, and a successful legacy reload. All 1,660 StarT/EMI tests and Eclipse null analysis passed. Tests used temporary files. Live client and multiplayer checks remain pending.
 
 ### 29. Toolbar blueprint import can report success without saving a team edit
 
@@ -435,7 +437,7 @@ Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the h
 
 ## Recommended order
 
-Start with personal recovery (28), then import (29), history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
+Start with import (29), then history and settings (31–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 

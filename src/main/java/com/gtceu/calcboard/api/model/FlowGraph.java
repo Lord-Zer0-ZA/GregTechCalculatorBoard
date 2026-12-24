@@ -901,31 +901,34 @@ public class FlowGraph {
         return tag;
     }
 
+    private static ListTag readGraphList(CompoundTag tag, @Nonnull String name) {
+        // Legacy graphs may omit lists. NBT getList silently treats a wrong type as empty.
+        Tag value = tag.get(name);
+        if (value == null) return new ListTag();
+        if (!(value instanceof ListTag list)
+                || (!list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND)) {
+            throw new IllegalArgumentException("Invalid graph list " + name);
+        }
+        return list;
+    }
+
     public static FlowGraph deserializeNBT(CompoundTag tag) {
         FlowGraph graph = new FlowGraph();
-        if (tag.contains("nodes", Tag.TAG_LIST)) {
-            ListTag nodeList = tag.getList("nodes", Tag.TAG_COMPOUND);
-            for (int i = 0; i < nodeList.size(); i++) {
-                graph.attachNode(RecipeNode.deserializeNBT(nodeList.getCompound(i)));
-            }
+        ListTag nodeList = readGraphList(tag, "nodes");
+        for (int i = 0; i < nodeList.size(); i++) {
+            graph.attachNode(RecipeNode.deserializeNBT(nodeList.getCompound(i)));
         }
-        if (tag.contains("connections", Tag.TAG_LIST)) {
-            ListTag edgeList = tag.getList("connections", Tag.TAG_COMPOUND);
-            for (int i = 0; i < edgeList.size(); i++) {
-                graph.connections.add(ConnectionEdge.deserializeNBT(edgeList.getCompound(i)));
-            }
+        ListTag edgeList = readGraphList(tag, "connections");
+        for (int i = 0; i < edgeList.size(); i++) {
+            graph.connections.add(ConnectionEdge.deserializeNBT(edgeList.getCompound(i)));
         }
-        if (tag.contains("frames", Tag.TAG_LIST)) {
-            ListTag frameList = tag.getList("frames", Tag.TAG_COMPOUND);
-            for (int i = 0; i < frameList.size(); i++) {
-                graph.frames.add(CanvasGroupFrame.deserializeNBT(frameList.getCompound(i)));
-            }
+        ListTag frameList = readGraphList(tag, "frames");
+        for (int i = 0; i < frameList.size(); i++) {
+            graph.frames.add(CanvasGroupFrame.deserializeNBT(frameList.getCompound(i)));
         }
-        if (tag.contains("stickyNotes", Tag.TAG_LIST)) {
-            ListTag noteList = tag.getList("stickyNotes", Tag.TAG_COMPOUND);
-            for (int i = 0; i < noteList.size(); i++) {
-                graph.stickyNotes.add(CanvasStickyNote.deserializeNBT(noteList.getCompound(i)));
-            }
+        ListTag noteList = readGraphList(tag, "stickyNotes");
+        for (int i = 0; i < noteList.size(); i++) {
+            graph.stickyNotes.add(CanvasStickyNote.deserializeNBT(noteList.getCompound(i)));
         }
         graph.invalidatePortStatsCache();
         return graph;

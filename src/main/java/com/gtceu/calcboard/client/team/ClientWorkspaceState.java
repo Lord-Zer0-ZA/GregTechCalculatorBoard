@@ -20,8 +20,6 @@ import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage.Settings;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -588,11 +586,8 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         try {
             if (bytes != null && bytes.length == 0) return new FlowGraph();
             CompoundTag tag = BlueprintCodec.decompressTag(bytes);
-            for (String name : List.of("nodes", "connections", "frames", "stickyNotes")) {
-                if (!name.equals("nodes") && !name.equals("connections") && !tag.contains(name)) continue;
-                if (!(tag.get(name) instanceof ListTag list) || (!list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND)) {
-                    throw new IllegalArgumentException("Invalid graph list " + name);
-                }
+            if (!tag.contains("nodes") || !tag.contains("connections")) {
+                throw new IllegalArgumentException("Missing team graph lists");
             }
             return FlowGraph.deserializeNBT(tag);
         } catch (RuntimeException e) {

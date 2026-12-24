@@ -49,7 +49,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Review items 1–27 and 30 have fixes. The [follow-up review](docs/CODE_REVIEW.md#follow-up-review-on-23-december-2026) has open items 28–29 and 31–33. Start with personal recovery (28). Live two-player verification is still pending.
+- **Save priorities** — Review items 1–28 and 30 have fixes. The [follow-up review](docs/CODE_REVIEW.md#follow-up-review-on-23-december-2026) has open items 29 and 31–33. Start with toolbar blueprint import (29). Live two-player verification is still pending.
 - **Solver comparison** — [Items 34–36](docs/CODE_REVIEW.md#solver-comparison-with-diaehajib-on-23-december-2026) reproduced on our build using temporary checks. After save protection, check the ten-sweep limit (35) before diagnosing Diesel scaling (36). Keep the bauxite loop (34) separate from startup inventory. All 1,650 regular StarT/EMI tests and Eclipse null analysis passed. No in-game measurements or external code changes.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
@@ -108,6 +108,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review items 25 and 30](docs/CODE_REVIEW.md#25-expanding-a-stale-module-can-discard-newer-child-edits) passed all 1,659 StarT/EMI tests and Eclipse null analysis. Run `TeamSubPageModuleIntegrationTest` and `SubPageModuleUndoRedoBugTest`. Resolve the registered child before expansion and record history from the same page. Only clean up an unchanged team child after the parent save succeeds. A conflict may leave an unreferenced page. Nested team navigation relies on cached graphs when the old parent disappears. Live UI and multiplayer remain unverified.
 
 [Review items 26–27](docs/CODE_REVIEW.md#26-team-deletion-can-erase-a-newer-or-locked-page) passed all 1,655 StarT/EMI tests and Eclipse null analysis. Use protocol `2.5.0` on both sides. Capture delete revisions before confirmation. Reserve graph revision zero for creation and undo. Keep restored revisions above deleted ones across restart. Run `WorkspaceMetadataUpdateTest` for locks, delayed packets, retained drafts and module restoration. Live UI and multiplayer checks remain pending. Module and parent edits still use separate requests.
+
+[Review item 28](docs/CODE_REVIEW.md#28-personal-save-recovery-accepts-malformed-graph-lists) passed all 1,660 StarT/EMI tests and Eclipse null analysis. Keep graph list validation in `FlowGraph.readGraphList`. Run `BoardSaveRecoveryTest` for failed loads, blocked writes and legacy recovery. Only temporary files were tested. Live client and multiplayer checks remain pending.
 
 ### Reproducing the Create check
 
