@@ -4,13 +4,13 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 28 December.** Items 1–41 have fixes. Live two-player checks remain pending.
+**Update on 28 December.** Items 1–41 have fixes. [Recipe and flow findings 42–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with zero supply and recovery on linked pages (42–43). Live two-player checks remain pending.
 
 ## Scope and evidence
 
 I traced personal saves, team synchronization, graph editing and history, page management, solver outputs, AE2 estimates and the web dashboard. The examples assume ordinary use with multiple pages, a nested module or two teammates editing at different times. The performance estimates count operations, not elapsed time.
 
-**Reproduced** means a Java 17 JShell check against the existing compiled classes in a temporary working directory. The checks used the project's Minecraft test bootstrap where needed. Forge logged a SimpleChannel handler error during setup. All five local checks returned the results shown below. The binaries were not rebuilt. **Source review** means the behavior follows from the referenced paths and still needs a runtime test. No multiplayer session, live game, full Gradle suite or performance benchmark was run.
+In the original 18 December review, **Reproduced** means a Java 17 JShell check against the existing compiled classes in a temporary working directory. The checks used the project's Minecraft test bootstrap where needed. Forge logged a SimpleChannel handler error during setup. All five local checks returned the results shown below. The binaries were not rebuilt. **Source review** means the behavior follows from the referenced paths and still needs a runtime test. No multiplayer session, live game, full Gradle suite or performance benchmark was run.
 
 Source references are relative to [the Java package](../src/main/java/com/gtceu/calcboard/). Test names refer to [the test package](../src/test/java/com/gtceu/calcboard/).
 
@@ -505,7 +505,86 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 **Verification.** `FixedPointEfficiencySolverTest` reproduced 100% efficiency at 400 ticks and a missing proportional allocation. It now checks 50% efficiency at 20, 400 and 4,000 ticks, zero demand, proportional, equal and weighted splits, and priority. `CrossPageJunctionFlowTest` checks the same priority allocation and shortage flags with rates scaled down by a factor of 100 million. All 1,675 StarT/EMI tests and Eclipse null analysis passed. Live UI and multiplayer remain unverified.
 
+## Recipe and flow correctness on 28 December 2026
+
+Reviewed `65c9dec` on StarT/EMI. **Items 42–51 are open.** Items 42–50 are release priorities. Item 51 affects the indicators shown to players.
+
+Temporary headless tests exercised small in-memory boards. All 1,675 regular tests passed separately with no skips. The examples below record the observed values and the checks to add with each fix. The dialog behavior in item 47 comes from source inspection. No live UI, multiplayer, JEI-only run, pack machine measurements or large-board benchmarks were included.
+
+### 42. A linked machine runs at full efficiency with zero supply
+
+**Critical · Reproduced.** Give two linked pages demand of 60/s each, with B ahead of C in priority. At 100/s the source sent B 60/s and C 40/s. C ran at 66.67%. Reduce supply to 50/s. B received 50/s and C received zero, yet C ran at 100%.
+
+`api/solver/FlowEdgeAllocator.java:1142–1156` falls back to downstream demand when a junction has no incoming wires and its external rate is zero. Honor zero for linked and fixed supplies. Keep the fallback for passive unconnected junctions. Extend `CrossPageJunctionFlowTest` to check allocation, efficiency and actual output at zero and after restoring supply.
+
+### 43. Linked pages hide shortages and fail to recover
+
+**Critical · Reproduced.** Repeat the priority split from item 42 without changing either consumer. Each needs 60/s. The second calculation used C's throttled consumption as its new request.
+
+| Calculation | Supply/s | Reported demand/s | B and C allocations/s | C flagged short |
+| --- | ---: | ---: | --- | --- |
+| First | 100 | 120 | 60 and 40 | Yes |
+| Unchanged | 100 | 100 | 60 and 40 | No |
+| Supply restored | 120 | 100 | 60 and 40 | No |
+
+`api/solver/FlowEdgeAllocator.java:1212–1218` multiplies demand by previous efficiency. `api/solver/WorkspaceFlowCoordinator.java:731–740` uses that rate for the next request. Exclude the shortage on the link being calculated while retaining independent limits from other inputs. Check that an unchanged solve retains the warning and that 120/s restores both machines to 100%. Repeat after a complete supply interruption.
+
+### 44. An infinite source with only remote consumers exports zero
+
+**High · Reproduced.** Connect an infinite source to two remote consumers requesting 120/s each. Both allocations were zero. Item 42 masked the failure by letting both machines run at 100%.
+
+`api/solver/FlowEdgeAllocator.java:1142–1144,1164–1181` totals local wires only. Include remote demand when `api/solver/WorkspaceFlowCoordinator.java:594–598` resolves the available supply. Check both allocations, then cap one export and add a local consumer. The existing infinite-source case in `CrossPageJunctionFlowTest` checks page ordering only.
+
+### 45. Small ingredient requirements disappear from batch totals
+
+**High · Reproduced.** A synthetic 400-tick recipe consumes one coal with 0.1% probability and produces one iron ingot. The solver recorded 0.00005 coal/s. A 1,000-ingot batch took 20,000 seconds and listed no inputs. Expected consumption is one coal on average.
+
+`api/solver/FlowSummaryAggregator.java:361–380` marks differences below 0.0001/s as balanced before `api/solver/BatchRunSolver.java:31–49` scales them. Keep small genuine rates through batch calculation. Use relative tolerance for cancellation and round for display. Check rare inputs, outputs and voided products alongside a genuinely balanced intermediate.
+
+### 46. Batch view uses the base chance for boosted outputs
+
+**High · Reproduced.** Use the LV centrifuge from item 40 at HV. A 50% nickel dust chance gains five percentage points per tier. The selected slot returned 0.6 dust per cycle, but batch port statistics returned 0.5. That projects 50 instead of 60 dust over 100 cycles.
+
+Use `RecipeNode.getSingleOutputExpectedAmount` in `api/solver/FlowSummaryAggregator.java:685–695` and `client/gui/render/NodeCardTextCache.java:436–458`. Extend `StoichiometricBatchViewTest` to compare the boosted slot, its connected input and an unboosted slot of the same material.
+
+### 47. Small wire and export limits can disappear
+
+**High · Reproduced in the model, dialog reviewed in source.** The wire model treated 0.000005/s and 0.0001/s as unlimited. It recognized 0.000101/s and 0.001/s. The junction dialog formats both recognized values as `0.00` and reads the rounded text back on confirmation.
+
+`api/model/FlowGraph.java:138–139,168–170,575` and `api/model/CrossPageExportTarget.java:32–34` use an absolute cutoff. Treat finite positive caps as enabled and preserve them through updates and saves. Keep full editable precision in `client/gui/dialog/JunctionSupplyDialog.java:141,165,1376–1410`. Check the four values above and zero through allocation, NBT reload and reopening the dialog. Also check small weights when confirming an unrelated edit.
+
+### 48. Two unrestricted remote destinations receive nothing
+
+**High · Reproduced.** Connect a fixed source to two linked junctions with no downstream limits and equal priority. Proportional distribution sent zero to both at 100/s and 120/s. Expected shares were 50/s and 60/s respectively for each destination.
+
+`api/solver/WorkspaceFlowCoordinator.java:731–758` represents unrestricted demand as `Double.MAX_VALUE`. Adding two such values in `api/solver/FlowEdgeAllocator.java:344–395` produces infinity, so both shares become zero. Handle unrestricted destinations explicitly under the chosen split mode. Check that shares conserve supply with two unrestricted targets and again with one capped target.
+
+### 49. Depletion estimates split unequal supplies equally
+
+**High · Reproduced.** Feed a 10/s consumer from junctions supplying 9/s and 1/s. The allocator returned 9/s and 1/s, but the depletion calculation charged each source 5/s. For 900 items per source it predicts 180 seconds each. At the observed rates the individual estimates should be 100 and 900 seconds.
+
+`api/solver/ProductionETACalculator.java:169–221` divides consumption by the number of incoming wires. Attribute actual consumption using the allocated shares. Extend `ETACalculationTest` with unequal sources, a relay and excess available supply.
+
+### 50. Production estimates ignore caps downstream of infinite sources
+
+**High · Reproduced.** Feed a junction from an infinite source through a 2/s wire with 10/s downstream demand. The allocator delivered 2/s, but the estimated inflow was infinite. Accumulating 100 units at 2/s takes 50 seconds. The estimate gives zero.
+
+`api/solver/ProductionETACalculator.java:20–54` returns infinity as soon as it finds an infinite upstream source. Respect caps along the path and retain infinite inflow for unrestricted paths. Check direct and relayed caps against the existing uncapped case in `ETACalculationTest`.
+
+### 51. Port indicators mark half-supplied machines as balanced
+
+**Medium · Reproduced.** Supply 0.000005/s against demand of 0.00001/s. Machine efficiency was correctly 50% after item 41. Port statistics reported 100% fulfilled and balanced. At 0.001/s against 0.002/s they reported 50% but still marked the port balanced. At 1/s against 2/s the shortage appeared correctly.
+
+`api/solver/FlowGraphSolver.java:53–91` uses absolute thresholds for ratios and balance flags. `client/gui/render/NodeCardTextCache.java:350–378` uses those flags to color the port. Scale comparisons to the rates and handle zero demand separately. Check percentage, balance and deficit together across all three scales.
+
 ## Recommended order
+
+1. Fix zero allocation and recovery together (42–43). Repeat the same solve before changing supply.
+2. Verify infinite sources and unrestricted remote destinations (44, 48).
+3. Preserve small batch ingredients and boosted recipe yields (45–46).
+4. Keep wire and export limits through edits and reloads (47).
+5. Match depletion and production estimates to wire allocations (49–50).
+6. Align port indicators with actual efficiency (51).
 
 Include the save cases from the follow-up reviews in the combined two-player checks.
 
