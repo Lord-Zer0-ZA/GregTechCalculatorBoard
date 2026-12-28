@@ -12,6 +12,36 @@ import org.junit.jupiter.api.Test;
 public class FractionalAutoRatioTest {
 
     @Test
+    void dieselRateSurvivesFractionalScalingAndReload() {
+        FlowGraph graph = new FlowGraph();
+        var fuel = ResourceLocation.tryParse("gtceu:light_fuel");
+        var diesel = ResourceLocation.tryParse("gtceu:diesel");
+        RecipeNode supplier = RecipeNode.create("Supplier", 20, 10, GTVoltageTier.LV);
+        supplier.addOutput(IngredientStack.fluid(fuel, "Fuel", 8000));
+        RecipeNode mixer = RecipeNode.create("Mixer", 20, 10, GTVoltageTier.LV);
+        mixer.addInput(IngredientStack.fluid(fuel, "Fuel", 4875));
+        mixer.addOutput(IngredientStack.fluid(diesel, "Diesel", 7500));
+        RecipeNode generator = RecipeNode.create("Generator", 20, 10, GTVoltageTier.LV);
+        generator.addInput(IngredientStack.fluid(diesel, "Diesel", 4));
+        generator.setBaseNode(true);
+        graph.addNode(generator);
+        graph.addNode(mixer);
+        graph.addNode(supplier);
+        graph.addConnection(supplier.getId(), 0, mixer.getId(), 0);
+        graph.addConnection(mixer.getId(), 0, generator.getId(), 0);
+
+        for (double target : new double[]{18, 180, 720, 4.0002}) {
+            generator.setMachineCount(target / 4);
+            graph.autoRatioFromAnchor(generator, false);
+            Assertions.assertEquals(target / 7500, mixer.getMachineCount(), 1e-12);
+            FlowGraph loaded = FlowGraph.deserializeNBT(graph.serializeNBT());
+            FixedPointEfficiencySolver.computeNodeEfficiencies(loaded);
+            Assertions.assertEquals(target, loaded.findNodeById(mixer.getId()).getOutputSlotRate(0, true), 1e-9);
+            Assertions.assertEquals(target / 4, loaded.findNodeById(generator.getId()).getMachineCount(), 1e-12);
+        }
+    }
+
+    @Test
     public void testFractionalAutoRatioExactDecimals() {
         FlowGraph graph = new FlowGraph();
         ResourceLocation plateId = ResourceLocation.tryParse("gtceu:aerogel_sheet");
@@ -42,6 +72,12 @@ public class FractionalAutoRatioTest {
         graph.autoRatioFromAnchor(reactor);
         Assertions.assertEquals(1.0, extractor.getMachineCount(), 0.001,
                 "Standard autoRatioFromAnchor must round up to integer 1.0! Actual: " + extractor.getMachineCount());
+
+        extractor.setMachineCount(0.0001);
+        reactor.setBaseNode(false);
+        extractor.setBaseNode(true);
+        graph.autoRatioFractional(extractor);
+        Assertions.assertEquals(0.0012, reactor.getMachineCount(), 1e-12);
     }
 
     @Test

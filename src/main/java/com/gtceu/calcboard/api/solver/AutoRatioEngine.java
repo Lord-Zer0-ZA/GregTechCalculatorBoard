@@ -34,11 +34,8 @@ public final class AutoRatioEngine {
             FlowBalanceMatrixSolver.CountRoundingMode mode,
             boolean integerCounts
     ) {
-        if (graph != null && graph.isNodeInSharedMachineFrame(node)) {
-            return Math.max(0.0001, Math.round(rawCount * 10000.0) / 10000.0);
-        }
-        if (!integerCounts) {
-            return Math.max(0.0001, Math.round(rawCount * 10000.0) / 10000.0);
+        if (!integerCounts || (graph != null && graph.isNodeInSharedMachineFrame(node))) {
+            return Math.max(0.0001, rawCount);
         }
         return switch (mode) {
             case FLOOR -> Math.max(1.0, Math.floor(rawCount + 1e-6));
@@ -70,7 +67,7 @@ public final class AutoRatioEngine {
         if (anchor.isReroute()) {
             targetAnchorCount = 1.0;
         } else if (!integerCounts || preserveFractional) {
-            targetAnchorCount = Math.max(0.0001, Math.round(currentAnchorCount * 10000.0) / 10000.0);
+            targetAnchorCount = Math.max(0.0001, currentAnchorCount);
         } else {
             targetAnchorCount = quantizeMachineCount(graph, anchor, currentAnchorCount, FlowBalanceMatrixSolver.CountRoundingMode.CEIL, true);
         }
@@ -488,10 +485,8 @@ public final class AutoRatioEngine {
             RecipeNode n = graph.findNodeById(nodeId);
             if (n == null || n.isReroute() || n.isBaseNode()) continue;
             double scaledCount = n.getMachineCount() * targetEff;
-            double newCount = integerCounts
-                    ? quantizeMachineCount(graph, n, scaledCount, FlowBalanceMatrixSolver.CountRoundingMode.CEIL, true)
-                    : Math.max(0.0001, Math.round(scaledCount * 10000.0) / 10000.0);
-            n.setMachineCount(newCount);
+            n.setMachineCount(quantizeMachineCount(graph, n, scaledCount,
+                    FlowBalanceMatrixSolver.CountRoundingMode.CEIL, integerCounts));
         }
     }
 }

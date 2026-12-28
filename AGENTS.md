@@ -49,8 +49,8 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Review items 1–35 have fixes. The next open issue is fractional Diesel scaling (36). Live two-player verification is still pending.
-- **Solver comparison** — [Items 34–36](docs/CODE_REVIEW.md#solver-comparison-with-diaehajib-on-23-december-2026) reproduced on our build using temporary checks. Recheck Diesel scaling (36) after the solve order fix (35). Keep the bauxite loop (34) separate from startup inventory. All 1,650 regular StarT/EMI tests and Eclipse null analysis passed. No in-game measurements or external code changes.
+- **Save priorities** — Review items 1–36 have fixes. Live two-player verification is still pending.
+- **Solver comparison** — [Items 34–36](docs/CODE_REVIEW.md#solver-comparison-with-diaehajib-on-23-december-2026) reproduced on our build using temporary checks. Keep fractional machine counts at full precision through NBT reload. Keep the bauxite loop (34) separate from startup inventory. For item 36, run `FractionalAutoRatioTest`. The original Diesel board reached 18, 180 and 720 mB/s in both orders. All 1,667 StarT/EMI tests and Eclipse null analysis passed. No live client or pack measurements.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification

@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 28 December.** Items 1–33 and 35 have fixes. The [solver comparison](#solver-comparison-with-diaehajib-on-23-december-2026) still has two open findings, bauxite recycling (34) and fractional Diesel scaling (36).
+**Update on 28 December.** All 36 findings have fixes. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -415,7 +415,7 @@ Label the action and result as copying the current page, distinguish a draft and
 
 ## Solver comparison with diaeHajib on 23 December 2026
 
-Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/d3f43386812962f9cb95c431ac0f21b829ab77d4) and the separate [Diesel commit](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/811ad1f9aaea8a05ee88da7908efcc75d7834100). The common ancestor is 2.4.0. Temporary JUnit checks imported five saved boards into **our** StarT/EMI build through `BlueprintCodec`. No external code was run or merged. Only item 36 remains open.
+Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/d3f43386812962f9cb95c431ac0f21b829ab77d4) and the separate [Diesel commit](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/811ad1f9aaea8a05ee88da7908efcc75d7834100). The common ancestor is 2.4.0. Temporary JUnit checks imported five saved boards into **our** StarT/EMI build through `BlueprintCodec`. No external code was run or merged.
 
 ### 34. A viable bauxite recycling loop reports zero production
 
@@ -449,13 +449,15 @@ The imported board matched all nine efficiencies above in both orders, producing
 | 180 | 179.6378 | 179.6377 |
 | 720 | 720 | 720 |
 
-Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the hydrogen return split separately. Our 2.4.4 code already checks slot identity before equality in `NodeRateCalculator`. The fork also changes a downstream solver absent here. The measurements do not isolate rounding as the cause.
+**Fixed on 28 December.** After items 34 and 35 the original board still produced 16.872 mB/s at 18. The mixer needed 0.0024 machines and the electrolyzer needed 0.0014625. The machine model raised both to 0.01, and four-decimal rounding also reduced the electrolyzer count at 180. Fractional auto-ratio and target rate entry now retain full precision down to 0.0001 machines. Save and reload preserve those counts. The hydrogen split needed no changes.
+
+The imported board reached 18, 180 and 720 mB/s in both orders with no divergence or safety clamp. `FractionalAutoRatioTest` checks a simplified supply chain through NBT reload, a near-one count and the minimum anchor. All 1,667 StarT/EMI tests and Eclipse null analysis passed. Existing boards need another fractional auto-ratio run to recalculate rounded counts.
 
 **Scope.** Page 4, saltwater and primed Bayer imports showed no difference between insertion orders in this check. The saltwater electrolyzer already reached 100%. The fork's shared reservations, downstream blocking, overflow planning and machine recommendations depend on additional production modes. Evaluate those as features separately. No game session or pack machine measurements were performed.
 
 ## Recommended order
 
-Include the save cases in the combined two-player checks. Repeat the Diesel measurements (36) after the solve order and recycling fixes.
+Include the save cases in the combined two-player checks.
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 

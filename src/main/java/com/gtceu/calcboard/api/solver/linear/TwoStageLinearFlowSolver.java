@@ -118,7 +118,7 @@ public final class TwoStageLinearFlowSolver {
 
     private static void buildAnchorEquation(FlowGraph graph, RecipeNode anchor, LinearEquationSystem system) {
         if (anchor.isMachine() || anchor.isModule()) {
-            double target = anchor.getMachineCount() > 0.0001 ? anchor.getMachineCount() : 1.0;
+            double target = anchor.getMachineCount() >= 0.0001 ? anchor.getMachineCount() : 1.0;
             system.addFixedAnchorEquation(anchor.getId(), target);
         }
     }

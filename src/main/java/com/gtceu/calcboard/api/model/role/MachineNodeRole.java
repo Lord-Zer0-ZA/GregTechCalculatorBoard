@@ -241,7 +241,7 @@ public class MachineNodeRole implements INodeRole {
     }
 
     public void setMachineCount(double machineCount) {
-        this.machineCount = Math.max(0.01, machineCount);
+        this.machineCount = machineCount <= 0 ? 0.01 : Math.max(0.0001, machineCount);
         markDirty();
     }
 
@@ -492,7 +492,7 @@ public class MachineNodeRole implements INodeRole {
                 tag.putString("targetTier", targetTier.name());
             }
         }
-        if (Math.abs(machineCount - 1.0) > 0.0001) {
+        if (machineCount != 1.0) {
             tag.putDouble("machineCount", machineCount);
         }
         if (parallel > 1) {
@@ -569,7 +569,7 @@ public class MachineNodeRole implements INodeRole {
         }
         if (tag.contains("machineCount")) {
             double count = tag.getDouble("machineCount");
-            this.machineCount = Double.isFinite(count) ? Math.max(0.01, count) : 1.0;
+            setMachineCount(Double.isFinite(count) ? count : 1.0);
         }
         if (tag.contains("parallel")) {
             this.parallel = Math.max(1, tag.getInt("parallel"));

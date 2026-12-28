@@ -152,7 +152,7 @@ public class TargetOutputRateDialog implements IBoardModal {
             double singleRate = calculateSingleOutputRate(targetNode, stack);
             if (singleRate > 0.00001) {
                 double reqCount = parsed.getAsDouble() / singleRate;
-                double finalCount = Math.max(0.0001, Math.round(reqCount * 10000.0) / 10000.0);
+                double finalCount = Math.max(0.0001, reqCount);
                 String preview = Component.translatable("gui.gtcalcboard.editor.target_rate_preview",
                         String.format(Locale.ROOT, "%.4f", finalCount)).getString();
                 graphics.drawString(font, "§a✔ " + preview, x + 16, y + 102, 0xFF55FF88, false);
@@ -242,7 +242,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         if (singleRate <= 0.00001) return;
 
         double reqCount = parsed.getAsDouble() / singleRate;
-        double finalCount = Math.max(0.0001, Math.round(reqCount * 10000.0) / 10000.0);
+        double finalCount = Math.max(0.0001, reqCount);
 
         double oldC = targetNode.getMachineCount();
         targetNode.setMachineCount(finalCount);
