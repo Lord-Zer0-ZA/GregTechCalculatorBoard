@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 24 December.** Items 1–24 have fixes. The [follow-up review](#follow-up-review-on-23-december-2026) has nine open findings. The [solver comparison](#solver-comparison-with-diaehajib-on-23-december-2026) adds items 34–36.
+**Update on 28 December.** Items 1–33 and 35 have fixes. The [solver comparison](#solver-comparison-with-diaehajib-on-23-december-2026) still has two open findings, bauxite recycling (34) and fractional Diesel scaling (36).
 
 ## Scope and evidence
 
@@ -415,7 +415,7 @@ Label the action and result as copying the current page, distinguish a draft and
 
 ## Solver comparison with diaeHajib on 23 December 2026
 
-Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/d3f43386812962f9cb95c431ac0f21b829ab77d4) and the separate [Diesel commit](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/811ad1f9aaea8a05ee88da7908efcc75d7834100). The common ancestor is 2.4.0. Temporary JUnit checks imported five saved boards into **our** StarT/EMI build through `BlueprintCodec`. No external code was run or merged. Items 34–36 are open.
+Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/d3f43386812962f9cb95c431ac0f21b829ab77d4) and the separate [Diesel commit](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/811ad1f9aaea8a05ee88da7908efcc75d7834100). The common ancestor is 2.4.0. Temporary JUnit checks imported five saved boards into **our** StarT/EMI build through `BlueprintCodec`. No external code was run or merged. Items 34 and 36 remain open.
 
 ### 34. A viable bauxite recycling loop reports zero production
 
@@ -430,6 +430,10 @@ Check coupled recycling paths together before classifying them as decaying. Pres
 **High · Reproduced independently.** The fork's order checks prompted a simpler case. Build a source producing one iron ingot/s followed by 13 LV machines each taking two and emitting two per second. Keep the same wires. In source-first order every consumer runs at 50%. In sink-first order the last three report 100%. No recycling or demand model is involved.
 
 `api/solver/FixedPointEfficiencySolver.java:100–119` updates in place for at most ten sweeps. A shortage travels just one edge per sweep in reverse order. Propagate changes through the whole acyclic line and retain bounded iteration for cycles. Test both orders and assert one ingot/s at the final output.
+
+**Fixed on 28 December.** The solver uses the same strongly connected components for loop analysis and solve order. It visits suppliers before consumers, keeps insertion order within cycles and retains the ten-sweep limit. The board itself stays in its original order.
+
+`FixedPointEfficiencySolverTest` reproduced two ingots/s at the end of the reversed line before the fix. Both orders now deliver one ingot/s with all 13 consumers at 50%. All 1,665 StarT/EMI tests and Eclipse null analysis passed. Live client and multiplayer behavior remain unverified.
 
 ### 36. Fractional Diesel auto-ratio misses the requested rate
 

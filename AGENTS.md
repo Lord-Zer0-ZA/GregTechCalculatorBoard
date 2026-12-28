@@ -49,8 +49,8 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Review items 1–33 have fixes. Start solver work with the long production line (35). Live two-player verification is still pending.
-- **Solver comparison** — [Items 34–36](docs/CODE_REVIEW.md#solver-comparison-with-diaehajib-on-23-december-2026) reproduced on our build using temporary checks. After save protection, check the ten-sweep limit (35) before diagnosing Diesel scaling (36). Keep the bauxite loop (34) separate from startup inventory. All 1,650 regular StarT/EMI tests and Eclipse null analysis passed. No in-game measurements or external code changes.
+- **Save priorities** — Review items 1–33 have fixes. The next open issue is the bauxite recycling loop (34). Live two-player verification is still pending.
+- **Solver comparison** — [Items 34–36](docs/CODE_REVIEW.md#solver-comparison-with-diaehajib-on-23-december-2026) reproduced on our build using temporary checks. Recheck Diesel scaling (36) after the solve order fix (35). Keep the bauxite loop (34) separate from startup inventory. All 1,650 regular StarT/EMI tests and Eclipse null analysis passed. No in-game measurements or external code changes.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
 ## Verification
@@ -118,6 +118,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 32](docs/CODE_REVIEW.md#32-restoring-a-team-module-drops-page-settings) preserves voltage tier and automatic hatch settings on module restore. Send settings only for revision zero in direct and chunked uploads. Run `WorkspaceMetadataUpdateTest` for undo, reload, a second client and later autosaves. All 1,663 StarT/EMI tests and Eclipse null analysis passed. Live two-player verification remains pending.
 
 [Review item 33](docs/CODE_REVIEW.md#33-recent-saves-labels-current-content-as-an-earlier-revision) distinguishes current pages from drafts. Use server membership for history actions because deleted pages can retain local drafts. Run `WorkspaceSaveOrderingTest` for clicks on an older row. All 1,664 StarT/EMI tests and Eclipse null analysis passed. The dialog has no known UI entry point. Live rendering and multiplayer remain unverified.
+
+[Review item 35](docs/CODE_REVIEW.md#35-long-lines-can-outrun-their-feed-when-inserted-downstream-first) passed all 1,665 StarT/EMI tests and Eclipse null analysis. Keep suppliers ahead of consumers by reversing Tarjan component order while preserving node order within cycles. Run `FixedPointEfficiencySolverTest` for both line directions. No live client or multiplayer checks.
 
 ### Reproducing the Create check
 

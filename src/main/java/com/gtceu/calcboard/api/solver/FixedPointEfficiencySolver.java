@@ -94,14 +94,23 @@ public final class FixedPointEfficiencySolver {
         }
 
         FlowEdgeAllocator.SolverContext context = FlowEdgeAllocator.SolverContext.create(graph);
-        List<PrecomputedLoopMeta> loopMetas = precomputeLoopMetas(graph, context);
-        List<PrecomputedDampedLoopMeta> dampedLoopMetas = precomputeDampedLoopMetas(graph, context);
+        var sccs = ProcessStabilityAnalyzer.findStronglyConnectedComponents(graph, context.edgeIndex());
+        // Tarjan emits sinks first. Stable sorting keeps the original order inside each cycle.
+        Map<String, Integer> rank = new HashMap<>();
+        for (int i = 0; i < sccs.size(); i++) {
+            for (String id : sccs.get(i)) rank.put(id, i);
+        }
+        List<RecipeNode> solveOrder = new ArrayList<>(graph.getNodes());
+        solveOrder.sort(Comparator.comparingInt(node -> -rank.get(node.getId())));
+
+        List<PrecomputedLoopMeta> loopMetas = precomputeLoopMetas(graph, context, context.edgeIndex(), sccs);
+        List<PrecomputedDampedLoopMeta> dampedLoopMetas = precomputeDampedLoopMetas(graph, context, context.edgeIndex(), sccs);
 
         for (int iter = 0; iter < 10; iter++) {
             boolean changed = false;
             List<SelfSustainingLoop> loops = evaluateLoops(graph, loopMetas, effMap, context);
 
-            for (RecipeNode consumer : graph.getNodes()) {
+            for (RecipeNode consumer : solveOrder) {
                 double calculatedEff = computeConsumerEfficiency(graph, consumer, loops, dampedLoopMetas, effMap, context);
                 double oldEff = effMap.get(consumer.getId());
                 if (Math.abs(oldEff - calculatedEff) > 0.0001) {
@@ -317,13 +326,16 @@ public final class FixedPointEfficiencySolver {
     }
 
     public static List<PrecomputedLoopMeta> precomputeLoopMetas(FlowGraph graph, FlowEdgeAllocator.SolverContext context) {
-        List<PrecomputedLoopMeta> result = new ArrayList<>();
-        if (graph == null || graph.getNodes().isEmpty() || graph.getConnections().isEmpty()) {
-            return result;
-        }
+        if (graph == null || graph.getConnections().isEmpty()) return new ArrayList<>();
+        var edgeIndex = context != null ? context.edgeIndex() : FlowEdgeAllocator.buildEdgeIndex(graph);
+        return precomputeLoopMetas(graph, context, edgeIndex,
+                ProcessStabilityAnalyzer.findStronglyConnectedComponents(graph, edgeIndex));
+    }
 
-        FlowEdgeAllocator.CachedEdgeIndex edgeIndex = context != null ? context.edgeIndex() : FlowEdgeAllocator.buildEdgeIndex(graph);
-        List<Set<String>> sccs = ProcessStabilityAnalyzer.findStronglyConnectedComponents(graph, edgeIndex);
+    private static List<PrecomputedLoopMeta> precomputeLoopMetas(
+            FlowGraph graph, FlowEdgeAllocator.SolverContext context,
+            FlowEdgeAllocator.CachedEdgeIndex edgeIndex, List<Set<String>> sccs) {
+        List<PrecomputedLoopMeta> result = new ArrayList<>();
         for (Set<String> scc : sccs) {
             if (scc.size() < 2 && !ProcessStabilityAnalyzer.hasSelfLoop(graph, scc, edgeIndex)) {
                 continue;
@@ -393,13 +405,16 @@ public final class FixedPointEfficiencySolver {
     }
 
     public static List<PrecomputedDampedLoopMeta> precomputeDampedLoopMetas(FlowGraph graph, FlowEdgeAllocator.SolverContext context) {
-        List<PrecomputedDampedLoopMeta> result = new ArrayList<>();
-        if (graph == null || graph.getNodes().isEmpty() || graph.getConnections().isEmpty()) {
-            return result;
-        }
+        if (graph == null || graph.getConnections().isEmpty()) return new ArrayList<>();
+        var edgeIndex = context != null ? context.edgeIndex() : FlowEdgeAllocator.buildEdgeIndex(graph);
+        return precomputeDampedLoopMetas(graph, context, edgeIndex,
+                ProcessStabilityAnalyzer.findStronglyConnectedComponents(graph, edgeIndex));
+    }
 
-        FlowEdgeAllocator.CachedEdgeIndex edgeIndex = context != null ? context.edgeIndex() : FlowEdgeAllocator.buildEdgeIndex(graph);
-        List<Set<String>> sccs = ProcessStabilityAnalyzer.findStronglyConnectedComponents(graph, edgeIndex);
+    private static List<PrecomputedDampedLoopMeta> precomputeDampedLoopMetas(
+            FlowGraph graph, FlowEdgeAllocator.SolverContext context,
+            FlowEdgeAllocator.CachedEdgeIndex edgeIndex, List<Set<String>> sccs) {
+        List<PrecomputedDampedLoopMeta> result = new ArrayList<>();
         for (Set<String> scc : sccs) {
             if (scc.size() < 2 && !ProcessStabilityAnalyzer.hasSelfLoop(graph, scc, edgeIndex)) {
                 continue;
