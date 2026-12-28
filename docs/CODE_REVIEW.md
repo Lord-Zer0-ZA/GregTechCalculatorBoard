@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 28 December.** Items 1–36 have fixes. [Items 37–41](#team-edits-and-rate-calculations-on-28-december-2026) remain open. Live two-player checks remain pending.
+**Update on 28 December.** Items 1–37 have fixes. [Items 38–41](#team-edits-and-rate-calculations-on-28-december-2026) remain open. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -465,6 +465,10 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 `BoardSelectionModel.removeSelection` and `pasteSelection` and `BoardActionHandler.undo` and `redo` bypass `ensureEditPermission`. Recording history and invalidating the summary do not register a draft. Check permission before mutation, including Duplicate and Redo. Test a clean page through close and reload, and check that a locked page keeps its graph and history.
 
+**Fixed.** Removal checks edit permission after module readiness. Paste, Duplicate, Undo and Redo check permission before modifying the graph or history. This registers a draft for autosave. Empty history and empty selection leave clean pages alone.
+
+`WorkspaceMetadataUpdateTest.teamEditsRespectLocksAndSurviveCloseAndReload` reproduced Delete removing a locked node before the fix. It checks all six actions plus single-node removal against a teammate's lock, then releases the lock, retries, closes the board and passes the upload through server assembly and graph acceptance. A fresh client verifies the node count and IDs. Live two-player checks remain pending.
+
 ### 38. A module deletion can outlive a rejected parent edit
 
 **High · Reproduced.** Delete a module with a loaded revision 3 child containing a machine absent from the parent's embedded copy. The server accepted the child deletion and rejected the revision 1 parent save against revision 2. After a workspace NBT round trip the parent still referenced the missing page and its embedded graph lacked the machine.
@@ -491,7 +495,7 @@ Use the selected output index and the same chance and adapter calculations as `N
 
 ## Recommended order
 
-Start with 37, then handle 38 and 39 together so that child cleanup respects both the parent acknowledgment and the original child version. Follow with 40 and 41.
+Handle 38 and 39 together so that child cleanup respects both the parent acknowledgment and the original child version. Follow with 40 and 41.
 
 Include the save cases in the combined two-player checks.
 

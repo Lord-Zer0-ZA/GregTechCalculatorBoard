@@ -562,7 +562,7 @@ public class BoardActionHandler {
 
     public void undo() {
         FlowGraph graph = screen.getGraph();
-        if (graph == null) return;
+        if (graph == null || !graph.getHistoryManager().canUndo() || !screen.ensureEditPermission()) return;
         BoardCommand cmd = graph.getHistoryManager().undo(graph);
         if (cmd != null) {
             screen.rebuildWidgets();
@@ -574,7 +574,7 @@ public class BoardActionHandler {
 
     public void redo() {
         FlowGraph graph = screen.getGraph();
-        if (graph == null) return;
+        if (graph == null || !graph.getHistoryManager().canRedo() || !screen.ensureEditPermission()) return;
         BoardCommand cmd = graph.getHistoryManager().redo(graph);
         if (cmd != null) {
             screen.rebuildWidgets();

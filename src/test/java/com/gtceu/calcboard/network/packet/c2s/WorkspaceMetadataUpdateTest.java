@@ -1,14 +1,17 @@
 package com.gtceu.calcboard.network.packet.c2s;
 
+import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
 import com.gtceu.calcboard.api.storage.BlueprintPackage;
 import com.gtceu.calcboard.api.storage.BoardManager;
+import com.gtceu.calcboard.api.storage.NodeClipboard;
 import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.BoardTeamSyncCoordinator;
 import com.gtceu.calcboard.client.gui.dialog.ImportBlueprintDialog;
+import com.gtceu.calcboard.client.gui.widget.NodeWidget;
 import com.gtceu.calcboard.testutil.MinecraftBootstrapExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
@@ -29,13 +32,90 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import static com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Operation.*;
 import static com.gtceu.calcboard.network.packet.c2s.C2SUpdateWorkspaceMetadataPacket.Result.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WorkspaceMetadataUpdateTest {
+
+    @Test
+    @ExtendWith(MinecraftBootstrapExtension.class)
+    void teamEditsRespectLocksAndSurviveCloseAndReload() throws ReflectiveOperationException {
+        checkTeamEdit(screen -> screen.deleteSelection(), 0);
+        checkTeamEdit(screen -> screen.cutSelection(), 0);
+        checkTeamEdit(screen -> screen.removeNode(new NodeWidget(screen.getGraph().getNodes().get(0))), 0);
+        checkTeamEdit(screen -> screen.pasteSelection(20, 20), 2);
+        checkTeamEdit(screen -> screen.duplicateSelection(), 2);
+        checkTeamEdit(screen -> screen.undo(), 0);
+        checkTeamEdit(screen -> screen.redo(), 2);
+    }
+
+    private void checkTeamEdit(Consumer<BoardScreen> edit, int expectedCount) throws ReflectiveOperationException {
+        var server = new TeamWorkspaceData(UUID.randomUUID(), "Team");
+        var page = server.getPage("page_main");
+        var saved = new FlowGraph();
+        saved.addNode(RecipeNode.create("Saved", 20, 10, GTVoltageTier.LV));
+        page.setCompressedGraphData(BlueprintCodec.compressTag(saved.serializeNBT()));
+        var uploads = new ArrayList<C2SChunkedCommitPacket>();
+        var client = new RecordingWorkspace(uploads);
+        var previous = ClientWorkspaceState.getInstance();
+        var singleton = ClientWorkspaceState.class.getDeclaredField("instance");
+        singleton.setAccessible(true);
+        singleton.set(null, client);
+        try {
+            client.updateWorkspaceMeta(server.buildMetaPacket());
+            client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+            client.applyPageData("page_main", page.getPageRevision(), page.getCompressedGraphData());
+            var screen = new BoardScreen();
+            var graph = screen.getGraph();
+            var history = graph.getHistoryManager();
+            screen.undo();
+            screen.redo();
+            screen.deleteSelection();
+            assertFalse(client.isPageDirty("page_main"));
+
+            var node = graph.getNodes().get(0);
+            screen.getSelectionModel().select(node.getId(), false);
+            NodeClipboard.getInstance().copy(graph, Set.of(node.getId()));
+            screen.recordCommand(new BoardCommand.AddNodesCommand(node, "Saved"));
+            var extra = RecipeNode.create("Extra", 20, 10, GTVoltageTier.LV);
+            graph.addNode(extra);
+            screen.recordCommand(new BoardCommand.AddNodesCommand(extra, "Extra"));
+            history.undo(graph);
+            var undo = history.peekUndo();
+            var redo = history.peekRedo();
+
+            var remote = client.getRemotePage("page_main");
+            remote.setLockHolderUUID(UUID.randomUUID());
+            remote.setLockHolderName("Other");
+            remote.setLockExpiresTimestamp(Long.MAX_VALUE);
+            edit.accept(screen);
+            assertEquals(List.of(node), graph.getNodes());
+            assertSame(undo, history.peekUndo());
+            assertSame(redo, history.peekRedo());
+            assertFalse(client.isPageDirty("page_main"));
+
+            remote.setLockExpiresTimestamp(0);
+            edit.accept(screen);
+            assertTrue(client.isPageDirty("page_main"));
+            assertEquals(expectedCount, graph.getNodes().size());
+            new BoardTeamSyncCoordinator().onScreenClosed();
+            assertEquals("", receive(uploads).applyGraph(server).errorKey());
+            var fresh = new RecordingWorkspace(new ArrayList<>());
+            fresh.updateWorkspaceMeta(server.buildMetaPacket());
+            fresh.applyPageData("page_main", page.getPageRevision(), page.getCompressedGraphData());
+            var reloaded = fresh.getActiveTeamGraph();
+            assertEquals(expectedCount, reloaded.getNodes().size());
+            for (var edited : graph.getNodes()) assertNotNull(reloaded.getNode(edited.getId()));
+        } finally {
+            NodeClipboard.getInstance().copy(null, Set.of());
+            singleton.set(null, previous);
+        }
+    }
 
     @Test
     @ExtendWith(MinecraftBootstrapExtension.class)

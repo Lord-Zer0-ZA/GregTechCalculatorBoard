@@ -216,7 +216,7 @@ public class BoardSelectionModel {
     public static BoardCommand.RemoveNodesCommand prepareRemoval(IBoardScreenContext screen, List<RecipeNode> nodes,
                                                                  List<FlowGraph.ConnectionEdge> edges, String description) {
         var removal = new BoardCommand.RemoveNodesCommand(nodes, edges, description);
-        if (removal.readyForRemoval(screen.getGraph())) return removal;
+        if (removal.readyForRemoval(screen.getGraph())) return screen.ensureEditPermission() ? removal : null;
         screen.showToast(Component.translatable("message.gtcalcboard.module_not_ready"));
         return null;
     }
@@ -282,6 +282,8 @@ public class BoardSelectionModel {
                 removedNotes.add(note);
             }
         }
+
+        if (removedNodes.isEmpty() && removedEdges.isEmpty() && removedNotes.isEmpty() && removedFrames.isEmpty()) return;
 
         List<BoardCommand> commands = new ArrayList<>();
         String action = cut ? "Cut" : "Delete";
@@ -358,6 +360,10 @@ public class BoardSelectionModel {
             return;
         }
 
+        if (screen.ensureEditPermission()) paste(screen, graph, canvasX, canvasY);
+    }
+
+    private void paste(IBoardScreenContext screen, FlowGraph graph, double canvasX, double canvasY) {
         NodeClipboard.PasteResult res = NodeClipboard.getInstance().paste(graph, canvasX, canvasY);
         if (res.isEmpty()) return;
 
@@ -401,12 +407,12 @@ public class BoardSelectionModel {
     public void duplicateSelection(IBoardScreenContext screen, double mouseX, double mouseY) {
         if (isEmpty()) return;
         FlowGraph graph = screen.getGraph();
-        if (graph == null) return;
+        if (graph == null || !screen.ensureEditPermission()) return;
 
         if (!copyToClipboard(screen, graph, selectedNodeIds)) return;
         double canvasX = screen.toCanvasX(mouseX) + 30.0;
         double canvasY = screen.toCanvasY(mouseY) + 30.0;
-        pasteSelection(screen, canvasX, canvasY);
+        paste(screen, graph, canvasX, canvasY);
     }
 }
 

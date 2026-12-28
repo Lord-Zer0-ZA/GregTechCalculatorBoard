@@ -99,6 +99,7 @@ public class SubPageModuleUndoRedoBugTest {
     public static IBoardScreenContext contextFor(FlowGraph graph) {
         return (IBoardScreenContext) Proxy.newProxyInstance(IBoardScreenContext.class.getClassLoader(),
                 new Class<?>[]{IBoardScreenContext.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("ensureEditPermission")) return true;
                     if (method.getName().equals("getGraph")) return graph;
                     if (method.getName().equals("toCanvasX") || method.getName().equals("toCanvasY")) return args[0];
                     if (method.getName().equals("recordCommand")) graph.getHistoryManager().record((BoardCommand) args[0]);
