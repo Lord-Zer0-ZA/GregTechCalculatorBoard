@@ -151,10 +151,15 @@ public class CrossPageJunctionFlowTest {
     @Test
     @DisplayName("RFC-064: Multi-page priority cascade allocation (P2 -> P1)")
     void testMultiPagePriorityCascade() {
+        checkPriorityCascade(1.0);
+        checkPriorityCascade(1e-8);
+    }
+
+    private void checkPriorityCascade(double scale) {
         BoardPage pageA = new BoardPage("page_a", "Timber Farm", new FlowGraph());
         RecipeNode producerJunction = createJunction("prod_junc", "Wood Out");
         producerJunction.setSupplyMode(SupplyMode.FIXED_RATE);
-        producerJunction.setExternalSupplyRate(100.0);
+        producerJunction.setExternalSupplyRate(100.0 * scale);
         producerJunction.addExportTarget(new CrossPageExportTarget("page_b", 2, 0.0));
         producerJunction.addExportTarget(new CrossPageExportTarget("page_c", 1, 0.0));
         pageA.getGraph().addNode(producerJunction);
@@ -164,7 +169,7 @@ public class CrossPageJunctionFlowTest {
         consumerB.setSupplyMode(SupplyMode.LINKED_JUNCTION);
         consumerB.setLinkedSourcePageId("page_a");
         consumerB.setLinkedSourceNodeId("prod_junc");
-        RecipeNode machineB = createConsumer("mach_b", "Machine B", 60.0);
+        RecipeNode machineB = createConsumer("mach_b", "Machine B", 60.0 * scale);
         pageB.getGraph().addNode(consumerB);
         pageB.getGraph().addNode(machineB);
         pageB.getGraph().addConnection(new FlowGraph.ConnectionEdge(consumerB.getId(), 0, machineB.getId(), 0));
@@ -174,7 +179,7 @@ public class CrossPageJunctionFlowTest {
         consumerC.setSupplyMode(SupplyMode.LINKED_JUNCTION);
         consumerC.setLinkedSourcePageId("page_a");
         consumerC.setLinkedSourceNodeId("prod_junc");
-        RecipeNode machineC = createConsumer("mach_c", "Machine C", 60.0);
+        RecipeNode machineC = createConsumer("mach_c", "Machine C", 60.0 * scale);
         pageC.getGraph().addNode(consumerC);
         pageC.getGraph().addNode(machineC);
         pageC.getGraph().addConnection(new FlowGraph.ConnectionEdge(consumerC.getId(), 0, machineC.getId(), 0));
@@ -182,12 +187,12 @@ public class CrossPageJunctionFlowTest {
         WorkspaceFlowCoordinator.WorkspaceFlowResult result = WorkspaceFlowCoordinator.coordinate(List.of(pageA, pageB, pageC));
 
         Assertions.assertFalse(result.hasCycles());
-        Assertions.assertEquals(60.0, result.getAllocatedRate("cons_b"), 0.001);
-        Assertions.assertEquals(40.0, result.getAllocatedRate("cons_c"), 0.001);
+        Assertions.assertEquals(60.0 * scale, result.getAllocatedRate("cons_b"), 0.001 * scale);
+        Assertions.assertEquals(40.0 * scale, result.getAllocatedRate("cons_c"), 0.001 * scale);
         Assertions.assertFalse(result.isStarved("cons_b"));
         Assertions.assertTrue(result.isStarved("cons_c"));
-        Assertions.assertEquals(60.0, consumerB.getExternalSupplyRate(), 0.001);
-        Assertions.assertEquals(40.0, consumerC.getExternalSupplyRate(), 0.001);
+        Assertions.assertEquals(60.0 * scale, consumerB.getExternalSupplyRate(), 0.001 * scale);
+        Assertions.assertEquals(40.0 * scale, consumerC.getExternalSupplyRate(), 0.001 * scale);
     }
 
     @Test

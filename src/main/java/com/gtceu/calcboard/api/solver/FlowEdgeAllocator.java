@@ -163,7 +163,7 @@ public final class FlowEdgeAllocator {
             FlowGraph graph, RecipeNode producer, int outputIndex, double totalProducerRate, Map<String, Double> effMap, SolverContext context,
             List<FlowGraph.ConnectionEdge> extraEdges, Map<FlowGraph.ConnectionEdge, Double> extraDemands) {
         Map<FlowGraph.ConnectionEdge, Double> allocations = new LinkedHashMap<>();
-        if ((graph == null && (extraEdges == null || extraEdges.isEmpty())) || producer == null || totalProducerRate <= 0.00001) {
+        if ((graph == null && (extraEdges == null || extraEdges.isEmpty())) || producer == null || totalProducerRate <= 0.0) {
             return allocations;
         }
 
@@ -239,7 +239,7 @@ public final class FlowEdgeAllocator {
             double totalProducerRate,
             Map<CrossPageExportTarget, Double> targetDemands
     ) {
-        if (producerNode == null || totalProducerRate <= 0.00001 || targetDemands == null || targetDemands.isEmpty()) {
+        if (producerNode == null || totalProducerRate <= 0.0 || targetDemands == null || targetDemands.isEmpty()) {
             Map<CrossPageExportTarget, Double> zero = new LinkedHashMap<>();
             if (targetDemands != null) {
                 for (CrossPageExportTarget t : targetDemands.keySet()) {
@@ -358,7 +358,7 @@ public final class FlowEdgeAllocator {
             }
         }
 
-        if (totalNormalDemand <= 0.0001) {
+        if (totalNormalDemand <= 0.0) {
             if (!voidEdges.isEmpty()) {
                 distributeEvenly(voidEdges, remainingFlow, allocations);
                 distributeEvenly(normalEdges, 0.0, allocations);
@@ -368,7 +368,7 @@ public final class FlowEdgeAllocator {
             return;
         }
 
-        if (remainingFlow >= totalNormalDemand - 0.0001) {
+        if (remainingFlow >= totalNormalDemand) {
             double surplus = remainingFlow - totalNormalDemand;
             double shareableDemand = 0.0;
             for (FlowGraph.ConnectionEdge edge : normalEdges) {
@@ -379,7 +379,7 @@ public final class FlowEdgeAllocator {
             for (FlowGraph.ConnectionEdge edge : normalEdges) {
                 double demand = demandMap.get(edge);
                 boolean isFixedCapped = isEdgeFixedCapped(graph, edge, extraDemands);
-                double surplusShare = (!isFixedCapped && voidEdges.isEmpty() && shareableDemand > 0.0001)
+                double surplusShare = (!isFixedCapped && voidEdges.isEmpty() && shareableDemand > 0.0)
                         ? surplus * (demand / shareableDemand)
                         : 0.0;
                 allocations.put(edge, demand + surplusShare);
@@ -416,8 +416,8 @@ public final class FlowEdgeAllocator {
                 normalEdges.add(edge);
                 double demand = getEdgeDemand(graph, edge, effMap, context, extraDemands);
                 double cap = edge.hasFixedLimit()
-                        ? (demand > 0.0001 ? Math.min(demand, edge.fixedFlowLimit()) : edge.fixedFlowLimit())
-                        : (demand > 0.0001 ? demand : Double.MAX_VALUE);
+                        ? (demand > 0.0 ? Math.min(demand, edge.fixedFlowLimit()) : edge.fixedFlowLimit())
+                        : (demand > 0.0 ? demand : Double.MAX_VALUE);
                 capMap.put(edge, cap);
                 if (cap < Double.MAX_VALUE) {
                     totalNormalCap += cap;
@@ -467,7 +467,7 @@ public final class FlowEdgeAllocator {
             return;
         }
 
-        if (totalNormalCap <= 0.0001) {
+        if (totalNormalCap <= 0.0) {
             distributeEvenly(voidEdges, flow, allocations);
             for (FlowGraph.ConnectionEdge edge : normalEdges) {
                 allocations.put(edge, 0.0);
@@ -475,7 +475,7 @@ public final class FlowEdgeAllocator {
             return;
         }
 
-        if (flow >= totalNormalCap - 0.0001) {
+        if (flow >= totalNormalCap) {
             for (FlowGraph.ConnectionEdge edge : normalEdges) {
                 allocations.put(edge, capMap.getOrDefault(edge, 0.0));
             }
@@ -497,13 +497,13 @@ public final class FlowEdgeAllocator {
         List<FlowGraph.ConnectionEdge> active = new ArrayList<>(edges);
         double remaining = flow;
 
-        while (!active.isEmpty() && remaining > 0.0001) {
+        while (!active.isEmpty() && remaining > 0.0) {
             double share = remaining / active.size();
             List<FlowGraph.ConnectionEdge> cappedThisPass = new ArrayList<>();
 
             for (FlowGraph.ConnectionEdge edge : active) {
                 double cap = caps.getOrDefault(edge, Double.MAX_VALUE);
-                if (cap <= share + 0.000001) {
+                if (cap <= share) {
                     cappedThisPass.add(edge);
                 }
             }
@@ -550,8 +550,8 @@ public final class FlowEdgeAllocator {
                 normalEdges.add(edge);
                 double demand = getEdgeDemand(graph, edge, effMap, context, extraDemands);
                 double cap = edge.hasFixedLimit()
-                        ? (demand > 0.0001 ? Math.min(demand, edge.fixedFlowLimit()) : edge.fixedFlowLimit())
-                        : (demand > 0.0001 ? demand : Double.MAX_VALUE);
+                        ? (demand > 0.0 ? Math.min(demand, edge.fixedFlowLimit()) : edge.fixedFlowLimit())
+                        : (demand > 0.0 ? demand : Double.MAX_VALUE);
                 capMap.put(edge, cap);
                 if (cap < Double.MAX_VALUE) {
                     totalNormalCap += cap;
@@ -601,7 +601,7 @@ public final class FlowEdgeAllocator {
             return;
         }
 
-        if (totalNormalCap <= 0.0001) {
+        if (totalNormalCap <= 0.0) {
             distributeWeighted(voidEdges, flow, allocations);
             for (FlowGraph.ConnectionEdge edge : normalEdges) {
                 allocations.put(edge, 0.0);
@@ -609,7 +609,7 @@ public final class FlowEdgeAllocator {
             return;
         }
 
-        if (flow >= totalNormalCap - 0.0001) {
+        if (flow >= totalNormalCap) {
             for (FlowGraph.ConnectionEdge edge : normalEdges) {
                 allocations.put(edge, capMap.getOrDefault(edge, 0.0));
             }
@@ -631,7 +631,7 @@ public final class FlowEdgeAllocator {
         List<FlowGraph.ConnectionEdge> active = new ArrayList<>(edges);
         double remaining = flow;
 
-        while (!active.isEmpty() && remaining > 0.0001) {
+        while (!active.isEmpty() && remaining > 0.0) {
             double totalWeight = 0.0;
             for (FlowGraph.ConnectionEdge edge : active) {
                 totalWeight += getEdgeWeight(edge);
@@ -645,7 +645,7 @@ public final class FlowEdgeAllocator {
                         ? (remaining / active.size())
                         : (remaining * (getEdgeWeight(edge) / totalWeight));
                 double cap = caps.getOrDefault(edge, Double.MAX_VALUE);
-                if (cap <= share + 0.000001) {
+                if (cap <= share) {
                     cappedThisPass.add(edge);
                 }
             }
@@ -684,7 +684,7 @@ public final class FlowEdgeAllocator {
             Map<FlowGraph.ConnectionEdge, Double> allocations
     ) {
         if (edges == null || edges.isEmpty()) return;
-        if (flow <= 0.000001) {
+        if (flow <= 0.0) {
             for (FlowGraph.ConnectionEdge edge : edges) {
                 allocations.put(edge, 0.0);
             }
@@ -729,7 +729,7 @@ public final class FlowEdgeAllocator {
                 double demand = getEdgeDemand(graph, edge, effMap, context, extraDemands);
                 demandMap.put(edge, demand);
                 double cap = edge.hasFixedLimit()
-                        ? (demand > 0.0001 ? Math.min(demand, edge.fixedFlowLimit()) : edge.fixedFlowLimit())
+                        ? (demand > 0.0 ? Math.min(demand, edge.fixedFlowLimit()) : edge.fixedFlowLimit())
                         : demand;
                 capMap.put(edge, cap);
                 totalNormalCap += cap;
@@ -752,7 +752,7 @@ public final class FlowEdgeAllocator {
             priorityTiers.computeIfAbsent(edge.priority(), p -> new ArrayList<>()).add(edge);
         }
 
-        if (totalNormalCap <= 0.0001) {
+        if (totalNormalCap <= 0.0) {
             if (!voidEdges.isEmpty()) {
                 if (splitMode == FlowSplitMode.WEIGHTED) {
                     distributeWeighted(voidEdges, totalProducerRate, allocations);
@@ -771,7 +771,7 @@ public final class FlowEdgeAllocator {
             currentFlow = allocateSinglePriorityTier(entry.getValue(), capMap, currentFlow, splitMode, allocations);
         }
 
-        if (currentFlow > 0.0001) {
+        if (currentFlow > 0.0) {
             handlePrioritySurplus(graph, normalEdges, voidEdges, demandMap, currentFlow, allocations, splitMode, extraDemands);
         }
     }
@@ -783,7 +783,7 @@ public final class FlowEdgeAllocator {
             FlowSplitMode splitMode,
             Map<FlowGraph.ConnectionEdge, Double> allocations
     ) {
-        if (currentFlow <= 0.000001) {
+        if (currentFlow <= 0.0) {
             distributeEvenly(tierEdges, 0.0, allocations);
             return 0.0;
         }
@@ -793,12 +793,12 @@ public final class FlowEdgeAllocator {
             tierDemand += capMap.getOrDefault(edge, 0.0);
         }
 
-        if (tierDemand <= 0.0001) {
+        if (tierDemand <= 0.0) {
             distributeEvenly(tierEdges, 0.0, allocations);
             return currentFlow;
         }
 
-        if (currentFlow >= tierDemand - 0.0001) {
+        if (currentFlow >= tierDemand) {
             for (FlowGraph.ConnectionEdge edge : tierEdges) {
                 allocations.put(edge, capMap.get(edge));
             }
@@ -884,7 +884,7 @@ public final class FlowEdgeAllocator {
                     allocations.put(edge, allocations.getOrDefault(edge, 0.0) + surplus * (edgeWeight / shareableWeight));
                 }
             }
-        } else if (splitMode == FlowSplitMode.EQUAL || shareableDemand <= 0.0001) {
+        } else if (splitMode == FlowSplitMode.EQUAL || shareableDemand <= 0.0) {
             double split = surplus / shareableEdges.size();
             for (FlowGraph.ConnectionEdge edge : shareableEdges) {
                 allocations.put(edge, allocations.getOrDefault(edge, 0.0) + split);
@@ -970,7 +970,7 @@ public final class FlowEdgeAllocator {
             return Map.of();
         }
         double prodActualRate = getEffectiveProducerOutputRate(graph, producer, targetEdge.outputIndex(), effMap, visited, context);
-        if (prodActualRate <= 0.00001) {
+        if (prodActualRate <= 0.0) {
             return Map.of();
         }
 
@@ -1064,7 +1064,7 @@ public final class FlowEdgeAllocator {
                 ? dstPage.getGraph().findNodeById(link.targetNodeId())
                 : WorkspaceFlowCoordinator.findConsumerNode(dstPage, srcPageId, producerId);
         if (consumer == null) return 0.0;
-        if (flowResult != null && flowResult.getDemandRate(consumer.getId()) > 0.0001) {
+        if (flowResult != null && flowResult.getDemandRate(consumer.getId()) > 0.0) {
             return flowResult.getDemandRate(consumer.getId());
         }
         return getConnectedConsumerDemand(dstPage.getGraph(), consumer, 0);
@@ -1080,7 +1080,7 @@ public final class FlowEdgeAllocator {
         if (dstPage == null) return target.hasFixedLimit() ? target.fixedLimit() : 0.0;
         RecipeNode consumer = WorkspaceFlowCoordinator.findConsumerNode(dstPage, srcPageId, producerId);
         if (consumer == null) return target.hasFixedLimit() ? target.fixedLimit() : 0.0;
-        if (flowResult != null && flowResult.getDemandRate(consumer.getId()) > 0.0001) {
+        if (flowResult != null && flowResult.getDemandRate(consumer.getId()) > 0.0) {
             return flowResult.getDemandRate(consumer.getId());
         }
         return getConnectedConsumerDemand(dstPage.getGraph(), consumer, 0);

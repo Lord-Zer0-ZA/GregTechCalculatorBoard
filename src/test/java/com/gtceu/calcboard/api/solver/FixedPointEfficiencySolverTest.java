@@ -3,16 +3,84 @@ package com.gtceu.calcboard.api.solver;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
+import com.gtceu.calcboard.api.type.FlowSplitMode;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FixedPointEfficiencySolverTest {
+    @Test
+    void smallPositiveRatesStillLimitEfficiency() {
+        for (int ticks : new int[]{20, 400, 4000}) {
+            FlowGraph graph = new FlowGraph();
+            var producer = RecipeNode.create("Source", ticks, 10, GTVoltageTier.LV);
+            var consumer = RecipeNode.create("Consumer", ticks, 10, GTVoltageTier.LV);
+            producer.setMachineCount(0.0001);
+            consumer.setMachineCount(0.0001);
+            graph.addNode(producer);
+            graph.addNode(consumer);
+            wire(graph, producer, 1, consumer, 2, false);
+            graph.computeNodeEfficiencies();
+            assertEquals(0.5, consumer.getEfficiency(), 1e-9, "ticks " + ticks);
+        }
+    }
+
+    @Test
+    void zeroDemandDoesNotLimitEfficiency() {
+        FlowGraph graph = new FlowGraph();
+        var producer = machine("Source");
+        var consumer = machine("Consumer");
+        graph.addNode(producer);
+        graph.addNode(consumer);
+        wire(graph, producer, 0, consumer, 0, false);
+        graph.computeNodeEfficiencies();
+        assertEquals(0.0, consumer.getInputSlotRate(0, false));
+        assertEquals(1.0, consumer.getEfficiency());
+    }
+
+    @Test
+    void tinySplitsRespectDemandWeightsAndPriority() {
+        FlowGraph graph = new FlowGraph();
+        var junction = RecipeNode.createReroute(0, 0);
+        var first = machine("First");
+        var second = machine("Second");
+        graph.addNode(junction);
+        graph.addNode(first);
+        graph.addNode(second);
+        var iron = ResourceLocation.tryParse("minecraft:iron_ingot");
+        junction.bindRerouteIngredient(IngredientStack.item(iron, "Iron", 1));
+        first.addInput(IngredientStack.item(iron, "Iron", 1));
+        second.addInput(IngredientStack.item(iron, "Iron", 3));
+        var a = new FlowGraph.ConnectionEdge(junction.getId(), 0, first.getId(), 0, 0, 0, 3);
+        var b = new FlowGraph.ConnectionEdge(junction.getId(), 0, second.getId(), 0, 0, 0, 1);
+        graph.addConnection(a);
+        graph.addConnection(b);
+        for (double scale : new double[]{1, 1e-7}) {
+            var efficiencies = Map.of(first.getId(), scale, second.getId(), scale);
+            for (var mode : FlowSplitMode.values()) {
+                junction.setJunctionSplitMode(mode);
+                var rates = FlowEdgeAllocator.calculateOutgoingEdgeAllocations(graph, junction, 0, scale, efficiencies);
+                double share = switch (mode) {
+                    case PROPORTIONAL -> 0.25;
+                    case EQUAL -> 0.5;
+                    case WEIGHTED -> 0.75;
+                };
+                assertEquals(share, rates.getOrDefault(a, 0.0) / scale, 1e-9);
+                assertEquals(1 - share, rates.getOrDefault(b, 0.0) / scale, 1e-9);
+            }
+        }
+        graph.setConnectionPriority(junction.getId(), 0, first.getId(), 0, 1);
+        var rates = FlowEdgeAllocator.calculateOutgoingEdgeAllocations(graph, junction, 0, 1e-7);
+        assertEquals(0.0, rates.get(b), 1e-15);
+        assertEquals(1e-7, rates.values().stream().mapToDouble(rate -> rate).sum(), 1e-15);
+    }
+
     @Test
     void longLineRespectsFeedInEitherInsertionOrder() {
         for (boolean reversed : new boolean[]{false, true}) {

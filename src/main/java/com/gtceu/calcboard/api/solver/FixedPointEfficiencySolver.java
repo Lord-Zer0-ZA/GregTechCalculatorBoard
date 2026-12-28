@@ -237,7 +237,7 @@ public final class FixedPointEfficiencySolver {
         }
         IngredientStack inStack = consumer.getInputs().get(inIdx);
         double nominalInRate = context != null ? context.getInputRate(consumer, inIdx) : consumer.getInputSlotRate(inIdx, false);
-        if (nominalInRate <= 0.00001) {
+        if (nominalInRate <= 0.0) {
             return -1.0;
         }
 

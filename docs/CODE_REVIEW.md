@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 28 December.** Items 1–40 have fixes. [Item 41](#41-small-positive-input-rates-bypass-supply-limits) remains open. Live two-player checks remain pending.
+**Update on 28 December.** Items 1–41 have fixes. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -501,13 +501,13 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 **Medium · Reproduced.** Connect a one-ingot producer to a two-ingot consumer with both machine counts at 0.0001. At 20 ticks per recipe the consumer ran at 50%. At 400 ticks supply was 0.000005/s against demand of 0.00001/s, yet efficiency rose to 100%.
 
-`FixedPointEfficiencySolver.computePortRatio` skips connected inputs at or below 0.00001/s. Keep positive demand in the ratio and check the allocator's absolute thresholds on split lines. Test scale invariance and zero demand separately.
+**Fixed on 28 December.** The solver now compares every positive connected demand with available supply. Wire allocation preserves small flows through splits and priority tiers. Linked pages retain small downstream demands and scale the shortage tolerance down with demand.
+
+**Verification.** `FixedPointEfficiencySolverTest` reproduced 100% efficiency at 400 ticks and a missing proportional allocation. It now checks 50% efficiency at 20, 400 and 4,000 ticks, zero demand, proportional, equal and weighted splits, and priority. `CrossPageJunctionFlowTest` checks the same priority allocation and shortage flags with rates scaled down by a factor of 100 million. All 1,675 StarT/EMI tests and Eclipse null analysis passed. Live UI and multiplayer remain unverified.
 
 ## Recommended order
 
-Check low-rate supply limits (41) next.
-
-Include the save cases in the combined two-player checks.
+Include the save cases from the follow-up reviews in the combined two-player checks.
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 

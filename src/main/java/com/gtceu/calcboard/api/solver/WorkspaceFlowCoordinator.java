@@ -722,7 +722,7 @@ public final class WorkspaceFlowCoordinator {
             allocatedRates.put(consumer.getId(), alloc);
 
             double demand = targetDemands.getOrDefault(target, 0.0);
-            if (demand > 0.0001 && alloc < demand - 0.001) {
+            if (alloc < demand - Math.min(0.001, demand * 1e-6)) {
                 starvedNodeIds.add(consumer.getId());
             }
         }
@@ -731,7 +731,7 @@ public final class WorkspaceFlowCoordinator {
     private static double calculateConsumerDemand(FlowGraph graph, RecipeNode consumerNode) {
         if (graph == null || consumerNode == null) return 0.0;
         double downstreamDemand = FlowEdgeAllocator.getConnectedConsumerDemand(graph, consumerNode, 0);
-        if (downstreamDemand > 0.0001) {
+        if (downstreamDemand > 0.0) {
             return downstreamDemand;
         }
         if (isUnconstrainedRelayConsumer(graph, consumerNode, new HashSet<>())) {
