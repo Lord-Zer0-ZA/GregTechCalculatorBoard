@@ -7,6 +7,7 @@ import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 
 import com.gtceu.calcboard.api.storage.BoardPage;
+import com.gtceu.calcboard.api.storage.WorkspacePageRegistry;
 
 import java.util.*;
 
@@ -39,7 +40,7 @@ public class GroupModuleCommand implements BoardCommand {
         this.capturedNotes = capturedNotes != null ? new ArrayList<>(capturedNotes) : Collections.emptyList();
         this.capturedSubPage = capturedSubPage != null ? capturedSubPage
                 : ((moduleNode != null && !moduleNode.getSubPageId().isEmpty())
-                        ? com.gtceu.calcboard.api.storage.WorkspacePageRegistry.resolvePage(moduleNode.getSubPageId())
+                        ? WorkspacePageRegistry.resolvePage(moduleNode.getSubPageId())
                         : null);
     }
 
@@ -59,6 +60,11 @@ public class GroupModuleCommand implements BoardCommand {
                 moduleNode != null && moduleNode.getSubGraph() != null ? moduleNode.getSubGraph().getFrames() : Collections.emptyList(),
                 moduleNode != null && moduleNode.getSubGraph() != null ? moduleNode.getSubGraph().getStickyNotes() : Collections.emptyList(),
                 null);
+    }
+
+    @Override
+    public boolean readyForUndo(FlowGraph graph) {
+        return capturedSubPage == null || WorkspacePageRegistry.getHandler(graph).readyForRemoval(capturedSubPage);
     }
 
     @Override
@@ -85,7 +91,7 @@ public class GroupModuleCommand implements BoardCommand {
                 graph.addStickyNote(note);
             }
         }
-        cleanUpSubPage();
+        if (capturedSubPage != null) WorkspacePageRegistry.getHandler(graph).removeExpandedPage(graph, capturedSubPage);
     }
 
     @Override
@@ -108,16 +114,9 @@ public class GroupModuleCommand implements BoardCommand {
         restoreSubPage();
     }
 
-    private void cleanUpSubPage() {
-        String subPageId = capturedSubPage != null ? capturedSubPage.getId() : (moduleNode != null ? moduleNode.getSubPageId() : null);
-        if (subPageId != null) {
-            com.gtceu.calcboard.api.solver.FlowGraphModuleHandler.removeModuleSubPageSafely(subPageId);
-        }
-    }
-
     private void restoreSubPage() {
         if (capturedSubPage == null) return;
-        com.gtceu.calcboard.api.storage.WorkspacePageRegistry.restoreModuleSubPage(capturedSubPage);
+        WorkspacePageRegistry.restoreModuleSubPage(capturedSubPage);
     }
 
     @Override

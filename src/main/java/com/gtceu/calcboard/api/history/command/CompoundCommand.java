@@ -18,10 +18,20 @@ public class CompoundCommand implements BoardCommand {
     }
 
     @Override
+    public boolean readyForUndo(FlowGraph graph) {
+        return commands.stream().allMatch(command -> command.readyForUndo(graph));
+    }
+
+    @Override
     public void undo(FlowGraph graph) {
         for (int i = commands.size() - 1; i >= 0; i--) {
             commands.get(i).undo(graph);
         }
+    }
+
+    @Override
+    public boolean readyForRedo(FlowGraph graph) {
+        return commands.stream().allMatch(command -> command.readyForRedo(graph));
     }
 
     @Override

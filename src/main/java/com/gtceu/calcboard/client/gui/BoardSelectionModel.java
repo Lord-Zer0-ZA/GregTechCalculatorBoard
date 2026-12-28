@@ -216,7 +216,7 @@ public class BoardSelectionModel {
     public static BoardCommand.RemoveNodesCommand prepareRemoval(IBoardScreenContext screen, List<RecipeNode> nodes,
                                                                  List<FlowGraph.ConnectionEdge> edges, String description) {
         var removal = new BoardCommand.RemoveNodesCommand(nodes, edges, description);
-        if (removal.readyForRemoval(screen.getGraph())) return screen.ensureEditPermission() ? removal : null;
+        if (removal.readyForRedo(screen.getGraph())) return screen.ensureEditPermission() ? removal : null;
         screen.showToast(Component.translatable("message.gtcalcboard.module_not_ready"));
         return null;
     }

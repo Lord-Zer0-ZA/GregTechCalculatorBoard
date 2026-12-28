@@ -48,11 +48,13 @@ public class RemoveNodesCommand implements BoardCommand {
         return pages;
     }
 
-    public boolean readyForRemoval(FlowGraph graph) {
+    @Override
+    public boolean readyForRedo(FlowGraph graph) {
+        if (capturedSubPages.isEmpty()) return true;
         var workspace = WorkspacePageRegistry.getHandler(graph);
         boolean ready = true;
         for (BoardPage page : capturedSubPages) {
-            ready &= workspace.readyForRemoval(page.getId());
+            ready &= workspace.readyForRemoval(page);
         }
         return ready;
     }
@@ -96,9 +98,8 @@ public class RemoveNodesCommand implements BoardCommand {
         for (RecipeNode n : nodes) {
             graph.removeNode(n);
         }
-        var workspace = WorkspacePageRegistry.getHandler(graph);
-        for (int i = capturedSubPages.size() - 1; i >= 0; i--) {
-            workspace.removeModuleSubPage(capturedSubPages.get(i).getId());
+        if (!capturedSubPages.isEmpty()) {
+            WorkspacePageRegistry.getHandler(graph).removeModulePages(graph, capturedSubPages);
         }
     }
 

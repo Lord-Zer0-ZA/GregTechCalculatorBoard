@@ -66,14 +66,101 @@ public class TeamSubPageModuleIntegrationTest {
 
     @Test
     void deleteNestedModule() {
-        SubPageModuleUndoRedoBugTest.checkRemoval(state.resolvePage(mainPageId), false, () -> state.getRemotePages().size());
-        Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
+        checkNestedRemoval(false);
     }
 
     @Test
     void cutNestedModule() {
-        SubPageModuleUndoRedoBugTest.checkRemoval(state.resolvePage(mainPageId), true, () -> state.getRemotePages().size());
-        Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
+        checkNestedRemoval(true);
+    }
+
+    private RecipeNode removeNestedModule(boolean cut) {
+        var nodes = createTwoConnectedNodes();
+        var outer = teamMainGraph.groupIntoModule(Set.of(nodes[1].getId()), "Outer");
+        String id = outer.getSubPageId();
+        var child = state.getTeamGraph(id);
+        var inner = child.groupIntoModule(Set.of(nodes[1].getId()), "Inner");
+        finish(inner.getSubPageId(), 1, "");
+        finish(id, 1, "");
+        state.setActiveTeamPageId(id);
+        state.autoCommitAndRelease();
+        finish(id, 2, "");
+        state.setActiveTeamPageId(mainPageId);
+        finish(mainPageId, 1, "");
+        SubPageModuleUndoRedoBugTest.removeSelection(teamMainGraph, outer, cut);
+        Assertions.assertEquals(3, state.getRemotePages().size());
+        state.autoCommitAndRelease();
+        return outer;
+    }
+
+    @Test
+    void changedDescendantKeepsWholeTreeAfterParentSave() {
+        var outer = removeNestedModule(true);
+        var inner = state.moduleChildren(outer.getSubPageId()).get(0);
+        state.getRemotePage(inner).incrementRevision();
+        finish(mainPageId, 2, "");
+        Assertions.assertEquals(3, state.getRemotePages().size());
+    }
+
+    @Test
+    void disconnectDiscardsPendingRemoval() {
+        removeNestedModule(false);
+        var reply = new S2CWorkspaceWriteResult(state.getCurrentTeamId(), mainPageId,
+                state.pendingCommitId(mainPageId), 2, "");
+        state.clear();
+        state.setCurrentTeamId(reply.teamId());
+        Assertions.assertFalse(state.finishCommit(reply));
+    }
+
+    private void checkNestedRemoval(boolean cut) {
+        var outer = removeNestedModule(cut);
+        String id = outer.getSubPageId();
+        var inner = state.getTeamGraph(id).getNodes().stream().filter(n -> n.isModule()).findFirst().orElseThrow();
+        var leaf = state.getTeamGraph(inner.getSubPageId());
+        finish(mainPageId, 2, "revision_conflict");
+        Assertions.assertEquals(3, state.getRemotePages().size());
+        state.autoCommitAndRelease();
+        var history = teamMainGraph.getHistoryManager();
+        history.undo(teamMainGraph);
+        finish(mainPageId, 3, "");
+        state.autoCommitAndRelease();
+        finish(mainPageId, 4, "");
+        Assertions.assertEquals(3, state.getRemotePages().size());
+        history.redo(teamMainGraph);
+        state.autoCommitAndRelease();
+        finish(mainPageId, 5, "");
+        Assertions.assertEquals(1, state.getRemotePages().size());
+        history.undo(teamMainGraph);
+        Assertions.assertSame(outer, teamMainGraph.findNodeById(outer.getId()));
+        Assertions.assertSame(inner, state.getTeamGraph(id).findNodeById(inner.getId()));
+        Assertions.assertSame(leaf, state.getTeamGraph(inner.getSubPageId()));
+    }
+
+    @Test
+    void redoCannotRemoveUnseenOrReplacedChild() {
+        var nodes = createTwoConnectedNodes();
+        var module = teamMainGraph.groupIntoModule(Set.of(nodes[1].getId()), "Child");
+        String id = module.getSubPageId();
+        finish(id, 2, "");
+        finish(mainPageId, 1, "");
+        SubPageModuleUndoRedoBugTest.removeSelection(teamMainGraph, module, false);
+        state.autoCommitAndRelease();
+        finish(mainPageId, 3, "");
+        var history = teamMainGraph.getHistoryManager();
+        history.undo(teamMainGraph);
+        finish(id, 4, "");
+        var newer = FlowGraph.deserializeNBT(state.getTeamGraph(id).serializeNBT());
+        var extra = RecipeNode.create("Teammate", 20, 10, GTVoltageTier.LV);
+        newer.addNode(extra);
+        state.getRemotePage(id).incrementRevision();
+        var command = history.peekRedo();
+        Assertions.assertNull(history.redo(teamMainGraph));
+        Assertions.assertSame(command, history.peekRedo());
+        state.applyPageData(id, 5, BlueprintCodec.compressTag(newer.serializeNBT()));
+        Assertions.assertNull(history.redo(teamMainGraph));
+        Assertions.assertSame(command, history.peekRedo());
+        Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
+        Assertions.assertNotNull(state.getTeamGraph(id).findNodeById(extra.getId()));
     }
 
     @Test
@@ -108,7 +195,7 @@ public class TeamSubPageModuleIntegrationTest {
         var selection = new BoardSelectionModel();
         selection.select(outer.getId(), false);
         selection.cutSelection(SubPageModuleUndoRedoBugTest.contextFor(teamMainGraph));
-        Assertions.assertEquals(1, state.getRemotePages().size());
+        Assertions.assertEquals(3, state.getRemotePages().size());
 
         state.setCurrentMode(ClientWorkspaceState.WorkspaceMode.LOCAL);
         var manager = BoardManager.getInstance().getPageManager();
@@ -175,10 +262,20 @@ public class TeamSubPageModuleIntegrationTest {
         Assertions.assertEquals("target", page.getParentPageId());
         Assertions.assertEquals(pasted.getId(), page.getParentModuleNodeId());
         Assertions.assertTrue(page.getGraph().getNodes().stream().anyMatch(n -> n.getName().equals("Distillation Tower")));
+        finish(page.getId(), 2, "");
+        finish("target", 1, "");
+        state.setActiveTeamPageId("target");
         target.getHistoryManager().undo(target);
+        Assertions.assertNotNull(state.getRemotePage(page.getId()));
+        state.autoCommitAndRelease();
+        finish("target", 2, "");
         Assertions.assertNull(state.getRemotePage(page.getId()));
         target.getHistoryManager().redo(target);
         Assertions.assertSame(page.getGraph(), state.getTeamGraph(page.getId()));
+        finish(page.getId(), 3, "");
+        state.getRemotePage(page.getId()).incrementRevision();
+        Assertions.assertNull(target.getHistoryManager().undo(target));
+        Assertions.assertSame(pasted, target.findNodeById(pasted.getId()));
         Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
     }
 
@@ -401,8 +498,12 @@ public class TeamSubPageModuleIntegrationTest {
         Assertions.assertNotNull(state.getRemotePage(subPageId));
         Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
 
+        finish(subPageId, 1, "");
+        finish(mainPageId, 1, "");
         historyManager.undo(teamMainGraph);
-
+        Assertions.assertNotNull(state.getRemotePage(subPageId));
+        state.autoCommitAndRelease();
+        finish(mainPageId, 2, "");
         Assertions.assertNull(state.getRemotePage(subPageId));
         Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
         Assertions.assertTrue(teamMainGraph.getNodes().contains(nodes[0]));
@@ -413,6 +514,10 @@ public class TeamSubPageModuleIntegrationTest {
         Assertions.assertNotNull(state.getRemotePage(subPageId));
         Assertions.assertEquals(PageType.MODULE, state.getRemotePage(subPageId).getPageType());
         Assertions.assertEquals(1, BoardManager.getInstance().getPages().size());
+        Assertions.assertTrue(teamMainGraph.getNodes().contains(moduleNode));
+        finish(subPageId, 3, "");
+        state.getRemotePage(subPageId).incrementRevision();
+        Assertions.assertNull(historyManager.undo(teamMainGraph));
         Assertions.assertTrue(teamMainGraph.getNodes().contains(moduleNode));
     }
 
@@ -492,6 +597,11 @@ public class TeamSubPageModuleIntegrationTest {
         state.autoCommitAndRelease();
         finish(mainPageId, 3, "");
         Assertions.assertNull(state.getRemotePage(id));
+        history.undo(teamMainGraph);
+        finish(id, 4, "");
+        state.getRemotePage(id).incrementRevision();
+        Assertions.assertNull(history.redo(teamMainGraph));
+        Assertions.assertSame(module, teamMainGraph.findNodeById(module.getId()));
     }
 
     @Test

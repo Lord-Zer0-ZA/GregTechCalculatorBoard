@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 28 December.** Items 1–37 have fixes. [Items 38–41](#team-edits-and-rate-calculations-on-28-december-2026) remain open. Live two-player checks remain pending.
+**Update on 28 December.** Items 1–39 have fixes. [Items 40–41](#team-edits-and-rate-calculations-on-28-december-2026) remain open. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -475,11 +475,19 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 `RemoveNodesCommand.redo` removes descendants immediately through `ClientWorkspaceState.removeTeamPage`. Defer cleanup until the matching parent save succeeds, as expansion does for item 25. Cover nested Cut and Delete, rejection, disconnect and undo before acknowledgment.
 
+**Fixed.** Team Delete, Cut, Undo of Paste and Undo of Group now use the parent save acknowledgment path used by expansion. Cleanup requires a matching saved parent without references to the removed pages. If any captured page has a different graph or revision, pending settings or unsaved edits, the client retains the group. Personal removal stays immediate.
+
+`TeamSubPageModuleIntegrationTest` covers nested Cut and Delete, rejection, disconnect, Undo before acknowledgment, successful cleanup and a changed descendant. The server still receives separate revision-checked deletes. A late conflict or lock can leave unreferenced pages or partial cleanup.
+
 ### 39. Redo can delete a teammate's unseen module revision
 
 **High · Reproduced.** Delete a module, undo and acknowledge the restored child at revision 4. Give the server a new machine at revision 5 and send only metadata. The client reported the page unloaded. Redo removed it anyway. The request built by `captureDelete` used revision 5 and passed `C2SDeleteTeamPagePacket.delete`. Undo then restored the older graph without the new machine.
 
 `BoardSelectionModel.prepareRemoval` checks readiness only on initial removal. Bind history cleanup to the child content the player saw. On conflict leave the graph and history intact. Also check Undo of Paste, which delegates to the same removal command.
+
+**Fixed.** History checks the captured child graphs and settings before requesting edit permission or moving a command between stacks. Compound commands check all parts before applying any. Redo of Delete, Cut and Expand and Undo of Paste and Group stop when a child is unavailable or replaced.
+
+`TeamSubPageModuleIntegrationTest` covers metadata arriving before the graph, a replacement graph with a teammate's machine, and stale Paste, Group and Expand history. Live two-player delivery remains unverified.
 
 ### 40. Target Output Rate ignores tier chance boosts
 
@@ -495,7 +503,7 @@ Use the selected output index and the same chance and adapter calculations as `N
 
 ## Recommended order
 
-Handle 38 and 39 together so that child cleanup respects both the parent acknowledgment and the original child version. Follow with 40 and 41.
+Check boosted output targets (40) next, then low-rate supply limits (41).
 
 Include the save cases in the combined two-player checks.
 

@@ -100,6 +100,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     }
 
     private record PageKey(UUID team, String page) {}
+    private record ModuleRemoval(FlowGraph graph, int revision) {}
     private record Submission(UUID id, byte[] bytes) {}
     private record SaveNotice(PageKey page, @Nonnull String message, String title) {}
 
@@ -108,7 +109,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         final FlowGraph graph;
         int base;
         Submission pending;
-        final Map<String, Integer> expandedPages = new HashMap<>();
+        final Set<Map<String, ModuleRemoval>> moduleRemovals = new LinkedHashSet<>();
         boolean editedSinceSend;
         boolean saveAgain;
 
@@ -258,13 +259,12 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (!draft.editedSinceSend && matchesSubmission(draft.graph, sent)) {
             drafts.remove(key(id));
             if (page != null && page.getPageRevision() == revision) {
-                draft.expandedPages.forEach((childId, expected) -> {
-                    var child = getRemotePage(childId);
-                    if (child != null && child.getPageRevision() == expected && !isPageDirty(childId)
-                            && draft.graph.getNodes().stream().noneMatch(n -> childId.equals(n.getSubPageId()))) {
-                        removeTeamPage(childId);
+                for (var removal : draft.moduleRemovals) {
+                    if (draft.graph.getNodes().stream().anyMatch(n -> removal.containsKey(n.getSubPageId()))) continue;
+                    if (removal.entrySet().stream().allMatch(e -> canRemoveModule(e.getKey(), e.getValue()))) {
+                        removal.keySet().forEach(this::removeTeamPage);
                     }
-                });
+                }
             }
             if (page != null && page.getPageRevision() > revision) requestPageDataIfNeeded(id);
         } else if (draft.saveAgain) {
@@ -973,20 +973,39 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         }
     }
 
+    private boolean canRemoveModule(String id, ModuleRemoval expected) {
+        return isPageLoaded(id) && cachedGraph(id) == expected.graph()
+                && getRemotePage(id).getPageRevision() == expected.revision()
+                && !isPageDirty(id) && !pendingSettings.containsKey(id);
+    }
+
     @Override
     public void removeExpandedPage(FlowGraph parent, BoardPage child) {
+        removeModulePages(parent, List.of(child));
+    }
+
+    @Override
+    public void removeModulePages(FlowGraph parent, List<BoardPage> pages) {
         if (!isCollaborationEnabled()) {
-            removeModuleSubPage(child.getId());
+            for (BoardPage page : pages) removeModuleSubPage(page.getId());
             return;
         }
-        // Keep the child on the server until the expanded parent has actually been saved.
-        String id = child.getId();
         var owner = findPageForGraph(parent);
-        if (owner == null || owner.getGraph() != parent || !isPageLoaded(id)
-                || cachedGraph(id) != child.getGraph() || isPageDirty(id)) return;
+        if (owner == null || owner.getGraph() != parent) return;
         markPageDirty(owner.getId());
         Draft draft = drafts.get(key(owner.getId()));
-        if (draft != null) draft.expandedPages.put(id, getRemotePage(id).getPageRevision());
+        if (draft == null) return;
+        // Keep the entire subtree if any of its pages cannot safely be removed.
+        Map<String, ModuleRemoval> removal = new LinkedHashMap<>();
+        for (BoardPage page : pages) {
+            String id = page.getId();
+            var remote = getRemotePage(id);
+            if (remote == null) return;
+            var expected = new ModuleRemoval(page.getGraph(), remote.getPageRevision());
+            if (!canRemoveModule(id, expected)) return;
+            removal.put(id, expected);
+        }
+        draft.moduleRemovals.add(removal);
     }
 
     @Override

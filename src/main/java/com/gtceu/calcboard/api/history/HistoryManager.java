@@ -3,6 +3,7 @@ package com.gtceu.calcboard.api.history;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.function.BooleanSupplier;
 
 /**
  * Manages the per-page Undo and Redo command history using a lightweight vector/delta model.
@@ -23,7 +24,12 @@ public class HistoryManager {
     }
 
     public BoardCommand undo(FlowGraph graph) {
-        if (undoStack.isEmpty() || graph == null) return null;
+        return undo(graph, () -> true);
+    }
+
+    public BoardCommand undo(FlowGraph graph, BooleanSupplier allowEdit) {
+        if (undoStack.isEmpty() || graph == null || !undoStack.peek().readyForUndo(graph)) return null;
+        if (!allowEdit.getAsBoolean()) return null;
         BoardCommand cmd = undoStack.pop();
         cmd.undo(graph);
         redoStack.push(cmd);
@@ -31,7 +37,12 @@ public class HistoryManager {
     }
 
     public BoardCommand redo(FlowGraph graph) {
-        if (redoStack.isEmpty() || graph == null) return null;
+        return redo(graph, () -> true);
+    }
+
+    public BoardCommand redo(FlowGraph graph, BooleanSupplier allowEdit) {
+        if (redoStack.isEmpty() || graph == null || !redoStack.peek().readyForRedo(graph)) return null;
+        if (!allowEdit.getAsBoolean()) return null;
         BoardCommand cmd = redoStack.pop();
         cmd.redo(graph);
         undoStack.push(cmd);

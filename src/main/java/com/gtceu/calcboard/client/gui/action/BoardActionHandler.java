@@ -562,8 +562,8 @@ public class BoardActionHandler {
 
     public void undo() {
         FlowGraph graph = screen.getGraph();
-        if (graph == null || !graph.getHistoryManager().canUndo() || !screen.ensureEditPermission()) return;
-        BoardCommand cmd = graph.getHistoryManager().undo(graph);
+        if (graph == null) return;
+        BoardCommand cmd = graph.getHistoryManager().undo(graph, screen::ensureEditPermission);
         if (cmd != null) {
             screen.rebuildWidgets();
             screen.markSummaryDirty();
@@ -574,8 +574,8 @@ public class BoardActionHandler {
 
     public void redo() {
         FlowGraph graph = screen.getGraph();
-        if (graph == null || !graph.getHistoryManager().canRedo() || !screen.ensureEditPermission()) return;
-        BoardCommand cmd = graph.getHistoryManager().redo(graph);
+        if (graph == null) return;
+        BoardCommand cmd = graph.getHistoryManager().redo(graph, screen::ensureEditPermission);
         if (cmd != null) {
             screen.rebuildWidgets();
             screen.markSummaryDirty();

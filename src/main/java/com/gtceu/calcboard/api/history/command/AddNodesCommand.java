@@ -27,6 +27,11 @@ public class AddNodesCommand implements BoardCommand {
     }
 
     @Override
+    public boolean readyForUndo(FlowGraph graph) {
+        return removal.readyForRedo(graph);
+    }
+
+    @Override
     public void undo(FlowGraph graph) {
         removal.redo(graph);
     }

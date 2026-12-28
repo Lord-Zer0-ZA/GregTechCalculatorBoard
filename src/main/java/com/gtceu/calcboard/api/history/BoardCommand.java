@@ -17,6 +17,10 @@ import java.util.*;
  */
 public interface BoardCommand {
 
+    default boolean readyForUndo(FlowGraph graph) { return true; }
+
+    default boolean readyForRedo(FlowGraph graph) { return true; }
+
     void undo(FlowGraph graph);
 
     void redo(FlowGraph graph);

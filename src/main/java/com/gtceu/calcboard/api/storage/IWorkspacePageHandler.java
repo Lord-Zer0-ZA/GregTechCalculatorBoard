@@ -26,6 +26,13 @@ public interface IWorkspacePageHandler {
 
     java.util.List<String> moduleChildren(String parentId);
 
+    default boolean readyForRemoval(BoardPage captured) {
+        var current = resolvePage(captured.getId());
+        return readyForRemoval(captured.getId()) && current != null && current.getGraph() == captured.getGraph()
+                && current.getDefaultVoltageTier() == captured.getDefaultVoltageTier()
+                && current.isAutoEquipEnergyHatches() == captured.isAutoEquipEnergyHatches();
+    }
+
     default boolean readyForRemoval(String pageId) {
         return true;
     }
@@ -55,6 +62,10 @@ public interface IWorkspacePageHandler {
      * @param subPageId the identifier of the subpage to remove
      */
     void removeModuleSubPage(String subPageId);
+
+    default void removeModulePages(FlowGraph parent, java.util.List<BoardPage> pages) {
+        for (int i = pages.size() - 1; i >= 0; i--) removeModuleSubPage(pages.get(i).getId());
+    }
 
     default void removeExpandedPage(FlowGraph parent, BoardPage child) {
         removeModuleSubPage(child.getId());

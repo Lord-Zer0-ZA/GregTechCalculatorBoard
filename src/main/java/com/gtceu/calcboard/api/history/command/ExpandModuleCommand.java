@@ -83,6 +83,11 @@ public class ExpandModuleCommand implements BoardCommand {
     }
 
     @Override
+    public boolean readyForRedo(FlowGraph graph) {
+        return capturedSubPage == null || WorkspacePageRegistry.getHandler(graph).readyForRemoval(capturedSubPage);
+    }
+
+    @Override
     public void redo(FlowGraph graph) {
         graph.removeNode(moduleNode);
         for (FlowGraph.ConnectionEdge e : moduleEdges) {
