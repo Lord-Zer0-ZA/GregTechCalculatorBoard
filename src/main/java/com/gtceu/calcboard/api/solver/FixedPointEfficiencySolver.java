@@ -104,7 +104,7 @@ public final class FixedPointEfficiencySolver {
         solveOrder.sort(Comparator.comparingInt(node -> -rank.get(node.getId())));
 
         List<PrecomputedLoopMeta> loopMetas = precomputeLoopMetas(graph, context, context.edgeIndex(), sccs);
-        List<PrecomputedDampedLoopMeta> dampedLoopMetas = precomputeDampedLoopMetas(graph, context, context.edgeIndex(), sccs);
+        List<PrecomputedDampedLoopMeta> dampedLoopMetas = precomputeDampedLoopMetas(graph, context, context.edgeIndex(), sccs, effMap);
 
         for (int iter = 0; iter < 10; iter++) {
             boolean changed = false;
@@ -408,18 +408,21 @@ public final class FixedPointEfficiencySolver {
         if (graph == null || graph.getConnections().isEmpty()) return new ArrayList<>();
         var edgeIndex = context != null ? context.edgeIndex() : FlowEdgeAllocator.buildEdgeIndex(graph);
         return precomputeDampedLoopMetas(graph, context, edgeIndex,
-                ProcessStabilityAnalyzer.findStronglyConnectedComponents(graph, edgeIndex));
+                ProcessStabilityAnalyzer.findStronglyConnectedComponents(graph, edgeIndex), new HashMap<>());
     }
 
     private static List<PrecomputedDampedLoopMeta> precomputeDampedLoopMetas(
             FlowGraph graph, FlowEdgeAllocator.SolverContext context,
-            FlowEdgeAllocator.CachedEdgeIndex edgeIndex, List<Set<String>> sccs) {
+            FlowEdgeAllocator.CachedEdgeIndex edgeIndex, List<Set<String>> sccs,
+            Map<String, Double> efficiencies) {
         List<PrecomputedDampedLoopMeta> result = new ArrayList<>();
         for (Set<String> scc : sccs) {
             if (scc.size() < 2 && !ProcessStabilityAnalyzer.hasSelfLoop(graph, scc, edgeIndex)) {
                 continue;
             }
-            collectDampedMetasForScc(graph, scc, edgeIndex, context, result);
+            if (!solveClosedReturns(graph, scc, edgeIndex, context, efficiencies)) {
+                collectDampedMetasForScc(graph, scc, edgeIndex, context, result);
+            }
         }
         return result;
     }
@@ -474,6 +477,50 @@ public final class FixedPointEfficiencySolver {
             double prod = prodTotals.getOrDefault(res, 0.0);
             result.add(new PrecomputedDampedLoopMeta(scc, res, loopGain, dem, prod, extEdges));
         }
+    }
+
+    // Multiplying every port ratio counts shared paths more than once in coupled cycles.
+    private static boolean solveClosedReturns(FlowGraph graph, Set<String> scc,
+            FlowEdgeAllocator.CachedEdgeIndex index, FlowEdgeAllocator.SolverContext context,
+            Map<String, Double> efficiencies) {
+        Map<String, Double> bounds = new HashMap<>();
+        int wires = 0;
+        for (String id : scc) {
+            RecipeNode node = graph.findNodeById(id);
+            if (node == null || (node.isReroute() && (node.isInfiniteSupply() || node.isExternalSupply()
+                    || node.isFixedDrain() || !node.getExportTargets().isEmpty()))) return false;
+            bounds.put(id, 1.0);
+            for (var edge : index.getInEdges(id)) {
+                if (!scc.contains(edge.fromNodeId())
+                        || index.getInPortEdges(id, edge.inputIndex()).size() != 1
+                        || index.getOutPortEdges(edge.fromNodeId(), edge.outputIndex()).size() != 1) {
+                    return false;
+                }
+                wires++;
+            }
+        }
+        if (wires <= scc.size()) return false;
+
+        // Each dedicated wire bounds its consumer by a multiple of its supplier.
+        // After all simple paths, further reductions indicate a lossy cycle.
+        for (int pass = 0; pass < scc.size(); pass++) {
+            boolean changed = false;
+            for (String id : scc) {
+                RecipeNode node = graph.findNodeById(id);
+                if (node == null || node.isReroute()) continue;
+                double limit = computeConsumerEfficiency(graph, node, List.of(), List.of(), bounds, context);
+                if (limit < bounds.get(id) * (1 - 1e-10)) {
+                    bounds.put(id, limit);
+                    changed = true;
+                }
+            }
+            if (!changed) {
+                efficiencies.putAll(bounds);
+                return true;
+            }
+        }
+        for (String id : scc) efficiencies.put(id, 0.0);
+        return false;
     }
 
     public static List<FlowGraph.ConnectionEdge> findExternalEdgesForResource(

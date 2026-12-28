@@ -415,7 +415,7 @@ Label the action and result as copying the current page, distinguish a draft and
 
 ## Solver comparison with diaeHajib on 23 December 2026
 
-Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/d3f43386812962f9cb95c431ac0f21b829ab77d4) and the separate [Diesel commit](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/811ad1f9aaea8a05ee88da7908efcc75d7834100). The common ancestor is 2.4.0. Temporary JUnit checks imported five saved boards into **our** StarT/EMI build through `BlueprintCodec`. No external code was run or merged. Items 34 and 36 remain open.
+Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/d3f43386812962f9cb95c431ac0f21b829ab77d4) and the separate [Diesel commit](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/811ad1f9aaea8a05ee88da7908efcc75d7834100). The common ancestor is 2.4.0. Temporary JUnit checks imported five saved boards into **our** StarT/EMI build through `BlueprintCodec`. No external code was run or merged. Only item 36 remains open.
 
 ### 34. A viable bauxite recycling loop reports zero production
 
@@ -424,6 +424,10 @@ Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.
 Using our nominal port rates, the following efficiencies satisfy all 13 connected input demands. Each source port has one wire. The mixer, centrifuge and fluid heater run at 100%, cracker at 12.5%, cracked slurry reactor at 25%, sulfur trioxide reactor at 0.4%, distillery at 50%, separator at 80% and blast furnace at 6%. For example, the cracked slurry reactor supplies 160 × 0.25 = 40 units/s and the sulfur trioxide reactor returns 10,000 × 0.004 = 40 units/s.
 
 Check coupled recycling paths together before classifying them as decaying. Preserve zero for genuinely lossy loops without makeup feed. Check every connected input, repeat solves and insert a passive junction. This concerns sustained output after priming, not startup inventory.
+
+**Fixed on 28 December.** The aggregate calculation combined the heater’s 4 units/s of connected water demand with 10,040 units/s of unwired demand. For closed, coupled cycles with dedicated wires, the solver now starts at full capacity and tightens each machine’s limit using its connected inputs. A limit still falling after one pass per node indicates an unsustainable return. Split ports and external feeds retain the existing allocation logic.
+
+The imported board matched all nine efficiencies above in both orders, producing 0.96 aluminium dust/s. `FixedPointEfficiencySolverTest` checks each connected demand, repeated solves, both machine orders and a passive acid junction. Returning 9,999 of 10,000 acid units without makeup stops the loop. All 1,666 StarT/EMI tests and Eclipse null analysis passed. Startup inventory, in-game output and multiplayer remain unverified.
 
 ### 35. Long lines can outrun their feed when inserted downstream first
 
@@ -451,7 +455,7 @@ Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the h
 
 ## Recommended order
 
-Include the save cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
+Include the save cases in the combined two-player checks. Repeat the Diesel measurements (36) after the solve order and recycling fixes.
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 
