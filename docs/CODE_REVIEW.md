@@ -327,7 +327,7 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Follow-up review on 23 December 2026
 
-Reviewed `5cf2675` on the StarT/EMI profile. Items 32–33 remain open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
+Reviewed `5cf2675` on the StarT/EMI profile. Item 33 remains open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
 
 **Reproduced** means a temporary JUnit probe against the current classes. Eight checks reproduced eight findings. The normal suite passed all 1,650 tests with none skipped, and Eclipse null analysis passed. The export and import probes replayed the calls made by the dialogs. The expansion probes invoked the widget handler with the test screen context. Network checks used in-memory packets and workspace data. The probes were kept outside the default suite. **Source review** indicates a remaining runtime check.
 
@@ -385,7 +385,7 @@ Team cleanup waits for a successful acknowledgment matching the expanded parent 
 
 **Fixed on 24 December.** The widget now records the command created by the expansion code using the same registered page. Undo restores the original page and redo keeps boundary pins off the parent. Personal expansion moves nested pages before orphan cleanup. For team pages whose former parent is gone, return navigation resolves the containing module from cached graphs. This does not rewrite nested server metadata.
 
-`TeamSubPageModuleIntegrationTest` and `SubPageModuleUndoRedoBugTest` exercise expansion, undo, nested page lookup and redo. Check live navigation and packet delivery separately. Item 32 still affects settings after restoration.
+`TeamSubPageModuleIntegrationTest` and `SubPageModuleUndoRedoBugTest` exercise expansion, undo, nested page lookup and redo. Check live navigation and packet delivery separately. Item 32 covers restored settings.
 
 ### 31. An identical team graph reply clears undo history
 
@@ -399,7 +399,9 @@ Team cleanup waits for a successful acknowledgment matching the expanded parent 
 
 **Medium · Reproduced.** Restored an HV child via `client/team/ClientWorkspaceState.java:839–848`. After upload, acknowledgment and metadata refresh its tier was unset. The local page receives settings, but `sendGraph` omits them and server creation uses defaults. Late-join synchronization then faithfully distributes those defaults.
 
-Preserve settings on creation and restore without overriding a teammate's settings on later graph saves. Extend `WorkspaceMetadataUpdateTest` to check tier and hatch state after NBT reload and on a second client.
+**Fixed on 28 December.** Direct and chunked graph uploads carry the voltage tier and automatic hatch setting on revision zero. The server applies them only when creating the page. Later graph saves leave the server settings alone. Both sides need protocol `2.6.0`.
+
+`WorkspaceMetadataUpdateTest` reproduced the missing HV tier before the fix. It checks undo with automatic hatches disabled, server NBT reload, metadata refresh on the original and a second client, direct restoration and one- and two-chunk autosaves after a teammate changes settings. All 1,663 StarT/EMI tests and Eclipse null analysis passed. Live multiplayer remains unverified.
 
 ### 33. Recent Saves labels current content as an earlier revision
 
@@ -441,7 +443,7 @@ Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the h
 
 ## Recommended order
 
-Continue with settings and history (32–33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
+Continue with Recent Saves (33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 

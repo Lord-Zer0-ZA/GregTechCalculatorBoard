@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.client.team;
 
+import com.gtceu.calcboard.api.team.TeamWorkspacePage.Settings;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.c2s.C2SChunkedCommitPacket;
 import net.minecraftforge.api.distmarker.Dist;
@@ -27,12 +28,12 @@ public final class ClientChunkedStreamHelper {
                                         int revision, String commitMessage, byte[] compressedNBT,
                                         int addedNodes, int modifiedNodes, int deletedNodes) {
         return commitPageSafely(NetworkHandler::sendToServer, teamId, pageId, pageTitle, folderPath, pageType,
-                parentPageId, parentModuleNodeId, revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes);
+                parentPageId, parentModuleNodeId, Settings.DEFAULT, revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes);
     }
 
     static UUID commitPageSafely(Consumer<C2SChunkedCommitPacket> send, UUID teamId, String pageId, String pageTitle,
                                  String folderPath, String pageType, String parentPageId, String parentModuleNodeId,
-                                 int revision, String commitMessage, byte[] compressedNBT,
+                                 Settings settings, int revision, String commitMessage, byte[] compressedNBT,
                                  int addedNodes, int modifiedNodes, int deletedNodes) {
         byte[] payload = compressedNBT != null ? compressedNBT : new byte[0];
         UUID transferId = UUID.randomUUID();
@@ -44,7 +45,7 @@ public final class ClientChunkedStreamHelper {
             send.accept(new C2SChunkedCommitPacket(
                     transferId, teamId, pageId, pageTitle, folderPath, revision, commitMessage,
                     i, totalChunks, chunk, addedNodes, modifiedNodes, deletedNodes,
-                    pageType, parentPageId, parentModuleNodeId
+                    pageType, parentPageId, parentModuleNodeId, settings
             ));
         }
         return transferId;

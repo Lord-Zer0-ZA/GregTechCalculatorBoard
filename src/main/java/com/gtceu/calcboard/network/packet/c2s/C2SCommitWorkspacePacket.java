@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.network.packet.c2s;
 
+import com.gtceu.calcboard.api.team.TeamWorkspacePage.Settings;
 import com.gtceu.calcboard.api.storage.PageType;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.s2c.S2CLockResultPacket;
@@ -35,12 +36,13 @@ public class C2SCommitWorkspacePacket {
     private final String pageType;
     private final String parentPageId;
     private final String parentModuleNodeId;
+    private final Settings settings;
 
     public C2SCommitWorkspacePacket(UUID teamId, String pageId, String pageTitle, String folderPath, int revision, String commitMessage, byte[] compressedNBT, int addedNodes, int modifiedNodes, int deletedNodes, String pageType, String parentPageId, String parentModuleNodeId) {
-        this(UUID.randomUUID(), teamId, pageId, pageTitle, folderPath, revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes, pageType, parentPageId, parentModuleNodeId);
+        this(UUID.randomUUID(), teamId, pageId, pageTitle, folderPath, revision, commitMessage, compressedNBT, addedNodes, modifiedNodes, deletedNodes, pageType, parentPageId, parentModuleNodeId, Settings.DEFAULT);
     }
 
-    public C2SCommitWorkspacePacket(UUID requestId, UUID teamId, String pageId, String pageTitle, String folderPath, int revision, String commitMessage, byte[] compressedNBT, int addedNodes, int modifiedNodes, int deletedNodes, String pageType, String parentPageId, String parentModuleNodeId) {
+    public C2SCommitWorkspacePacket(UUID requestId, UUID teamId, String pageId, String pageTitle, String folderPath, int revision, String commitMessage, byte[] compressedNBT, int addedNodes, int modifiedNodes, int deletedNodes, String pageType, String parentPageId, String parentModuleNodeId, Settings settings) {
         this.requestId = requestId;
         this.teamId = teamId != null ? teamId : new UUID(0L, 0L);
         this.pageId = pageId != null ? pageId : "default";
@@ -55,6 +57,7 @@ public class C2SCommitWorkspacePacket {
         this.pageType = pageType != null ? pageType : "STANDARD";
         this.parentPageId = parentPageId != null ? parentPageId : "";
         this.parentModuleNodeId = parentModuleNodeId != null ? parentModuleNodeId : "";
+        this.settings = settings;
     }
 
     public C2SCommitWorkspacePacket(UUID teamId, String pageId, String pageTitle, String folderPath, int revision, String commitMessage, byte[] compressedNBT, int addedNodes, int modifiedNodes, int deletedNodes) {
@@ -80,6 +83,7 @@ public class C2SCommitWorkspacePacket {
         this.pageType = buf.isReadable() ? buf.readUtf(64) : "STANDARD";
         this.parentPageId = buf.isReadable() ? buf.readUtf(256) : "";
         this.parentModuleNodeId = buf.isReadable() ? buf.readUtf(256) : "";
+        this.settings = revision == 0 ? Settings.read(buf) : Settings.DEFAULT;
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -97,6 +101,7 @@ public class C2SCommitWorkspacePacket {
         buf.writeUtf(pageType != null ? pageType : "STANDARD");
         buf.writeUtf(parentPageId != null ? parentPageId : "");
         buf.writeUtf(parentModuleNodeId != null ? parentModuleNodeId : "");
+        if (revision == 0) settings.write(buf);
     }
 
     public UUID getRequestId() {
@@ -189,6 +194,7 @@ public class C2SCommitWorkspacePacket {
         }
         page = workspace.commitPageGraph(pageId, pageTitle, folderPath, PageType.fromNameSafe(pageType, PageType.STANDARD),
                 parentPageId, parentModuleNodeId, compressedNBT);
+        if (revision == 0) page.applySettings(settings.tier(), settings.hatches());
         return new S2CWorkspaceWriteResult(teamId, pageId, requestId, page.getPageRevision(), "");
     }
 }

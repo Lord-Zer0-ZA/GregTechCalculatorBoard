@@ -181,7 +181,7 @@ public class S2CSyncWorkspaceMetaPacket {
         }
         if (buf.isReadable()) {
             for (PageMeta page : pages) {
-                page.setSettings(new Settings(buf.readByte(), buf.readBoolean()));
+                page.setSettings(Settings.read(buf));
             }
         }
     }
@@ -204,8 +204,7 @@ public class S2CSyncWorkspaceMetaPacket {
         }
         for (PageMeta pm : pages) {
             Settings settings = pm.getSettings();
-            buf.writeByte(settings == null ? -1 : settings.tier());
-            buf.writeBoolean(settings == null || settings.hatches());
+            (settings == null ? Settings.DEFAULT : settings).write(buf);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.gtceu.calcboard.network.packet.c2s;
 
+import com.gtceu.calcboard.api.team.TeamWorkspacePage.Settings;
 import com.gtceu.calcboard.network.NetworkHandler;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.server.storage.*;
@@ -35,11 +36,12 @@ public class C2SChunkedCommitPacket {
     private final String pageType;
     private final String parentPageId;
     private final String parentModuleNodeId;
+    private final Settings settings;
 
     public C2SChunkedCommitPacket(UUID transferId, UUID teamId, String pageId, String pageTitle, String folderPath, int revision,
                                   String commitMessage, int chunkIndex, int totalChunks, byte[] chunkData,
                                   int addedNodes, int modifiedNodes, int deletedNodes,
-                                  String pageType, String parentPageId, String parentModuleNodeId) {
+                                  String pageType, String parentPageId, String parentModuleNodeId, Settings settings) {
         this.transferId = transferId != null ? transferId : UUID.randomUUID();
         this.teamId = teamId != null ? teamId : new UUID(0L, 0L);
         this.pageId = pageId != null ? pageId : "default";
@@ -56,18 +58,19 @@ public class C2SChunkedCommitPacket {
         this.pageType = pageType != null ? pageType : "STANDARD";
         this.parentPageId = parentPageId != null ? parentPageId : "";
         this.parentModuleNodeId = parentModuleNodeId != null ? parentModuleNodeId : "";
+        this.settings = settings;
     }
 
     public C2SChunkedCommitPacket(UUID transferId, UUID teamId, String pageId, String pageTitle, String folderPath, int revision,
                                   String commitMessage, int chunkIndex, int totalChunks, byte[] chunkData,
                                   int addedNodes, int modifiedNodes, int deletedNodes) {
-        this(transferId, teamId, pageId, pageTitle, folderPath, revision, commitMessage, chunkIndex, totalChunks, chunkData, addedNodes, modifiedNodes, deletedNodes, "STANDARD", "", "");
+        this(transferId, teamId, pageId, pageTitle, folderPath, revision, commitMessage, chunkIndex, totalChunks, chunkData, addedNodes, modifiedNodes, deletedNodes, "STANDARD", "", "", Settings.DEFAULT);
     }
 
     public C2SChunkedCommitPacket(UUID transferId, UUID teamId, String pageId, String pageTitle, int revision,
                                   String commitMessage, int chunkIndex, int totalChunks, byte[] chunkData,
                                   int addedNodes, int modifiedNodes, int deletedNodes) {
-        this(transferId, teamId, pageId, pageTitle, "", revision, commitMessage, chunkIndex, totalChunks, chunkData, addedNodes, modifiedNodes, deletedNodes, "STANDARD", "", "");
+        this(transferId, teamId, pageId, pageTitle, "", revision, commitMessage, chunkIndex, totalChunks, chunkData, addedNodes, modifiedNodes, deletedNodes, "STANDARD", "", "", Settings.DEFAULT);
     }
 
     public C2SChunkedCommitPacket(FriendlyByteBuf buf) {
@@ -87,6 +90,7 @@ public class C2SChunkedCommitPacket {
         this.pageType = buf.isReadable() ? buf.readUtf(64) : "STANDARD";
         this.parentPageId = buf.isReadable() ? buf.readUtf(256) : "";
         this.parentModuleNodeId = buf.isReadable() ? buf.readUtf(256) : "";
+        this.settings = revision == 0 ? Settings.read(buf) : Settings.DEFAULT;
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -106,6 +110,7 @@ public class C2SChunkedCommitPacket {
         buf.writeUtf(pageType != null ? pageType : "STANDARD");
         buf.writeUtf(parentPageId != null ? parentPageId : "");
         buf.writeUtf(parentModuleNodeId != null ? parentModuleNodeId : "");
+        if (revision == 0) settings.write(buf);
     }
 
     public UUID getTransferId() {
@@ -199,6 +204,6 @@ public class C2SChunkedCommitPacket {
     C2SCommitWorkspacePacket assembledCommit(byte[] completeNBT) {
         return new C2SCommitWorkspacePacket(transferId, teamId, pageId, pageTitle, folderPath, revision,
                 commitMessage, completeNBT, addedNodes, modifiedNodes, deletedNodes, pageType,
-                parentPageId, parentModuleNodeId);
+                parentPageId, parentModuleNodeId, settings);
     }
 }

@@ -207,7 +207,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
     private UUID sendGraph(TeamWorkspacePage page, int revision, String message, byte[] data, int nodes) {
         return ClientChunkedStreamHelper.commitPageSafely(sendChunk, currentTeamId, page.getPageId(), page.getTitle(),
                 page.getFolderPath(), page.getPageType().name(), page.getParentPageId(), page.getParentModuleNodeId(),
-                revision, message, data, nodes, 0, 0);
+                Settings.of(page), revision, message, data, nodes, 0, 0);
     }
 
     private UUID submitDraft(String pageId, String message) {

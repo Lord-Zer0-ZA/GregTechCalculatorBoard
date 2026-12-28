@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.team;
 
+import com.gtceu.calcboard.api.type.GTVoltageTier;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.nbt.CompoundTag;
 import java.util.UUID;
 
@@ -201,6 +203,18 @@ public class TeamWorkspacePage {
     }
 
     public record Settings(byte tier, boolean hatches) {
+        public static final Settings DEFAULT = new Settings((byte) -1, true);
+
+        public static Settings read(FriendlyByteBuf buf) {
+            byte tier = buf.readByte();
+            return new Settings(tier >= 0 && tier < GTVoltageTier.values().length ? tier : -1, buf.readBoolean());
+        }
+
+        public void write(FriendlyByteBuf buf) {
+            buf.writeByte(tier);
+            buf.writeBoolean(hatches);
+        }
+
         public static Settings of(TeamWorkspacePage page) {
             return new Settings(page.getDefaultVoltageTierOrdinal(), page.isAutoEquipEnergyHatches());
         }

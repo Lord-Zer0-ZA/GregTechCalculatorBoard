@@ -298,6 +298,7 @@ class WorkspaceMetadataUpdateTest {
         client.setActiveTeamPageId("page_main");
         assertEquals(split ? 2 : 1, uploads.size());
         var commit = receive(uploads);
+        server.getPage("module").applySettings((byte) GTVoltageTier.MV.ordinal(), false);
         assertTrue(client.finishCommit(commit.applyGraph(server)));
         assertFalse(client.isPageDirty("module"));
 
@@ -309,6 +310,8 @@ class WorkspaceMetadataUpdateTest {
         var page = client.getTeamPageAsBoardPage("module");
         assertEquals(PageType.MODULE, page.getPageType());
         assertEquals("Factory", page.getFolderPath());
+        assertEquals(GTVoltageTier.MV, page.getDefaultVoltageTier());
+        assertFalse(page.isAutoEquipEnergyHatches());
         assertEquals("page_main", page.getParentPageId());
         assertEquals("steel-node", page.getParentModuleNodeId());
         assertNotNull(client.getTeamGraph("module").getNode(edit.getId()));
@@ -364,6 +367,7 @@ class WorkspaceMetadataUpdateTest {
         module.setPageType(PageType.MODULE);
         module.setParentPageId("page_main");
         module.setParentModuleNodeId("steel-node");
+        module.applySettings((byte) GTVoltageTier.HV.ordinal(), false);
         server.addOrUpdatePage(module);
         var uploads = new ArrayList<C2SChunkedCommitPacket>();
         var client = new RecordingWorkspace(uploads);
@@ -379,10 +383,19 @@ class WorkspaceMetadataUpdateTest {
         assertTrue(result.revision() > 1);
         assertTrue(client.finishCommit(result));
         assertFalse(client.isPageDirty("child"));
+        server = TeamWorkspaceData.fromNBT(server.toNBT());
         var restored = server.getPage("child");
         assertTrue(restored.isModuleSubPage());
         assertEquals("page_main", restored.getParentPageId());
         assertEquals("steel-node", restored.getParentModuleNodeId());
+        var fresh = new RecordingWorkspace(new ArrayList<>());
+        for (var viewer : List.of(client, fresh)) {
+            viewer.updateWorkspaceMeta(server.buildMetaPacket());
+            viewer.applyPageData("child", restored.getPageRevision(), restored.getCompressedGraphData());
+            var child = viewer.getTeamPageAsBoardPage("child");
+            assertEquals(GTVoltageTier.HV, child.getDefaultVoltageTier());
+            assertFalse(child.isAutoEquipEnergyHatches());
+        }
     }
 
     @Test
@@ -415,8 +428,18 @@ class WorkspaceMetadataUpdateTest {
         assertNull(server.getPage("B"));
 
         server = TeamWorkspaceData.fromNBT(server.toNBT());
-        var restore = new C2SCommitWorkspacePacket(team, "B", "Steel", 0, "restore", new byte[]{2}, 0, 0, 0);
+        var settings = new TeamWorkspacePage.Settings((byte) GTVoltageTier.HV.ordinal(), false);
+        var restore = new C2SCommitWorkspacePacket(UUID.randomUUID(), team, "B", "Steel", "", 0, "restore",
+                new byte[]{2}, 0, 0, 0, "STANDARD", "", "", settings);
+        var buf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            restore.encode(buf);
+            restore = new C2SCommitWorkspacePacket(buf);
+        } finally {
+            buf.release();
+        }
         assertTrue(restore.applyGraph(server).revision() > 5);
+        assertEquals(settings, TeamWorkspacePage.Settings.of(server.getPage("B")));
         assertEquals(conflict, restore.applyGraph(server).errorKey());
         assertEquals(conflict, direct.applyGraph(server).errorKey());
         assertEquals(conflict, delayed.applyGraph(server).errorKey());
