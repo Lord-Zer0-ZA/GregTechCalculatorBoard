@@ -49,6 +49,8 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
 
     private final Map<String, TeamWorkspacePage> remotePages = new LinkedHashMap<>();
     private final Map<String, FlowGraph> teamGraphs = new ConcurrentHashMap<>();
+    // remotePages also retains drafts whose pages were deleted on the server.
+    private Set<String> serverPageIds = Set.of();
     private final List<CommitLogEntry> commitHistory = new ArrayList<>();
     private final List<S2CBroadcastPresencePacket.MemberPresence> activePresence = new ArrayList<>();
     private final Map<String, Boolean> myHeldLocks = new ConcurrentHashMap<>();
@@ -662,6 +664,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         if (teamId == null || (teamId.getMostSignificantBits() == 0L && teamId.getLeastSignificantBits() == 0L)) {
             setCurrentTeamId(null);
             setCurrentTeamName("Team Workspace");
+            serverPageIds = Set.of();
             remotePages.clear();
             teamGraphs.clear();
             cachedRevisions.clear();
@@ -708,6 +711,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                 }
             }
 
+            serverPageIds = newPageIds;
             // Remove deleted pages
             remotePages.keySet().removeIf(pid -> !newPageIds.contains(pid) && !isPageDirty(pid));
             teamGraphs.keySet().removeIf(pid -> !newPageIds.contains(pid));
@@ -731,6 +735,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
 
     public void updateRemotePages(List<TeamWorkspacePage> pages) {
         Map<String, TeamWorkspacePage> previous = new HashMap<>(remotePages);
+        serverPageIds = Set.of();
         remotePages.clear();
         if (pages != null && !pages.isEmpty()) {
             for (TeamWorkspacePage p : pages) {
@@ -756,6 +761,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
                     myHeldLocks.put(id, true);
                 }
             }
+            serverPageIds = Set.copyOf(remotePages.keySet());
             loadingPages.retainAll(remotePages.keySet());
             teamGraphs.keySet().retainAll(remotePages.keySet());
             cachedRevisions.keySet().retainAll(remotePages.keySet());
@@ -771,6 +777,10 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
             teamGraphs.put("page_main", new FlowGraph());
             activeTeamPageId = "page_main";
         }
+    }
+
+    public TeamWorkspacePage getHistoryPage(String pageId) {
+        return serverPageIds.contains(pageId) ? remotePages.get(pageId) : null;
     }
 
     public List<CommitLogEntry> getCommitHistory() {
@@ -1004,6 +1014,7 @@ public class ClientWorkspaceState implements com.gtceu.calcboard.api.storage.IWo
         WorkspaceFlowCoordinator.invalidate();
         currentTeamName = "Team Workspace";
         activeTeamPageId = "page_main";
+        serverPageIds = Set.of();
         remotePages.clear();
         teamGraphs.clear();
         commitHistory.clear();

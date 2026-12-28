@@ -21,10 +21,11 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Modal dialog for viewing recent saves/commits on the team workspace and copying past revisions.
+ * Modal dialog for viewing recent saves/commits on the team workspace and copying current pages or drafts.
  */
 public class RecentSavesDialog implements IBoardModal {
 
+    private static final int COPY_WIDTH = 116;
     private final BoardScreen screen;
     private boolean visible = false;
     private int scrollOffset = 0;
@@ -111,20 +112,24 @@ public class RecentSavesDialog implements IBoardModal {
 
                 String dateStr = DATE_FORMAT.format(new Date(entry.getTimestamp()));
                 String line1 = String.format("§6#%d §f%s §7(%s)", entry.getRevision(), entry.getAuthorName(), dateStr);
-                graphics.drawString(font, line1, x + 16, itemY + 4, 0xFFFFFFFF, false);
+                graphics.drawString(font, font.plainSubstrByWidth(line1, dialogW - COPY_WIDTH - 40), x + 16, itemY + 4, 0xFFFFFFFF, false);
 
-                String msg = font.plainSubstrByWidth(entry.getMessage(), dialogW - 110);
+                String msg = font.plainSubstrByWidth(entry.getMessage(), dialogW - COPY_WIDTH - 40);
                 graphics.drawString(font, "§7" + msg, x + 16, itemY + 18, 0xFFAAAAAA, false);
 
                 // Copy to Personal button
-                int copyBtnX = x + dialogW - 90;
+                int copyBtnX = x + dialogW - COPY_WIDTH - 18;
                 int copyBtnY = itemY + 6;
-                int copyBtnW = 72;
                 int copyBtnH = 20;
-                boolean copyH = mouseX >= copyBtnX && mouseX <= copyBtnX + copyBtnW && mouseY >= copyBtnY && mouseY <= copyBtnY + copyBtnH;
-                graphics.fill(copyBtnX, copyBtnY, copyBtnX + copyBtnW, copyBtnY + copyBtnH, copyH ? 0xFF2A5A38 : 0xFF1C3D26);
-                graphics.renderOutline(copyBtnX, copyBtnY, copyBtnW, copyBtnH, 0xFF3B774E);
-                graphics.drawCenteredString(font, Component.translatable("gui.gtcalcboard.dialog.btn_copy_to_me").getString(), copyBtnX + copyBtnW / 2, copyBtnY + 6, 0xFFFFFFFF);
+                var state = ClientWorkspaceState.getInstance();
+                boolean deleted = state.getHistoryPage(entry.getPageId()) == null;
+                String label = deleted ? "gui.gtcalcboard.dialog.page_deleted"
+                        : state.isPageDirty(entry.getPageId()) ? "gui.gtcalcboard.dialog.copy_draft"
+                        : "gui.gtcalcboard.dialog.copy_current";
+                boolean copyH = mouseX >= copyBtnX && mouseX <= copyBtnX + COPY_WIDTH && mouseY >= copyBtnY && mouseY <= copyBtnY + copyBtnH;
+                graphics.fill(copyBtnX, copyBtnY, copyBtnX + COPY_WIDTH, copyBtnY + copyBtnH, deleted ? 0xFF242731 : copyH ? 0xFF2A5A38 : 0xFF1C3D26);
+                graphics.renderOutline(copyBtnX, copyBtnY, COPY_WIDTH, copyBtnH, deleted ? 0xFF444444 : 0xFF3B774E);
+                graphics.drawCenteredString(font, Component.translatable(label), copyBtnX + COPY_WIDTH / 2, copyBtnY + 6, deleted ? 0xFF888888 : 0xFFFFFFFF);
             }
         }
 
@@ -159,14 +164,12 @@ public class RecentSavesDialog implements IBoardModal {
 
             CommitLogEntry entry = commits.get(idx);
             int itemY = listY + 4 + i * (itemH + 3);
-            int copyBtnX = x + dialogW - 90;
+            int copyBtnX = x + dialogW - COPY_WIDTH - 18;
             int copyBtnY = itemY + 6;
-            int copyBtnW = 72;
             int copyBtnH = 20;
 
-            if (mouseX >= copyBtnX && mouseX <= copyBtnX + copyBtnW && mouseY >= copyBtnY && mouseY <= copyBtnY + copyBtnH) {
-                copyCommitToPersonal(entry);
-                close();
+            if (mouseX >= copyBtnX && mouseX <= copyBtnX + COPY_WIDTH && mouseY >= copyBtnY && mouseY <= copyBtnY + copyBtnH) {
+                copyPageToPersonal(entry.getPageId());
                 return true;
             }
         }
@@ -194,27 +197,30 @@ public class RecentSavesDialog implements IBoardModal {
         return true;
     }
 
-    private void copyCommitToPersonal(CommitLogEntry entry) {
+    private void copyPageToPersonal(String pageId) {
         ClientWorkspaceState state = ClientWorkspaceState.getInstance();
         BoardManager bm = BoardManager.getInstance();
 
-        TeamWorkspacePage remotePage = state.getRemotePage(entry.getPageId());
-        String baseTitle = (remotePage != null && remotePage.getTitle() != null && !remotePage.getTitle().trim().isEmpty())
-                ? remotePage.getTitle() : "Team Design";
-        String newPageName = baseTitle + " (Rev#" + entry.getRevision() + ")";
-
-        if (!state.isPageLoaded(entry.getPageId()) && !state.isPageDirty(entry.getPageId())) {
-            state.requestPageDataIfNeeded(entry.getPageId());
+        TeamWorkspacePage remotePage = state.getHistoryPage(pageId);
+        if (remotePage == null) return;
+        boolean draft = state.isPageDirty(pageId);
+        if (!draft && !state.isPageLoaded(pageId)) {
+            state.requestPageDataIfNeeded(pageId);
             BoardToast.show("gui.gtcalcboard.status.syncing_page_data");
             return;
         }
+        String title = remotePage.getTitle();
+        String source = Component.translatable(draft ? "gui.gtcalcboard.dialog.draft_copy"
+                : "gui.gtcalcboard.dialog.current_copy").getString();
+        String newPageName = (title == null || title.isBlank() ? pageId : title) + " (" + source + ")";
         BoardPage newPage = new BoardPage(newPageName);
-        newPage.getGraph().copyFrom(state.getTeamGraph(entry.getPageId()).copy());
+        newPage.getGraph().copyFrom(state.getTeamGraph(pageId).copy());
 
         newPage.setPanX(screen.getPanX());
         newPage.setPanY(screen.getPanY());
         newPage.setZoom(screen.getZoom());
 
+        close();
         bm.addPage(newPage);
         bm.setActivePageIndex(bm.getPages().size() - 1);
         state.setCurrentMode(ClientWorkspaceState.WorkspaceMode.LOCAL);

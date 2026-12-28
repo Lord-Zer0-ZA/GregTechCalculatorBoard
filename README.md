@@ -61,7 +61,7 @@ This fork of [Amvermain's GregTech Calculator Board](https://github.com/Amvermai
 ### 5. Real-Time Multiplayer Team Workspaces
 - **Live Team Collaboration**: Design factory blueprints concurrently with teammates on dedicated servers with sub-second synchronization.
 - **Team System Integration**: Native support for **FTB Teams**, **Phoenix Guilds**, and **Vanilla Scoreboard Teams**.
-- **Edit Concurrency Control**: Automatic per-page edit locks and live teammate presence indicators prevent concurrent overwrite collisions, backed by automated background saving and revision history forks.
+- **Edit Concurrency Control**: Automatic per-page edit locks and live teammate presence indicators prevent concurrent overwrite collisions, backed by automated background saving. The team save log records activity without storing historical graph snapshots.
 
 ### 6. Advanced Flow Analytics & Responsive UX
 - **Local Web Dashboard**: Real-time read-only board viewer and page browser for secondary monitors or web browsers (`/gtcalcboard web`), powered by an embedded local daemon with background prewarming and authentic Minecraft slot styling.

@@ -327,7 +327,7 @@ The extractor reads `getResultItem`, which returns the first entry, and imports 
 
 ## Follow-up review on 23 December 2026
 
-Reviewed `5cf2675` on the StarT/EMI profile. Item 33 remains open. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
+Reviewed `5cf2675` on the StarT/EMI profile. Items 24–33 have fixes. This pass focused on personal save recovery, workspace transfers, deletion, module expansion and undo. It did not reassess every recipe adapter or run a live client or multiplayer session.
 
 **Reproduced** means a temporary JUnit probe against the current classes. Eight checks reproduced eight findings. The normal suite passed all 1,650 tests with none skipped, and Eclipse null analysis passed. The export and import probes replayed the calls made by the dialogs. The expansion probes invoked the widget handler with the test screen context. Network checks used in-memory packets and workspace data. The probes were kept outside the default suite. **Source review** indicates a remaining runtime check.
 
@@ -409,6 +409,10 @@ Team cleanup waits for a successful acknowledgment matching the expanded parent 
 
 Label the action and result as copying the current page, distinguish a draft and disable it for deleted pages. Check two saves with distinct nodes and an unsaved third edit. Do not promise historical recovery without persisted snapshots.
 
+**Fixed.** Recent Saves labels the action and personal copy with the current page or unsaved draft in all four languages. Deleted pages are disabled even when the client retains a draft for recovery. Unloaded pages request data and leave the dialog open for retry. The log still stores no snapshots.
+
+`WorkspaceSaveOrderingTest` reproduced the misleading revision label and clicks the older of two distinct saves before and after a third edit and after server deletion. All 1,664 StarT/EMI tests and Eclipse null analysis passed. The dialog is registered, but no in-game control opening it was found. Live UI and multiplayer remain unverified.
+
 ## Solver comparison with diaeHajib on 23 December 2026
 
 Compared our `ea795ca` with [diaeHajib's main branch at d3f4338](https://github.com/diaeHajib/GregTechCalculatorBoard/tree/d3f43386812962f9cb95c431ac0f21b829ab77d4) and the separate [Diesel commit](https://github.com/diaeHajib/GregTechCalculatorBoard/commit/811ad1f9aaea8a05ee88da7908efcc75d7834100). The common ancestor is 2.4.0. Temporary JUnit checks imported five saved boards into **our** StarT/EMI build through `BlueprintCodec`. No external code was run or merged. Items 34–36 are open.
@@ -443,7 +447,7 @@ Retest after item 35. Inspect fractional rounding in `AutoRatioEngine` and the h
 
 ## Recommended order
 
-Continue with Recent Saves (33). Include these cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
+Include the save cases in the combined two-player checks. For solver work, start with the long line (35), then check recycling (34) and repeat the Diesel measurements (36).
 
 Local save protection (1), team metadata and draft protection (2–3), module removal, paste and autosave (4–6), graph recovery (7), team isolation (8), compound Cut history (9), wire weights (10), batch ingredient scaling (11), global material balance (12), team junction loading (13), late join settings (14), web dashboard allocations (15), AE2 throughput (16), page selection after deletion (17) and bulk graph reconstruction (18) are complete in automated tests. Run the [combined multiplayer checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety) with two players.
 

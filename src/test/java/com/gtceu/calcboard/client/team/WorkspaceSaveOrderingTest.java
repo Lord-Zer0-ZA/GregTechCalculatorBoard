@@ -4,21 +4,26 @@ import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BlueprintCodec;
+import com.gtceu.calcboard.api.storage.BoardManager;
+import com.gtceu.calcboard.api.team.CommitLogEntry;
 import com.gtceu.calcboard.api.team.TeamWorkspacePage;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.client.gui.BoardScreen;
+import com.gtceu.calcboard.client.gui.dialog.RecentSavesDialog;
 import com.gtceu.calcboard.network.packet.c2s.UpdatePageSettingsPacket;
 import com.gtceu.calcboard.network.packet.s2c.ClientPacketHandler;
 import com.gtceu.calcboard.network.packet.s2c.S2CSyncWorkspaceMetaPacket;
 import com.gtceu.calcboard.network.packet.s2c.S2CWorkspaceWriteResult;
 import com.gtceu.calcboard.server.storage.TeamWorkspaceData;
+import com.gtceu.calcboard.testutil.MinecraftBootstrapExtension;
 import io.netty.buffer.Unpooled;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.UUID;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -52,6 +57,60 @@ class WorkspaceSaveOrderingTest {
         client.getTeamGraph(page).addNode(node);
         client.markPageDirty(page);
         return node;
+    }
+
+    @Test
+    @ExtendWith(MinecraftBootstrapExtension.class)
+    void olderSaveCopiesCurrentPageOrDraftUntilPageIsDeleted() {
+        var boards = BoardManager.getInstance();
+        var original = boards.getActivePage();
+        int count = boards.getPages().size();
+        try {
+            var screen = new BoardScreen();
+            screen.width = 340;
+            screen.height = 220;
+            var dialog = new RecentSavesDialog(screen);
+            var author = UUID.randomUUID();
+            client.updateCommitHistory(List.of(
+                    new CommitLogEntry(2, author, "A", 1, "B", "First", 1, 0, 0),
+                    new CommitLogEntry(3, author, "A", 2, "B", "Second", 1, 0, 1)));
+            for (int revision = 2; revision <= 3; revision++) {
+                var graph = new FlowGraph();
+                graph.addNode(RecipeNode.create("Save " + revision, 20, 10, GTVoltageTier.LV));
+                byte[] data = BlueprintCodec.compressTag(graph.serializeNBT());
+                server.addOrUpdatePage(new TeamWorkspacePage("B", "Steel", revision, data));
+                client.updateWorkspaceMeta(server.buildMetaPacket());
+                client.applyPageData("B", revision, data);
+            }
+            var latest = client.getTeamGraph("B").getNodes().iterator().next();
+            dialog.open();
+            dialog.mouseClicked(290, 80, 0); // Older row
+            var saved = boards.getActivePage();
+            assertTrue(saved.getName().startsWith("Steel ("));
+            assertFalse(saved.getName().contains("Rev#"));
+            assertNotNull(saved.getGraph().getNode(latest.getId()));
+            assertNotSame(latest, saved.getGraph().getNode(latest.getId()));
+
+            client.setCurrentMode(ClientWorkspaceState.WorkspaceMode.TEAM);
+            var draft = edit("B");
+            dialog.open();
+            dialog.mouseClicked(290, 80, 0);
+            assertNotEquals(saved.getName(), boards.getActivePage().getName());
+            assertNotNull(boards.getActivePage().getGraph().getNode(draft.getId()));
+            assertNull(saved.getGraph().getNode(draft.getId()));
+            assertTrue(client.isPageDirty("B"));
+
+            server.removePage("B");
+            client.updateWorkspaceMeta(server.buildMetaPacket());
+            dialog.open();
+            dialog.mouseClicked(290, 80, 0);
+            assertTrue(dialog.isVisible());
+            assertSame(draft, client.getTeamGraph("B").getNode(draft.getId()));
+            assertEquals(count + 2, boards.getPages().size());
+        } finally {
+            while (boards.getPages().size() > count) boards.removePage(boards.getPages().get(count));
+            boards.openPage(original);
+        }
     }
 
     @Test
