@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 28 December.** All 36 findings have fixes. Live two-player checks remain pending.
+**Update on 28 December.** Items 1–36 have fixes. [Items 37–41](#team-edits-and-rate-calculations-on-28-december-2026) remain open. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -455,7 +455,43 @@ The imported board reached 18, 180 and 720 mB/s in both orders with no divergenc
 
 **Scope.** Page 4, saltwater and primed Bayer imports showed no difference between insertion orders in this check. The saltwater electrolyzer already reached 100%. The fork's shared reservations, downstream blocking, overflow planning and machine recommendations depend on additional production modes. Evaluate those as features separately. No game session or pack machine measurements were performed.
 
+## Team edits and rate calculations on 28 December 2026
+
+Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the five findings below. They used in-memory graphs and packet decision methods. No live Forge delivery, world saves or pack machine measurements were involved.
+
+### 37. Clean team pages can silently discard selection edits and undo
+
+**High · Reproduced.** Load a saved team page containing one node. Starting clean each time, call Delete, Cut, Paste or Undo through `BoardScreen`. For Undo, first record the add command. The graph changed to zero nodes or two for Paste. In all four cases `isPageDirty` stayed false and `BoardTeamSyncCoordinator.onScreenClosed` left no pending upload. Refreshing from the server can erase the change.
+
+`BoardSelectionModel.removeSelection` and `pasteSelection` and `BoardActionHandler.undo` and `redo` bypass `ensureEditPermission`. Recording history and invalidating the summary do not register a draft. Check permission before mutation, including Duplicate and Redo. Test a clean page through close and reload, and check that a locked page keeps its graph and history.
+
+### 38. A module deletion can outlive a rejected parent edit
+
+**High · Reproduced.** Delete a module with a loaded revision 3 child containing a machine absent from the parent's embedded copy. The server accepted the child deletion and rejected the revision 1 parent save against revision 2. After a workspace NBT round trip the parent still referenced the missing page and its embedded graph lacked the machine.
+
+`RemoveNodesCommand.redo` removes descendants immediately through `ClientWorkspaceState.removeTeamPage`. Defer cleanup until the matching parent save succeeds, as expansion does for item 25. Cover nested Cut and Delete, rejection, disconnect and undo before acknowledgment.
+
+### 39. Redo can delete a teammate's unseen module revision
+
+**High · Reproduced.** Delete a module, undo and acknowledge the restored child at revision 4. Give the server a new machine at revision 5 and send only metadata. The client reported the page unloaded. Redo removed it anyway. The request built by `captureDelete` used revision 5 and passed `C2SDeleteTeamPagePacket.delete`. Undo then restored the older graph without the new machine.
+
+`BoardSelectionModel.prepareRemoval` checks readiness only on initial removal. Bind history cleanup to the child content the player saw. On conflict leave the graph and history intact. Also check Undo of Paste, which delegates to the same removal command.
+
+### 40. Target Output Rate ignores tier chance boosts
+
+**Medium · Reproduced.** Use the centrifuge from `CalculationTest.testTierChanceBoostOnOverclock` at HV. Four cycles per second at 60% yield give 2.4 nickel dust/s. `TargetOutputRateDialog.calculateSingleOutputRate` used the base 50% and returned 2.0. A 2.4/s target would request 1.2 machines instead of one.
+
+Use the selected output index and the same chance and adapter calculations as `NodeRateCalculator.getOutputSlotRate` for the initial value, preview and Apply. Check duplicate output slots and tier changes.
+
+### 41. Small positive input rates bypass supply limits
+
+**Medium · Reproduced.** Connect a one-ingot producer to a two-ingot consumer with both machine counts at 0.0001. At 20 ticks per recipe the consumer ran at 50%. At 400 ticks supply was 0.000005/s against demand of 0.00001/s, yet efficiency rose to 100%.
+
+`FixedPointEfficiencySolver.computePortRatio` skips connected inputs at or below 0.00001/s. Keep positive demand in the ratio and check the allocator's absolute thresholds on split lines. Test scale invariance and zero demand separately.
+
 ## Recommended order
+
+Start with 37, then handle 38 and 39 together so that child cleanup respects both the parent acknowledgment and the original child version. Follow with 40 and 41.
 
 Include the save cases in the combined two-player checks.
 
