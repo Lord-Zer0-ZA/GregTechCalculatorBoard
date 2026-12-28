@@ -49,7 +49,7 @@ Use `git show <commit>` to recover the implementation and tests behind these dec
 
 Both fixes were pushed to `origin/main` in `f214084`. All 1,589 tests passed on the StarT/EMI profile. The in-game checks used the development client. These results do not cover multiplayer or a separate JEI-only run.
 
-- **Save priorities** — Items 1–39 have fixes. The [28 December review](docs/CODE_REVIEW.md#team-edits-and-rate-calculations-on-28-december-2026) reproduced five more issues on `7baa583`. Next check boosted output targets (40) and low-rate limits (41). Eight temporary checks failed as described. All 1,667 regular StarT/EMI tests passed separately. Add permanent regression tests with each fix. No live client or two-player verification.
+- **Save priorities** — Items 1–40 have fixes. The [28 December review](docs/CODE_REVIEW.md#team-edits-and-rate-calculations-on-28-december-2026) reproduced five more issues on `7baa583`. Next check low-rate limits (41). Eight temporary checks failed as described. All 1,667 regular StarT/EMI tests passed separately. Add permanent regression tests with each fix. No live client or two-player verification.
 - **Solver comparison** — [Items 34–36](docs/CODE_REVIEW.md#solver-comparison-with-diaehajib-on-23-december-2026) reproduced on our build using temporary checks. Keep fractional machine counts at full precision through NBT reload. Keep the bauxite loop (34) separate from startup inventory. For item 36, run `FractionalAutoRatioTest`. The original Diesel board reached 18, 180 and 720 mB/s in both orders. All 1,667 StarT/EMI tests and Eclipse null analysis passed. No live client or pack measurements.
 - **Fired Crucible** — [Review item 22](docs/CODE_REVIEW.md#22-account-for-the-heat-source-when-calculating-fired-crucible-rates) is complete. All 1,593 tests passed on StarT/EMI. Dev client screenshots confirmed the calculated Crushed Tuff rates at heat 0–4. Single-click cycling past both torch types passed the in-game retest. Keep standing and wall variants grouped when their translation key and heat match.
 
@@ -126,6 +126,8 @@ Use `WorkspaceSaveOrderingTest` for delayed responses. Keep server pages in `Tea
 [Review item 37](docs/CODE_REVIEW.md#37-clean-team-pages-can-silently-discard-selection-edits-and-undo) guards selection edits, single-node removal and history through `ensureEditPermission`. Run `WorkspaceMetadataUpdateTest.teamEditsRespectLocksAndSurviveCloseAndReload` for locks and autosave on clean pages. All 1,668 StarT/EMI tests and Eclipse null analysis passed. Live two-player delivery remains unverified.
 
 [Review items 38–39](docs/CODE_REVIEW.md#38-a-module-deletion-can-outlive-a-rejected-parent-edit) passed all 1,671 StarT/EMI tests and Eclipse null analysis. Run `TeamSubPageModuleIntegrationTest` for rejected saves, delayed replies, disconnect and stale history. Check the captured child graphs before moving either history stack. Keep team module cleanup on the parent draft until its matching save succeeds. Separate delete requests can still leave unreferenced pages. Live two-player checks remain pending.
+
+[Review item 40](docs/CODE_REVIEW.md#40-target-output-rate-ignores-tier-chance-boosts) passed all 1,672 StarT/EMI tests and Eclipse null analysis. Keep target rates tied to the selected effective output slot. Run `TargetOutputRateDialogTest` for duplicate outputs, tier boosts and efficiency. Live UI and multiplayer remain unverified.
 
 ### Reproducing the Create check
 

@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 28 December.** Items 1–39 have fixes. [Items 40–41](#team-edits-and-rate-calculations-on-28-december-2026) remain open. Live two-player checks remain pending.
+**Update on 28 December.** Items 1–40 have fixes. [Item 41](#41-small-positive-input-rates-bypass-supply-limits) remains open. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -493,7 +493,9 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 **Medium · Reproduced.** Use the centrifuge from `CalculationTest.testTierChanceBoostOnOverclock` at HV. Four cycles per second at 60% yield give 2.4 nickel dust/s. `TargetOutputRateDialog.calculateSingleOutputRate` used the base 50% and returned 2.0. A 2.4/s target would request 1.2 machines instead of one.
 
-Use the selected output index and the same chance and adapter calculations as `NodeRateCalculator.getOutputSlotRate` for the initial value, preview and Apply. Check duplicate output slots and tier changes.
+**Fixed on 28 December.** The initial value uses the selected slot’s effective rate. The per-machine display, preview and Apply divide that rate by the current machine count. This includes tier boosts and adapter adjustments.
+
+**Verification.** `TargetOutputRateDialogTest` checks two nickel dust slots on 2.5 machines. The boosted slot yields 0.5/s per machine at LV, 2.4/s at HV and 1.2/s at HV with 50% efficiency. All 1,672 StarT/EMI tests and Eclipse null analysis passed. Live UI and multiplayer checks remain pending.
 
 ### 41. Small positive input rates bypass supply limits
 
@@ -503,7 +505,7 @@ Use the selected output index and the same chance and adapter calculations as `N
 
 ## Recommended order
 
-Check boosted output targets (40) next, then low-rate supply limits (41).
+Check low-rate supply limits (41) next.
 
 Include the save cases in the combined two-player checks.
 

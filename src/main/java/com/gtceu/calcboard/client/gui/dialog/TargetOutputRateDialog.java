@@ -66,7 +66,7 @@ public class TargetOutputRateDialog implements IBoardModal {
             this.rateEditBox.setFocused(true);
 
             IngredientStack outStack = node.getOutputs().get(outputIndex);
-            double currentRate = calculateSingleOutputRate(node, outStack) * node.getMachineCount();
+            double currentRate = node.getOutputSlotRate(outputIndex, true);
             this.rateEditBox.setValue(formatInitialRate(currentRate, outStack));
         }
     }
@@ -83,11 +83,8 @@ public class TargetOutputRateDialog implements IBoardModal {
         return FormatUtil.formatRate(currentRate, stack).replace("§r", "").trim();
     }
 
-    private double calculateSingleOutputRate(RecipeNode node, IngredientStack stack) {
-        double effCps = node.getEffectiveCyclesPerSecond();
-        double count = Math.max(0.0001, node.getMachineCount());
-        double singleCps = effCps / count;
-        return node.getIngredientCycleAmount(stack) * stack.getChance() * singleCps;
+    static double calculateSingleOutputRate(RecipeNode node, int outputIndex) {
+        return node.getOutputSlotRate(outputIndex, true) / Math.max(0.0001, node.getMachineCount());
     }
 
     @Override
@@ -134,7 +131,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         IngredientRenderer.render(graphics, stack, x + 16, y + 26);
         graphics.drawString(font, stack.getDisplayName(), x + 38, y + 30, 0xFFFFFFFF, false);
 
-        double singleRate = calculateSingleOutputRate(targetNode, stack);
+        double singleRate = calculateSingleOutputRate(targetNode, outputIndex);
         String singleStr = FormatUtil.formatRate(singleRate, stack);
         String singleInfo = Component.translatable("gui.gtcalcboard.editor.target_rate_single", singleStr).getString();
         graphics.drawString(font, singleInfo, x + 16, y + 48, 0xFFAABBCC, false);
@@ -149,7 +146,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         OptionalDouble parsed = TargetRateParser.parseRate(input, stack.isFluid(), FormatUtil.getActiveTimeUnit());
 
         if (parsed.isPresent()) {
-            double singleRate = calculateSingleOutputRate(targetNode, stack);
+            double singleRate = calculateSingleOutputRate(targetNode, outputIndex);
             if (singleRate > 0.00001) {
                 double reqCount = parsed.getAsDouble() / singleRate;
                 double finalCount = Math.max(0.0001, reqCount);
@@ -238,7 +235,7 @@ public class TargetOutputRateDialog implements IBoardModal {
         OptionalDouble parsed = TargetRateParser.parseRate(rateEditBox.getValue(), stack.isFluid(), FormatUtil.getActiveTimeUnit());
         if (parsed.isEmpty()) return;
 
-        double singleRate = calculateSingleOutputRate(targetNode, stack);
+        double singleRate = calculateSingleOutputRate(targetNode, outputIndex);
         if (singleRate <= 0.00001) return;
 
         double reqCount = parsed.getAsDouble() / singleRate;
