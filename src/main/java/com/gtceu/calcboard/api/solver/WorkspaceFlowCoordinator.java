@@ -733,7 +733,7 @@ public final class WorkspaceFlowCoordinator {
             allocatedRates.put(consumer.getId(), alloc);
 
             double demand = targetDemands.getOrDefault(target, 0.0);
-            if (alloc < demand - Math.min(0.001, demand * 1e-6)) {
+            if (demand != Double.MAX_VALUE && alloc < demand - Math.min(0.001, demand * 1e-6)) {
                 starvedNodeIds.add(consumer.getId());
             }
         }

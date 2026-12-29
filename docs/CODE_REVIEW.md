@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 29 December.** Items 1–43 have fixes. [Recipe and flow findings 44–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with infinite sources and unrestricted destinations (44, 48). Live two-player checks remain pending.
+**Update on 29 December.** Items 1–44 and 48 have fixes. [Recipe and flow findings 45–47 and 49–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with batch requirements and boosted yields (45–46). Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -507,7 +507,7 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 ## Recipe and flow correctness on 28 December 2026
 
-Reviewed `65c9dec` on StarT/EMI. **Items 42–43 are fixed. Items 44–51 are open.** Items 44–50 are release priorities. Item 51 affects the indicators shown to players.
+Reviewed `65c9dec` on StarT/EMI. **Items 42–44 and 48 are fixed. Items 45–47 and 49–51 are open.** Items 45–47 and 49–50 are release priorities. Item 51 affects the indicators shown to players.
 
 Temporary headless tests exercised small in-memory boards. All 1,675 regular tests passed separately with no skips. The examples below record the observed values and the checks to add with each fix. The dialog behavior in item 47 comes from source inspection. No live UI, multiplayer, JEI-only run, pack machine measurements or large-board benchmarks were included.
 
@@ -529,13 +529,15 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 
 **Fixed on 29 December.** `WorkspaceFlowCoordinator` estimates demand once per receiving page with active imports available. The estimate respects local input limits and leaves actual efficiencies untouched. Explicit and implicit links use those requests. Final page summaries use the current requests so a local machine immediately receives capacity released by a remote consumer.
 
-**Verification for 42–43.** `CrossPageJunctionFlowTest` checks 100 → 100 → 120 → 50 → 0 → 120/s at normal and tiny rates. Both requests stay at 60/s before scaling. The shortage persists on repeat and both machines recover fully. A relay with a second input limited to 50% requests 30/s. Halving remote demand raised local efficiency from 33.33% to 83.33% in the same solve. All 1,676 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live UI and multiplayer remain unverified. Zero allocation now exposes the infinite-source failure in item 44.
+**Verification for 42–43.** `CrossPageJunctionFlowTest` checks 100 → 100 → 120 → 50 → 0 → 120/s at normal and tiny rates. Both requests stay at 60/s before scaling. The shortage persists on repeat and both machines recover fully. A relay with a second input limited to 50% requests 30/s. Halving remote demand raised local efficiency from 33.33% to 83.33% in the same solve. All 1,676 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live UI and multiplayer remain unverified. Zero allocation exposed the infinite-source failure in item 44.
 
 ### 44. An infinite source with only remote consumers exports zero
 
 **High · Reproduced.** Connect an infinite source to two remote consumers requesting 120/s each. Both allocations were zero. Item 42 masked the failure by letting both machines run at 100%.
 
-`api/solver/FlowEdgeAllocator.java:1142–1144,1164–1181` totals local wires only. Include remote demand when `api/solver/WorkspaceFlowCoordinator.java:594–598` resolves the available supply. Check both allocations, then cap one export and add a local consumer. The existing infinite-source case in `CrossPageJunctionFlowTest` checks page ordering only.
+**Fixed.** The allocator counted only local demand. Infinite junctions now satisfy each remote request independently up to its cap. An unrestricted destination with no downstream request draws only its configured cap, or zero if uncapped. Source page production includes the exported amount.
+
+**Verification.** Both remote machines received 120/s. With one export capped at 30/s, the other still received 120/s and a local machine received 50/s. See item 48 for suite results.
 
 ### 45. Small ingredient requirements disappear from batch totals
 
@@ -559,7 +561,9 @@ Use `RecipeNode.getSingleOutputExpectedAmount` in `api/solver/FlowSummaryAggrega
 
 **High · Reproduced.** Connect a fixed source to two linked junctions with no downstream limits and equal priority. Proportional distribution sent zero to both at 100/s and 120/s. Expected shares were 50/s and 60/s respectively for each destination.
 
-`api/solver/WorkspaceFlowCoordinator.java:731–758` represents unrestricted demand as `Double.MAX_VALUE`. Adding two such values in `api/solver/FlowEdgeAllocator.java:344–395` produces infinity, so both shares become zero. Handle unrestricted destinations explicitly under the chosen split mode. Check that shares conserve supply with two unrestricted targets and again with one capped target.
+**Fixed.** Summing two unrestricted requests represented by `Double.MAX_VALUE` overflowed. The allocator now uses the available supply for each unrestricted request before splitting finite flow. An open destination has no minimum requirement and no shortage warning.
+
+**Verification for 44 and 48.** Both new `CrossPageJunctionFlowTest` cases failed before the fix. Proportional, equal and weighted splits now deliver 50/s each at 100/s and 60/s each at 120/s with equal priorities of either zero or one. A higher-priority export capped at 20/s leaves 100/s for the other destination. All 1,678 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live UI and multiplayer remain unverified.
 
 ### 49. Depletion estimates split unequal supplies equally
 
@@ -581,11 +585,10 @@ Use `RecipeNode.getSingleOutputExpectedAmount` in `api/solver/FlowSummaryAggrega
 
 ## Recommended order
 
-1. Verify infinite sources and unrestricted remote destinations (44, 48).
-2. Preserve small batch ingredients and boosted recipe yields (45–46).
-3. Keep wire and export limits through edits and reloads (47).
-4. Match depletion and production estimates to wire allocations (49–50).
-5. Align port indicators with actual efficiency (51).
+1. Preserve small batch ingredients and boosted recipe yields (45–46).
+2. Keep wire and export limits through edits and reloads (47).
+3. Match depletion and production estimates to wire allocations (49–50).
+4. Align port indicators with actual efficiency (51).
 
 Include the save cases from the follow-up reviews in the combined two-player checks.
 

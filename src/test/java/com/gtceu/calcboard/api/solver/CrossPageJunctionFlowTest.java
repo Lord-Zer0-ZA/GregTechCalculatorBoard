@@ -44,6 +44,79 @@ public class CrossPageJunctionFlowTest {
         return node;
     }
 
+    private BoardPage linkedPage(@Nonnull String id, double demand) {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode link = createJunction(id, "Import");
+        link.setSupplyMode(SupplyMode.LINKED_JUNCTION);
+        link.setLinkedSource("source", "out");
+        graph.addNode(link);
+        if (demand > 0) {
+            RecipeNode machine = createConsumer("machine_" + id, "Machine", demand);
+            graph.addNode(machine);
+            graph.addConnection(new FlowGraph.ConnectionEdge(id, 0, machine.getId(), 0));
+        }
+        return new BoardPage(id, id, graph);
+    }
+
+    @Test
+    void infiniteSupplyFeedsRemoteAndLocalMachinesIndependently() {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode source = createJunction("out", "Supply");
+        source.setSupplyMode(SupplyMode.INFINITE);
+        source.addExportTarget(new CrossPageExportTarget("b", 1, 0));
+        graph.addNode(source);
+        var pages = List.of(new BoardPage("source", "Source", graph), linkedPage("b", 120), linkedPage("c", 120));
+        var result = WorkspaceFlowCoordinator.coordinate(pages);
+        Assertions.assertEquals(120, result.getAllocatedRate("b"));
+        Assertions.assertEquals(120, result.getAllocatedRate("c"));
+        Assertions.assertEquals(240, source.getAllocatedExportRate());
+        Assertions.assertTrue(graph.getCachedSummary().rawInputs().isEmpty());
+
+        source.addExportTarget(new CrossPageExportTarget("b", 1, 30));
+        RecipeNode local = createConsumer("local", "Local", 50);
+        graph.addNode(local);
+        var wire = new FlowGraph.ConnectionEdge("out", 0, "local", 0);
+        graph.addConnection(wire);
+        result = WorkspaceFlowCoordinator.coordinate(pages);
+        Assertions.assertEquals(30, result.getAllocatedRate("b"));
+        Assertions.assertTrue(result.isStarved("b"));
+        Assertions.assertEquals(120, result.getAllocatedRate("c"));
+        Assertions.assertEquals(50, FlowEdgeAllocator.getEdgeAllocatedFlow(graph, wire, null));
+        Assertions.assertEquals(1, local.getEfficiency());
+    }
+
+    @Test
+    void unrestrictedExportsShareFiniteSupply() {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode source = createJunction("out", "Supply");
+        source.setSupplyMode(SupplyMode.FIXED_RATE);
+        graph.addNode(source);
+        var pages = List.of(new BoardPage("source", "Source", graph), linkedPage("b", 0), linkedPage("c", 0));
+        for (FlowSplitMode mode : FlowSplitMode.values()) {
+            source.setJunctionSplitMode(mode);
+            for (int priority : new int[] {0, 1}) {
+                source.addExportTarget(new CrossPageExportTarget("b", priority, 0));
+                source.addExportTarget(new CrossPageExportTarget("c", priority, 0));
+                for (double supply : new double[] {100, 120}) {
+                    source.setExternalSupplyRate(supply);
+                    var result = WorkspaceFlowCoordinator.coordinate(pages);
+                    Assertions.assertFalse(result.isStarved("b"));
+                    Assertions.assertEquals(supply / 2, result.getAllocatedRate("b"), 1e-9);
+                    Assertions.assertEquals(supply / 2, result.getAllocatedRate("c"), 1e-9);
+                }
+            }
+            source.addExportTarget(new CrossPageExportTarget("b", 2, 20));
+            var result = WorkspaceFlowCoordinator.coordinate(pages);
+            Assertions.assertEquals(20, result.getAllocatedRate("b"), 1e-9);
+            Assertions.assertEquals(100, result.getAllocatedRate("c"), 1e-9);
+        }
+        source.setSupplyMode(SupplyMode.INFINITE);
+        var result = WorkspaceFlowCoordinator.coordinate(pages);
+        Assertions.assertEquals(20, result.getAllocatedRate("b"));
+        Assertions.assertEquals(0, result.getAllocatedRate("c"));
+        Assertions.assertEquals(20, source.getAllocatedExportRate());
+    }
+
     @Test
     void teamConsumerWaitsForCurrentSourceRevision() {
         var client = ClientWorkspaceState.getInstance();

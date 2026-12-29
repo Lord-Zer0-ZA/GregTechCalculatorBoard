@@ -834,7 +834,8 @@ public final class FlowSummaryAggregator {
         IngredientStack rStack = node.getRerouteIngredient();
         if (rStack == null) return;
         if (node.isInfiniteSupply()) {
-            double downstreamDemand = FlowBalanceMatrixSolver.calculateTotalConnectedPortDemand(graph, node, 0, null);
+            double downstreamDemand = FlowBalanceMatrixSolver.calculateTotalConnectedPortDemand(graph, node, 0, null)
+                    + node.getAllocatedExportRate();
             if (downstreamDemand > 0.0) {
                 mergeRate(totalProduction, rStack, downstreamDemand);
             }

@@ -181,6 +181,12 @@ public final class FlowEdgeAllocator {
         }
         if (outEdges.isEmpty()) return allocations;
 
+        // An unrestricted import can take the whole supply. Never sum multiple MAX_VALUE requests.
+        if (extraDemands != null && extraDemands.containsValue(Double.MAX_VALUE)) {
+            extraDemands = new LinkedHashMap<>(extraDemands);
+            extraDemands.replaceAll((edge, demand) -> demand == Double.MAX_VALUE ? totalProducerRate : demand);
+        }
+
         if (outEdges.size() == 1 && !outEdges.get(0).hasFixedLimit()) {
             if (extraDemands != null && extraDemands.containsKey(outEdges.get(0))) {
                 double demand = extraDemands.get(outEdges.get(0));
@@ -244,6 +250,15 @@ public final class FlowEdgeAllocator {
             double totalProducerRate,
             Map<CrossPageExportTarget, Double> targetDemands
     ) {
+        if (producerNode != null && producerNode.isInfiniteSupply() && targetDemands != null) {
+            Map<CrossPageExportTarget, Double> result = new LinkedHashMap<>();
+            targetDemands.forEach((target, demand) -> {
+                // Without a finite request or a cap there is no rate to produce.
+                double rate = target.hasFixedLimit() ? Math.min(demand, target.fixedLimit()) : demand;
+                result.put(target, rate == Double.MAX_VALUE ? 0.0 : Math.max(0.0, rate));
+            });
+            return result;
+        }
         if (producerNode == null || totalProducerRate <= 0.0 || targetDemands == null || targetDemands.isEmpty()) {
             Map<CrossPageExportTarget, Double> zero = new LinkedHashMap<>();
             if (targetDemands != null) {
@@ -986,7 +1001,7 @@ public final class FlowEdgeAllocator {
         List<WorkspaceFlowCoordinator.InterPageLink> activeLinks = (srcPageId != null && producer.isReroute())
                 ? WorkspaceFlowCoordinator.getLinksForSource(srcPageId, producer.getId())
                 : Collections.emptyList();
-        boolean hasVirtualTargets = producer.isReroute() && (!producer.getExportTargets().isEmpty() || !activeLinks.isEmpty());
+        boolean hasVirtualTargets = producer.isReroute() && !producer.isInfiniteSupply() && (!producer.getExportTargets().isEmpty() || !activeLinks.isEmpty());
         if (outEdges.size() == 1 && !outEdges.get(0).hasFixedLimit() && !hasVirtualTargets) {
             return Map.of(targetEdge, prodActualRate);
         }
