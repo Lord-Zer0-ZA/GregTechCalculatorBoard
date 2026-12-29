@@ -28,7 +28,7 @@ public record CrossPageExportTarget(
     }
 
     public boolean hasFixedLimit() {
-        return fixedLimit > 0.0001;
+        return fixedLimit > 0.0;
     }
 
     public boolean hasLimit() {

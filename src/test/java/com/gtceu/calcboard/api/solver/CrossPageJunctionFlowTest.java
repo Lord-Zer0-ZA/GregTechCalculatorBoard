@@ -22,6 +22,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -56,6 +57,39 @@ public class CrossPageJunctionFlowTest {
             graph.addConnection(new FlowGraph.ConnectionEdge(id, 0, machine.getId(), 0));
         }
         return new BoardPage(id, id, graph);
+    }
+
+    @Test
+    void smallLimitsSurviveUpdatesAndReloadAndCapBothKindsOfAllocation() {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode source = createJunction("out", "Source");
+        graph.addNode(source);
+        graph.addNode(createConsumer("in", "Machine", 1.0));
+        graph.addConnection("out", 0, "in", 0);
+
+        for (double limit : new double[] {0.000005, 0.0001, 0.000101, 0.001, 0.000005, 0.0}) {
+            double expected = limit > 0 ? limit : 1.0;
+            graph.addConnection("out", 0, "in", 0, limit);
+            Assertions.assertEquals(limit, graph.getConnections().get(0).fixedFlowLimit());
+            graph.addConnection("out", 0, "in", 0, limit, 0, 1.000005);
+            FlowGraph loaded = FlowGraph.deserializeNBT(graph.serializeNBT());
+            var edge = loaded.getConnections().get(0);
+            Assertions.assertEquals(limit, edge.fixedFlowLimit());
+            Assertions.assertEquals(1.000005, edge.weight());
+            var local = FlowBalanceMatrixSolver.calculateOutgoingEdgeAllocations(loaded, loaded.getNode("out"), 0, 1.0);
+            Assertions.assertEquals(expected, local.get(edge));
+
+            JunctionNodeRole role = new JunctionNodeRole();
+            role.addExportTarget(new CrossPageExportTarget("remote", 0, limit));
+            CompoundTag tag = new CompoundTag();
+            role.serializeRoleNBT(tag, Set.of(), 0);
+            JunctionNodeRole restored = new JunctionNodeRole();
+            restored.deserializeRoleNBT(tag);
+            var target = restored.getExportTargets().get(0);
+            Assertions.assertEquals(limit, target.fixedLimit());
+            var remote = FlowEdgeAllocator.calculateCrossPageAllocations(new FlowGraph(), source, 1.0, Map.of(target, 1.0));
+            Assertions.assertEquals(expected, remote.get(target));
+        }
     }
 
     @Test

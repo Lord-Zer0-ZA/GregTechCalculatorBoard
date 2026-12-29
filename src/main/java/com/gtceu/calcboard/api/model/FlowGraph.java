@@ -136,7 +136,7 @@ public class FlowGraph {
         }
 
         public boolean hasFixedLimit() {
-            return fixedFlowLimit > 0.0001;
+            return fixedFlowLimit > 0.0;
         }
 
         public ConnectionEdge withSource(String nodeId, int port) {
@@ -171,7 +171,7 @@ public class FlowGraph {
             if (priority != 0) {
                 tag.putInt("priority", priority);
             }
-            if (Math.abs(weight - 1.0) > 0.0001 && weight >= 0.0) {
+            if (weight != 1.0) {
                 tag.putDouble("weight", weight);
             }
             return tag;
@@ -567,19 +567,19 @@ public class FlowGraph {
     }
 
     public void addConnection(String fromNodeId, int outIdx, String toNodeId, int inIdx, double fixedFlowLimit, int priority, double weight) {
-        double safeWeight = ConnectionEdge.sanitizeWeight(weight);
+        ConnectionEdge updated = new ConnectionEdge(fromNodeId, outIdx, toNodeId, inIdx, fixedFlowLimit, priority, weight);
         for (int i = 0; i < connections.size(); i++) {
             ConnectionEdge edge = connections.get(i);
             if (edge.fromNodeId().equals(fromNodeId) && edge.outputIndex() == outIdx
                 && edge.toNodeId().equals(toNodeId) && edge.inputIndex() == inIdx) {
-                if (Math.abs(edge.fixedFlowLimit() - fixedFlowLimit) > 0.0001 || edge.priority() != priority || Math.abs(edge.weight() - safeWeight) > 0.0001) {
-                    connections.set(i, new ConnectionEdge(fromNodeId, outIdx, toNodeId, inIdx, fixedFlowLimit, priority, safeWeight));
+                if (!edge.equals(updated)) {
+                    connections.set(i, updated);
                     invalidatePortStatsCache();
                 }
                 return;
             }
         }
-        connections.add(new ConnectionEdge(fromNodeId, outIdx, toNodeId, inIdx, fixedFlowLimit, priority, safeWeight));
+        connections.add(updated);
         invalidatePortStatsCache();
     }
 

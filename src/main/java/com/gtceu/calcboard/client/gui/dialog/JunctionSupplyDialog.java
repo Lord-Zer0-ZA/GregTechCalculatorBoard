@@ -137,8 +137,7 @@ public class JunctionSupplyDialog implements IBoardModal {
             targetPriorityEditBoxes.put(target, ebPri);
 
             EditBox ebLimit = new EditBox(font, x + 172, -1000, DIALOG_WIDTH - 210, 14, Component.translatable("gui.gtcalcboard.junction.fixed_limit"));
-            ebLimit.setMaxLength(16);
-            ebLimit.setValue(target.hasLimit() ? String.format(java.util.Locale.ROOT, "%.2f", target.fixedLimit()) : "0.0");
+            setFlowValue(ebLimit, target.fixedLimit());
             targetLimitEditBoxes.put(target, ebLimit);
         }
     }
@@ -161,8 +160,7 @@ public class JunctionSupplyDialog implements IBoardModal {
             for (int i = 0; i < outgoingEdges.size(); i++) {
                 FlowGraph.ConnectionEdge edge = outgoingEdges.get(i);
                 EditBox eb = new EditBox(font, x + 226, -1000, DIALOG_WIDTH - 240, 14, Component.translatable("gui.gtcalcboard.junction.fixed_limit"));
-                eb.setMaxLength(16);
-                eb.setValue(edge.hasFixedLimit() ? String.format(java.util.Locale.ROOT, "%.2f", edge.fixedFlowLimit()) : "0.0");
+                setFlowValue(eb, edge.fixedFlowLimit());
                 edgeLimitEditBoxes.put(edge, eb);
 
                 EditBox ebPri = new EditBox(font, x + 168, -1000, 28, 14, Component.translatable("gui.gtcalcboard.junction.priority_label"));
@@ -171,8 +169,7 @@ public class JunctionSupplyDialog implements IBoardModal {
                 edgePriorityEditBoxes.put(edge, ebPri);
 
                 EditBox ebWeight = new EditBox(font, x + 158, -1000, 34, 14, Component.translatable("gui.gtcalcboard.junction.weight_label"));
-                ebWeight.setMaxLength(8);
-                ebWeight.setValue(formatWeightForEditBox(edge.weight()));
+                setFlowValue(ebWeight, edge.weight());
                 edgeWeightEditBoxes.put(edge, ebWeight);
             }
         }
@@ -1450,14 +1447,6 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private static @Nonnull String formatWeightForEditBox(double weight) {
-        if (!Double.isFinite(weight) || weight < 0.0) return "1";
-        if (weight == Math.floor(weight)) {
-            return String.valueOf((long) weight);
-        }
-        return String.format(java.util.Locale.ROOT, "%.2f", weight).replaceAll("\\.?0+$", "");
-    }
-
     private static @Nonnull String formatRateForEditBox(double rate) {
         if (rate <= 0.0) return "0.0";
         if (rate >= 100.0) {
@@ -1469,7 +1458,12 @@ public class JunctionSupplyDialog implements IBoardModal {
         }
     }
 
-    private double parseDoubleSafe(String s) {
+    static void setFlowValue(EditBox box, double value) {
+        box.setMaxLength(32);
+        box.setValue(String.valueOf(value));
+    }
+
+    static double parseDoubleSafe(String s) {
         if (s == null || s.isBlank()) return 0.0;
         try {
             double val = Double.parseDouble(s.trim());

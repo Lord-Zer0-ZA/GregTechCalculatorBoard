@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 29 December.** Items 1–46 and 48 have fixes. [Recipe and flow findings 47 and 49–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with small wire and export limits (47). Live two-player checks remain pending.
+**Update on 29 December.** Items 1–48 have fixes. [Recipe and flow findings 49–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with buffer estimates (49–50). Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -507,7 +507,7 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 ## Recipe and flow correctness on 28 December 2026
 
-Reviewed `65c9dec` on StarT/EMI. **Items 42–46 and 48 are fixed. Items 47 and 49–51 are open.** Items 47 and 49–50 are release priorities. Item 51 affects the indicators shown to players.
+Reviewed `65c9dec` on StarT/EMI. **Items 42–48 are fixed. Items 49–51 are open.** Items 49–50 are release priorities. Item 51 affects the indicators shown to players.
 
 Temporary headless tests exercised small in-memory boards. All 1,675 regular tests passed separately with no skips. The examples below record the observed values and the checks to add with each fix. The dialog behavior in item 47 comes from source inspection. No live UI, multiplayer, JEI-only run, pack machine measurements or large-board benchmarks were included.
 
@@ -557,7 +557,9 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 
 **High · Reproduced in the model, dialog reviewed in source.** The wire model treated 0.000005/s and 0.0001/s as unlimited. It recognized 0.000101/s and 0.001/s. The junction dialog formats both recognized values as `0.00` and reads the rounded text back on confirmation.
 
-`api/model/FlowGraph.java:138–139,168–170,575` and `api/model/CrossPageExportTarget.java:32–34` use an absolute cutoff. Treat finite positive caps as enabled and preserve them through updates and saves. Keep full editable precision in `client/gui/dialog/JunctionSupplyDialog.java:141,165,1376–1410`. Check the four values above and zero through allocation, NBT reload and reopening the dialog. Also check small weights when confirming an unrelated edit.
+**Fixed.** Every finite positive wire or export limit now caps allocation. Zero remains unlimited. Updating an existing wire compares the normalized settings exactly. NBT retains nondefault weights, and the junction editor preserves the precision of limits and weights. Players must re-enter values that earlier builds already rounded away or omitted from saves.
+
+**Verification.** Before the fix, updating an unlimited wire to 0.000005/s left its limit at zero. `CrossPageJunctionFlowTest` checks all four rates and zero through NBT reload and local and remote allocation. `JunctionSupplyDialogTest` uses Minecraft text fields with a test font to check two edit cycles, including small weights. All 1,682 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live UI and multiplayer remain unverified.
 
 ### 48. Two unrestricted remote destinations receive nothing
 
@@ -587,9 +589,8 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 
 ## Recommended order
 
-1. Keep wire and export limits through edits and reloads (47).
-2. Match depletion and production estimates to wire allocations (49–50).
-3. Align port indicators with actual efficiency (51).
+1. Match depletion and production estimates to wire allocations (49–50).
+2. Align port indicators with actual efficiency (51).
 
 Include the save cases from the follow-up reviews in the combined two-player checks.
 

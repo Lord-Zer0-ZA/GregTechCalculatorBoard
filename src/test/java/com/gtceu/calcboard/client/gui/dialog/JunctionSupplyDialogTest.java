@@ -8,7 +8,10 @@ import com.gtceu.calcboard.api.type.RateTimeUnit;
 import com.gtceu.calcboard.api.type.SupplyMode;
 import com.gtceu.calcboard.client.gui.BoardScreen;
 import com.gtceu.calcboard.client.gui.util.FormatUtil;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.Component;
+import javax.annotation.Nonnull;
 import net.minecraft.resources.ResourceLocation;
 import com.gtceu.calcboard.api.solver.WorkspaceFlowCoordinator;
 import com.gtceu.calcboard.api.storage.BoardManager;
@@ -24,6 +27,25 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 public class JunctionSupplyDialogTest {
+
+    @Test
+    void unchangedLimitsAndWeightsSurviveReopening() {
+        Font font = new Font(id -> null, false) {
+            @Override
+            public @Nonnull String plainSubstrByWidth(@Nonnull String text, int width) {
+                return text;
+            }
+        };
+        for (double value : new double[] {0, 0.000005, 0.0001, 0.000101, 0.001, 1.000005, 1.2345678901234567e-20}) {
+            double saved = value;
+            for (int i = 0; i < 2; i++) {
+                EditBox box = new EditBox(font, 0, 0, 34, 14, Component.empty());
+                JunctionSupplyDialog.setFlowValue(box, saved);
+                saved = JunctionSupplyDialog.parseDoubleSafe(box.getValue());
+                Assertions.assertEquals(value, saved);
+            }
+        }
+    }
 
     @Test
     @DisplayName("RFC-020: JunctionSupplyDialog scrolls multi-outgoing lines and keeps footer buttons clickable")
