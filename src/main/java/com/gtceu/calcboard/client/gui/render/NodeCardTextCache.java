@@ -448,7 +448,7 @@ public class NodeCardTextCache {
             if (FiredCrucible.unknownRate(node)) return new RawPortData("?", 0xFFFFCC55, portColor);
             return new RawPortData("§c" + FormatUtil.formatRecipeBatchAmount(0.0, out) + " §4⏸", 0xFFFF7777, portColor);
         }
-        double prodAmount = node.getIngredientCycleAmount(out) * out.getChance();
+        double prodAmount = node.getSingleOutputExpectedAmount(outOrigIdx);
         if (stats == null || !isConnected) {
             return new RawPortData("§a+" + FormatUtil.formatRecipeBatchAmount(prodAmount, out), 0xFFAAFFAA, portColor);
         }

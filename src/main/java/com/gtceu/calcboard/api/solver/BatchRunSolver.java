@@ -14,7 +14,6 @@ import java.util.Map;
  */
 public final class BatchRunSolver {
 
-    private static final double EPSILON = 1e-9;
     private static final double TICKS_PER_SECOND = 20.0;
 
     private BatchRunSolver() {}
@@ -32,7 +31,7 @@ public final class BatchRunSolver {
         Map<IngredientStack, Double> pool = isInputRef ? summary.rawInputs() : summary.netOutputs();
         IngredientStack referenceKey = findReferenceKey(pool, refStack);
         Double refRate = referenceKey != null ? pool.get(referenceKey) : null;
-        if (refRate == null || refRate <= EPSILON || !Double.isFinite(refRate)) {
+        if (refRate == null || refRate <= 0.0 || !Double.isFinite(refRate)) {
             return createInfiniteResult(summary, refStack, amount, isInputRef);
         }
 

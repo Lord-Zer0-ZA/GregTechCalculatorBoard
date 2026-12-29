@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 29 December.** Items 1–44 and 48 have fixes. [Recipe and flow findings 45–47 and 49–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with batch requirements and boosted yields (45–46). Live two-player checks remain pending.
+**Update on 29 December.** Items 1–46 and 48 have fixes. [Recipe and flow findings 47 and 49–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with small wire and export limits (47). Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -507,7 +507,7 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 ## Recipe and flow correctness on 28 December 2026
 
-Reviewed `65c9dec` on StarT/EMI. **Items 42–44 and 48 are fixed. Items 45–47 and 49–51 are open.** Items 45–47 and 49–50 are release priorities. Item 51 affects the indicators shown to players.
+Reviewed `65c9dec` on StarT/EMI. **Items 42–46 and 48 are fixed. Items 47 and 49–51 are open.** Items 47 and 49–50 are release priorities. Item 51 affects the indicators shown to players.
 
 Temporary headless tests exercised small in-memory boards. All 1,675 regular tests passed separately with no skips. The examples below record the observed values and the checks to add with each fix. The dialog behavior in item 47 comes from source inspection. No live UI, multiplayer, JEI-only run, pack machine measurements or large-board benchmarks were included.
 
@@ -543,13 +543,15 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 
 **High · Reproduced.** A synthetic 400-tick recipe consumes one coal with 0.1% probability and produces one iron ingot. The solver recorded 0.00005 coal/s. A 1,000-ingot batch took 20,000 seconds and listed no inputs. Expected consumption is one coal on average.
 
-`api/solver/FlowSummaryAggregator.java:361–380` marks differences below 0.0001/s as balanced before `api/solver/BatchRunSolver.java:31–49` scales them. Keep small genuine rates through batch calculation. Use relative tolerance for cancellation and round for display. Check rare inputs, outputs and voided products alongside a genuinely balanced intermediate.
+**Fixed.** The summary now compares the residual to the scale of production and consumption. Positive void rates survive both port and junction aggregation. The batch solver accepts any finite positive reference rate.
 
 ### 46. Batch view uses the base chance for boosted outputs
 
 **High · Reproduced.** Use the LV centrifuge from item 40 at HV. A 50% nickel dust chance gains five percentage points per tier. The selected slot returned 0.6 dust per cycle, but batch port statistics returned 0.5. That projects 50 instead of 60 dust over 100 cycles.
 
-Use `RecipeNode.getSingleOutputExpectedAmount` in `api/solver/FlowSummaryAggregator.java:685–695` and `client/gui/render/NodeCardTextCache.java:436–458`. Extend `StoichiometricBatchViewTest` to compare the boosted slot, its connected input and an unboosted slot of the same material.
+**Fixed.** Batch port statistics and node cards use `RecipeNode.getSingleOutputExpectedAmount` for the selected slot, including tier and adapter adjustments.
+
+**Verification for 45 and 46.** Both regression tests failed before the fixes. `MassBalanceVoidTest` checks one expected coal per 1,000 iron, a rare gold output as an alternate target, balanced water and both ways of voiding byproducts. `StoichiometricBatchViewTest` checks that the boosted slot and its connected input agree at 0.6 while the other nickel slot stays at 0.5. All 1,680 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live UI and multiplayer remain unverified.
 
 ### 47. Small wire and export limits can disappear
 
@@ -585,10 +587,9 @@ Use `RecipeNode.getSingleOutputExpectedAmount` in `api/solver/FlowSummaryAggrega
 
 ## Recommended order
 
-1. Preserve small batch ingredients and boosted recipe yields (45–46).
-2. Keep wire and export limits through edits and reloads (47).
-3. Match depletion and production estimates to wire allocations (49–50).
-4. Align port indicators with actual efficiency (51).
+1. Keep wire and export limits through edits and reloads (47).
+2. Match depletion and production estimates to wire allocations (49–50).
+3. Align port indicators with actual efficiency (51).
 
 Include the save cases from the follow-up reviews in the combined two-player checks.
 

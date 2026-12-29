@@ -12,6 +12,27 @@ import org.junit.jupiter.api.Test;
 public class StoichiometricBatchViewTest {
 
     @Test
+    void batchSupplyUsesTheSelectedSlotsTierBoost() {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode centrifuge = RecipeNode.create("Centrifuge", 20, 30, GTVoltageTier.LV);
+        ResourceLocation nickel = ResourceLocation.tryParse("gtceu:nickel_dust");
+        centrifuge.addOutput(IngredientStack.item(nickel, "Nickel Dust", 1, 0.5));
+        IngredientStack boosted = IngredientStack.item(nickel, "Nickel Dust", 1, 0.5);
+        boosted.setTierChanceBoost(0.05);
+        centrifuge.addOutput(boosted);
+        centrifuge.setTargetTier(GTVoltageTier.HV);
+        graph.addNode(centrifuge);
+        RecipeNode smelter = RecipeNode.create("Smelter", 20, 30, GTVoltageTier.LV);
+        smelter.addInput(IngredientStack.item(nickel, "Nickel Dust", 1));
+        graph.addNode(smelter);
+        graph.addConnection(centrifuge.getId(), 1, smelter.getId(), 0);
+
+        Assertions.assertEquals(0.5, graph.getBatchOutputPortStats(centrifuge, 0).requiredOrProducedRate(), 1e-9);
+        Assertions.assertEquals(0.6, graph.getBatchOutputPortStats(centrifuge, 1).requiredOrProducedRate(), 1e-9);
+        Assertions.assertEquals(0.6, graph.getBatchInputPortStats(smelter, 0).connectedRate(), 1e-9);
+    }
+
+    @Test
     public void testElectrolyzerToChemicalReactorStoichiometric1to1() {
         FlowGraph graph = new FlowGraph();
 

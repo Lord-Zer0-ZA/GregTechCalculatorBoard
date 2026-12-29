@@ -17,6 +17,46 @@ import org.junit.jupiter.api.extension.ExtendWith;
 public class MassBalanceVoidTest {
 
     @Test
+    void smallRatesSurviveBatchScaling() {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode node = RecipeNode.create("Refiner", 400, 30, GTVoltageTier.LV);
+        IngredientStack coal = IngredientStack.item(ResourceLocation.tryParse("minecraft:coal"), "Coal", 1, 0.001);
+        IngredientStack iron = IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ingot"), "Iron", 1);
+        IngredientStack gold = IngredientStack.item(ResourceLocation.tryParse("minecraft:gold_ingot"), "Gold", 1, 0.0001);
+        IngredientStack ash = IngredientStack.item(ResourceLocation.tryParse("gtceu:ash_dust"), "Ash", 1, 0.001);
+        IngredientStack water = IngredientStack.fluid(ResourceLocation.tryParse("minecraft:water"), "Water", 1);
+        node.addInput(coal);
+        node.addInput(water);
+        node.addOutput(water);
+        node.addOutput(iron);
+        node.addOutput(gold);
+        node.addOutput(ash);
+        node.setOutputPortVoided(3, true);
+        graph.addNode(node);
+
+        for (double count : new double[]{1, 0.0001}) {
+            node.setMachineCount(count);
+            BalanceSummary summary = FlowSummaryAggregator.computeSummary(graph);
+            BatchRunResult batch = BatchRunSolver.calculate(summary, iron, 1000, false);
+            Assertions.assertEquals(20000 / count, batch.durationSeconds(), 1e-6);
+            Assertions.assertEquals(1, batch.requiredInputs().getOrDefault(coal, 0.0), 1e-9);
+            Assertions.assertEquals(0.1, batch.producedOutputs().getOrDefault(gold, 0.0), 1e-9);
+            Assertions.assertEquals(1, batch.voidedOutputs().getOrDefault(ash, 0.0), 1e-9);
+            Assertions.assertFalse(batch.producedOutputs().containsKey(ash));
+            Assertions.assertTrue(summary.fullyBalanced().containsKey(water));
+            Assertions.assertEquals(batch.durationSeconds(), BatchRunSolver.calculate(summary, gold, 0.1, false).durationSeconds(), 1e-6);
+        }
+
+        RecipeNode sink = RecipeNode.createReroute(100, 100);
+        sink.setSupplyMode(SupplyMode.VOID_SINK);
+        graph.addNode(sink);
+        graph.addConnection(node.getId(), 2, sink.getId(), 0);
+        BalanceSummary summary = FlowSummaryAggregator.computeSummary(graph);
+        Assertions.assertFalse(summary.netOutputs().containsKey(gold));
+        Assertions.assertEquals(5e-10, summary.voidedOutputs().getOrDefault(gold, 0.0), 1e-16);
+    }
+
+    @Test
     @DisplayName("RFC-019: Junction VOID_SINK absorbs surplus byproducts and clears them from netOutputs")
     void testJunctionVoidSinkAbsorbsSurplus() {
         FlowGraph graph = new FlowGraph();

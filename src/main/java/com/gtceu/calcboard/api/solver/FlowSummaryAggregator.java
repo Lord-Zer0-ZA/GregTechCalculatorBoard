@@ -364,13 +364,13 @@ public final class FlowSummaryAggregator {
             double netSurplus = produced - consumed;
             double effectiveVoided = Math.min(Math.max(0.0, netSurplus), voided);
 
-            if (effectiveVoided > 0.0001) {
+            if (effectiveVoided > 0.0) {
                 voidedOutputs.put(stack, effectiveVoided);
             }
 
             double delta = netSurplus - effectiveVoided;
 
-            if (Math.abs(delta) < 0.0001) {
+            if (Math.abs(delta) <= 1e-12 * Math.max(produced, consumed)) {
                 balanced.put(stack, produced);
             } else if (delta > 0) {
                 netOutputs.put(stack, delta);
@@ -487,7 +487,7 @@ public final class FlowSummaryAggregator {
         for (int i = 0; i < node.getOutputs().size(); i++) {
             if (!node.isOutputPortVoided(i)) continue;
             double portVoidRate = calculatePortVoidRate(graph, node, i);
-            if (portVoidRate > 0.0001) {
+            if (portVoidRate > 0.0) {
                 mergeRate(totalVoided, node.getOutputs().get(i), portVoidRate);
             }
         }
@@ -688,9 +688,7 @@ public final class FlowSummaryAggregator {
         }
         try {
             if (!producer.isReroute()) {
-                if (outputIndex >= producer.getOutputs().size()) return 0.0;
-                IngredientStack s = producer.getOutputs().get(outputIndex);
-                return producer.getIngredientCycleAmount(s) * s.getChance();
+                return producer.getSingleOutputExpectedAmount(outputIndex);
             }
 
             boolean hasIncoming = false;
@@ -854,7 +852,7 @@ public final class FlowSummaryAggregator {
             double pRate = FlowBalanceMatrixSolver.getEffectiveProducerOutputRate(graph, producer, inEdge.outputIndex(), null);
             double totalPortDemand = computeConnectedNonVoidPortDemand(graph, producer.getId(), inEdge.outputIndex());
             double voidRate = Math.max(0.0, pRate - totalPortDemand);
-            if (voidRate > 0.0001) {
+            if (voidRate > 0.0) {
                 mergeRate(totalVoided, outStack, voidRate);
             }
         }
