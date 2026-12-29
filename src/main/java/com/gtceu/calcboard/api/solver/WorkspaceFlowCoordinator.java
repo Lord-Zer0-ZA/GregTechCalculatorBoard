@@ -278,6 +278,14 @@ public final class WorkspaceFlowCoordinator {
                 Collections.unmodifiableMap(demandRates)
         );
         lastResult = result;
+
+        // Local wires compete with the current remote requests during the final solve.
+        for (String pageId : involvedPages) {
+            BoardPage page = pageMap.get(pageId);
+            if (page != null && page.getGraph() != null) {
+                page.getGraph().setCachedSummary(FlowGraphSolver.computeSummary(page.getGraph()));
+            }
+        }
         return result;
     }
 
@@ -531,23 +539,30 @@ public final class WorkspaceFlowCoordinator {
             Map<String, Double> demandRates,
             Set<String> starvedNodeIds
     ) {
-        Set<String> involvedPages = new LinkedHashSet<>();
+        Set<String> sourcePages = new HashSet<>();
+        Map<String, Set<String>> imports = new LinkedHashMap<>();
         for (InterPageLink link : links) {
-            involvedPages.add(link.sourcePageId());
-            involvedPages.add(link.targetPageId());
+            sourcePages.add(link.sourcePageId());
+            if (!link.targetNodeId().isBlank() && !(circularPages.contains(link.sourcePageId())
+                    && circularPages.contains(link.targetPageId()))) {
+                imports.computeIfAbsent(link.targetPageId(), id -> new LinkedHashSet<>()).add(link.targetNodeId());
+            }
         }
 
+        // Measure demand with active imports available, keeping local input bottlenecks.
+        imports.forEach((pageId, ids) -> {
+            FlowGraph graph = pageMap.get(pageId).getGraph();
+            var efficiencies = FixedPointEfficiencySolver.computeNodeEfficiencies(graph, ids);
+            for (String id : ids) {
+                demandRates.put(id, calculateConsumerDemand(graph, graph.findNodeById(id), efficiencies));
+            }
+        });
+
         for (String pageId : topologicalOrder) {
+            if (!sourcePages.contains(pageId)) continue;
             BoardPage page = pageMap.get(pageId);
             if (page == null || page.getGraph() == null) continue;
             propagatePageFlows(page, pageMap, links, circularPages, brokenLinkNodeIds, allocatedRates, demandRates, starvedNodeIds);
-        }
-
-        for (String pageId : involvedPages) {
-            BoardPage page = pageMap.get(pageId);
-            if (page != null && page.getGraph() != null) {
-                page.getGraph().setCachedSummary(FlowGraphSolver.computeSummary(page.getGraph()));
-            }
         }
     }
 
@@ -638,9 +653,7 @@ public final class WorkspaceFlowCoordinator {
                 targetDemands.put(effectiveTarget, 0.0);
                 continue;
             }
-            double demand = calculateConsumerDemand(dstPage.getGraph(), consumer);
-            targetDemands.put(effectiveTarget, demand);
-            demandRates.put(consumer.getId(), demand);
+            targetDemands.put(effectiveTarget, demandRates.getOrDefault(consumer.getId(), 0.0));
         }
     }
 
@@ -687,9 +700,7 @@ public final class WorkspaceFlowCoordinator {
             }
             targetConsumerMap.put(implicitTarget, consumer);
             syncLinkedJunctionIngredient(node, consumer);
-            double demand = calculateConsumerDemand(dstPage.getGraph(), consumer);
-            targetDemands.put(implicitTarget, demand);
-            demandRates.put(consumer.getId(), demand);
+            targetDemands.put(implicitTarget, demandRates.getOrDefault(consumer.getId(), 0.0));
         }
     }
 
@@ -728,9 +739,9 @@ public final class WorkspaceFlowCoordinator {
         }
     }
 
-    private static double calculateConsumerDemand(FlowGraph graph, RecipeNode consumerNode) {
+    private static double calculateConsumerDemand(FlowGraph graph, RecipeNode consumerNode, Map<String, Double> efficiencies) {
         if (graph == null || consumerNode == null) return 0.0;
-        double downstreamDemand = FlowEdgeAllocator.getConnectedConsumerDemand(graph, consumerNode, 0);
+        double downstreamDemand = FlowEdgeAllocator.getConnectedConsumerDemand(graph, consumerNode, 0, efficiencies);
         if (downstreamDemand > 0.0) {
             return downstreamDemand;
         }

@@ -64,8 +64,13 @@ public final class FlowEdgeAllocator {
 
     public record SolverContext(
             CachedEdgeIndex edgeIndex,
-            CachedPortRates portRates
+            CachedPortRates portRates,
+            Set<String> unconstrainedLinks
     ) {
+        public SolverContext(CachedEdgeIndex edgeIndex, CachedPortRates portRates) {
+            this(edgeIndex, portRates, Set.of());
+        }
+
         public static SolverContext create(FlowGraph graph) {
             return new SolverContext(buildEdgeIndex(graph), buildPortRates(graph));
         }
@@ -1064,7 +1069,7 @@ public final class FlowEdgeAllocator {
                 ? dstPage.getGraph().findNodeById(link.targetNodeId())
                 : WorkspaceFlowCoordinator.findConsumerNode(dstPage, srcPageId, producerId);
         if (consumer == null) return 0.0;
-        if (flowResult != null && flowResult.getDemandRate(consumer.getId()) > 0.0) {
+        if (flowResult != null && flowResult.demandRates().containsKey(consumer.getId())) {
             return flowResult.getDemandRate(consumer.getId());
         }
         return getConnectedConsumerDemand(dstPage.getGraph(), consumer, 0);
@@ -1080,7 +1085,7 @@ public final class FlowEdgeAllocator {
         if (dstPage == null) return target.hasFixedLimit() ? target.fixedLimit() : 0.0;
         RecipeNode consumer = WorkspaceFlowCoordinator.findConsumerNode(dstPage, srcPageId, producerId);
         if (consumer == null) return target.hasFixedLimit() ? target.fixedLimit() : 0.0;
-        if (flowResult != null && flowResult.getDemandRate(consumer.getId()) > 0.0) {
+        if (flowResult != null && flowResult.demandRates().containsKey(consumer.getId())) {
             return flowResult.getDemandRate(consumer.getId());
         }
         return getConnectedConsumerDemand(dstPage.getGraph(), consumer, 0);
@@ -1139,11 +1144,11 @@ public final class FlowEdgeAllocator {
                 }
             }
 
-            if (producer.isInfiniteSupply()) {
+            if (producer.isInfiniteSupply() || (context != null && context.unconstrainedLinks().contains(producer.getId()))) {
                 return calculateTotalConnectedDemand(graph, producer, outputIndex, effMap, context);
             }
 
-            if (producer.isExternalSupply() && producer.getExternalSupplyRate() > 0.0) {
+            if (producer.isExternalSupply()) {
                 return incomingSupply + producer.getExternalSupplyRate();
             }
 

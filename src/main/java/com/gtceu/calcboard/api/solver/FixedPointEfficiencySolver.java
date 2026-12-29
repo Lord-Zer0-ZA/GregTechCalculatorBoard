@@ -85,6 +85,10 @@ public final class FixedPointEfficiencySolver {
     }
 
     public static Map<String, Double> computeNodeEfficiencies(FlowGraph graph) {
+        return computeNodeEfficiencies(graph, Set.of());
+    }
+
+    static Map<String, Double> computeNodeEfficiencies(FlowGraph graph, Set<String> unconstrainedLinks) {
         Map<String, Double> effMap = new HashMap<>();
         if (graph == null) return effMap;
         graph.cleanupInvalidConnections();
@@ -93,7 +97,8 @@ public final class FixedPointEfficiencySolver {
             effMap.put(node.getId(), 1.0);
         }
 
-        FlowEdgeAllocator.SolverContext context = FlowEdgeAllocator.SolverContext.create(graph);
+        var context = new FlowEdgeAllocator.SolverContext(
+                FlowEdgeAllocator.buildEdgeIndex(graph), FlowEdgeAllocator.buildPortRates(graph), unconstrainedLinks);
         var sccs = ProcessStabilityAnalyzer.findStronglyConnectedComponents(graph, context.edgeIndex());
         // Tarjan emits sinks first. Stable sorting keeps the original order inside each cycle.
         Map<String, Integer> rank = new HashMap<>();
@@ -125,6 +130,9 @@ public final class FixedPointEfficiencySolver {
 
             if (!changed) break;
         }
+
+        // A demand estimate must not publish hypothetical machine efficiencies.
+        if (!unconstrainedLinks.isEmpty()) return effMap;
 
         for (RecipeNode node : graph.getNodes()) {
             Double finalEff = effMap.get(node.getId());

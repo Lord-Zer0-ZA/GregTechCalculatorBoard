@@ -184,15 +184,58 @@ public class CrossPageJunctionFlowTest {
         pageC.getGraph().addNode(machineC);
         pageC.getGraph().addConnection(new FlowGraph.ConnectionEdge(consumerC.getId(), 0, machineC.getId(), 0));
 
-        WorkspaceFlowCoordinator.WorkspaceFlowResult result = WorkspaceFlowCoordinator.coordinate(List.of(pageA, pageB, pageC));
+        machineC.getOutputs().add(IngredientStack.item(ResourceLocation.tryParse("minecraft:charcoal"), "Charcoal", 1));
+        for (double supply : new double[] {100, 100, 120, 50, 0, 120}) {
+            producerJunction.setExternalSupplyRate(supply * scale);
+            var result = WorkspaceFlowCoordinator.coordinate(List.of(pageA, pageB, pageC));
+            double b = Math.min(60, supply);
+            double c = Math.min(60, supply - b);
+            Assertions.assertFalse(result.hasCycles());
+            Assertions.assertEquals(60 * scale, result.getDemandRate("cons_b"), 0.001 * scale);
+            Assertions.assertEquals(60 * scale, result.getDemandRate("cons_c"), 0.001 * scale);
+            Assertions.assertEquals(b * scale, result.getAllocatedRate("cons_b"), 0.001 * scale);
+            Assertions.assertEquals(c * scale, result.getAllocatedRate("cons_c"), 0.001 * scale);
+            Assertions.assertEquals(b < 60, result.isStarved("cons_b"));
+            Assertions.assertEquals(c < 60, result.isStarved("cons_c"));
+            Assertions.assertEquals(b * scale, consumerB.getExternalSupplyRate(), 0.001 * scale);
+            Assertions.assertEquals(c * scale, consumerC.getExternalSupplyRate(), 0.001 * scale);
+            Assertions.assertEquals(b / 60, machineB.getEfficiency(), 0.001);
+            Assertions.assertEquals(c / 60, machineC.getEfficiency(), 0.001);
+            Assertions.assertEquals(c / 60, machineC.getOutputSlotRate(0, true), 0.001);
+        }
+    }
 
-        Assertions.assertFalse(result.hasCycles());
-        Assertions.assertEquals(60.0 * scale, result.getAllocatedRate("cons_b"), 0.001 * scale);
-        Assertions.assertEquals(40.0 * scale, result.getAllocatedRate("cons_c"), 0.001 * scale);
-        Assertions.assertFalse(result.isStarved("cons_b"));
-        Assertions.assertTrue(result.isStarved("cons_c"));
-        Assertions.assertEquals(60.0 * scale, consumerB.getExternalSupplyRate(), 0.001 * scale);
-        Assertions.assertEquals(40.0 * scale, consumerC.getExternalSupplyRate(), 0.001 * scale);
+    @Test
+    void implicitLinkRecoversThroughRelayUpToOtherInputLimit() {
+        var farm = new BoardPage("farm", "Farm", new FlowGraph());
+        var source = createJunction("source", "Source");
+        source.setSupplyMode(SupplyMode.FIXED_RATE);
+        farm.getGraph().addNode(source);
+        var plant = new BoardPage("plant", "Plant", new FlowGraph());
+        var graph = plant.getGraph();
+        var linked = createJunction("linked", "Linked");
+        linked.setSupplyMode(SupplyMode.LINKED_JUNCTION);
+        linked.setLinkedSource("farm", "source");
+        var relay = createJunction("relay", "Relay");
+        var local = createJunction("local", "Local");
+        local.setSupplyMode(SupplyMode.FIXED_RATE);
+        var machine = createConsumer("machine", "Machine", 60);
+        machine.getInputs().add(IngredientStack.item(ResourceLocation.tryParse("minecraft:oak_log"), "Oak Log", 20));
+        for (var node : List.of(linked, relay, local, machine)) graph.addNode(node);
+        graph.addConnection(new FlowGraph.ConnectionEdge("linked", 0, "relay", 0));
+        graph.addConnection(new FlowGraph.ConnectionEdge("relay", 0, "machine", 0));
+        graph.addConnection(new FlowGraph.ConnectionEdge("local", 0, "machine", 1));
+
+        Assertions.assertEquals(0, FlowEdgeAllocator.getEffectiveProducerOutputRate(graph, local, 0));
+        local.setExternalSupplyRate(10);
+        for (double supply : new double[] {0, 15, 60}) {
+            source.setExternalSupplyRate(supply);
+            var result = WorkspaceFlowCoordinator.coordinate(List.of(farm, plant));
+            Assertions.assertEquals(30, result.getDemandRate("linked"), 0.001);
+            Assertions.assertEquals(Math.min(30, supply), result.getAllocatedRate("linked"), 0.001);
+            Assertions.assertEquals(supply < 30, result.isStarved("linked"));
+            Assertions.assertEquals(Math.min(30, supply) / 60, machine.getEfficiency(), 0.001);
+        }
     }
 
     @Test
@@ -565,6 +608,12 @@ public class CrossPageJunctionFlowTest {
         Assertions.assertEquals(1.5, syncJunc.getAllocatedInputRate(), 0.001);
         Assertions.assertFalse(result.isStarved(syncJunc.getId()));
         Assertions.assertEquals(0.5, FlowEdgeAllocator.getEdgeAllocatedFlow(pageA.getGraph(), pageA.getGraph().getConnections().get(0), null), 0.001);
+
+        forgeHammer.setMachineCount(0.5);
+        WorkspaceFlowCoordinator.coordinate(List.of(pageA, pageB));
+        Assertions.assertEquals(0.75, syncJunc.getAllocatedInputRate(), 0.001);
+        Assertions.assertEquals(1.25 / 1.5, localMachine.getEfficiency(), 0.001);
+        forgeHammer.setMachineCount(1);
 
         // Also test between two remote sync junctions: P2 vs P1
         BoardPage pageC = new BoardPage("page_c", "High Priority Page", new FlowGraph());

@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 28 December.** Items 1–41 have fixes. [Recipe and flow findings 42–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with zero supply and recovery on linked pages (42–43). Live two-player checks remain pending.
+**Update on 29 December.** Items 1–43 have fixes. [Recipe and flow findings 44–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with infinite sources and unrestricted destinations (44, 48). Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -507,7 +507,7 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 ## Recipe and flow correctness on 28 December 2026
 
-Reviewed `65c9dec` on StarT/EMI. **Items 42–51 are open.** Items 42–50 are release priorities. Item 51 affects the indicators shown to players.
+Reviewed `65c9dec` on StarT/EMI. **Items 42–43 are fixed. Items 44–51 are open.** Items 44–50 are release priorities. Item 51 affects the indicators shown to players.
 
 Temporary headless tests exercised small in-memory boards. All 1,675 regular tests passed separately with no skips. The examples below record the observed values and the checks to add with each fix. The dialog behavior in item 47 comes from source inspection. No live UI, multiplayer, JEI-only run, pack machine measurements or large-board benchmarks were included.
 
@@ -515,7 +515,7 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 
 **Critical · Reproduced.** Give two linked pages demand of 60/s each, with B ahead of C in priority. At 100/s the source sent B 60/s and C 40/s. C ran at 66.67%. Reduce supply to 50/s. B received 50/s and C received zero, yet C ran at 100%.
 
-`api/solver/FlowEdgeAllocator.java:1142–1156` falls back to downstream demand when a junction has no incoming wires and its external rate is zero. Honor zero for linked and fixed supplies. Keep the fallback for passive unconnected junctions. Extend `CrossPageJunctionFlowTest` to check allocation, efficiency and actual output at zero and after restoring supply.
+**Fixed on 29 December.** `FlowEdgeAllocator` now adds the actual external rate to incoming wires even when that rate is zero. Passive unwired junctions retain their downstream demand fallback. `CrossPageJunctionFlowTest` checks that zero allocation stops production and that a fixed source at zero supplies nothing.
 
 ### 43. Linked pages hide shortages and fail to recover
 
@@ -527,7 +527,9 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 | Unchanged | 100 | 100 | 60 and 40 | No |
 | Supply restored | 120 | 100 | 60 and 40 | No |
 
-`api/solver/FlowEdgeAllocator.java:1212–1218` multiplies demand by previous efficiency. `api/solver/WorkspaceFlowCoordinator.java:731–740` uses that rate for the next request. Exclude the shortage on the link being calculated while retaining independent limits from other inputs. Check that an unchanged solve retains the warning and that 120/s restores both machines to 100%. Repeat after a complete supply interruption.
+**Fixed on 29 December.** `WorkspaceFlowCoordinator` estimates demand once per receiving page with active imports available. The estimate respects local input limits and leaves actual efficiencies untouched. Explicit and implicit links use those requests. Final page summaries use the current requests so a local machine immediately receives capacity released by a remote consumer.
+
+**Verification for 42–43.** `CrossPageJunctionFlowTest` checks 100 → 100 → 120 → 50 → 0 → 120/s at normal and tiny rates. Both requests stay at 60/s before scaling. The shortage persists on repeat and both machines recover fully. A relay with a second input limited to 50% requests 30/s. Halving remote demand raised local efficiency from 33.33% to 83.33% in the same solve. All 1,676 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live UI and multiplayer remain unverified. Zero allocation now exposes the infinite-source failure in item 44.
 
 ### 44. An infinite source with only remote consumers exports zero
 
@@ -579,12 +581,11 @@ Use `RecipeNode.getSingleOutputExpectedAmount` in `api/solver/FlowSummaryAggrega
 
 ## Recommended order
 
-1. Fix zero allocation and recovery together (42–43). Repeat the same solve before changing supply.
-2. Verify infinite sources and unrestricted remote destinations (44, 48).
-3. Preserve small batch ingredients and boosted recipe yields (45–46).
-4. Keep wire and export limits through edits and reloads (47).
-5. Match depletion and production estimates to wire allocations (49–50).
-6. Align port indicators with actual efficiency (51).
+1. Verify infinite sources and unrestricted remote destinations (44, 48).
+2. Preserve small batch ingredients and boosted recipe yields (45–46).
+3. Keep wire and export limits through edits and reloads (47).
+4. Match depletion and production estimates to wire allocations (49–50).
+5. Align port indicators with actual efficiency (51).
 
 Include the save cases from the follow-up reviews in the combined two-player checks.
 
