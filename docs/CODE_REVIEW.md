@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 29 December.** Items 1–50 have fixes. [Item 51](#recipe-and-flow-correctness-on-28-december-2026) remains open for small-rate port indicators. Live two-player checks remain pending.
+**Update on 29 December.** Items 1–51 have fixes. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -507,7 +507,7 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 ## Recipe and flow correctness on 28 December 2026
 
-Reviewed `65c9dec` on StarT/EMI. **Items 42–50 are fixed. Item 51 is open.** Item 51 affects the indicators shown to players.
+Reviewed `65c9dec` on StarT/EMI. **Items 42–51 are fixed.**
 
 Temporary headless tests exercised small in-memory boards. All 1,675 regular tests passed separately with no skips. The examples below record the observed values and the checks to add with each fix. The dialog behavior in item 47 comes from source inspection. No live UI, multiplayer, JEI-only run, pack machine measurements or large-board benchmarks were included.
 
@@ -587,11 +587,11 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 
 **Medium · Reproduced.** Supply 0.000005/s against demand of 0.00001/s. Machine efficiency was correctly 50% after item 41. Port statistics reported 100% fulfilled and balanced. At 0.001/s against 0.002/s they reported 50% but still marked the port balanced. At 1/s against 2/s the shortage appeared correctly.
 
-`api/solver/FlowGraphSolver.java:53–91` uses absolute thresholds for ratios and balance flags. `client/gui/render/NodeCardTextCache.java:350–378` uses those flags to color the port. Scale comparisons to the rates and handle zero demand separately. Check percentage, balance and deficit together across all three scales.
+**Fixed.** `PortFlowStats` divides by every positive nominal rate and treats zero demand as fulfilled. Balance, deficit, surplus and throttling comparisons use a tolerance of one part per million of the reference rate. Cards and tooltips read the same flags.
 
-## Recommended order
+**Verification.** The expanded `FixedPointEfficiencySolverTest` failed before the fix at 0.001/s. All three examples above now report 50% efficiency, 50% fulfilled and an input deficit. Tests also cover zero demand, rounding error, throttling and output imbalance. All 1,685 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live port colors and multiplayer remain unverified.
 
-Align port indicators with actual efficiency (51).
+## Remaining verification
 
 Include the save cases from the follow-up reviews in the combined two-player checks.
 

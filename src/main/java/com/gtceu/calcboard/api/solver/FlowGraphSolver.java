@@ -51,7 +51,7 @@ public final class FlowGraphSolver {
         }
 
         public double getRatio() {
-            if (requiredOrProducedRate <= 0.0001) return 1.0;
+            if (requiredOrProducedRate <= 0.0) return 1.0;
             return connectedRate / requiredOrProducedRate;
         }
 
@@ -63,39 +63,39 @@ public final class FlowGraphSolver {
             return Math.max(0.0, requiredOrProducedRate - connectedRate);
         }
 
+        static double tolerance(double rate) {
+            return rate * 1e-6;
+        }
+
         public boolean isBalanced() {
-            return isConnected && Math.abs(connectedRate - requiredOrProducedRate) <= 0.001;
+            return isConnected && Math.abs(connectedRate - requiredOrProducedRate) <= tolerance(requiredOrProducedRate);
         }
 
         public boolean isInputDeficit() {
-            if (!isConnected || isSteadyStateRecirculating) return false;
-            double effectiveReq = effectiveRate > 0.0001 ? effectiveRate : requiredOrProducedRate;
-            return connectedRate < requiredOrProducedRate - 0.001 && connectedRate <= effectiveReq + 0.001;
+            return isNominalDeficit() && !isInputSurplus();
         }
 
         public boolean isNominalDeficit() {
-            if (!isConnected || isSteadyStateRecirculating) return false;
-            return connectedRate < requiredOrProducedRate - 0.001;
+            return !isSteadyStateRecirculating && isConnected
+                    && connectedRate < requiredOrProducedRate - tolerance(requiredOrProducedRate);
         }
 
         public boolean isUpstreamThrottled() {
-            return isConnected
-                    && (effectiveRate < requiredOrProducedRate - 0.001)
-                    && (connectedRate > effectiveRate + 0.001);
+            return isConnected && effectiveRate < requiredOrProducedRate - tolerance(requiredOrProducedRate)
+                    && connectedRate > effectiveRate + tolerance(effectiveRate);
         }
 
         public boolean isInputSurplus() {
-            if (!isConnected) return false;
-            double effectiveReq = effectiveRate > 0.0001 ? effectiveRate : requiredOrProducedRate;
-            return connectedRate > effectiveReq + 0.001;
+            double effectiveReq = effectiveRate > 0.0 ? effectiveRate : requiredOrProducedRate;
+            return isConnected && connectedRate > effectiveReq + tolerance(effectiveReq);
         }
 
         public boolean isOutputSurplus() {
-            return isConnected && connectedRate < requiredOrProducedRate - 0.001;
+            return isConnected && connectedRate < requiredOrProducedRate - tolerance(requiredOrProducedRate);
         }
 
         public boolean isOutputDeficit() {
-            return isConnected && connectedRate > requiredOrProducedRate + 0.001;
+            return isConnected && connectedRate > requiredOrProducedRate + tolerance(requiredOrProducedRate);
         }
 
         public boolean isDeficit() {

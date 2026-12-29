@@ -12,23 +12,42 @@ import java.util.ArrayList;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FixedPointEfficiencySolverTest {
     @Test
     void smallPositiveRatesStillLimitEfficiency() {
-        for (int ticks : new int[]{20, 400, 4000}) {
+        for (double supply : new double[]{1, 0.001, 0.0001, 0.000005, 0.0000005}) {
             FlowGraph graph = new FlowGraph();
-            var producer = RecipeNode.create("Source", ticks, 10, GTVoltageTier.LV);
-            var consumer = RecipeNode.create("Consumer", ticks, 10, GTVoltageTier.LV);
-            producer.setMachineCount(0.0001);
-            consumer.setMachineCount(0.0001);
+            var producer = RecipeNode.create("Source", 20, 10, GTVoltageTier.LV);
+            var consumer = RecipeNode.create("Consumer", 20, 10, GTVoltageTier.LV);
+            producer.setMachineCount(supply);
+            consumer.setMachineCount(supply);
             graph.addNode(producer);
             graph.addNode(consumer);
             wire(graph, producer, 1, consumer, 2, false);
             graph.computeNodeEfficiencies();
-            assertEquals(0.5, consumer.getEfficiency(), 1e-9, "ticks " + ticks);
+            assertEquals(0.5, consumer.getEfficiency(), 1e-9, "supply " + supply);
+            var stats = graph.getInputPortStats(consumer, 0);
+            assertEquals(50.0, stats.getPercent(), 1e-9, "supply " + supply);
+            assertFalse(stats.isBalanced());
+            assertTrue(stats.isNominalDeficit());
+            assertTrue(stats.isInputDeficit());
+            assertFalse(stats.isInputSurplus());
+            assertFalse(stats.isUpstreamThrottled());
         }
+    }
+
+    @Test
+    void tinyPortsDistinguishThrottlingAndOutputImbalance() {
+        var throttled = new FlowGraphSolver.PortFlowStats(1e-5, 5e-6, 1, true, 2e-6, true);
+        assertTrue(throttled.isUpstreamThrottled());
+        assertTrue(throttled.isInputSurplus());
+        assertFalse(throttled.isInputDeficit());
+        assertTrue(throttled.isOutputSurplus());
+        assertTrue(new FlowGraphSolver.PortFlowStats(5e-6, 1e-5, 1, true).isOutputDeficit());
+        assertTrue(new FlowGraphSolver.PortFlowStats(1e-5, Math.nextUp(1e-5), 1, true).isBalanced());
     }
 
     @Test
@@ -42,6 +61,10 @@ class FixedPointEfficiencySolverTest {
         graph.computeNodeEfficiencies();
         assertEquals(0.0, consumer.getInputSlotRate(0, false));
         assertEquals(1.0, consumer.getEfficiency());
+        var stats = graph.getInputPortStats(consumer, 0);
+        assertEquals(100.0, stats.getPercent());
+        assertTrue(stats.isBalanced());
+        assertFalse(stats.isInputDeficit());
     }
 
     @Test

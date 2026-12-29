@@ -61,7 +61,9 @@ public final class FlowSummaryAggregator {
 
         boolean isConnected = count > 0;
         double effectiveRate = Math.min(effectiveReq, totalSupplied);
-        boolean isUpstreamThrottled = isConnected && (effectiveReq < nominalReq - 0.001) && (totalSupplied > effectiveReq + 0.001);
+        boolean isUpstreamThrottled = isConnected
+                && (effectiveReq < nominalReq - FlowGraphSolver.PortFlowStats.tolerance(nominalReq))
+                && (totalSupplied > effectiveReq + FlowGraphSolver.PortFlowStats.tolerance(effectiveReq));
 
         FixedPointEfficiencySolver.PrecomputedDampedLoopMeta dampedMeta = (!node.isReroute())
                 ? FixedPointEfficiencySolver.findDampedLoopMeta(graph, node, inputIndex)
@@ -83,7 +85,7 @@ public final class FlowSummaryAggregator {
                         : sExt;
                 double steadyReq = dampedMeta.nominalDemand() > 0 ? sSteady * (nominalReq / dampedMeta.nominalDemand()) : sSteady;
                 boolean fulfillsSteady = totalSupplied >= steadyReq * 0.999 - 1e-4;
-                boolean belowNominal = totalSupplied < nominalReq - 0.001;
+                boolean belowNominal = totalSupplied < nominalReq - FlowGraphSolver.PortFlowStats.tolerance(nominalReq);
 
                 double extSupply = calculateExternalSupplyToPort(graph, node.getId(), inputIndex, dampedMeta.scc());
                 double loopSupply = Math.max(0.0, totalSupplied - extSupply);
