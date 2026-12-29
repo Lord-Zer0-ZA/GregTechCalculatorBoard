@@ -5,6 +5,7 @@ import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.RecipeNodeSerializer;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.api.type.SupplyMode;
 
 import com.gtceu.calcboard.client.gui.util.FormatUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -19,6 +20,67 @@ import java.util.Map;
  * formatting, total energy & raw material accumulation, and NBT serialization.
  */
 public class ETACalculationTest {
+
+    @Test
+    void depletionFollowsAllocatedSharesThroughRelaysAndSurplus() {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode consumer = RecipeNode.create("Press", 20, 30, GTVoltageTier.LV);
+        consumer.getInputs().add(IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ingot"), "Iron", 10));
+        graph.addNode(consumer);
+        RecipeNode large = RecipeNode.createReroute(0, 0);
+        RecipeNode small = RecipeNode.createReroute(0, 100);
+        RecipeNode relay = RecipeNode.createReroute(100, 0);
+        for (RecipeNode node : java.util.List.of(large, small, relay)) {
+            node.bindRerouteIngredient(consumer.getInputs().get(0));
+            graph.addNode(node);
+        }
+        large.setSupplyMode(SupplyMode.FIXED_RATE);
+        small.setSupplyMode(SupplyMode.FIXED_RATE);
+        large.setExternalSupplyRate(9);
+        small.setExternalSupplyRate(1);
+        graph.addConnection(large.getId(), 0, consumer.getId(), 0);
+        graph.addConnection(small.getId(), 0, consumer.getId(), 0);
+        double fast = ProductionETACalculator.calculateNetOutflowRate(graph, large);
+        double slow = ProductionETACalculator.calculateNetOutflowRate(graph, small);
+        Assertions.assertEquals(100, ProductionETACalculator.calculateDepletionTime(graph, large, 900, fast), 1e-8);
+        Assertions.assertEquals(900, ProductionETACalculator.calculateDepletionTime(graph, small, 900, slow), 1e-8);
+
+        graph.clearConnections();
+        graph.addConnection(large.getId(), 0, relay.getId(), 0);
+        graph.addConnection(small.getId(), 0, relay.getId(), 0);
+        graph.addConnection(relay.getId(), 0, consumer.getId(), 0);
+        large.setExternalSupplyRate(18);
+        small.setExternalSupplyRate(2);
+        Assertions.assertEquals(9, ProductionETACalculator.calculateNetOutflowRate(graph, large), 1e-8);
+        Assertions.assertEquals(1, ProductionETACalculator.calculateNetOutflowRate(graph, small), 1e-8);
+
+        relay.setSupplyMode(SupplyMode.FIXED_RATE);
+        relay.setExternalSupplyRate(20);
+        Assertions.assertEquals(4.5, ProductionETACalculator.calculateNetOutflowRate(graph, large), 1e-8);
+        Assertions.assertEquals(0.5, ProductionETACalculator.calculateNetOutflowRate(graph, small), 1e-8);
+    }
+
+    @Test
+    void infiniteInflowRequiresAnUncappedPath() {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode source = RecipeNode.createReroute(0, 0);
+        source.setSupplyMode(SupplyMode.INFINITE);
+        RecipeNode relay = RecipeNode.createReroute(100, 0);
+        RecipeNode consumer = RecipeNode.create("Press", 20, 30, GTVoltageTier.LV);
+        consumer.getInputs().add(IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ingot"), "Iron", 10));
+        graph.addNode(source);
+        graph.addNode(relay);
+        graph.addNode(consumer);
+        graph.addConnection(source.getId(), 0, relay.getId(), 0, 2);
+        graph.addConnection(relay.getId(), 0, consumer.getId(), 0);
+        double rate = ProductionETACalculator.calculateNetInflowRate(graph, relay, 0);
+        Assertions.assertEquals(50, ProductionETACalculator.calculateETA(graph, relay, 100, rate), 1e-8);
+        Assertions.assertEquals(2, ProductionETACalculator.calculateNetInflowRate(graph, consumer, 0), 1e-8);
+        graph.addConnection(source.getId(), 0, relay.getId(), 0, 0);
+        Assertions.assertTrue(Double.isInfinite(ProductionETACalculator.calculateNetInflowRate(graph, consumer, 0)));
+        graph.addConnection(relay.getId(), 0, consumer.getId(), 0, 3);
+        Assertions.assertEquals(3, ProductionETACalculator.calculateNetInflowRate(graph, consumer, 0), 1e-8);
+    }
 
     @Test
     public void testETAWithSingleProducerAndReroute() {
@@ -349,7 +411,7 @@ public class ETACalculationTest {
         IngredientStack ethylene = IngredientStack.fluid(ResourceLocation.tryParse("gtceu:ethylene"), "Ethylene", 1000.0);
         RecipeNode supplyJunction = RecipeNode.createReroute(100.0, 100.0);
         supplyJunction.bindRerouteIngredient(ethylene);
-        supplyJunction.setSupplyMode(com.gtceu.calcboard.api.type.SupplyMode.FIXED_RATE);
+        supplyJunction.setSupplyMode(SupplyMode.FIXED_RATE);
         supplyJunction.setExternalSupplyRate(31.25);
         supplyJunction.setTargetBatchAmount(1000.0);
         graph.addNode(supplyJunction);
@@ -375,7 +437,7 @@ public class ETACalculationTest {
         Assertions.assertEquals(31.25, consumerInflow, 0.001);
 
         // Infinite supply
-        supplyJunction.setSupplyMode(com.gtceu.calcboard.api.type.SupplyMode.INFINITE);
+        supplyJunction.setSupplyMode(SupplyMode.INFINITE);
         Assertions.assertTrue(Double.isInfinite(ProductionETACalculator.calculateNetInflowRate(graph, supplyJunction, 0)));
         Assertions.assertTrue(Double.isInfinite(ProductionETACalculator.calculateNetInflowRate(graph, consumer, 0)));
     }

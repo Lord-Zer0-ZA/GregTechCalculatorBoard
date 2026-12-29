@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 29 December.** Items 1–48 have fixes. [Recipe and flow findings 49–51](#recipe-and-flow-correctness-on-28-december-2026) are open. Start with buffer estimates (49–50). Live two-player checks remain pending.
+**Update on 29 December.** Items 1–50 have fixes. [Item 51](#recipe-and-flow-correctness-on-28-december-2026) remains open for small-rate port indicators. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -507,7 +507,7 @@ Reviewed `7baa583` on StarT/EMI. Eight temporary headless checks reproduced the 
 
 ## Recipe and flow correctness on 28 December 2026
 
-Reviewed `65c9dec` on StarT/EMI. **Items 42–48 are fixed. Items 49–51 are open.** Items 49–50 are release priorities. Item 51 affects the indicators shown to players.
+Reviewed `65c9dec` on StarT/EMI. **Items 42–50 are fixed. Item 51 is open.** Item 51 affects the indicators shown to players.
 
 Temporary headless tests exercised small in-memory boards. All 1,675 regular tests passed separately with no skips. The examples below record the observed values and the checks to add with each fix. The dialog behavior in item 47 comes from source inspection. No live UI, multiplayer, JEI-only run, pack machine measurements or large-board benchmarks were included.
 
@@ -573,13 +573,15 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 
 **High · Reproduced.** Feed a 10/s consumer from junctions supplying 9/s and 1/s. The allocator returned 9/s and 1/s, but the depletion calculation charged each source 5/s. For 900 items per source it predicts 180 seconds each. At the observed rates the individual estimates should be 100 and 900 seconds.
 
-`api/solver/ProductionETACalculator.java:169–221` divides consumption by the number of incoming wires. Attribute actual consumption using the allocated shares. Extend `ETACalculationTest` with unequal sources, a relay and excess available supply.
+**Fixed.** `ProductionETACalculator` now divides actual downstream consumption in proportion to each wire’s allocation. At a relay, the calculation includes its own supply and fixed drain. Surplus supply no longer counts as consumption.
 
 ### 50. Production estimates ignore caps downstream of infinite sources
 
 **High · Reproduced.** Feed a junction from an infinite source through a 2/s wire with 10/s downstream demand. The allocator delivered 2/s, but the estimated inflow was infinite. Accumulating 100 units at 2/s takes 50 seconds. The estimate gives zero.
 
-`api/solver/ProductionETACalculator.java:20–54` returns infinity as soon as it finds an infinite upstream source. Respect caps along the path and retain infinite inflow for unrestricted paths. Check direct and relayed caps against the existing uncapped case in `ETACalculationTest`.
+**Fixed.** An infinite source gives infinite inflow only along an uncapped path. A limit on any wire along that path makes the estimate use the allocated rate.
+
+**Verification for 49 and 50.** Both new `ETACalculationTest` cases failed before the fix. The 900-unit stocks now last 100 and 900 seconds. A relay supplied with 18/s and 2/s for a 10/s machine draws 9/s and 1/s, falling to 4.5/s and 0.5/s when the relay adds 20/s itself. A 2/s cap gives 50 seconds for 100 units. The tests also cover a cap after the relay and an unrestricted path. All 1,684 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live UI and multiplayer remain unverified.
 
 ### 51. Port indicators mark half-supplied machines as balanced
 
@@ -589,8 +591,7 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 
 ## Recommended order
 
-1. Match depletion and production estimates to wire allocations (49–50).
-2. Align port indicators with actual efficiency (51).
+Align port indicators with actual efficiency (51).
 
 Include the save cases from the follow-up reviews in the combined two-player checks.
 

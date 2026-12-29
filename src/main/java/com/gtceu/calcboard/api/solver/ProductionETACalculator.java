@@ -33,7 +33,7 @@ public final class ProductionETACalculator {
             }
             RecipeNode producer = graph.findNodeById(edge.fromNodeId());
             if (producer == null) continue;
-            if (isInfiniteProducer(graph, producer, new HashSet<>())) {
+            if (!edge.hasFixedLimit() && isInfiniteProducer(graph, producer, new HashSet<>())) {
                 return Double.POSITIVE_INFINITY;
             }
             totalIncomingSupply += FlowEdgeAllocator.getEdgeAllocatedFlow(graph, edge, null);
@@ -46,7 +46,7 @@ public final class ProductionETACalculator {
         if (producer.isInfiniteSupply()) return true;
         if (!producer.isReroute()) return false;
         for (FlowGraph.ConnectionEdge inEdge : graph.getConnections()) {
-            if (!inEdge.toNodeId().equals(producer.getId()) || inEdge.inputIndex() != 0) continue;
+            if (inEdge.hasFixedLimit() || !inEdge.toNodeId().equals(producer.getId()) || inEdge.inputIndex() != 0) continue;
             RecipeNode upstream = graph.findNodeById(inEdge.fromNodeId());
             if (isInfiniteProducer(graph, upstream, visited)) return true;
         }
@@ -163,60 +163,38 @@ public final class ProductionETACalculator {
         return maxDuration;
     }
 
-    private record ConsumerHop(String nodeId, double weight) {}
-
     public static double calculateNetOutflowRate(FlowGraph graph, RecipeNode sourceNode) {
         if (graph == null || sourceNode == null) return 0.0;
+        return downstreamConsumption(graph, sourceNode, FlowEdgeAllocator.buildEdgeIndex(graph), new HashMap<>());
+    }
 
-        Queue<ConsumerHop> queue = new ArrayDeque<>();
-        Set<String> visited = new HashSet<>();
+    private static double downstreamConsumption(FlowGraph graph, RecipeNode source,
+                                                FlowEdgeAllocator.CachedEdgeIndex index, Map<String, Double> rates) {
+        // Break relay cycles while computing each junction's demand once.
+        Double known = rates.putIfAbsent(source.getId(), 0.0);
+        if (known != null) return known;
 
-        queue.add(new ConsumerHop(sourceNode.getId(), 1.0));
-        visited.add(sourceNode.getId());
+        double total = source.isFixedDrain() ? source.getExternalDrainRate() : 0.0;
+        for (var edge : index.getOutEdges(source.getId())) {
+            RecipeNode consumer = graph.findNodeById(edge.toNodeId());
+            if (consumer == null || (!consumer.isReroute() && !consumer.isOperational(graph))) continue;
+            double allocated = FlowEdgeAllocator.getEdgeAllocatedFlow(graph, edge, null, new HashSet<>(), index);
+            if (allocated <= 0.0) continue;
 
-        double totalOutflow = (sourceNode.isFixedDrain() ? sourceNode.getExternalDrainRate() : 0.0);
-
-        while (!queue.isEmpty()) {
-            ConsumerHop hop = queue.poll();
-            for (FlowGraph.ConnectionEdge edge : graph.getConnections()) {
-                if (!edge.fromNodeId().equals(hop.nodeId)) {
-                    continue;
+            double supplied = allocated;
+            if (consumer.isExternalSupply()) supplied += consumer.getExternalSupplyRate();
+            for (var other : index.getInPortEdges(consumer.getId(), edge.inputIndex())) {
+                if (!other.equals(edge)) {
+                    supplied += FlowEdgeAllocator.getEdgeAllocatedFlow(graph, other, null, new HashSet<>(), index);
                 }
-                totalOutflow += processConsumerEdge(graph, edge, hop, queue, visited);
             }
+            double consumed = consumer.isReroute()
+                    ? downstreamConsumption(graph, consumer, index, rates)
+                    : consumer.getInputSlotRate(edge.inputIndex(), true);
+            total += allocated * Math.min(1.0, consumed / supplied);
         }
-        return totalOutflow;
-    }
-
-    private static double processConsumerEdge(FlowGraph graph, FlowGraph.ConnectionEdge edge, ConsumerHop hop, Queue<ConsumerHop> queue, Set<String> visited) {
-        RecipeNode consumer = graph.findNodeById(edge.toNodeId());
-        if (consumer == null) return 0.0;
-
-        if (consumer.isReroute()) {
-            double drain = consumer.isFixedDrain() ? consumer.getExternalDrainRate() * hop.weight : 0.0;
-            if (visited.add(consumer.getId())) {
-                queue.add(new ConsumerHop(consumer.getId(), hop.weight));
-            }
-            return drain;
-        }
-        if (edge.inputIndex() >= consumer.getInputs().size() || !consumer.isOperational(graph)) {
-            return 0.0;
-        }
-
-        IngredientStack inStack = consumer.getInputs().get(edge.inputIndex());
-        double cRate = consumer.calculateSingleMachineInputRate(inStack) * consumer.getMachineCount() * consumer.getEfficiency();
-        int inDegree = countConsumerPortInDegree(graph, consumer.getId(), edge.inputIndex());
-        return (cRate * hop.weight) / Math.max(1, inDegree);
-    }
-
-    private static int countConsumerPortInDegree(FlowGraph graph, String consumerId, int inputIndex) {
-        int inDegree = 0;
-        for (FlowGraph.ConnectionEdge inEdge : graph.getConnections()) {
-            if (inEdge.toNodeId().equals(consumerId) && inEdge.inputIndex() == inputIndex) {
-                inDegree++;
-            }
-        }
-        return inDegree;
+        rates.put(source.getId(), total);
+        return total;
     }
 
     /**
