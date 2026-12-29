@@ -4,7 +4,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Fix the loss of saved work first.** Local save recovery (1) and team rename and move protection (2) are verified in-game. Fixes 3–8 passed automated tests and await live multiplayer verification.
 
-**Update on 29 December.** Items 1–51 have fixes. Live two-player checks remain pending.
+**Update on 29 December.** Items 1–52 have fixes. Live two-player checks remain pending.
 
 ## Scope and evidence
 
@@ -590,6 +590,16 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 **Fixed.** `PortFlowStats` divides by every positive nominal rate and treats zero demand as fulfilled. Balance, deficit, surplus and throttling comparisons use a tolerance of one part per million of the reference rate. Cards and tooltips read the same flags.
 
 **Verification.** The expanded `FixedPointEfficiencySolverTest` failed before the fix at 0.001/s. All three examples above now report 50% efficiency, 50% fulfilled and an input deficit. Tests also cover zero demand, rounding error, throttling and output imbalance. All 1,685 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live port colors and multiplayer remain unverified.
+
+## Personal save follow-up on 29 December 2026
+
+### 52. Saving before AE2 registers drops pattern bindings
+
+**High · Reproduced.** On `336d93d`, a personal board loaded with `ae2Bindings` could save successfully before `PatternGraphRegistry` registered, yet the saved file lacked the entire tag. The pending tag could also survive a switch to another board.
+
+**Fixed.** `BoardManager` writes pending bindings unchanged until the extension takes over. Registration shares the save and load lock. A failed page decode leaves the previous pending bindings intact. A successful load replaces them and a reset clears them.
+
+**Verification.** `BoardSaveRecoveryTest.pendingPatternBindingsSurviveSavesAndStayWithTheirBoard` failed before the fix and now passes with temporary compressed files, including a malformed second board, a switch to a board without bindings and a reset. All 1,686 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live AE2 and multiplayer remain unverified. Previously discarded bindings require a backup or manual rebinding.
 
 ## Remaining verification
 

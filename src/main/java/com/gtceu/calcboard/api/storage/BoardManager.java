@@ -96,7 +96,7 @@ public class BoardManager {
         return pageManager;
     }
 
-    public void registerStorageExtension(String key, IBoardStorageExtension extension) {
+    public synchronized void registerStorageExtension(String key, IBoardStorageExtension extension) {
         if (key == null || extension == null) return;
         this.storageExtensions.put(key, extension);
         CompoundTag pending = this.pendingExtensionTags.remove(key);
@@ -119,6 +119,7 @@ public class BoardManager {
     public synchronized void resetToDefault() {
         this.pageManager.resetToDefault();
         this.settings.resetToDefault();
+        pendingExtensionTags.clear();
         com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().clearAll();
         for (IBoardStorageExtension ext : this.storageExtensions.values()) {
             ext.onReset();
@@ -330,6 +331,8 @@ public class BoardManager {
             pageManager.serializeNBT(rootTag);
 
             rootTag.put("categoryPresets", com.gtceu.calcboard.api.preset.CategoryMachinePresetManager.getInstance().serializeNBT());
+            pendingExtensionTags.forEach((key, tag) ->
+                    rootTag.put(java.util.Objects.requireNonNull(key), java.util.Objects.requireNonNull(tag)));
             for (Map.Entry<@NotNull String, IBoardStorageExtension> entry : this.storageExtensions.entrySet()) {
                 CompoundTag extTag = entry.getValue().serialize();
                 if (extTag != null) {
@@ -372,11 +375,12 @@ public class BoardManager {
                     entry.getValue().onReset();
                 }
             }
+            pageManager.deserializeNBT(rootTag);
+            pendingExtensionTags.clear();
             if (rootTag.contains("ae2Bindings", Tag.TAG_COMPOUND) && !this.storageExtensions.containsKey("ae2Bindings")) {
                 this.pendingExtensionTags.put("ae2Bindings", rootTag.getCompound("ae2Bindings"));
             }
 
-            pageManager.deserializeNBT(rootTag);
             failedLoads.remove(savePath);
             return true;
         } catch (Exception e) {

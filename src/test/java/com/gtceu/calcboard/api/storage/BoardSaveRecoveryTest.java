@@ -138,6 +138,44 @@ class BoardSaveRecoveryTest {
         }
     }
 
+    @Test
+    void pendingPatternBindingsSurviveSavesAndStayWithTheirBoard() throws Exception {
+        // Isolate registration from tests that already initialized the AE2 singleton.
+        var constructor = BoardManager.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        BoardManager manager = constructor.newInstance();
+        var file = java.util.Objects.requireNonNull(directory.resolve("board.nbt").toFile());
+        var other = java.util.Objects.requireNonNull(directory.resolve("other.nbt").toFile());
+        CompoundTag root = board(false);
+        CompoundTag bindings = new CompoundTag();
+        ListTag entries = new ListTag();
+        CompoundTag entry = new CompoundTag();
+        entry.putString("pageId", java.util.Objects.requireNonNull(
+                root.getList("pages", Tag.TAG_COMPOUND).getCompound(0).getString("id")));
+        entries.add(entry);
+        bindings.put("bindings", entries);
+        root.put("ae2Bindings", bindings);
+        NbtIo.writeCompressed(root, file);
+        assertTrue(manager.loadFromFile(file));
+
+        CompoundTag broken = board(true);
+        broken.put("ae2Bindings", new CompoundTag());
+        NbtIo.writeCompressed(broken, other);
+        assertFalse(manager.loadFromFile(other));
+        assertTrue(manager.saveToFile(file));
+        assertEquals(bindings, NbtIo.readCompressed(file).get("ae2Bindings"));
+
+        NbtIo.writeCompressed(board(false), other);
+        assertTrue(manager.loadFromFile(other));
+        assertTrue(manager.saveToFile(other));
+        assertFalse(NbtIo.readCompressed(other).contains("ae2Bindings"));
+
+        assertTrue(manager.loadFromFile(file));
+        manager.resetToDefault();
+        assertTrue(manager.saveToFile(other));
+        assertFalse(NbtIo.readCompressed(other).contains("ae2Bindings"));
+    }
+
     private static @Nonnull CompoundTag board(boolean malformedSecondPage) {
         CompoundTag root = new CompoundTag();
         ListTag pages = new ListTag();
