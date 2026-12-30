@@ -707,7 +707,7 @@ Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo`
 
 ### 61. Small recipes show twice the demand on each supplier
 
-**Open**
+**Fixed.** Machines and junctions now split demand in proportion to every positive total supply. Zero supply still shows full demand. Before the fix, `FixedPointEfficiencySolverTest.smallDemandIsSharedBetweenSuppliers` reproduced double demand at 0.000098/s and 0.0001/s on both paths. The 0.000102/s cases passed. The focused rerun confirmed that both suppliers showed half the demand and balanced outputs in all six cases. All 1,695 offline StarT/EMI tests and Eclipse null analysis passed with JDK 17. These synthetic graphs do not verify live UI or multiplayer behavior.
 
 - **What this is:** `api/solver/FlowSummaryAggregator.java:177–200` divides a consumer's demand among its suppliers for output cards and tooltips.
 - **Problem:** Two equal producers exactly fed one recipe at full efficiency. At combined rates of 0.000098/s and 0.0001/s, each producer showed the whole demand. At 0.000102/s each correctly showed half. The fixed cutoff remains after item 51.

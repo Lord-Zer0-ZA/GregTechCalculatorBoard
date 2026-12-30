@@ -178,25 +178,19 @@ public final class FlowSummaryAggregator {
         if (edge.hasFixedLimit()) {
             return edge.fixedFlowLimit();
         }
+        double totalDemand;
         if (consumer.isReroute()) {
             double drain = (consumer.isFixedDrain() ? consumer.getExternalDrainRate() : 0.0)
                     + (consumer.getAllocatedExportRate() > 0.0 ? consumer.getAllocatedExportRate() : 0.0);
-            double totalDemand = drain + FlowBalanceMatrixSolver.calculateTotalConnectedPortEffectiveDemand(graph, consumer, 0);
-            double totalProducerSupply = calculateTotalSupplyToInputSlot(graph, consumer.getId(), edge.inputIndex());
-            if (totalProducerSupply > 0.0001) {
-                return totalDemand * (producedRate / totalProducerSupply);
+            totalDemand = drain + FlowBalanceMatrixSolver.calculateTotalConnectedPortEffectiveDemand(graph, consumer, 0);
+        } else {
+            if (edge.inputIndex() >= consumer.getInputs().size()) {
+                return 0.0;
             }
-            return totalDemand;
+            totalDemand = consumer.getInputSlotRate(edge.inputIndex(), true);
         }
-        if (edge.inputIndex() >= consumer.getInputs().size()) {
-            return 0.0;
-        }
-        double cReq = consumer.getInputSlotRate(edge.inputIndex(), true);
         double totalProducerSupply = calculateTotalSupplyToInputSlot(graph, consumer.getId(), edge.inputIndex());
-        if (totalProducerSupply > 0.0001) {
-            return cReq * (producedRate / totalProducerSupply);
-        }
-        return cReq;
+        return totalProducerSupply > 0.0 ? totalDemand * (producedRate / totalProducerSupply) : totalDemand;
     }
 
     private static double calculateTotalSupplyToInputSlot(FlowGraph graph, String consumerId, int inputIndex) {

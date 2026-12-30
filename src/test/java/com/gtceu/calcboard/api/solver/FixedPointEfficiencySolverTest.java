@@ -11,11 +11,52 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FixedPointEfficiencySolverTest {
+    @Test
+    void smallDemandIsSharedBetweenSuppliers() {
+        assertAll(
+                () -> checkSharedDemand(0.000098, false),
+                () -> checkSharedDemand(0.000100, false),
+                () -> checkSharedDemand(0.000102, false),
+                () -> checkSharedDemand(0.000098, true),
+                () -> checkSharedDemand(0.000100, true),
+                () -> checkSharedDemand(0.000102, true));
+    }
+
+    private static void checkSharedDemand(double demand, boolean junction) {
+        var graph = new FlowGraph();
+        var consumer = machine("Consumer");
+        var water = ResourceLocation.tryParse("minecraft:water");
+        consumer.addInput(IngredientStack.fluid(water, "Water", demand));
+        graph.addNode(consumer);
+        var target = consumer;
+        if (junction) {
+            target = RecipeNode.createReroute(0, 0);
+            target.bindRerouteIngredient(consumer.getInputs().get(0).copy());
+            graph.addNode(target);
+            graph.addConnection(target.getId(), 0, consumer.getId(), 0);
+        }
+        var suppliers = new RecipeNode[]{machine("First"), machine("Second")};
+        for (var supplier : suppliers) {
+            supplier.addOutput(IngredientStack.fluid(water, "Water", demand / 2));
+            graph.addNode(supplier);
+            graph.addConnection(supplier.getId(), 0, target.getId(), 0);
+        }
+        graph.computeNodeEfficiencies();
+
+        assertEquals(1.0, consumer.getEfficiency(), 1e-9);
+        for (var supplier : suppliers) {
+            var stats = graph.getOutputPortStats(supplier, 0);
+            assertEquals(demand / 2, stats.connectedRate(), 1e-12, "junction=" + junction);
+            assertTrue(stats.isBalanced());
+        }
+    }
+
     @Test
     void smallPositiveRatesStillLimitEfficiency() {
         for (double supply : new double[]{1, 0.001, 0.0001, 0.000005, 0.0000005}) {
