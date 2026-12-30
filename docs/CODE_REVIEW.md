@@ -6,7 +6,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Update on 29 December.** Items 1–52 have fixes. Live two-player checks remain pending.
 
-**Update on 30 December.** [Recipe review items 53–63](#recipe-correctness-on-30-december-2026) are open. Start with 53–55 to protect saved edits.
+**Update on 30 December.** [Recipe review items 53–55](#recipe-correctness-on-30-december-2026) are fixed. Items 56–63 remain open.
 
 ## Scope and evidence
 
@@ -637,7 +637,11 @@ Before the fix, `RecipeSwitchTest.duplicatePortsKeepWiresThroughSwitchUndoAndRed
 
 ### 55. Reset can bring back the previous recipe
 
-**Open (save risk)**
+**Fixed.**
+
+Recipe switches now copy the incoming template's manual override flag and original recipe backup. Undo and redo restore the corresponding properties from the existing snapshots.
+
+Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo` restored iron instead of gold. The test uses an LV macerator because switching to a vanilla furnace sets its duration to 200 ticks. Reset now restores gold at 40 ticks after switching and redoing, iron at 20 ticks after undoing, and the original gold duration when switching to an already edited template. The focused tests, all 1,689 offline StarT/EMI tests and Eclipse null analysis passed with JDK 17. Live client and multiplayer remain unverified.
 
 - **What this is:** The reset button in `client/gui/dialog/config/RecipeOverrideView.java:566–574` restores the first saved recipe before manual edits. See `api/model/RecipeNode.java:1019–1029,1151–1178`.
 - **Problem:** Override the duration of an iron recipe, switch to gold, change the duration again and press Reset. The output became iron again. `api/model/FlowGraph.java:964–999` left the iron backup attached to the gold recipe.
@@ -718,7 +722,7 @@ Before the fix, `RecipeSwitchTest.duplicatePortsKeepWiresThroughSwitchUndoAndRed
 - **Fix:** Derive the position from the selected ID when replacing the alternatives list. Test both directions after loading a non-first choice.
 - **If we skip it:** The first scroll after loading can do nothing or jump to the wrong ingredient.
 
-**Verdict:** Fix 53–55 first to protect saved edits, then correct recipe and flow results in 56–62.
+**Verdict:** With 53–55 complete, correct recipe and flow results in 56–62, then address ingredient cycling in 63.
 
 **Not checked:** Live EMI or JEI imports, pack-specific recipe overrides, multiplayer and performance under load.
 

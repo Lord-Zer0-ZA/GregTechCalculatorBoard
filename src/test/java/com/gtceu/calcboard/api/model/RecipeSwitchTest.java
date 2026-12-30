@@ -47,6 +47,48 @@ public class RecipeSwitchTest {
     }
 
     @Test
+    public void resetUsesActiveRecipeThroughSwitchUndoAndRedo() {
+        FlowGraph graph = new FlowGraph();
+        var machine = ResourceLocation.tryParse("gtceu:lv_macerator");
+        var iron = ResourceLocation.tryParse("minecraft:iron_ingot");
+        var gold = ResourceLocation.tryParse("minecraft:gold_ingot");
+        var node = RecipeNode.create(machine, "Iron", 20, 32, GTVoltageTier.LV);
+        node.getOutputs().add(IngredientStack.item(iron, "Iron", 1));
+        graph.addNode(node);
+        node.overrideDurationTicks(10);
+        var template = RecipeNode.create(machine, "Gold", 40, 32, GTVoltageTier.LV);
+        template.getOutputs().add(IngredientStack.item(gold, "Gold", 1));
+
+        var command = graph.switchNodeRecipe(node, template);
+        node.overrideDurationTicks(15);
+        Assertions.assertTrue(node.resetToOriginalRecipe());
+        Assertions.assertEquals(gold, node.getOutputs().get(0).getId());
+        Assertions.assertEquals(40, node.getBaseDurationTicks());
+
+        command.undo(graph);
+        Assertions.assertTrue(node.isManualOverride());
+        Assertions.assertEquals(10, node.getBaseDurationTicks());
+        Assertions.assertTrue(node.resetToOriginalRecipe());
+        Assertions.assertEquals(iron, node.getOutputs().get(0).getId());
+        Assertions.assertEquals(20, node.getBaseDurationTicks());
+
+        command.redo(graph);
+        Assertions.assertFalse(node.isManualOverride());
+        Assertions.assertFalse(node.hasOriginalRecipeSpec());
+        node.overrideDurationTicks(15);
+        Assertions.assertTrue(node.resetToOriginalRecipe());
+        Assertions.assertEquals(gold, node.getOutputs().get(0).getId());
+        Assertions.assertEquals(40, node.getBaseDurationTicks());
+
+        template.overrideDurationTicks(25);
+        graph.switchNodeRecipe(node, template);
+        Assertions.assertTrue(node.isManualOverride());
+        Assertions.assertEquals(25, node.getBaseDurationTicks());
+        Assertions.assertTrue(node.resetToOriginalRecipe());
+        Assertions.assertEquals(40, node.getBaseDurationTicks());
+    }
+
+    @Test
     public void duplicatePortsKeepWiresThroughSwitchUndoAndRedo() {
         FlowGraph graph = new FlowGraph();
         var machine = ResourceLocation.tryParse("create:crushing_wheel");

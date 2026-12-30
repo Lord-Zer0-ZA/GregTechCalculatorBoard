@@ -1,6 +1,7 @@
 package com.gtceu.calcboard.api.model;
 
 import com.gtceu.calcboard.api.history.HistoryManager;
+import com.gtceu.calcboard.api.property.NodeProperties;
 import com.gtceu.calcboard.api.solver.AutoRatioResult;
 import com.gtceu.calcboard.api.solver.BalanceSummary;
 import com.gtceu.calcboard.api.solver.FlowGraphModuleHandler;
@@ -992,6 +993,9 @@ public class FlowGraph {
             );
         }
         targetNode.setBaseSpec(incomingSpec);
+        targetNode.setManualOverride(newRecipeTemplate.isManualOverride());
+        targetNode.getProperties().set(NodeProperties.ORIGINAL_RECIPE_SPEC,
+                newRecipeTemplate.getProperties().get(NodeProperties.ORIGINAL_RECIPE_SPEC).copy());
 
         NodeHardwareReconciler.reconcileForRecipe(targetNode, newRecipeTemplate);
         targetNode.syncProjectedPorts();
