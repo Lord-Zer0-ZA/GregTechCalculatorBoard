@@ -1004,12 +1004,21 @@ public class FlowGraph {
         NodeHardwareReconciler.reconcileForRecipe(targetNode, newRecipeTemplate);
         targetNode.syncProjectedPorts();
 
+        var inputs = matchRecipePorts(oldSnapshot.inputs(), targetNode.getInputs());
+        var outputs = matchRecipePorts(oldSnapshot.outputs(), targetNode.getOutputs());
+        var visibility = oldSnapshot.visibility();
+        targetNode.unhideAllPorts();
+        targetNode.clearVoidedOutputPorts();
+        inputs.forEach((from, to) -> {
+            if (visibility.isInputPortHidden(from)) targetNode.hideInputPort(to);
+        });
+        outputs.forEach((from, to) -> {
+            if (visibility.isOutputPortHidden(from)) targetNode.hideOutputPort(to);
+            if (visibility.isOutputPortVoided(from)) targetNode.setOutputPortVoided(to, true);
+        });
+
         var newSnapshot = com.gtceu.calcboard.api.history.command.SwitchRecipeCommand.RecipeSnapshot.of(targetNode);
-
         List<ConnectionEdge> newEdges = new ArrayList<>();
-        var inputs = matchRecipePorts(oldSnapshot.inputs(), newSnapshot.inputs());
-        var outputs = matchRecipePorts(oldSnapshot.outputs(), newSnapshot.outputs());
-
         for (ConnectionEdge edge : oldEdges) {
             if (edge.toNodeId().equals(nodeId)) {
                 Integer input = inputs.get(edge.inputIndex());

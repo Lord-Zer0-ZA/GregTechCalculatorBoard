@@ -3,6 +3,7 @@ package com.gtceu.calcboard.api.history.command;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
+import com.gtceu.calcboard.api.model.NodePortVisibility;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.OverclockMode;
@@ -37,7 +38,8 @@ public class SwitchRecipeCommand implements BoardCommand {
             boolean isGenerator,
             EnergyType energyTypeOverride,
             com.gtceu.calcboard.api.property.NodePropertyStore properties,
-            com.gtceu.calcboard.api.model.RecipeSpec baseSpec
+            com.gtceu.calcboard.api.model.RecipeSpec baseSpec,
+            NodePortVisibility visibility
     ) {
         public RecipeSnapshot(
                 String name,
@@ -61,7 +63,7 @@ public class SwitchRecipeCommand implements BoardCommand {
         ) {
             this(name, baseDurationTicks, baseEUt, recipeTier, recipeCategoryId, inputs, outputs,
                     machineIcon, isMultiblock, targetTier, addons, availableWorkstations,
-                    parallel, customParallel, steamMode, overclockMode, isGenerator, null, properties, null);
+                    parallel, customParallel, steamMode, overclockMode, isGenerator, null, properties, null, new NodePortVisibility());
         }
 
         public RecipeSnapshot(
@@ -94,6 +96,8 @@ public class SwitchRecipeCommand implements BoardCommand {
             List<ResourceLocation> wsList = new ArrayList<>(node.getAvailableWorkstations());
             com.gtceu.calcboard.api.property.NodePropertyStore propsCopy = node.getProperties().copy();
 
+            var visibility = new NodePortVisibility();
+            visibility.copyFrom(node.getPortVisibility());
             return new RecipeSnapshot(
                     node.getRawName(),
                     node.getBaseDurationTicks(),
@@ -114,7 +118,8 @@ public class SwitchRecipeCommand implements BoardCommand {
                     node.isGenerator(),
                     node.getEnergyTypeOverride(),
                     propsCopy,
-                    node.getBaseSpec()
+                    node.getBaseSpec(),
+                    visibility
             );
         }
 
@@ -181,6 +186,7 @@ public class SwitchRecipeCommand implements BoardCommand {
             } else {
                 node.markPortsDirty();
             }
+            node.getPortVisibility().copyFrom(visibility);
             node.markOverclockDirty();
             node.markOperationalDirty();
         }

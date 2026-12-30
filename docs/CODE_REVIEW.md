@@ -676,7 +676,9 @@ Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo`
 
 ### 58. Hidden and discarded outputs follow slot numbers after a switch
 
-**Open**
+**Fixed.** Recipe switches use the wire mapping for hidden inputs, hidden outputs and discarded outputs. Unmatched settings drop out. History snapshots copy all three sets for undo and redo.
+
+`RecipeSwitchTest.portSettingsFollowIngredientsThroughSwitchUndoAndRedo` failed before the fix because all three settings stayed at slot 1 when gold moved to slot 0. The focused rerun passed for reversed ports and a shorter iron-only recipe, including undo and redo of both switches. All 1,692 offline StarT/EMI tests and Eclipse null analysis passed with JDK 17. Synthetic recipes only. Live UI and multiplayer remain unverified.
 
 - **What this is:** A player can hide a port or discard its excess output. `api/model/FlowGraph.java:999–1022` remaps wires while `api/model/RecipeNode.java:1280–1298` keeps these settings by index.
 - **Problem:** Start with iron then gold and mark gold for disposal. Reverse the output order by switching recipes. Iron is now marked for disposal. A separate check reproduced the same error with a hidden port.

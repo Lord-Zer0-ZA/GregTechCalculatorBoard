@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class RecipeSwitchTest {
 
@@ -46,6 +47,48 @@ public class RecipeSwitchTest {
                 inNamesArr,
                 outNamesArr
         );
+    }
+
+    @Test
+    public void portSettingsFollowIngredientsThroughSwitchUndoAndRedo() {
+        var graph = new FlowGraph();
+        var machine = ResourceLocation.tryParse("gtceu:lv_macerator");
+        var iron = IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ingot"), "Iron", 1);
+        var gold = IngredientStack.item(ResourceLocation.tryParse("minecraft:gold_ingot"), "Gold", 1);
+        var node = RecipeNode.create(machine, "Original", 20, 32, GTVoltageTier.LV);
+        node.getInputs().addAll(List.of(iron.copy(), gold.copy()));
+        node.getOutputs().addAll(List.of(iron, gold));
+        graph.addNode(node);
+        node.hideInputPort(1);
+        node.hideOutputPort(1);
+        node.setOutputPortVoided(1, true);
+
+        var reversed = RecipeNode.create(machine, "Reversed", 20, 32, GTVoltageTier.LV);
+        reversed.getInputs().addAll(List.of(gold.copy(), iron.copy()));
+        reversed.getOutputs().addAll(List.of(gold.copy(), iron.copy()));
+        var reorder = graph.switchNodeRecipe(node, reversed);
+        assertPortSettings(node, Set.of(0));
+        reorder.undo(graph);
+        assertPortSettings(node, Set.of(1));
+        reorder.redo(graph);
+        assertPortSettings(node, Set.of(0));
+
+        var shorter = RecipeNode.create(machine, "Iron only", 20, 32, GTVoltageTier.LV);
+        shorter.getInputs().add(iron.copy());
+        shorter.getOutputs().add(iron.copy());
+        var remove = graph.switchNodeRecipe(node, shorter);
+        assertPortSettings(node, Set.of());
+        remove.undo(graph);
+        assertPortSettings(node, Set.of(0));
+        remove.redo(graph);
+        assertPortSettings(node, Set.of());
+    }
+
+    private static void assertPortSettings(RecipeNode node, Set<Integer> expected) {
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(expected, node.getHiddenInputIndices()),
+                () -> Assertions.assertEquals(expected, node.getHiddenOutputIndices()),
+                () -> Assertions.assertEquals(expected, node.getVoidedOutputIndices()));
     }
 
     @Test
