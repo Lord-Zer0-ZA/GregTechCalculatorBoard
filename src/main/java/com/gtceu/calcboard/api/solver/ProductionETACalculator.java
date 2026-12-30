@@ -174,7 +174,8 @@ public final class ProductionETACalculator {
         Double known = rates.putIfAbsent(source.getId(), 0.0);
         if (known != null) return known;
 
-        double total = source.isFixedDrain() ? source.getExternalDrainRate() : 0.0;
+        double total = source.getAllocatedExportRate();
+        if (source.isFixedDrain()) total += source.getExternalDrainRate();
         for (var edge : index.getOutEdges(source.getId())) {
             total += edgeConsumption(graph, edge, index, rates);
         }

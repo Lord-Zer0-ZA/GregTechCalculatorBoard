@@ -6,7 +6,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Update on 29 December.** Items 1–52 have fixes. Live two-player checks remain pending.
 
-**Update on 30 December.** [Recipe review items 53–59](#recipe-correctness-on-30-december-2026) are fixed. Items 60–63 remain open.
+**Update on 30 December.** [Recipe review items 53–63](#recipe-correctness-on-30-december-2026) and [flow follow-ups 64–66](#flow-follow-ups-on-30-december-2026) are fixed.
 
 ## Scope and evidence
 
@@ -740,9 +740,33 @@ The JEI index now reads `tickInputs` and `tickOutputs` alongside per-operation m
 - **Fix:** Derive the position from the selected ID when replacing the alternatives list. Test both directions after loading a non-first choice.
 - **If we skip it:** The first scroll after loading can do nothing or jump to the wrong ingredient.
 
-**Verdict:** With 53–59 complete, correct shared demand in 60–61 and JEI indexing in 62, then address ingredient cycling in 63.
+**Verdict.** Items 53–63 have permanent regression coverage. The final review found three more flow cases, covered below.
 
 **Not checked:** Live EMI or JEI imports, pack-specific recipe overrides, multiplayer and performance under load.
+
+## Flow follow-ups on 30 December 2026
+
+All three cases failed with the solver from `8fb3614` and on `a271044`.
+
+### 64. Exported material counts as discarded surplus
+
+**Fixed.** A producer made 10/s and exported 6/s through a junction. With another independent producer making 10/s of the same material, the summary discarded all 10/s from the first producer. The independent supply exposed the error because the page surplus no longer limited the discard to 4/s.
+
+`ProductionETACalculator.downstreamConsumption` now counts allocated exports alongside local consumption and fixed drains. `CrossPageJunctionFlowTest.exportedOutputIsNotDiscarded` checks 6/s exported, 4/s discarded and 10/s still available.
+
+### 65. A void junction can hide discarded surplus on a shared input
+
+**Fixed.** Two producers each made 10/s for a consumer using 10/s. The first wire was capped at 2/s. A void junction on the first producer reported zero discarded because it subtracted the consumer's entire demand.
+
+`FlowSummaryAggregator` now collects distinct output ports and subtracts each port's share of actual consumption. `MassBalanceVoidTest.cappedProducerDiscardsOnlyItsUnusedShare` checks that a port flag, a void junction and both together each discard 8⅓/s and leave 1⅔/s available.
+
+### 66. Output cards undercount demand when one supplier is capped
+
+**Fixed.** In the same graph the output cards showed 2/s and 5/s for a consumer using 10/s. The capped wire showed its limit while the other wire used half the demand based on nominal production.
+
+`resolveConnectedDemand` splits shared demand by allocated wire flow. The same regression checks that allocations of 2/s and 10/s give demand shares of 1⅔/s and 8⅓/s. A wire limit bounds its displayed demand.
+
+**Verification for 64–66.** The focused solver tests passed. All 1,698 offline tests passed without skips on both StarT/EMI and StarT/JEI with JDK 17. The StarT/EMI build and Eclipse null analysis passed. The JEI test classpath includes EMI. These synthetic graphs do not verify live rendering or multiplayer.
 
 ## Remaining verification
 

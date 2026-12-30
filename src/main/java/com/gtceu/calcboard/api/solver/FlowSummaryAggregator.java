@@ -168,16 +168,13 @@ public final class FlowSummaryAggregator {
             if (c == null || c.isVoidSink()) {
                 continue;
             }
-            totalDemanded += resolveConnectedDemand(graph, edge, c, produced);
+            totalDemanded += resolveConnectedDemand(graph, edge, c);
             count++;
         }
         return new FlowGraphSolver.PortFlowStats(produced, totalDemanded, count, count > 0);
     }
 
-    private static double resolveConnectedDemand(FlowGraph graph, FlowGraph.ConnectionEdge edge, RecipeNode consumer, double producedRate) {
-        if (edge.hasFixedLimit()) {
-            return edge.fixedFlowLimit();
-        }
+    private static double resolveConnectedDemand(FlowGraph graph, FlowGraph.ConnectionEdge edge, RecipeNode consumer) {
         double totalDemand;
         if (consumer.isReroute()) {
             double drain = (consumer.isFixedDrain() ? consumer.getExternalDrainRate() : 0.0)
@@ -189,21 +186,18 @@ public final class FlowSummaryAggregator {
             }
             totalDemand = consumer.getInputSlotRate(edge.inputIndex(), true);
         }
-        double totalProducerSupply = calculateTotalSupplyToInputSlot(graph, consumer.getId(), edge.inputIndex());
-        return totalProducerSupply > 0.0 ? totalDemand * (producedRate / totalProducerSupply) : totalDemand;
-    }
-
-    private static double calculateTotalSupplyToInputSlot(FlowGraph graph, String consumerId, int inputIndex) {
-        double supply = 0.0;
-        for (FlowGraph.ConnectionEdge inEdge : graph.getConnections()) {
-            if (inEdge.toNodeId().equals(consumerId) && inEdge.inputIndex() == inputIndex) {
-                RecipeNode p = graph.findNodeById(inEdge.fromNodeId());
-                if (p != null && (p.isReroute() || inEdge.outputIndex() < p.getOutputs().size())) {
-                    supply += FlowBalanceMatrixSolver.getEffectiveProducerOutputRate(graph, p, inEdge.outputIndex(), null);
-                }
+        if (countIncomingEdges(graph, consumer.getId(), edge.inputIndex()) > 1) {
+            double supplied = 0.0;
+            double allocated = 0.0;
+            var index = FlowEdgeAllocator.buildEdgeIndex(graph);
+            for (var input : index.getInPortEdges(consumer.getId(), edge.inputIndex())) {
+                double flow = FlowEdgeAllocator.getEdgeAllocatedFlow(graph, input, null, new HashSet<>(), index);
+                supplied += flow;
+                if (input.equals(edge)) allocated = flow;
             }
+            if (supplied > 0.0) totalDemand *= allocated / supplied;
         }
-        return supply;
+        return edge.hasFixedLimit() ? Math.min(totalDemand, edge.fixedFlowLimit()) : totalDemand;
     }
 
     /**
@@ -300,10 +294,11 @@ public final class FlowSummaryAggregator {
         Map<IngredientStack, Double> totalProduction = new HashMap<>();
         Map<IngredientStack, Double> totalConsumption = new HashMap<>();
         Map<IngredientStack, Double> totalVoided = new HashMap<>();
+        Set<FlowGraph.PortKey> voidedPorts = new HashSet<>();
 
         for (RecipeNode node : graph.getNodes()) {
             if (node.isReroute()) {
-                aggregateRerouteNode(graph, node, totalProduction, totalConsumption, totalVoided);
+                aggregateRerouteNode(graph, node, totalProduction, totalConsumption, voidedPorts);
                 continue;
             }
             if (node.isBoundaryPin()) {
@@ -323,7 +318,9 @@ public final class FlowSummaryAggregator {
                 mergeRate(totalProduction, entry.getKey(), entry.getValue());
             }
 
-            aggregateVoidOutputs(graph, node, totalVoided);
+            for (int port : node.getVoidedOutputIndices()) {
+                voidedPorts.add(new FlowGraph.PortKey(node.getId(), false, port));
+            }
 
             Map<IngredientStack, Double> inRates = node.calculateEffectiveInputRates(false);
             for (Map.Entry<IngredientStack, Double> entry : inRates.entrySet()) {
@@ -342,6 +339,8 @@ public final class FlowSummaryAggregator {
         long totalFusionStartupEU = fusion.totalFusionStartupEU;
         Map<Integer, Integer> fusionTierCounts = fusion.fusionTierCounts;
         Map<Integer, Long> fusionTierStartupEU = fusion.fusionTierStartupEU;
+
+        aggregateVoidOutputs(graph, voidedPorts, totalVoided);
 
         Map<IngredientStack, Double> rawInputs = new LinkedHashMap<>();
         Map<IngredientStack, Double> netOutputs = new LinkedHashMap<>();
@@ -479,27 +478,22 @@ public final class FlowSummaryAggregator {
         fusion.mergeSubSummaryFusion(subSummary, moduleCount);
     }
 
-    private static void aggregateVoidOutputs(FlowGraph graph, RecipeNode node, Map<IngredientStack, Double> totalVoided) {
-        for (int i = 0; i < node.getOutputs().size(); i++) {
-            if (!node.isOutputPortVoided(i)) continue;
-            double portVoidRate = calculatePortVoidRate(graph, node, i);
-            if (portVoidRate > 0.0) {
-                mergeRate(totalVoided, node.getOutputs().get(i), portVoidRate);
-            }
-        }
-    }
-
-    private static double calculatePortVoidRate(FlowGraph graph, RecipeNode node, int portIndex) {
-        IngredientStack out = node.getOutputs().get(portIndex);
-        double singleRate = node.calculateSingleMachineOutputRate(out);
-        double totalPortOut = singleRate * node.getMachineCount() * node.getEfficiency();
+    private static void aggregateVoidOutputs(FlowGraph graph, Set<FlowGraph.PortKey> ports,
+                                             Map<IngredientStack, Double> totalVoided) {
+        if (ports.isEmpty()) return;
         var index = FlowEdgeAllocator.buildEdgeIndex(graph);
-        Map<String, Double> rates = new HashMap<>();
-        double consumed = 0.0;
-        for (var edge : index.getOutPortEdges(node.getId(), portIndex)) {
-            consumed += ProductionETACalculator.edgeConsumption(graph, edge, index, rates);
+        for (var port : ports) {
+            RecipeNode node = graph.findNodeById(port.nodeId());
+            int slot = port.portIndex();
+            if (node == null || slot < 0 || slot >= node.getOutputs().size()) continue;
+            double produced = FlowEdgeAllocator.getEffectiveProducerOutputRate(graph, node, slot, null);
+            Map<String, Double> rates = new HashMap<>();
+            double consumed = 0.0;
+            for (var edge : index.getOutPortEdges(node.getId(), slot)) {
+                consumed += ProductionETACalculator.edgeConsumption(graph, edge, index, rates);
+            }
+            if (produced > consumed) mergeRate(totalVoided, node.getOutputs().get(slot), produced - consumed);
         }
-        return Math.max(0.0, totalPortOut - consumed);
     }
 
     private static final class PowerAccumulator {
@@ -791,10 +785,14 @@ public final class FlowSummaryAggregator {
             RecipeNode node,
             Map<IngredientStack, Double> totalProduction,
             Map<IngredientStack, Double> totalConsumption,
-            Map<IngredientStack, Double> totalVoided
+            Set<FlowGraph.PortKey> voidedPorts
     ) {
         if (node.isVoidSink()) {
-            aggregateVoidSinkReroute(graph, node, totalVoided);
+            for (var edge : graph.getConnections()) {
+                if (edge.toNodeId().equals(node.getId())) {
+                    voidedPorts.add(new FlowGraph.PortKey(edge.fromNodeId(), false, edge.outputIndex()));
+                }
+            }
             return;
         }
         if (node.isExternalSupply()) {
@@ -832,32 +830,5 @@ public final class FlowSummaryAggregator {
         } else if (node.getExternalSupplyRate() > 0.0) {
             mergeRate(totalProduction, rStack, node.getExternalSupplyRate());
         }
-    }
-
-    private static void aggregateVoidSinkReroute(FlowGraph graph, RecipeNode node, Map<IngredientStack, Double> totalVoided) {
-        for (FlowGraph.ConnectionEdge inEdge : graph.getConnections()) {
-            if (!inEdge.toNodeId().equals(node.getId())) continue;
-            RecipeNode producer = graph.findNodeById(inEdge.fromNodeId());
-            if (producer == null || inEdge.outputIndex() >= producer.getOutputs().size()) continue;
-
-            IngredientStack outStack = producer.getOutputs().get(inEdge.outputIndex());
-            double pRate = FlowBalanceMatrixSolver.getEffectiveProducerOutputRate(graph, producer, inEdge.outputIndex(), null);
-            double totalPortDemand = computeConnectedNonVoidPortDemand(graph, producer.getId(), inEdge.outputIndex());
-            double voidRate = Math.max(0.0, pRate - totalPortDemand);
-            if (voidRate > 0.0) {
-                mergeRate(totalVoided, outStack, voidRate);
-            }
-        }
-    }
-
-    private static double computeConnectedNonVoidPortDemand(FlowGraph graph, String producerId, int outputIndex) {
-        double totalPortDemand = 0.0;
-        for (FlowGraph.ConnectionEdge outEdge : graph.getConnections()) {
-            if (!outEdge.fromNodeId().equals(producerId) || outEdge.outputIndex() != outputIndex) continue;
-            RecipeNode c = graph.findNodeById(outEdge.toNodeId());
-            if (c == null || c.isVoidSink()) continue;
-            totalPortDemand += FlowBalanceMatrixSolver.getConnectedConsumerDemand(graph, c, outEdge.inputIndex());
-        }
-        return totalPortDemand;
     }
 }

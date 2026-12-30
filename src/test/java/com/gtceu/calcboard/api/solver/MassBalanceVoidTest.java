@@ -42,6 +42,21 @@ public class MassBalanceVoidTest {
         double firstConsumed = 10.0 * 2.0 / 12.0;
         Assertions.assertEquals(10.0 - firstConsumed, shared.voidedOutputs().getOrDefault(oxygen, 0.0), 1e-9);
         Assertions.assertEquals(firstConsumed, shared.netOutputs().getOrDefault(oxygen, 0.0), 1e-9);
+        Assertions.assertEquals(firstConsumed, graph.getOutputPortStats(first, 0).connectedRate(), 1e-9);
+        Assertions.assertEquals(10 - firstConsumed, graph.getOutputPortStats(second, 0).connectedRate(), 1e-9);
+
+        var sink = RecipeNode.createReroute(150, 150);
+        sink.setSupplyMode(SupplyMode.VOID_SINK);
+        sink.bindRerouteIngredient(oxygen);
+        graph.addNode(sink);
+        graph.addConnection(first.getId(), 0, sink.getId(), 0);
+
+        for (boolean alsoMarked : new boolean[]{false, true}) {
+            first.setOutputPortVoided(0, alsoMarked);
+            var summary = FlowSummaryAggregator.computeSummary(graph);
+            Assertions.assertEquals(10 - firstConsumed, summary.voidedOutputs().getOrDefault(oxygen, 0.0), 1e-9);
+            Assertions.assertEquals(firstConsumed, summary.netOutputs().getOrDefault(oxygen, 0.0), 1e-9);
+        }
     }
 
     @Test

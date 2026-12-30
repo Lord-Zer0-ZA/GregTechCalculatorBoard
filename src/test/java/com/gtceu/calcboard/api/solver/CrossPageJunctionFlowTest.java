@@ -60,6 +60,29 @@ public class CrossPageJunctionFlowTest {
     }
 
     @Test
+    void exportedOutputIsNotDiscarded() {
+        FlowGraph graph = new FlowGraph();
+        RecipeNode source = createJunction("out", "Supply");
+        RecipeNode producer = RecipeNode.create("Producer", 20, 30, GTVoltageTier.LV);
+        var logs = IngredientStack.item(ResourceLocation.tryParse("minecraft:oak_log"), "Oak Log", 10);
+        producer.addOutput(logs);
+        producer.setOutputPortVoided(0, true);
+        graph.addNode(source);
+        graph.addNode(producer);
+        RecipeNode independent = RecipeNode.create("Independent", 20, 30, GTVoltageTier.LV);
+        independent.addOutput(logs.copy());
+        graph.addNode(independent);
+        graph.addConnection(producer.getId(), 0, "out", 0);
+        var pages = List.of(new BoardPage("source", "Source", graph), linkedPage("b", 6));
+        var result = WorkspaceFlowCoordinator.coordinate(pages);
+        Assertions.assertEquals(6, result.getAllocatedRate("b"), 1e-9);
+        Assertions.assertEquals(6, source.getAllocatedExportRate(), 1e-9);
+        var summary = graph.getCachedSummary();
+        Assertions.assertEquals(4, summary.voidedOutputs().getOrDefault(logs, 0.0), 1e-9);
+        Assertions.assertEquals(10, summary.netOutputs().getOrDefault(logs, 0.0), 1e-9);
+    }
+
+    @Test
     void smallLimitsSurviveUpdatesAndReloadAndCapBothKindsOfAllocation() {
         FlowGraph graph = new FlowGraph();
         RecipeNode source = createJunction("out", "Source");
