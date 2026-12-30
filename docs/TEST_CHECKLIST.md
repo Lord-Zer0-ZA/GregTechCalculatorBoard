@@ -1,30 +1,63 @@
 # GregTech Calculator Board Release QA & Smoke Test Checklist
 
-This checklist is the official, streamlined verification runbook for `GregTechCalculatorBoard` release builds.
-All deterministic calculations, mathematical solvers, NBT serialization, and layer boundaries are already 100% automatically validated by our automated test suites. This document focuses exclusively on the **5-Minute In-Game & Dedicated Server Smoke Test** that requires human sensory verification.
+Use this checklist for the [next review cycle](CODE_REVIEW.md#next-review-cycle) and release checks. Record automated results, live Star Technology measurements and two-player results separately. A passing suite only covers the cases it exercises.
 
 ---
 
-## 🤖 Phase 1: Automated Pre-Flight Gates (Run Before Launch)
+## Automated checks
 
-Run these three commands in terminal. All must exit with `0 errors`:
+Use [JDK 17 and the local integration jars](../README.md#building-from-source). Run the seeded tests during development, then verify both viewer profiles. The JEI test classpath also includes EMI.
 
 ```bash
-# 1. 70 Headless JUnit Domain, Solver, & ArchUnit Architecture Tests
-./gradlew test
-
-# 2. 4-Language i18n Parity & Font Safety (No VS16) Check
-python tools/check_i18n.py
-
-# 3. Fast Rule Compliance Linter (Rule 1, 5, 6 & Anti-Hype)
-python tools/lint_agent_rules.py --diff
+./gradlew test --tests '*FlowSolverPropertyBasedFuzzTest'
+./gradlew test --rerun -Precipe_viewer=jei
+./gradlew test --rerun build -Precipe_viewer=emi
 ```
 
----
+For Java changes, run `bash gradle/check-nulls.sh` after the tests when the VS Code Java extension is available. Record any skipped checks.
 
-## 🎮 Phase 2: 5-Minute In-Game Smoke Test (Release Candidate Protocol)
+## Gameplay automation plan
 
-Perform these 12 critical manual checks in a test world before publishing a new release:
+**Current coverage.** JUnit exercises the solver and simulated interactions. `CanvasInteractionFuzzer` drives a test harness. `./dev-client.sh --offline` launches the development client and opens or creates `CalcBoard Dev`. The launcher runs no gameplay assertions. The five phases below are planned.
+
+| Phase | Scope | Evidence needed to pass |
+| --- | --- | --- |
+| 1 | Forge GameTest server | One real GTCEu machine matches the board in the [first machine comparison](#first-machine-comparison). |
+| 2 | Machine and recipe suite | Repeat across tiers, overclocks, per-tick inputs and a short line with a known bottleneck. Check chance outputs over repeated rolls. |
+| 3 | Minecraft client | Import real EMI and JEI recipes in separate runs. Wire nodes, change tier and parallel settings, switch recipes, undo, redo and reload. Assert the resulting graph and displayed rates. Capture logs and screenshots on failure. |
+| 4 | Dedicated server and two clients | Exercise [locks and rejected saves](#5-dedicated-server--multiplayer-safety). Verify a rejected draft survives refresh in the current session. Restart the server and verify the accepted graph from both clients. |
+| 5 | Full Star Technology pack | Repeat [reference factory checks](#reference-factory-check) in a disposable copy of the pack. Include configured machines and recipe overrides absent from the development environment. |
+
+The proposed Gradle tasks are `runGameTestServer`, `clientIntegrationTest` and `multiplayerIntegrationTest`. The eventual `gameplayTest` task should run the suites and produce one report with separate results per environment. Report missing prerequisites as skipped or blocked. Fail on assertion errors, timeouts or a requested suite running zero tests.
+
+Keep runners and fixtures out of the release jar. Give every server and client its own temporary run directory. Wait for world readiness and game events with bounded timeouts. Shut down all test processes after each run and retain failure evidence. Never run automated tests against a player's world or active Prism instance.
+
+### First machine comparison
+
+- [ ] Configure a development-only Forge GameTest server with StarT GTCEu. Choose an available single-block LV machine and a recipe with a guaranteed output. Record the machine and recipe IDs and confirm the machine actually runs that recipe.
+- [ ] Place and power the machine in a disposable world. Supply a known input count and leave enough output space. Build the calculator node from the loaded recipe and matching configuration without using measured rates as inputs.
+- [ ] After warm-up, measure several complete cycles between equivalent cycle boundaries. Record elapsed game ticks, input consumed, output produced and energy consumed, accounting for changes in stored energy. Fail if the machine stalls or completes no cycles.
+- [ ] Compare each measured material rate (`amount × 20 / elapsed ticks`) and average EU/t (`energy consumed / elapsed ticks`) with the board's predictions. Require exact deterministic counts and document any numerical tolerance. Include the setup, raw measurements and both rates in failure reports.
+- [ ] Repeat in a fresh world. Temporarily change one expected value and confirm the test fails for that mismatch. Restore it, rerun successfully and verify the release jar excludes test classes and fixtures.
+
+## Reference factory check
+
+Use a disposable Star Technology world. Start with a guaranteed output and stable power, enough input and free output space. Repeat with a constrained input to check the bottleneck.
+
+- [ ] Record the pack version, calculator commit, viewer, recipe ID, machine count, tier, parallel settings, upgrades and wire limits.
+- [ ] Derive expected input, output and power from the pack recipe and configured machine independently of the board. Record amounts per operation, per-tick quantities, effective cycle ticks and any chance modifiers.
+- [ ] Let the line stabilize. Measure inventory and tank changes over a known number of game ticks, accounting for material in transit. For example, 120 items over 600 ticks equals 4 items/s at 20 ticks/s. Record power in EU/t where applicable.
+- [ ] Import the same recipe and compare the board's port rates, wire allocations and net totals with the expected and measured values. Repeat after saving and reloading.
+- [ ] For chance outputs, check expected yield separately from observed drops. Record the roll count and sampling uncertainty before treating a difference as a bug.
+- [ ] Preserve the smallest verified setup and expected values in a regression test. Keep worlds, pack jars and local settings out of Git.
+
+| Build and setup | Material or power | Expected | Measured | Board | Units | Tolerance and result |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |
+
+## In-game and dedicated server checks
+
+Use a test world and record the client and server builds for each run.
 
 ### 1. Canvas Rendering & Viewport Navigation
 - [ ] **Board Open & Fit**: Press `B` (or configured hotkey) to open board screen. Press `Home` or `F`; camera smoothly centers and bounds all placed nodes.

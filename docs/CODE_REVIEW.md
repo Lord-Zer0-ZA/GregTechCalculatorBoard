@@ -8,6 +8,27 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Update on 30 December.** [Recipe review items 53–63](#recipe-correctness-on-30-december-2026) and [flow follow-ups 64–66](#flow-follow-ups-on-30-december-2026) are fixed.
 
+## Next review cycle
+
+The goal is to establish when players can trust the board's rates and totals. At `65abf65`, all 66 findings have fixes and 1,698 tests passed on each viewer profile. The JEI tests also load EMI. Live pack measurements and two-player checks remain outstanding. Give this work priority over new features. Any risk of losing player edits still takes precedence.
+
+**First milestone.** Before another broad code review, run [one deterministic GTCEu recipe](TEST_CHECKLIST.md#first-machine-comparison) in a disposable Forge GameTest world. Compare the operating machine's inventory changes, elapsed ticks and energy use with the calculator. Demonstrate that a deliberate mismatch fails the test. This harness is planned and has no recorded results yet.
+
+1. **Build gameplay coverage in stages.** Follow the [five-phase plan](TEST_CHECKLIST.md#gameplay-automation-plan) from one machine to production lines, client imports, two-player sessions and full Star Technology factories. Use [independent pack measurements](TEST_CHECKLIST.md#reference-factory-check) to validate pack-specific overrides.
+2. **Expand generated graph tests.** Extend `RandomFlowGraphGenerator` and `FlowSolverPropertyBasedFuzzTest`, which already cover arithmetic safety, termination, closed loops and junction balance. Use reproducible seeds across thousands of graphs. Check the properties below.
+3. **Run the [dedicated server checks](TEST_CHECKLIST.md#5-dedicated-server--multiplayer-safety).** Use two clients and verify both players' edits after a restart. Record which cases passed, failed or could not be run.
+4. **Review complex interactions.** Combine per-tick inputs, chance boosts, overclocking, recycling loops and compound machines. Compare a primed loop's steady rate separately from its startup inventory. Check the Basic Compound Generator at different controller tiers and dynamo slice counts.
+5. **Refactor after coverage.** Use recurring failures to identify fragile code. Capture the behavior in tests before changing its structure and rerun the same reference cases afterward.
+
+### Properties to check
+
+- For each material at steady state, reconcile production and imports with consumption, exports, discarded material and usable surplus. Include external sources and drains explicitly. Count transfers between pages once at each end.
+- On fully wired inputs with finite supply, actual consumption cannot exceed supply. Check every wire cap and the sum of allocations from each output.
+- Save and reload the graph through NBT. Compare selected ingredients, wire settings, rates and totals. Undo and redo should restore the corresponding graph states.
+- Rebuild equivalent graphs in different node insertion orders while preserving priorities and explicit tie-breaking rules. Compare rates with a tolerance that still detects missing tiny flows.
+
+For a failure, record the build, seed or factory setup, expected and observed values with units, and the smallest reproducer. Add confirmed findings below as numbered items starting at 67. Keep unrun checks separate from confirmed bugs.
+
 ## Scope and evidence
 
 I traced personal saves, team synchronization, graph editing and history, page management, solver outputs, AE2 estimates and the web dashboard. The examples assume ordinary use with multiple pages, a nested module or two teammates editing at different times. The performance estimates count operations, not elapsed time.

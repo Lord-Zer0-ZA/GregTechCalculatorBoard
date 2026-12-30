@@ -24,7 +24,25 @@ An in-game node graph calculator and flowchart editor for GregTech CEu Modern, E
 This fork of [Amvermain's GregTech Calculator Board](https://github.com/Amvermain/GregTechCalculatorBoard) focuses on accurate factory planning for **Star Technology** and reliable saves for personal boards and multiplayer team workspaces.
 
 - **Match Star Technology's machine behavior.** Develop against the pack's GTCEu fork by default and check that the board's estimates reflect in-game configurations. For example, the Basic Compound Generator uses its controller tier and scales power output and material estimates with the installed dynamo slices. The build also offers an official GTCEu profile. See [Building from Source](#building-from-source).
-- **Protect players' work.** Prioritize bugs that can lose edits or overwrite saved graphs. The first fixes protect personal saves after a failed load and keep a teammate's latest graph intact when someone renames or moves a page. See the [code review](docs/CODE_REVIEW.md) for progress and verification.
+- **Protect players' work.** Prioritize bugs that can lose edits or overwrite saved graphs. The first fixes protect personal saves after a failed load and keep a teammate's latest graph intact when someone renames or moves a page.
+
+## Progress and next steps
+
+As of 30 December 2026, all **66 findings** in the [code review](docs/CODE_REVIEW.md) have fixes. Recent changes preserve ingredient choices and wiring across recipe changes, correct Create output chances in JEI and account for shared supply, discarded surplus and cross-page exports.
+
+At [`65abf65`](https://github.com/Lord-Zer0-ZA/GregTechCalculatorBoard/commit/65abf6526ab3d1077fe37e9ba102470d3240cb7d), **1,698 tests passed on each of the StarT/EMI and StarT/JEI profiles** with no skips. The EMI build and Eclipse null analysis also passed. The JEI test classpath includes EMI. Full-pack factory measurements and live two-player checks remain outstanding.
+
+Our next milestone is to compare the board's predictions with [one working GTCEu machine](docs/TEST_CHECKLIST.md#first-machine-comparison) in a disposable Forge GameTest world. Start with a guaranteed output and measure ingredients consumed, products made and energy used over complete cycles. The test must also catch a deliberate mismatch.
+
+We plan to build the [gameplay test suite](docs/TEST_CHECKLIST.md#gameplay-automation-plan) in five stages.
+
+1. Run the first machine comparison on a Forge GameTest server.
+2. Expand to voltage tiers, overclocking, chance outputs and production lines with known bottlenecks.
+3. Test recipe imports, editing, undo and reload in the Minecraft client with EMI and JEI separately.
+4. Connect two clients to a dedicated server to verify locks, rejected edits and persistence across restarts.
+5. Compare [reference factories](docs/TEST_CHECKLIST.md#reference-factory-check) in the full Star Technology pack with the board's estimates.
+
+Alongside this work, the [next review cycle](docs/CODE_REVIEW.md#next-review-cycle) will expand seeded graph tests for material balance, wire limits and consistent results after saving or reordering nodes. Risks to player edits still take priority.
 
 ---
 

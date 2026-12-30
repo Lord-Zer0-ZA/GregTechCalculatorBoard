@@ -2,6 +2,12 @@
 
 This fork of [Amvermain's mod](https://github.com/Amvermain/GregTechCalculatorBoard) targets accurate factory planning in Star Technology and reliable personal and multiplayer boards. When choosing among open issues, prioritize loss of player edits. For machine behavior, compare the board with the pack's recipes and configured machines.
 
+## Next review cycle
+
+Prioritize [calculation accuracy](docs/CODE_REVIEW.md#next-review-cycle) over new features and broad refactoring. Risks to player edits still come first. Before another broad review, implement [the first Forge GameTest](docs/TEST_CHECKLIST.md#first-machine-comparison) and compare one operating GTCEu machine with the board. The gameplay tasks are planned. Keep test code and fixtures out of the release jar and use disposable worlds and isolated run directories.
+
+Continue seeded graph tests and outstanding two-player checks alongside the [gameplay automation plan](docs/TEST_CHECKLIST.md#gameplay-automation-plan). Record headless, development server, client, multiplayer and full pack results separately. Use the smallest failing graph or factory to guide code review.
+
 ## Getting started
 
 - Run `git status --short --branch` and inspect existing diffs before editing. Keep unrelated work out of your commits.
