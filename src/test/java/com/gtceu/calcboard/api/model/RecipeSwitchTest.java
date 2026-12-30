@@ -47,6 +47,48 @@ public class RecipeSwitchTest {
     }
 
     @Test
+    public void duplicatePortsKeepWiresThroughSwitchUndoAndRedo() {
+        FlowGraph graph = new FlowGraph();
+        var machine = ResourceLocation.tryParse("create:crushing_wheel");
+        var ore = IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ore"), "Ore", 1);
+        var iron = IngredientStack.item(ResourceLocation.tryParse("create:crushed_raw_iron"), "Iron", 1);
+        var source = RecipeNode.create(machine, "Source", 20, 32, GTVoltageTier.LV);
+        var crusher = RecipeNode.create(machine, "Crusher", 20, 32, GTVoltageTier.LV);
+        var sink = RecipeNode.create(machine, "Sink", 20, 32, GTVoltageTier.LV);
+        var other = RecipeNode.create(machine, "Other", 20, 32, GTVoltageTier.LV);
+        source.getOutputs().add(ore.copy());
+        crusher.getInputs().addAll(List.of(ore, ore.copy()));
+        crusher.getOutputs().addAll(List.of(iron, iron.copy()));
+        sink.getInputs().add(iron.copy());
+        other.getInputs().add(iron.copy());
+        for (var node : List.of(source, crusher, sink, other)) graph.addNode(node);
+
+        String id = crusher.getId();
+        var secondInput = new FlowGraph.ConnectionEdge(source.getId(), 0, id, 1, 7, 2, 0.5);
+        var firstInput = new FlowGraph.ConnectionEdge(source.getId(), 0, id, 0, 3);
+        var firstOutput = new FlowGraph.ConnectionEdge(id, 0, sink.getId(), 0);
+        var secondOutput = new FlowGraph.ConnectionEdge(id, 1, sink.getId(), 0);
+        var branch = new FlowGraph.ConnectionEdge(id, 1, other.getId(), 0, 5);
+        var original = List.of(secondInput, firstInput, firstOutput, secondOutput, branch);
+        original.forEach(graph::addConnection);
+        Assertions.assertEquals(original, graph.getConnections());
+
+        var template = RecipeNode.create(machine, "Alternative", 40, 32, GTVoltageTier.LV);
+        template.getInputs().addAll(List.of(IngredientStack.fluid(ore.getId(), "Fluid", 1), ore.copy(), ore.copy()));
+        template.getOutputs().addAll(List.of(iron.copy(), ore.copy(), iron.copy()));
+        var switched = List.of(secondInput.withTarget(id, 2), firstInput.withTarget(id, 1),
+                firstOutput, secondOutput.withSource(id, 2), branch.withSource(id, 2));
+
+        var command = graph.switchNodeRecipe(crusher, template);
+        Assertions.assertEquals(5, graph.getConnections().size());
+        Assertions.assertEquals(switched, graph.getConnections());
+        command.undo(graph);
+        Assertions.assertEquals(original, graph.getConnections());
+        command.redo(graph);
+        Assertions.assertEquals(switched, graph.getConnections());
+    }
+
+    @Test
     public void testSwitchNodeRecipePreservesMatchingWires() {
         FlowGraph graph = new FlowGraph();
 

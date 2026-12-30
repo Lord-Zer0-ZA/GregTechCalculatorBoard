@@ -624,7 +624,11 @@ Before the fix, `RecipeSpecPortProjectionTest.selectedIngredientSurvivesSteamPor
 
 ### 54. Switching recipes collapses duplicate output wires
 
-**Open (save risk)**
+**Fixed.**
+
+`FlowGraph` now matches inputs and outputs separately by type, ID and occurrence in recipe order. Every wire on a slot uses the same destination slot. The switch command retains both sets of endpoints and wire settings for undo and redo.
+
+Before the fix, `RecipeSwitchTest.duplicatePortsKeepWiresThroughSwitchUndoAndRedo` started with five wires and retained four. After the fix, the focused test kept all five through switch, undo and redo, including duplicate inputs with different limits, duplicate outputs feeding one input and a second consumer on one output. All 1,688 offline StarT/EMI tests and Eclipse null analysis passed with JDK 17. The test used synthetic recipes. Live client and multiplayer remain unverified.
 
 - **What this is:** `api/model/FlowGraph.java:1007–1080` reconnects matching ingredients after a switch. Create's iron ore crushing recipe has two separate crushed iron outputs.
 - **Problem:** Wire two identical outputs to one input and switch to a template with the same two outputs. Both endpoints map to slot zero and the graph keeps one wire. The check started with two and ended with one.

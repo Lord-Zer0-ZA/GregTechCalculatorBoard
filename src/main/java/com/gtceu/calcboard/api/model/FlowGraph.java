@@ -999,16 +999,21 @@ public class FlowGraph {
         var newSnapshot = com.gtceu.calcboard.api.history.command.SwitchRecipeCommand.RecipeSnapshot.of(targetNode);
 
         List<ConnectionEdge> newEdges = new ArrayList<>();
-        List<IngredientStack> oldInputs = oldSnapshot.inputs();
-        List<IngredientStack> newInputs = targetNode.getInputs();
-        List<IngredientStack> oldOutputs = oldSnapshot.outputs();
-        List<IngredientStack> newOutputs = targetNode.getOutputs();
+        var inputs = matchRecipePorts(oldSnapshot.inputs(), newSnapshot.inputs());
+        var outputs = matchRecipePorts(oldSnapshot.outputs(), newSnapshot.outputs());
 
         for (ConnectionEdge edge : oldEdges) {
-            ConnectionEdge remapped = remapEdgeForSwitchedRecipe(edge, nodeId, oldInputs, newInputs, oldOutputs, newOutputs);
-            if (remapped != null) {
-                newEdges.add(remapped);
+            if (edge.toNodeId().equals(nodeId)) {
+                Integer input = inputs.get(edge.inputIndex());
+                if (input == null) continue;
+                edge = edge.withTarget(nodeId, input);
             }
+            if (edge.fromNodeId().equals(nodeId)) {
+                Integer output = outputs.get(edge.outputIndex());
+                if (output == null) continue;
+                edge = edge.withSource(nodeId, output);
+            }
+            newEdges.add(edge);
         }
 
         connections.removeIf(e -> e.fromNodeId().equals(nodeId) || e.toNodeId().equals(nodeId));
@@ -1022,63 +1027,22 @@ public class FlowGraph {
         return new com.gtceu.calcboard.api.history.BoardCommand.SwitchRecipeCommand(nodeId, oldSnapshot, newSnapshot, oldEdges, newEdges);
     }
 
-    private static ConnectionEdge remapEdgeForSwitchedRecipe(
-            ConnectionEdge edge,
-            String nodeId,
-            List<IngredientStack> oldInputs,
-            List<IngredientStack> newInputs,
-            List<IngredientStack> oldOutputs,
-            List<IngredientStack> newOutputs) {
-        if (edge.toNodeId().equals(nodeId)) {
-            return remapIncomingEdge(edge, nodeId, oldInputs, newInputs);
-        }
-        if (edge.fromNodeId().equals(nodeId)) {
-            return remapOutgoingEdge(edge, nodeId, oldOutputs, newOutputs);
-        }
-        return null;
-    }
-
-    private static ConnectionEdge remapIncomingEdge(
-            ConnectionEdge edge,
-            String nodeId,
-            List<IngredientStack> oldInputs,
-            List<IngredientStack> newInputs) {
-        int oldInIdx = edge.inputIndex();
-        if (oldInIdx < 0 || oldInIdx >= oldInputs.size()) {
-            return null;
-        }
-        int newInIdx = findMatchingPortIndex(newInputs, oldInputs.get(oldInIdx));
-        if (newInIdx < 0) {
-            return null;
-        }
-        return new ConnectionEdge(edge.fromNodeId(), edge.outputIndex(), nodeId, newInIdx, edge.fixedFlowLimit(), edge.priority(), edge.weight());
-    }
-
-    private static ConnectionEdge remapOutgoingEdge(
-            ConnectionEdge edge,
-            String nodeId,
-            List<IngredientStack> oldOutputs,
-            List<IngredientStack> newOutputs) {
-        int oldOutIdx = edge.outputIndex();
-        if (oldOutIdx < 0 || oldOutIdx >= oldOutputs.size()) {
-            return null;
-        }
-        int newOutIdx = findMatchingPortIndex(newOutputs, oldOutputs.get(oldOutIdx));
-        if (newOutIdx < 0) {
-            return null;
-        }
-        return new ConnectionEdge(nodeId, newOutIdx, edge.toNodeId(), edge.inputIndex(), edge.fixedFlowLimit(), edge.priority(), edge.weight());
-    }
-
-    private static int findMatchingPortIndex(List<IngredientStack> ports, IngredientStack target) {
-        if (ports == null || target == null || target.getId() == null) return -1;
-        for (int i = 0; i < ports.size(); i++) {
-            IngredientStack p = ports.get(i);
-            if (p != null && p.getId() != null && p.getId().equals(target.getId()) && p.isFluid() == target.isFluid()) {
-                return i;
+    private static Map<Integer, Integer> matchRecipePorts(List<IngredientStack> oldPorts, List<IngredientStack> newPorts) {
+        Map<Integer, Integer> matches = new HashMap<>();
+        boolean[] used = new boolean[newPorts.size()];
+        // Unwired slots also count toward an ingredient's occurrence in the recipe.
+        for (int i = 0; i < oldPorts.size(); i++) {
+            IngredientStack port = oldPorts.get(i);
+            if (port == null || port.getId() == null) continue;
+            for (int j = 0; j < newPorts.size(); j++) {
+                if (!used[j] && port.matches(newPorts.get(j))) {
+                    matches.put(i, j);
+                    used[j] = true;
+                    break;
+                }
             }
         }
-        return -1;
+        return matches;
     }
 
     public boolean setConnectionFixedLimit(String fromNodeId, int outputIndex, String toNodeId, int inputIndex, double limit) {
