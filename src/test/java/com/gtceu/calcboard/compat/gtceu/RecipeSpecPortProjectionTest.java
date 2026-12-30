@@ -216,6 +216,47 @@ public class RecipeSpecPortProjectionTest {
     }
 
     @Test
+    public void selectedIngredientSurvivesSteamPortsReloadAndWiredUndo() {
+        ResourceLocation iron = ResourceLocation.tryParse("minecraft:iron_ore");
+        ResourceLocation gold = ResourceLocation.tryParse("minecraft:gold_ore");
+        IngredientStack ore = IngredientStack.item(iron, "Ore", 1);
+        ore.addAlternative(gold);
+        RecipeNode node = RecipeNode.create(MACERATOR_ID, "Crushing", 100, 16, GTVoltageTier.LV);
+        node.setRecipeCategoryId(MACERATOR_ID);
+        node.setBaseSpec(RecipeSpec.of("ore", MACERATOR_ID, 100, 16, List.of(ore), List.of()));
+        Assertions.assertTrue(node.getInputs().get(0).selectAlternative(gold));
+        node.setSteamMode(SteamMode.LOW_PRESSURE);
+        node.syncProjectedPorts();
+        Assertions.assertTrue(node.isAuxiliaryInputPort(1));
+        ResourceLocation rebuilt = node.getInputs().get(0).getId();
+
+        node.getInputs().get(0).selectAlternative(gold);
+        RecipeNode loaded = RecipeNodeSerializer.deserialize(RecipeNodeSerializer.serialize(node));
+
+        FlowGraph graph = new FlowGraph();
+        RecipeNode source = RecipeNode.create(MACERATOR_ID, "Gold", 100, 16, GTVoltageTier.LV);
+        source.getOutputs().add(IngredientStack.item(gold, "Gold", 1));
+        graph.addNode(source);
+        graph.addNode(node);
+        var wire = new FlowGraph.ConnectionEdge(source.getId(), 0, node.getId(), 0);
+        graph.addConnection(wire);
+        RecipeNode template = RecipeNode.create(MACERATOR_ID, "Other", 200, 16, GTVoltageTier.LV);
+        template.setRecipeCategoryId(MACERATOR_ID);
+        template.setBaseSpec(RecipeSpec.of("other", MACERATOR_ID, 200, 16, List.of(ore), List.of()));
+        var command = graph.switchNodeRecipe(node, template);
+        Assertions.assertEquals(iron, node.getInputs().get(0).getId());
+        command.undo(graph);
+        Assertions.assertEquals(List.of(wire), graph.getConnections());
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(gold, rebuilt, "steam projection"),
+                () -> Assertions.assertEquals(gold, loaded.getInputs().get(0).getId(), "NBT reload"),
+                () -> Assertions.assertEquals(gold, node.getInputs().get(0).getId(), "wired undo"),
+                () -> Assertions.assertEquals(iron, node.getBaseSpec().baseInputs().get(0).getId()));
+        command.redo(graph);
+        Assertions.assertEquals(iron, node.getInputs().get(0).getId());
+    }
+
+    @Test
     public void testSteamModeDynamicProjection() {
         RecipeNode node = RecipeNode.create(MACERATOR_ID, "Crushing", 100.0, 16.0, GTVoltageTier.LV);
         node.setRecipeCategoryId(MACERATOR_ID);

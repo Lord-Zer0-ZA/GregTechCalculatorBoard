@@ -1264,17 +1264,39 @@ public class RecipeNode {
     }
 
     public void syncProjectedPorts() {
+        syncProjectedPorts(inputs, outputs);
+    }
+
+    public void syncProjectedPorts(List<IngredientStack> savedInputs, List<IngredientStack> savedOutputs) {
+        List<ProjectedPort> oldInputs = projectedInputs;
+        List<ProjectedPort> oldOutputs = projectedOutputs;
         markPortsDirty();
         ensurePortsProjected();
-        this.inputs.clear();
-        for (ProjectedPort p : this.projectedInputs) {
-            this.inputs.add(p.stack().copy());
-        }
-        this.outputs.clear();
-        for (ProjectedPort p : this.projectedOutputs) {
-            this.outputs.add(p.stack().copy());
-        }
+        rebuildPorts(inputs, savedInputs, oldInputs, projectedInputs);
+        rebuildPorts(outputs, savedOutputs, oldOutputs, projectedOutputs);
         markOverclockDirty();
+    }
+
+    private static void rebuildPorts(List<IngredientStack> visible, List<IngredientStack> saved,
+                                     List<ProjectedPort> previous, List<ProjectedPort> projected) {
+        // Loaded ports and history snapshots belong to the restored hardware layout.
+        List<ProjectedPort> layout = saved == visible && !previous.isEmpty() ? previous : projected;
+        Map<Integer, IngredientStack> choices = new HashMap<>();
+        for (int i = 0; i < Math.min(saved.size(), layout.size()); i++) {
+            ProjectedPort port = layout.get(i);
+            if (port.isCore() && saved.get(i).hasAlternatives()) {
+                choices.put(port.coreIndex(), saved.get(i));
+            }
+        }
+        visible.clear();
+        for (ProjectedPort port : projected) {
+            IngredientStack stack = port.stack().copy();
+            IngredientStack choice = choices.get(port.coreIndex());
+            if (port.isCore() && choice != null && choice.getType() == stack.getType()) {
+                stack.selectAlternative(choice.getId());
+            }
+            visible.add(stack);
+        }
     }
 
     public NodePortVisibility getPortVisibility() { return portVisibility; }

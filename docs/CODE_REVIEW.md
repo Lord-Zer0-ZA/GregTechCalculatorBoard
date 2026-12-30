@@ -613,7 +613,9 @@ Of 20 temporary JUnit checks on JDK 17 with StarT/EMI, 17 failed across items 53
 
 ### 53. Rebuilding recipe ports loses the selected ingredient
 
-**Open (save risk)**
+**Fixed.**
+
+Before the fix, `RecipeSpecPortProjectionTest.selectedIngredientSurvivesSteamPortsReloadAndWiredUndo` got iron instead of gold after adding a steam port, reloading NBT and undoing a switch. Undo restored the gold wire. Rebuilding now reapplies valid selections by core slot and ingredient type, skipping auxiliary ports. Undo and redo use the captured port lists. The focused test passed, including the new recipe's iron default and unchanged base recipe. All 1,687 offline StarT/EMI tests and Eclipse null analysis passed with JDK 17. No live client or multiplayer checks.
 
 - **What this is:** A recipe can accept several materials. The player or a wire selects one on the visible input. See `api/model/RecipeNode.java:1190–1211,1266–1277` and `api/storage/RecipeNodeSerializer.java:163–186`.
 - **Problem:** With iron first and gold selected, rebuilding ports, saving and loading the node, and undoing a recipe switch each restored iron. In the wired undo check the gold wire returned but the input showed iron. The saved selection gets overwritten by the original recipe.

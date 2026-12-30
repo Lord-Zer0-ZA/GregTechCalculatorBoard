@@ -173,7 +173,7 @@ public class SwitchRecipeCommand implements BoardCommand {
             }
 
             if (baseSpec != null) {
-                node.syncProjectedPorts();
+                node.syncProjectedPorts(inputs, outputs);
             } else {
                 node.markPortsDirty();
             }
