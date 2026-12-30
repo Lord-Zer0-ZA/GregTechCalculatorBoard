@@ -6,7 +6,7 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Update on 29 December.** Items 1–52 have fixes. Live two-player checks remain pending.
 
-**Update on 30 December.** [Recipe review items 53–55](#recipe-correctness-on-30-december-2026) are fixed. Items 56–63 remain open.
+**Update on 30 December.** [Recipe review items 53–59](#recipe-correctness-on-30-december-2026) are fixed. Items 60–63 remain open.
 
 ## Scope and evidence
 
@@ -687,7 +687,9 @@ Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo`
 
 ### 59. JEI imports random Create crushing results as guaranteed
 
-**Open**
+**Fixed.** JEI and EMI now read Create processing rolls from the same helper. JEI matches repeated item IDs in order and leaves sequenced assembly to its weighted pool.
+
+`JeiRecipeIntegrationTest.createCrushingPreservesIndependentRolls` reproduced four guaranteed results with the old converter. The corrected chances match Create 6.0.8's bundled iron ore recipe (100%, 75%, 75%, 12.5%), giving one expected cobblestone per eight crushes. The test uses a mock JEI category and vanilla stand-ins. All 1,693 tests passed on both StarT/EMI and StarT/JEI with JDK 17. Eclipse null analysis passed. The JEI test classpath includes EMI. Live imports, pack overrides and multiplayer remain unverified.
 
 - **What this is:** Create 6.0.8's bundled `data/create/recipes/crushing/iron_ore.json` gives one guaranteed crushed iron, another at 75%, an experience nugget at 75% and cobblestone at 12.5%.
 - **Problem:** Create's `CrushingCategory` sends a plain stack to JEI and puts the chance in a tooltip. `integration/jei/JeiRecipeLayoutCollector.java:438–455` returned chance 1 for the cobblestone slot. `integration/jei/JeiRecipeConverter.java:113–153,296–300` never reapplies those rolls.
@@ -732,7 +734,7 @@ Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo`
 - **Fix:** Derive the position from the selected ID when replacing the alternatives list. Test both directions after loading a non-first choice.
 - **If we skip it:** The first scroll after loading can do nothing or jump to the wrong ingredient.
 
-**Verdict:** With 53–55 complete, correct recipe and flow results in 56–62, then address ingredient cycling in 63.
+**Verdict:** With 53–59 complete, correct shared demand in 60–61 and JEI indexing in 62, then address ingredient cycling in 63.
 
 **Not checked:** Live EMI or JEI imports, pack-specific recipe overrides, multiplayer and performance under load.
 

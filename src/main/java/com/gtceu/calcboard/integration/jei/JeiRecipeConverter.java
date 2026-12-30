@@ -26,7 +26,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -112,6 +114,17 @@ public class JeiRecipeConverter {
         }
         if (outputs.isEmpty()) {
             outputs.addAll(collector.extractOutputs());
+            if (catId != null && ModCompatHelper.isCreateFamilyNamespace(catId.getNamespace())
+                    && !"sequenced_assembly".equals(catId.getPath())) {
+                // JEI displays plain stacks, including separate rolls for the same item.
+                Map<ResourceLocation, ArrayDeque<Double>> chances = new HashMap<>();
+                CreateRecipeHandler.forEachRollableResult(recipe,
+                        (id, chance) -> chances.computeIfAbsent(id, key -> new ArrayDeque<>()).add(chance));
+                for (IngredientStack output : outputs) {
+                    var rolls = chances.get(output.getId());
+                    if (output.isItem() && rolls != null && !rolls.isEmpty()) output.setChance(rolls.remove());
+                }
+            }
         }
 
         // Vanilla Recipe Fallback extraction (Smelting, Crafting, Blasting, Stonecutting, etc.)

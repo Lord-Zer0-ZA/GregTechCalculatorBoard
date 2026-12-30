@@ -2,6 +2,7 @@ package com.gtceu.calcboard.integration.emi;
 
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.util.ModCompatHelper;
+import com.gtceu.calcboard.compat.create.CreateRecipeHandler;
 import com.gtceu.calcboard.compat.gtceu.GTCEuIngredientParser;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import net.minecraft.resources.ResourceLocation;
@@ -53,8 +54,9 @@ public final class EmiSlotChanceExtractor {
         }
 
         if (!isInput) {
-            List<SlotChance> createChances = extractCreateRollableChances(backing);
-            if (!createChances.isEmpty()) return createChances;
+            CreateRecipeHandler.forEachRollableResult(backing,
+                    (id, chance) -> list.add(new SlotChance(id, chance, 0.0)));
+            if (!list.isEmpty()) return list;
         }
 
         if (ModCompatHelper.isGTLoaded() && backing.getClass().getName().contains("GTRecipe")) {
@@ -83,38 +85,6 @@ public final class EmiSlotChanceExtractor {
             }
         }
         return list;
-    }
-
-    private static List<SlotChance> extractCreateRollableChances(Object backing) {
-        List<SlotChance> list = new ArrayList<>();
-        try {
-            Method m = backing.getClass().getMethod("getRollableResults");
-            Object res = m.invoke(backing);
-            if (!(res instanceof List<?> rollableList)) return list;
-            for (Object po : rollableList) {
-                SlotChance sc = parseCreateRollableSlot(po);
-                if (sc != null) list.add(sc);
-            }
-        } catch (Throwable ignored) {}
-        return list;
-    }
-
-    private static SlotChance parseCreateRollableSlot(Object po) {
-        if (po == null) return null;
-        try {
-            Method getStackM = po.getClass().getMethod("getStack");
-            Method getChanceM = po.getClass().getMethod("getChance");
-            Object stackObj = getStackM.invoke(po);
-            Object chanceObj = getChanceM.invoke(po);
-            if (stackObj instanceof net.minecraft.world.item.ItemStack is && chanceObj instanceof Number n) {
-                ResourceLocation id = ForgeRegistries.ITEMS.getKey(is.getItem());
-                if (id != null) {
-                    double ch = Math.max(0.0, Math.min(1.0, n.doubleValue()));
-                    return new SlotChance(id, ch, 0.0);
-                }
-            }
-        } catch (Throwable ignored) {}
-        return null;
     }
 
     static List<SlotChance> extractGTFallbackSlotChances(Object backing, String key) {

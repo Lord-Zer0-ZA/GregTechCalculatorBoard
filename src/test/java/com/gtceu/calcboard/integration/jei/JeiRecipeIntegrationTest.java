@@ -132,6 +132,33 @@ public class JeiRecipeIntegrationTest {
         }
     }
 
+    public record Roll(ItemStack getStack, float getChance) {}
+
+    public static class CrushingRecipe extends MockCraftingRecipe {
+        public CrushingRecipe() {
+            // Vanilla stand-ins for crushed iron and the experience nugget in Create 6.0.8.
+            super(ResourceLocation.tryParse("create:crushing/iron_ore"), List.of(new ItemStack(Items.IRON_ORE)),
+                    List.of(new ItemStack(Items.RAW_IRON), new ItemStack(Items.RAW_IRON),
+                            new ItemStack(Items.IRON_NUGGET), new ItemStack(Items.COBBLESTONE)));
+        }
+
+        public List<Roll> getRollableResults() {
+            return List.of(new Roll(outputs.get(0), 1f), new Roll(outputs.get(1), 0.75f),
+                    new Roll(outputs.get(2), 0.75f), new Roll(outputs.get(3), 0.125f));
+        }
+    }
+
+    @Test
+    void createCrushingPreservesIndependentRolls() {
+        var category = new MockRecipeCategory<>(RecipeType.create("create", "crushing", CrushingRecipe.class), "Crushing");
+        var outputs = JeiRecipeConverter.convert(category, new CrushingRecipe()).getOutputs();
+        Assertions.assertEquals(List.of("minecraft:raw_iron", "minecraft:raw_iron", "minecraft:iron_nugget",
+                "minecraft:cobblestone"), outputs.stream().map(out -> out.getId().toString()).toList());
+        Assertions.assertEquals(List.of(1.0, 0.75, 0.75, 0.125),
+                outputs.stream().map(out -> out.getChance()).toList());
+        Assertions.assertEquals(1.0, 8 * outputs.get(3).getExpectedAmount());
+    }
+
     @Test
     public void testJeiRecipeLayoutCollector() {
         JeiRecipeLayoutCollector collector = new JeiRecipeLayoutCollector();

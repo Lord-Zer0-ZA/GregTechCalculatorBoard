@@ -16,6 +16,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiConsumer;
 
 /**
  * Handles Create recipe adaptation and kinetic generator definitions.
@@ -23,6 +24,27 @@ import java.util.Locale;
 public class CreateRecipeHandler {
 
     public static final String MOD_ID = "create";
+
+    public static void forEachRollableResult(Object recipe, BiConsumer<ResourceLocation, Double> consumer) {
+        Object results;
+        try {
+            results = recipe.getClass().getMethod("getRollableResults").invoke(recipe);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            return;
+        }
+        if (!(results instanceof List<?> rolls)) return;
+        for (Object roll : rolls) {
+            if (roll == null) continue;
+            try {
+                Object stack = roll.getClass().getMethod("getStack").invoke(roll);
+                Object chance = roll.getClass().getMethod("getChance").invoke(roll);
+                if (stack instanceof ItemStack item && chance instanceof Number n) {
+                    ResourceLocation id = ForgeRegistries.ITEMS.getKey(item.getItem());
+                    if (id != null) consumer.accept(id, Math.max(0.0, Math.min(1.0, n.doubleValue())));
+                }
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {}
+        }
+    }
 
     public static boolean adaptRecipeDetails(Object emiRecipe, Object backingRecipe, RecipeDetails details) {
         ResourceLocation catId = null;
