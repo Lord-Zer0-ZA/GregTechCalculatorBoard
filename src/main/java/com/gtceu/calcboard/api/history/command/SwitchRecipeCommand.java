@@ -4,6 +4,7 @@ import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
 import com.gtceu.calcboard.api.model.RecipeNode;
+import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.OverclockMode;
 import com.gtceu.calcboard.api.type.SteamMode;
 import com.gtceu.calcboard.api.spi.IModAdapter;
@@ -34,6 +35,7 @@ public class SwitchRecipeCommand implements BoardCommand {
             SteamMode steamMode,
             OverclockMode overclockMode,
             boolean isGenerator,
+            EnergyType energyTypeOverride,
             com.gtceu.calcboard.api.property.NodePropertyStore properties,
             com.gtceu.calcboard.api.model.RecipeSpec baseSpec
     ) {
@@ -59,7 +61,7 @@ public class SwitchRecipeCommand implements BoardCommand {
         ) {
             this(name, baseDurationTicks, baseEUt, recipeTier, recipeCategoryId, inputs, outputs,
                     machineIcon, isMultiblock, targetTier, addons, availableWorkstations,
-                    parallel, customParallel, steamMode, overclockMode, isGenerator, properties, null);
+                    parallel, customParallel, steamMode, overclockMode, isGenerator, null, properties, null);
         }
 
         public RecipeSnapshot(
@@ -73,7 +75,7 @@ public class SwitchRecipeCommand implements BoardCommand {
         ) {
             this(name, baseDurationTicks, baseEUt, recipeTier, recipeCategoryId, inputs, outputs,
                     null, false, recipeTier, Collections.emptyList(), Collections.emptyList(),
-                    1, 0, SteamMode.NONE, OverclockMode.STANDARD, false, new com.gtceu.calcboard.api.property.NodePropertyStore(), null);
+                    1, 0, SteamMode.NONE, OverclockMode.STANDARD, false, new com.gtceu.calcboard.api.property.NodePropertyStore());
         }
 
         public static RecipeSnapshot of(RecipeNode node) {
@@ -110,6 +112,7 @@ public class SwitchRecipeCommand implements BoardCommand {
                     node.getSteamMode(),
                     node.getOverclockMode(),
                     node.isGenerator(),
+                    node.getEnergyTypeOverride(),
                     propsCopy,
                     node.getBaseSpec()
             );
@@ -147,6 +150,7 @@ public class SwitchRecipeCommand implements BoardCommand {
             node.setSteamMode(steamMode);
             node.setOverclockMode(overclockMode);
             node.setGenerator(isGenerator);
+            node.setEnergyType(energyTypeOverride);
 
             if (availableWorkstations != null) {
                 node.getAvailableWorkstations().clear();

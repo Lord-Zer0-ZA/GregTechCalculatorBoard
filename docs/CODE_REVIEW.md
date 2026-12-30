@@ -663,7 +663,11 @@ Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo`
 
 ### 57. Switching from a dynamo can count a consumer as a generator
 
-**Open**
+**Fixed.**
+
+`FlowGraph.switchNodeRecipe` copies the template's generator flag and nullable energy override. A null override restores adapter-based energy selection. Recipe snapshots now restore the override alongside the flag on undo and redo.
+
+`RecipeSwitchTest.powerFollowsRecipeThroughSwitchUndoAndRedo` first reproduced a switched macerator retaining both the generator flag and FE override. It reported −2 EU/t and 8 FE/t against a fresh macerator's 8 EU/t and 0 FE/t. The focused rerun matched fresh nodes for net EU/t, peak EU/t and FE/t in both directions through undo and redo. All 1,691 offline StarT/EMI tests and Eclipse null analysis passed with JDK 17. The test used simulated nodes. Live imports and multiplayer remain unverified.
 
 - **What this is:** Thermal dynamos generate Forge Energy (FE). GregTech machines normally consume Energy Units (EU). `api/solver/FlowSummaryAggregator.java:539–576` uses the energy type and generator flag to total power.
 - **Problem:** A Thermal dynamo switched to a GregTech macerator retained the generator flag. A separate FE-to-EU switch retained FE. `api/model/FlowGraph.java:977–999` skips both fields and `api/history/command/SwitchRecipeCommand.java:19–39` omits the energy override.

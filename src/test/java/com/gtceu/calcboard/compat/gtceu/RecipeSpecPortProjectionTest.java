@@ -449,8 +449,7 @@ public class RecipeSpecPortProjectionTest {
                 SteamMode.NONE,
                 com.gtceu.calcboard.api.type.OverclockMode.STANDARD,
                 false,
-                new com.gtceu.calcboard.api.property.NodePropertyStore(),
-                null // baseSpec is null
+                new com.gtceu.calcboard.api.property.NodePropertyStore()
         );
 
         snapshotWithoutSpec.applyTo(node);

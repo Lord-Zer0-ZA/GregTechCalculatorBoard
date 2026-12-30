@@ -1,5 +1,7 @@
 package com.gtceu.calcboard.api.model;
 
+import com.gtceu.calcboard.api.solver.BalanceSummary;
+import com.gtceu.calcboard.api.type.EnergyType;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.client.gui.search.RecipeSearchEngine;
 import net.minecraft.resources.ResourceLocation;
@@ -44,6 +46,47 @@ public class RecipeSwitchTest {
                 inNamesArr,
                 outNamesArr
         );
+    }
+
+    @Test
+    public void powerFollowsRecipeThroughSwitchUndoAndRedo() {
+        var dynamo = RecipeNode.create(ResourceLocation.tryParse("thermal:dynamo_lapidary"), "Dynamo", 20, 40, GTVoltageTier.LV);
+        dynamo.setGenerator(true);
+        dynamo.setEnergyType(EnergyType.ELECTRIC_FE);
+        var macerator = RecipeNode.create(ResourceLocation.tryParse("gtceu:lv_macerator"), "Macerator", 20, 8, GTVoltageTier.LV);
+        var graph = new FlowGraph();
+        graph.addNode(dynamo);
+        var generated = graph.computeSummary();
+        var fresh = new FlowGraph();
+        fresh.addNode(macerator);
+        var consumed = fresh.computeSummary();
+        Assertions.assertTrue(generated.totalEUt() < 0);
+        Assertions.assertTrue(consumed.totalEUt() > 0);
+
+        var forward = graph.switchNodeRecipe(dynamo, macerator);
+        assertPower(graph, dynamo, false, null, consumed);
+        forward.undo(graph);
+        assertPower(graph, dynamo, true, EnergyType.ELECTRIC_FE, generated);
+        forward.redo(graph);
+        assertPower(graph, dynamo, false, null, consumed);
+
+        forward.undo(graph);
+        var reverse = fresh.switchNodeRecipe(macerator, dynamo);
+        assertPower(fresh, macerator, true, EnergyType.ELECTRIC_FE, generated);
+        reverse.undo(fresh);
+        assertPower(fresh, macerator, false, null, consumed);
+        reverse.redo(fresh);
+        assertPower(fresh, macerator, true, EnergyType.ELECTRIC_FE, generated);
+    }
+
+    private static void assertPower(FlowGraph graph, RecipeNode node, boolean generator, EnergyType override, BalanceSummary expected) {
+        var actual = graph.computeSummary();
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(generator, node.isGenerator()),
+                () -> Assertions.assertEquals(override, node.getEnergyTypeOverride()),
+                () -> Assertions.assertEquals(expected.totalEUt(), actual.totalEUt()),
+                () -> Assertions.assertEquals(expected.totalFE(), actual.totalFE()),
+                () -> Assertions.assertEquals(expected.peakEUt(), actual.peakEUt()));
     }
 
     @Test
