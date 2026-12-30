@@ -8,6 +8,7 @@ import com.gtceu.calcboard.api.util.ModCompatHelper;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
 import com.gtceu.calcboard.api.model.SearchableRecipe;
 import com.gtceu.calcboard.compat.gtceu.GTRecipeExtractionTest;
+import com.gtceu.calcboard.compat.gtceu.GTRecipeExtractionTest.MockMultipleOutputGTRecipe.MockContent;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -264,6 +265,30 @@ public class JeiRecipeIntegrationTest {
         Assertions.assertEquals(GTVoltageTier.ZPM, node.getRecipeTier());
         Assertions.assertEquals(1, node.getInputs().size());
         Assertions.assertEquals(1, node.getOutputs().size());
+    }
+
+    @Test
+    void mixedRecipeIndexesTickFluidsAlongsideItems() {
+        var recipe = new GTRecipeExtractionTest.StructuralGTRecipeFixture();
+        recipe.duration = 100;
+        var water = ResourceLocation.tryParse("minecraft:water");
+        var lava = ResourceLocation.tryParse("minecraft:lava");
+        recipe.inputs.put("gtceu:item", List.of(new MockContent(new ItemStack(Items.IRON_INGOT), 10000, 0)));
+        recipe.outputs.put("gtceu:item", List.of(new MockContent(new ItemStack(Items.IRON_NUGGET), 10000, 0)));
+        recipe.tickInputs.put("gtceu:fluid", List.of(new MockContent(IngredientStack.fluid(water, "Water", 2), 10000, 0)));
+        recipe.tickOutputs.put("gtceu:fluid", List.of(new MockContent(IngredientStack.fluid(lava, "Lava", 1), 10000, 0)));
+        var type = RecipeType.create("gtceu", "electrolyzer", GTRecipeExtractionTest.StructuralGTRecipeFixture.class);
+        var category = new MockRecipeCategory<>(type, "Electrolyzer");
+
+        var node = JeiRecipeConverter.convert(category, recipe);
+        var indexed = JeiRecipeSearchIndexer.buildIndex(category, recipe, null);
+        Assertions.assertEquals(water, node.getInputs().get(1).getId());
+        Assertions.assertEquals(lava, node.getOutputs().get(1).getId());
+        Assertions.assertAll(
+                () -> Assertions.assertTrue(indexed.hasExactInput(water), "tick input"),
+                () -> Assertions.assertTrue(indexed.hasExactOutput(lava), "tick output"),
+                () -> Assertions.assertTrue(indexed.hasExactInput(node.getInputs().get(0).getId()), "item input"),
+                () -> Assertions.assertTrue(indexed.hasExactOutput(node.getOutputs().get(0).getId()), "item output"));
     }
 
     @Test

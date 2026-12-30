@@ -76,10 +76,10 @@ public final class JeiRecipeSearchIndexer {
 
         boolean isGT = GTCEuRecipeHandler.isGTRecipe(recipe) || GTCEuRecipeHandler.isGTCategoryNamespace(catResId.getNamespace());
         if (isGT) {
-            List<IngredientStack> gtIns = GTCEuRecipeHandler.extractGTRecipeContents(recipe, "inputs");
-            List<IngredientStack> gtOuts = GTCEuRecipeHandler.extractGTRecipeContents(recipe, "outputs");
-            if (gtIns != null && !gtIns.isEmpty()) inputs.addAll(gtIns);
-            if (gtOuts != null && !gtOuts.isEmpty()) outputs.addAll(gtOuts);
+            inputs.addAll(GTCEuRecipeHandler.extractGTRecipeContents(recipe, "inputs"));
+            inputs.addAll(GTCEuRecipeHandler.extractGTRecipeContents(recipe, "tickInputs"));
+            outputs.addAll(GTCEuRecipeHandler.extractGTRecipeContents(recipe, "outputs"));
+            outputs.addAll(GTCEuRecipeHandler.extractGTRecipeContents(recipe, "tickOutputs"));
         }
 
         if (inputs.isEmpty()) {

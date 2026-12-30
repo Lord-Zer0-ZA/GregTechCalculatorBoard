@@ -716,7 +716,11 @@ Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo`
 
 ### 62. JEI search misses ingredients used every tick in mixed recipes
 
-**Open**
+**Fixed.**
+
+The JEI index now reads `tickInputs` and `tickOutputs` alongside per-operation materials before layout fallback. Search uses IDs and names, so it needs no duration scaling.
+
+`JeiRecipeIntegrationTest.mixedRecipeIndexesTickFluidsAlongsideItems` reproduced both misses. Conversion included water as input and lava as output, but only the iron ingot and nugget matched exact searches. The focused rerun found all four. All 1,696 offline StarT/EMI tests and Eclipse null analysis passed on JDK 17. This used a mock JEI category. No separate JEI profile, live client or multiplayer checks were run.
 
 - **What this is:** `integration/jei/JeiRecipeSearchIndexer.java:76–110` builds the searchable material lists. `integration/jei/JeiRecipeConverter.java:99–115` builds the actual node.
 - **Problem:** For a GregTech recipe with one item per operation and water every tick, the index takes the item, skips the layout fallback and never reads the tick inputs. The imported node includes both. The same omission applies to mixed outputs.
