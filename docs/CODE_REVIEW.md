@@ -6,6 +6,8 @@ Reviewed 18 December 2026 against `cf0d7fd` and the working tree, including the 
 
 **Update on 29 December.** Items 1–52 have fixes. Live two-player checks remain pending.
 
+**Update on 30 December.** [Recipe review items 53–63](#recipe-correctness-on-30-december-2026) are open. Start with 53–55 to protect saved edits.
+
 ## Scope and evidence
 
 I traced personal saves, team synchronization, graph editing and history, page management, solver outputs, AE2 estimates and the web dashboard. The examples assume ordinary use with multiple pages, a nested module or two teammates editing at different times. The performance estimates count operations, not elapsed time.
@@ -600,6 +602,119 @@ Temporary headless tests exercised small in-memory boards. All 1,675 regular tes
 **Fixed.** `BoardManager` writes pending bindings unchanged until the extension takes over. Registration shares the save and load lock. A failed page decode leaves the previous pending bindings intact. A successful load replaces them and a reset clears them.
 
 **Verification.** `BoardSaveRecoveryTest.pendingPatternBindingsSurviveSavesAndStayWithTheirBoard` failed before the fix and now passes with temporary compressed files, including a malformed second board, a switch to a board without bindings and a reset. All 1,686 StarT/EMI tests passed without skips and Eclipse null analysis passed. Live AE2 and multiplayer remain unverified. Previously discarded bindings require a backup or manual rebinding.
+
+## Recipe correctness on 30 December 2026
+
+**What this change does:** This review follows recipes from EMI and JEI through ingredient selection, switching, saved boards and production totals on `0043f23`. It assumes ordinary single-player editing and small production lines. Two suppliers and one consumer suffice for the shared-flow failures.
+
+Of 20 temporary JUnit checks on JDK 17 with StarT/EMI, 17 failed across items 53–61 and 63. The three controls passed. An unrelated wire did not feed a recipe, one capped supplier voided its surplus correctly, and two suppliers split demand correctly just above the threshold in 61. Item 59 tests the JEI collector in isolation. Item 62 is a source review. Separately, all 1,686 existing StarT/EMI tests passed without skips. Add permanent regression cases with each fix.
+
+### Must fix
+
+### 53. Rebuilding recipe ports loses the selected ingredient
+
+**Open (save risk)**
+
+- **What this is:** A recipe can accept several materials. The player or a wire selects one on the visible input. See `api/model/RecipeNode.java:1190–1211,1266–1277` and `api/storage/RecipeNodeSerializer.java:163–186`.
+- **Problem:** With iron first and gold selected, rebuilding ports, saving and loading the node, and undoing a recipe switch each restored iron. In the wired undo check the gold wire returned but the input showed iron. The saved selection gets overwritten by the original recipe.
+- **Fix:** Preserve the selected ID by original recipe slot when rebuilding the same recipe. Apply only valid choices and restore the captured choices in `api/history/command/SwitchRecipeCommand.java:118–180`. Test a machine with extra hardware ports too.
+- **If we skip it:** Reopening a board can change its material requirements without a player edit.
+
+### 54. Switching recipes collapses duplicate output wires
+
+**Open (save risk)**
+
+- **What this is:** `api/model/FlowGraph.java:1007–1080` reconnects matching ingredients after a switch. Create's iron ore crushing recipe has two separate crushed iron outputs.
+- **Problem:** Wire two identical outputs to one input and switch to a template with the same two outputs. Both endpoints map to slot zero and the graph keeps one wire. The check started with two and ended with one.
+- **Fix:** Match old slots to distinct new slots by type, ID and occurrence. Reuse each mapping for every wire on that slot. Test duplicate inputs, one output feeding multiple consumers, and undo and redo with different wire limits.
+- **If we skip it:** A switch can silently remove supply and the next save keeps the reduced wiring.
+
+### 55. Reset can bring back the previous recipe
+
+**Open (save risk)**
+
+- **What this is:** The reset button in `client/gui/dialog/config/RecipeOverrideView.java:566–574` restores the first saved recipe before manual edits. See `api/model/RecipeNode.java:1019–1029,1151–1178`.
+- **Problem:** Override the duration of an iron recipe, switch to gold, change the duration again and press Reset. The output became iron again. `api/model/FlowGraph.java:964–999` left the iron backup attached to the gold recipe.
+- **Fix:** Replace the manual override flag and original recipe backup with the incoming template's state during the switch. Keep the previous backup in undo history. Test Reset on both sides of undo and redo.
+- **If we skip it:** Resetting one duration can replace the entire set of ingredients under the new recipe name.
+
+### 56. Recipe switches retain old heat and circuit requirements
+
+**Open**
+
+- **What this is:** `integration/emi/EmiRecipeConverter.java:141–171` and `integration/jei/JeiRecipeConverter.java:271–275` set the required temperature and programmed circuit. `api/model/FlowGraph.java:977–997` skips them during a switch.
+- **Problem:** Switching a blast furnace from 1,800 K to 3,600 K left 1,800 K on the node. A separate switch from circuit 1 to 2 still showed 1. `compat/gtceu/helper/GTCEuCoilModifierHelper.java:345–355` uses that temperature for coil calculations.
+- **Fix:** Copy the new recipe requirements before reconciling hardware, including defaults when a requirement disappears. Keep installed hardware separate. Test higher, lower and absent requirements.
+- **If we skip it:** Players can plan with the wrong coil performance or configure the wrong circuit.
+
+### 57. Switching from a dynamo can count a consumer as a generator
+
+**Open**
+
+- **What this is:** Thermal dynamos generate Forge Energy (FE). GregTech machines normally consume Energy Units (EU). `api/solver/FlowSummaryAggregator.java:539–576` uses the energy type and generator flag to total power.
+- **Problem:** A Thermal dynamo switched to a GregTech macerator retained the generator flag. A separate FE-to-EU switch retained FE. `api/model/FlowGraph.java:977–999` skips both fields and `api/history/command/SwitchRecipeCommand.java:19–39` omits the energy override.
+- **Fix:** Transfer the generator flag and nullable energy override from the template. Include the override in undo and redo. Check both directions against a freshly imported node's power totals.
+- **If we skip it:** A production line can appear to supply power it needs to consume.
+
+### 58. Hidden and discarded outputs follow slot numbers after a switch
+
+**Open**
+
+- **What this is:** A player can hide a port or discard its excess output. `api/model/FlowGraph.java:999–1022` remaps wires while `api/model/RecipeNode.java:1280–1298` keeps these settings by index.
+- **Problem:** Start with iron then gold and mark gold for disposal. Reverse the output order by switching recipes. Iron is now marked for disposal. A separate check reproduced the same error with a hidden port.
+- **Fix:** Reuse the slot mapping from 54 for hidden and discarded ports. Drop unmatched settings and restore the old sets on undo. Test a shorter replacement recipe too.
+- **If we skip it:** The board can hide a wanted product or subtract it from available output.
+
+### 59. JEI imports random Create crushing results as guaranteed
+
+**Open**
+
+- **What this is:** Create 6.0.8's bundled `data/create/recipes/crushing/iron_ore.json` gives one guaranteed crushed iron, another at 75%, an experience nugget at 75% and cobblestone at 12.5%.
+- **Problem:** Create's `CrushingCategory` sends a plain stack to JEI and puts the chance in a tooltip. `integration/jei/JeiRecipeLayoutCollector.java:438–455` returned chance 1 for the cobblestone slot. `integration/jei/JeiRecipeConverter.java:113–153,296–300` never reapplies those rolls.
+- **Fix:** Read ordinary Create processing rolls from the backing recipe as EMI does in `integration/emi/EmiSlotChanceExtractor.java:87–110`. Match repeated IDs in order and keep sequenced assembly's separate weighted pool. Test all four outputs through JEI.
+- **If we skip it:** Eight crushes predict eight cobblestone instead of one on average. The bundled recipe was checked independently of pack overrides.
+
+### 60. Shared recipe demand hides discarded surplus
+
+**Open**
+
+- **What this is:** `api/solver/FlowSummaryAggregator.java:488–513` subtracts connected demand from each output marked for disposal.
+- **Problem:** Two producers each make 10/s for one recipe consuming 10/s. Cap the first wire at 2/s and discard excess on that producer. At least 8/s must be discarded. The summary showed zero discarded and 10/s available because it charged the full demand to the first producer.
+- **Fix:** Subtract only the producer's share of actual consumption using allocated wire rates, as in `ProductionETACalculator.downstreamConsumption`. Test the shared case alongside the single capped producer, which correctly discarded 8/s.
+- **If we skip it:** Batch plans can promise material that the player has configured the machine to discard.
+
+### 61. Small recipes show twice the demand on each supplier
+
+**Open**
+
+- **What this is:** `api/solver/FlowSummaryAggregator.java:177–200` divides a consumer's demand among its suppliers for output cards and tooltips.
+- **Problem:** Two equal producers exactly fed one recipe at full efficiency. At combined rates of 0.000098/s and 0.0001/s, each producer showed the whole demand. At 0.000102/s each correctly showed half. The fixed cutoff remains after item 51.
+- **Fix:** Divide for every positive total supply in both the machine and junction paths. Keep a separate zero-supply case. Test all three scales through `getOutputPortStats`.
+- **If we skip it:** A balanced rare-product line looks undersupplied on both output cards.
+
+### 62. JEI search misses ingredients used every tick in mixed recipes
+
+**Open**
+
+- **What this is:** `integration/jei/JeiRecipeSearchIndexer.java:76–110` builds the searchable material lists. `integration/jei/JeiRecipeConverter.java:99–115` builds the actual node.
+- **Problem:** For a GregTech recipe with one item per operation and water every tick, the index takes the item, skips the layout fallback and never reads the tick inputs. The imported node includes both. The same omission applies to mixed outputs.
+- **Fix:** Include the tick ingredient IDs on each side before the fallback, using the existing GTCEu extraction helpers. Test that searching by the tick fluid finds the same recipe that conversion produces.
+- **If we skip it:** Searching from a fluid port can miss a valid recipe. This path was traced in source only.
+
+### Should fix
+
+### 63. Cycling an ingredient after reload can repeat the current choice
+
+**Open**
+
+- **What this is:** `api/model/IngredientStack.java:74–87,135–151,305–314` stores a selected ID and uses a numeric position to cycle through alternatives.
+- **Problem:** Save an ingredient with choices iron and gold while gold is selected. The stack alone reloads as gold, but its position starts at zero. Cycling forward once picks gold again. This occurs independently of the node rebuild in 53.
+- **Fix:** Derive the position from the selected ID when replacing the alternatives list. Test both directions after loading a non-first choice.
+- **If we skip it:** The first scroll after loading can do nothing or jump to the wrong ingredient.
+
+**Verdict:** Fix 53–55 first to protect saved edits, then correct recipe and flow results in 56–62.
+
+**Not checked:** Live EMI or JEI imports, pack-specific recipe overrides, multiplayer and performance under load.
 
 ## Remaining verification
 
