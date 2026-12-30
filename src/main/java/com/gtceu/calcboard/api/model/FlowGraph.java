@@ -980,6 +980,8 @@ public class FlowGraph {
         targetNode.setBaseEUt(newRecipeTemplate.getBaseEUt());
         targetNode.setRecipeTier(newRecipeTemplate.getRecipeTier());
         targetNode.setRecipeCategoryId(newRecipeTemplate.getRecipeCategoryId());
+        targetNode.setRecipeTemperature(newRecipeTemplate.getRecipeTemperature());
+        targetNode.setCircuitNumber(newRecipeTemplate.getCircuitNumber());
 
         RecipeSpec incomingSpec = newRecipeTemplate.getBaseSpec();
         if (incomingSpec == null || (incomingSpec.baseInputs().isEmpty() && incomingSpec.baseOutputs().isEmpty())) {

@@ -4,6 +4,7 @@ import com.gtceu.calcboard.api.catalog.AddonCategory;
 import com.gtceu.calcboard.api.catalog.MachineAddon;
 import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.type.GTVoltageTier;
+import com.gtceu.calcboard.compat.gtceu.helper.CoilHelper;
 import com.gtceu.calcboard.testutil.MinecraftBootstrapExtension;
 import com.gtceu.calcboard.testutil.SimulatedGTEnvironment;
 import net.minecraft.resources.ResourceLocation;
@@ -33,6 +34,48 @@ public class NodeMachineRecipeSwitchLifecycleTest {
     @AfterEach
     public void tearDown() {
         SimulatedGTEnvironment.tearDownEnvironment();
+    }
+
+    @Test
+    public void recipeRequirementsFollowSwitchUndoAndRedo() {
+        FlowGraph graph = new FlowGraph();
+        var node = RecipeNode.create(EBF_ID, "Warm", 400, 120, GTVoltageTier.MV);
+        node.setRecipeCategoryId(EBF_CAT);
+        node.setMultiblock(true);
+        node.setRecipeTemperature(1800);
+        node.setCircuitNumber(1);
+        CoilHelper.installCoil(node, CoilHelper.getCoilForTemperature(2700));
+        graph.addNode(node);
+
+        var template = RecipeNode.create(EBF_ID, "Hot", 400, 120, GTVoltageTier.MV);
+        template.setRecipeCategoryId(EBF_CAT);
+        template.setRecipeTemperature(3600);
+        template.setCircuitNumber(2);
+        CoilHelper.installCoil(template, CoilHelper.getCoilForTemperature(3600));
+
+        var command = graph.switchNodeRecipe(node, template);
+        assertRequirements(node, 3600, 2);
+        command.undo(graph);
+        assertRequirements(node, 1800, 1);
+        command.redo(graph);
+        assertRequirements(node, 3600, 2);
+
+        template.setRecipeTemperature(1800);
+        template.setCircuitNumber(0);
+        graph.switchNodeRecipe(node, template);
+        assertRequirements(node, 1800, 0);
+
+        var unrestricted = RecipeNode.create(EBF_ID, "Unrestricted", 400, 120, GTVoltageTier.MV);
+        unrestricted.setRecipeCategoryId(EBF_CAT);
+        graph.switchNodeRecipe(node, unrestricted);
+        assertRequirements(node, 0, -1);
+    }
+
+    private static void assertRequirements(RecipeNode node, int temperature, int circuit) {
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(temperature, node.getRecipeTemperature()),
+                () -> Assertions.assertEquals(circuit, node.getCircuitNumber()),
+                () -> Assertions.assertEquals(2700, CoilHelper.getInstalledCoilTemperature(node)));
     }
 
     @Test

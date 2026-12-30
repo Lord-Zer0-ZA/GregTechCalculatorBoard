@@ -650,7 +650,11 @@ Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo`
 
 ### 56. Recipe switches retain old heat and circuit requirements
 
-**Open**
+**Fixed.**
+
+`FlowGraph.switchNodeRecipe` now copies the template's temperature and circuit before reconciling hardware. An unrestricted recipe clears both requirements (0 K and circuit −1). Circuit 0 remains a valid setting.
+
+`NodeMachineRecipeSwitchLifecycleTest.recipeRequirementsFollowSwitchUndoAndRedo` first reproduced 1,800 K and circuit 1 persisting instead of 3,600 K and circuit 2. The focused rerun passed for higher, lower and absent requirements, undo and redo. The installed 2,700 K coil stayed in place throughout. All 1,690 offline StarT/EMI tests and Eclipse null analysis passed with JDK 17. The test used simulated recipes. Live client and multiplayer remain unverified.
 
 - **What this is:** `integration/emi/EmiRecipeConverter.java:141–171` and `integration/jei/JeiRecipeConverter.java:271–275` set the required temperature and programmed circuit. `api/model/FlowGraph.java:977–997` skips them during a switch.
 - **Problem:** Switching a blast furnace from 1,800 K to 3,600 K left 1,800 K on the node. A separate switch from circuit 1 to 2 still showed 1. `compat/gtceu/helper/GTCEuCoilModifierHelper.java:345–355` uses that temperature for coil calculations.
