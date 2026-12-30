@@ -499,17 +499,13 @@ public final class FlowSummaryAggregator {
         IngredientStack out = node.getOutputs().get(portIndex);
         double singleRate = node.calculateSingleMachineOutputRate(out);
         double totalPortOut = singleRate * node.getMachineCount() * node.getEfficiency();
-        double connectedDemand = 0.0;
-        for (FlowGraph.ConnectionEdge outEdge : graph.getConnections()) {
-            if (!outEdge.fromNodeId().equals(node.getId()) || outEdge.outputIndex() != portIndex) {
-                continue;
-            }
-            RecipeNode c = graph.findNodeById(outEdge.toNodeId());
-            if (c != null && !c.isVoidSink()) {
-                connectedDemand += FlowBalanceMatrixSolver.getConnectedConsumerDemand(graph, c, outEdge.inputIndex());
-            }
+        var index = FlowEdgeAllocator.buildEdgeIndex(graph);
+        Map<String, Double> rates = new HashMap<>();
+        double consumed = 0.0;
+        for (var edge : index.getOutPortEdges(node.getId(), portIndex)) {
+            consumed += ProductionETACalculator.edgeConsumption(graph, edge, index, rates);
         }
-        return Math.max(0.0, totalPortOut - connectedDemand);
+        return Math.max(0.0, totalPortOut - consumed);
     }
 
     private static final class PowerAccumulator {

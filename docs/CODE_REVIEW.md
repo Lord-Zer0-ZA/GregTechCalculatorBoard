@@ -698,7 +698,7 @@ Before the fix, `RecipeSwitchTest.resetUsesActiveRecipeThroughSwitchUndoAndRedo`
 
 ### 60. Shared recipe demand hides discarded surplus
 
-**Open**
+**Fixed.** The summary now uses the ETA calculation to split actual consumption by allocated wire flow. Before the fix, `MassBalanceVoidTest.cappedProducerDiscardsOnlyItsUnusedShare` passed the single-producer check (8/s discarded) but reported 0/s discarded with both producers. The capped wire supplies 2 of 12/s, so its producer contributes 1⅔ of the 10/s consumed. The focused rerun confirmed 8⅓/s discarded and 1⅔/s available. All 1,694 offline StarT/EMI tests and Eclipse null analysis passed with JDK 17. This used a synthetic graph. In-game and multiplayer behavior remain unverified.
 
 - **What this is:** `api/solver/FlowSummaryAggregator.java:488–513` subtracts connected demand from each output marked for disposal.
 - **Problem:** Two producers each make 10/s for one recipe consuming 10/s. Cap the first wire at 2/s and discard excess on that producer. At least 8/s must be discarded. The summary showed zero discarded and 10/s available because it charged the full demand to the first producer.

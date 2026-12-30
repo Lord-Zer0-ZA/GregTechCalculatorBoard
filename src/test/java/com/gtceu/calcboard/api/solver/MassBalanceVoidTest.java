@@ -17,6 +17,34 @@ import org.junit.jupiter.api.extension.ExtendWith;
 public class MassBalanceVoidTest {
 
     @Test
+    void cappedProducerDiscardsOnlyItsUnusedShare() {
+        FlowGraph graph = new FlowGraph();
+        IngredientStack oxygen = IngredientStack.fluid(ResourceLocation.tryParse("gtceu:oxygen"), "Oxygen", 10);
+        RecipeNode first = RecipeNode.create("First", 20, 30, GTVoltageTier.LV);
+        first.addOutput(oxygen);
+        first.setOutputPortVoided(0, true);
+        RecipeNode consumer = RecipeNode.create("Consumer", 20, 30, GTVoltageTier.LV);
+        consumer.addInput(oxygen);
+        graph.addNode(first);
+        graph.addNode(consumer);
+        graph.addConnection(new FlowGraph.ConnectionEdge(first.getId(), 0, consumer.getId(), 0, 2.0));
+
+        BalanceSummary single = FlowSummaryAggregator.computeSummary(graph);
+        Assertions.assertEquals(8.0, single.voidedOutputs().getOrDefault(oxygen, 0.0), 1e-9);
+        Assertions.assertFalse(single.netOutputs().containsKey(oxygen));
+
+        RecipeNode second = RecipeNode.create("Second", 20, 30, GTVoltageTier.LV);
+        second.addOutput(oxygen);
+        graph.addNode(second);
+        graph.addConnection(second.getId(), 0, consumer.getId(), 0);
+
+        BalanceSummary shared = FlowSummaryAggregator.computeSummary(graph);
+        double firstConsumed = 10.0 * 2.0 / 12.0;
+        Assertions.assertEquals(10.0 - firstConsumed, shared.voidedOutputs().getOrDefault(oxygen, 0.0), 1e-9);
+        Assertions.assertEquals(firstConsumed, shared.netOutputs().getOrDefault(oxygen, 0.0), 1e-9);
+    }
+
+    @Test
     void smallRatesSurviveBatchScaling() {
         FlowGraph graph = new FlowGraph();
         RecipeNode node = RecipeNode.create("Refiner", 400, 30, GTVoltageTier.LV);

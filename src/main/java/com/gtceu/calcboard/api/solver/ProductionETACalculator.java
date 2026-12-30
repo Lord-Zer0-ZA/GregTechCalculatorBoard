@@ -176,25 +176,30 @@ public final class ProductionETACalculator {
 
         double total = source.isFixedDrain() ? source.getExternalDrainRate() : 0.0;
         for (var edge : index.getOutEdges(source.getId())) {
-            RecipeNode consumer = graph.findNodeById(edge.toNodeId());
-            if (consumer == null || (!consumer.isReroute() && !consumer.isOperational(graph))) continue;
-            double allocated = FlowEdgeAllocator.getEdgeAllocatedFlow(graph, edge, null, new HashSet<>(), index);
-            if (allocated <= 0.0) continue;
-
-            double supplied = allocated;
-            if (consumer.isExternalSupply()) supplied += consumer.getExternalSupplyRate();
-            for (var other : index.getInPortEdges(consumer.getId(), edge.inputIndex())) {
-                if (!other.equals(edge)) {
-                    supplied += FlowEdgeAllocator.getEdgeAllocatedFlow(graph, other, null, new HashSet<>(), index);
-                }
-            }
-            double consumed = consumer.isReroute()
-                    ? downstreamConsumption(graph, consumer, index, rates)
-                    : consumer.getInputSlotRate(edge.inputIndex(), true);
-            total += allocated * Math.min(1.0, consumed / supplied);
+            total += edgeConsumption(graph, edge, index, rates);
         }
         rates.put(source.getId(), total);
         return total;
+    }
+
+    static double edgeConsumption(FlowGraph graph, FlowGraph.ConnectionEdge edge,
+                                  FlowEdgeAllocator.CachedEdgeIndex index, Map<String, Double> rates) {
+        RecipeNode consumer = graph.findNodeById(edge.toNodeId());
+        if (consumer == null || (!consumer.isReroute() && !consumer.isOperational(graph))) return 0.0;
+        double allocated = FlowEdgeAllocator.getEdgeAllocatedFlow(graph, edge, null, new HashSet<>(), index);
+        if (allocated <= 0.0) return 0.0;
+
+        double supplied = allocated;
+        if (consumer.isExternalSupply()) supplied += consumer.getExternalSupplyRate();
+        for (var other : index.getInPortEdges(consumer.getId(), edge.inputIndex())) {
+            if (!other.equals(edge)) {
+                supplied += FlowEdgeAllocator.getEdgeAllocatedFlow(graph, other, null, new HashSet<>(), index);
+            }
+        }
+        double consumed = consumer.isReroute()
+                ? downstreamConsumption(graph, consumer, index, rates)
+                : consumer.getInputSlotRate(edge.inputIndex(), true);
+        return allocated * Math.min(1.0, consumed / supplied);
     }
 
     /**
