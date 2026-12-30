@@ -81,15 +81,16 @@ public class IngredientStack {
                 }
             }
         }
-        if (this.id != null && !this.alternatives.contains(this.id)) {
+        int index = alternatives.indexOf(id);
+        if (id != null && index < 0) {
             this.alternatives.add(0, this.id);
         }
+        selectedAltIndex = Math.max(0, index);
     }
 
     public IngredientStack copy() {
         IngredientStack c = new IngredientStack(this.type, this.id, this.displayName, this.amount, this.chance);
         c.setAlternatives(new java.util.ArrayList<>(this.alternatives));
-        c.selectedAltIndex = this.selectedAltIndex;
         c.tierChanceBoost = this.tierChanceBoost;
         c.tickNormalizationDuration = this.tickNormalizationDuration;
         return c;
@@ -98,7 +99,6 @@ public class IngredientStack {
     public IngredientStack withAmount(double newAmount) {
         IngredientStack c = new IngredientStack(this.type, this.id, this.displayName, Math.max(0.0, newAmount), this.chance);
         c.setAlternatives(new java.util.ArrayList<>(this.alternatives));
-        c.selectedAltIndex = this.selectedAltIndex;
         c.tierChanceBoost = this.tierChanceBoost;
         c.tickNormalizationDuration = this.tickNormalizationDuration;
         return c;

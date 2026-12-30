@@ -28,6 +28,26 @@ import java.util.Set;
 public class GraphSerializationTest {
 
     @Test
+    void ingredientCyclesFromSavedChoiceInBothDirections() {
+        var iron = ResourceLocation.tryParse("minecraft:iron_ingot");
+        var gold = ResourceLocation.tryParse("minecraft:gold_ingot");
+        var copper = ResourceLocation.tryParse("minecraft:copper_ingot");
+        var stack = IngredientStack.item(iron, "Ingot", 1);
+        stack.setAlternatives(List.of(iron, gold, copper));
+        Assertions.assertTrue(stack.selectAlternative(gold));
+
+        var saved = stack.serializeNBT();
+        var forward = IngredientStack.deserializeNBT(saved);
+        var backward = IngredientStack.deserializeNBT(saved);
+        Assertions.assertEquals(gold, forward.getId());
+        forward.cycleAlternative(1);
+        backward.cycleAlternative(-1);
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(copper, forward.getId()),
+                () -> Assertions.assertEquals(iron, backward.getId()));
+    }
+
+    @Test
     void rebuildPreservesFoldedCompoundAndFirstSolve() {
         var iron = IngredientStack.item(ResourceLocation.tryParse("minecraft:iron_ingot"), "Iron", 1);
         var plate = IngredientStack.item(ResourceLocation.tryParse("gtceu:iron_plate"), "Plate", 1);

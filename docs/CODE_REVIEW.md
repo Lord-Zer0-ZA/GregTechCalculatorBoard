@@ -731,7 +731,9 @@ The JEI index now reads `tickInputs` and `tickOutputs` alongside per-operation m
 
 ### 63. Cycling an ingredient after reload can repeat the current choice
 
-**Open**
+**Fixed.** `IngredientStack.setAlternatives` now derives the cycling position from the selected ID after filtering duplicates. Copies and amount changes use that same position. The NBT format is unchanged.
+
+`GraphSerializationTest.ingredientCyclesFromSavedChoiceInBothDirections` reloaded gold between iron and copper in two independent stacks. Before the fix, the first forward step repeated gold and the first backward step chose copper. The focused rerun reached copper forward and iron backward. All 1,697 offline StarT/EMI tests and Eclipse null analysis passed on JDK 17. This was an in-memory NBT check. Live scrolling and multiplayer remain unverified.
 
 - **What this is:** `api/model/IngredientStack.java:74–87,135–151,305–314` stores a selected ID and uses a numeric position to cycle through alternatives.
 - **Problem:** Save an ingredient with choices iron and gold while gold is selected. The stack alone reloads as gold, but its position starts at zero. Cycling forward once picks gold again. This occurs independently of the node rebuild in 53.
